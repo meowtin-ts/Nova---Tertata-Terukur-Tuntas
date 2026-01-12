@@ -131,7 +131,7 @@
 											<!--begin::Recently viewed-->
 											<div data-kt-search-element="results" class="d-none">
 												<!--begin::Items-->
-												<div class="scroll-y mh-200px mh-lg-350px">
+												{{-- <div class="scroll-y mh-200px mh-lg-350px">
 													<!--begin::Category title-->
 													<h3 class="fs-5 text-muted m-0 pb-5" data-kt-search-element="category-title">Users</h3>
 													<!--end::Category title-->
@@ -369,7 +369,7 @@
 														<!--end::Title-->
 													</a>
 													<!--end::Item-->
-												</div>
+												</div> --}}
 												<!--end::Items-->
 											</div>
 											<!--end::Recently viewed-->

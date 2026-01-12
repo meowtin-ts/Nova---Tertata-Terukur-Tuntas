@@ -64,7 +64,13 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
     Route::controller('UserManagementController')->group(function () {
         Route::prefix('user-management')->group(function () {
+            // List
             Route::get('/', 'index')->name('user-management');
+
+            // Create
+            Route::get('/create', 'create')->name('user-management.create');
+            Route::post('/', 'store')->name('user-management.store');
+
         });
     });
 });
