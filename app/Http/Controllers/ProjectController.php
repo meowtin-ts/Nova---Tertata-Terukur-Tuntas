@@ -20,7 +20,7 @@ class ProjectController extends Controller
             'sub'  => 'All Project'
         ];
 
-        return view('project.index', compact('breadcrumb'));
+        return view('pages.project.index', compact('breadcrumb'));
     }
 
     /* =========================
@@ -111,7 +111,7 @@ class ProjectController extends Controller
             'priority'     => $request->priority ?? 'medium',
             'status'       => 'planning',
             'phase'        => 'pra',
-            'created_by'   => auth()->id()
+            // 'created_by'   => auth()->id()
         ]);
 
         return redirect()
@@ -171,7 +171,7 @@ class ProjectController extends Controller
             'start_date'   => $request->start_date,
             'end_date'     => $request->end_date,
             'description'  => $request->description,
-            'updated_by'   => auth()->id()
+            // 'updated_by'   => auth()->id()
         ]);
 
         return redirect()

@@ -13,6 +13,6 @@ class UserManagementController extends Controller
             'sub'   => 'Index'
         ];
 
-        return view('user-management.index', compact('breadcrumb'));
-    }
+        return view('pages.user-management.index', compact('breadcrumb'));
+    }   
 }

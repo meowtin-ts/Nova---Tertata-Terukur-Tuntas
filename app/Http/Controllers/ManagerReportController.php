@@ -13,6 +13,6 @@ class ManagerReportController extends Controller
             'sub'   => 'Index'
         ];
 
-        return view('manager-report.index', compact('breadcrumb'));
+        return view('pages.manager-report.index', compact('breadcrumb'));
     }
 }
