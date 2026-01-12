@@ -42,7 +42,10 @@
 
 @push('scripts')
 <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-
+<script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
+<script>
+    new FullCalendar.Calendar(...)
+</script>
 <script>
 $(function () {
 
