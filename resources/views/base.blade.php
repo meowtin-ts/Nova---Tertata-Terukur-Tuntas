@@ -370,6 +370,7 @@
 													</a>
 													<!--end::Item-->
 												</div> --}}
+
 												<!--end::Items-->
 											</div>
 											<!--end::Recently viewed-->

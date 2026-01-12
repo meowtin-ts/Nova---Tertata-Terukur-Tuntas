@@ -1,5 +1,4 @@
 <?php
-
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProjectController;
@@ -70,7 +69,6 @@ Route::namespace('App\Http\Controllers')->group(function () {
             // Create
             Route::get('/create', 'create')->name('user-management.create');
             Route::post('/', 'store')->name('user-management.store');
-
         });
     });
 });
