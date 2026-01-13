@@ -1,5 +1,5 @@
 <div id="kt_app_sidebar" class="app-sidebar flex-column mt-lg-4 ps-2 pe-2 ps-lg-7 pe-lg-4" data-kt-drawer="true" data-kt-drawer-name="app-sidebar" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="250px" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
-    <div class="app-sidebar-logo flex-shrink-0 d-none d-lg-flex flex-center align-items-center" id="kt_app_sidebar_logo">
+    <div class="app-sidebar-logo shrink-0 d-none d-lg-flex flex-center align-items-center" id="kt_app_sidebar_logo">
         <!--begin::Logo-->
         <a href="index.html">
             <img alt="Logo" src="{{ asset('media/logo-name.png') }}" class="h-55px d-none d-sm-inline app-sidebar-logo-default theme-light-show" />
