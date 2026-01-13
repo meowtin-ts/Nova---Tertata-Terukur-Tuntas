@@ -1,4 +1,8 @@
-@extends('base')
+@extends('layouts.app') {{-- GANTI dari base --}}
+
+@push('styles')
+<link href="{{ asset('plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet">
+@endpush
 
 @section('action')
 <a href="{{ route('project.create') }}"
@@ -10,15 +14,12 @@
 
 @section('content')
 <div class="card">
-    <!--begin::Card header-->
     <div class="card-header border-0 pt-6">
         <div class="card-title">
             <h3 class="fw-bold">List Project</h3>
         </div>
     </div>
-    <!--end::Card header-->
 
-    <!--begin::Card body-->
     <div class="card-body pt-0">
         <div class="table-responsive">
             <table class="table align-middle table-row-dashed fs-6 gy-5" id="tableProject">
@@ -32,22 +33,25 @@
                         <th class="text-end min-w-100px">Action</th>
                     </tr>
                 </thead>
-                <tbody class="fw-semibold text-gray-600">
-                    {{-- DataTables --}}
-                </tbody>
+                <tbody></tbody>
             </table>
         </div>
     </div>
-    <!--end::Card body-->
 </div>
 @endsection
 
-@section('script')
+@push('scripts')
+<script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
+{{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
+<script>
+    new FullCalendar.Calendar(...)
+</script> --}}
 <script>
 $(function () {
 
     let table = $('#tableProject').DataTable({
-        processing: true,
+        "bDestroy": true,
+        processing: false,
         serverSide: true,
         ajax: "{{ route('project.datatable') }}",
         order: [[1, 'asc']],
@@ -61,9 +65,7 @@ $(function () {
         ]
     });
 
-    /* =========================
-       DELETE PROJECT
-    ========================== */
+    // DELETE
     $('#tableProject').on('click', '.btn-delete', function () {
         let id = $(this).data('id');
 
@@ -80,9 +82,7 @@ $(function () {
                 $.ajax({
                     url: "{{ url('project') }}/" + id,
                     type: 'DELETE',
-                    data: {
-                        _token: "{{ csrf_token() }}"
-                    },
+                    data: { _token: "{{ csrf_token() }}" },
                     success: function (res) {
                         table.ajax.reload(null, false);
                         mandalaToast(res.message ?? 'Project berhasil dihapus');
@@ -95,14 +95,12 @@ $(function () {
         });
     });
 
-    /* =========================
-       EDIT PROJECT
-    ========================== */
+    // EDIT
     $('#tableProject').on('click', '.btn-edit', function () {
         let id = $(this).data('id');
-        window.location.href = "{{ url('project') }}\/" + id + "/edit";
+        window.location.href = "{{ url('project') }}/" + id;
     });
 
 });
 </script>
-@endsection
+@endpush

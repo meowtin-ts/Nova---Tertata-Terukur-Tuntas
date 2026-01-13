@@ -17,7 +17,7 @@ class Client extends Model
         'address',
         'status'
     ];
-
+    
     /**
      * Scope a query to only include active clients.
      */
