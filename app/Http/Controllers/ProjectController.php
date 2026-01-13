@@ -7,6 +7,7 @@ use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ProjectController extends Controller
 {
@@ -20,7 +21,7 @@ class ProjectController extends Controller
             'sub'  => 'All Project'
         ];
 
-        return view('project.index', compact('breadcrumb'));
+        return view('pages.project.index', compact('breadcrumb'));
     }
 
     /* =========================
@@ -33,13 +34,13 @@ class ProjectController extends Controller
         return datatables()
             ->of($projects)
             ->addIndexColumn()
-            ->addColumn('client', fn ($row) => $row->client->client_name ?? '-')
+            ->addColumn('client', fn($row) => $row->client->client_name ?? '-')
             ->addColumn('status', function ($row) {
                 return '<span class="badge badge-light-primary">'
                     . $row->status_label .
                     '</span>';
             })
-            ->addColumn('phase', fn ($row) => $row->phase_label)
+            ->addColumn('phase', fn($row) => $row->phase_label)
             ->addColumn('period', function ($row) {
                 if (!$row->start_date) return '-';
                 return $row->start_date->format('d M Y')
@@ -48,18 +49,18 @@ class ProjectController extends Controller
             })
             ->addColumn('action', function ($row) {
                 return '
-                    <a href="'.route('project.show', $row->id).'"
+                    <a href="' . route('project.show', $row->id) . '"
                         class="btn btn-icon btn-sm btn-light-info">
                         <i class="ki-solid ki-eye fs-5"></i>
                     </a>
 
                     <button class="btn btn-icon btn-sm btn-light-primary btn-edit"
-                            data-id="'.$row->id.'">
+                            data-id="' . $row->id . '">
                         <i class="ki-solid ki-pencil fs-5"></i>
                     </button>
 
                     <button class="btn btn-icon btn-sm btn-light-danger btn-delete"
-                            data-id="'.$row->id.'">
+                            data-id="' . $row->id . '">
                         <i class="ki-solid ki-trash fs-5"></i>
                     </button>
                 ';
@@ -80,12 +81,13 @@ class ProjectController extends Controller
 
         $clients = Client::get();
 
-        return view('project.create', compact('breadcrumb', 'clients'));
+        return view('pages.project.create', compact('breadcrumb', 'clients'));
     }
 
     /* =========================
        STORE
     ========================== */
+
     public function store(Request $request)
     {
         $request->validate([
@@ -95,24 +97,37 @@ class ProjectController extends Controller
             'end_date'     => 'nullable|date|after_or_equal:start_date',
         ]);
 
-        $last = Project::orderBy('id', 'desc')->first();
-        $next = $last ? intval(substr($last->project_code, -3)) + 1 : 1;
+        DB::transaction(function () use ($request) {
 
-        $projectCode = 'PRJ-' . now()->format('Y') . '-' . str_pad($next, 3, '0', STR_PAD_LEFT);
+            $year = now()->year;
 
-        Project::create([
-            'project_code' => $projectCode,
-            'project_name' => $request->project_name,
-            'client_id'    => $request->client_id,
-            'description'  => $request->description,
-            'start_date'   => $request->start_date,
-            'end_date'     => $request->end_date,
-            'project_type' => $request->project_type,
-            'priority'     => $request->priority ?? 'medium',
-            'status'       => 'planning',
-            'phase'        => 'pra',
-            'created_by'   => auth()->id()
-        ]);
+            $last = Project::withTrashed()
+                ->whereYear('created_at', $year)
+                ->lockForUpdate()
+                ->orderBy('id', 'desc')
+                ->first();
+
+            $next = $last
+                ? ((int) substr($last->project_code, -3)) + 1
+                : 1;
+
+                
+            $projectCode = 'PRJ-' . $year . '-' . str_pad($next, 3, '0', STR_PAD_LEFT);
+
+            Project::create([
+                'project_code' => $projectCode,
+                'project_name' => $request->project_name,
+                'client_id'    => $request->client_id,
+                'description'  => $request->description,
+                'start_date'   => $request->start_date,
+                'end_date'     => $request->end_date,
+                'project_type' => $request->project_type,
+                'priority'     => $request->priority ?? 'medium',
+                'status'       => 'planning',
+                'phase'        => 'pra',
+            ]);
+        });
+
 
         return redirect()
             ->route('project.index')
@@ -135,7 +150,7 @@ class ProjectController extends Controller
             'sub'  => 'Detail'
         ];
 
-        return view('project.show', compact('breadcrumb', 'project'));
+        return view('pages.project.show', compact('breadcrumb', 'project'));
     }
 
     public function edit($id)
@@ -148,7 +163,7 @@ class ProjectController extends Controller
             'sub'  => 'Edit'
         ];
 
-        return view('project.edit', compact('breadcrumb', 'project', 'clients'));
+        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients'));
     }
 
     public function update(Request $request, $id)
@@ -171,7 +186,7 @@ class ProjectController extends Controller
             'start_date'   => $request->start_date,
             'end_date'     => $request->end_date,
             'description'  => $request->description,
-            'updated_by'   => auth()->id()
+            // 'updated_by'   => auth()->id()
         ]);
 
         return redirect()

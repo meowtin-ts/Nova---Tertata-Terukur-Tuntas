@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\MinutesOfMeetingController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ClientController;
@@ -29,10 +32,9 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
             // Delete
             Route::delete('/{id}', 'destroy')->name('project.destroy');
-
         });
     });
-    
+
 
     Route::controller(ClientController::class)->group(function () {
         Route::prefix('client')->group(function () {
@@ -64,7 +66,23 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
     Route::controller('UserManagementController')->group(function () {
         Route::prefix('user-management')->group(function () {
+            // List
             Route::get('/', 'index')->name('user-management');
+            Route::get('/datatable', 'datatable')->name('user-management.datatable');
+
+            // Create
+            Route::get('/create', 'create')->name('user-management.create');
+            Route::post('/', 'store')->name('user-management.store');
+
+            // Detail
+            Route::get('/{id}', 'show')->name('user-management.show');
+
+            //Edit
+            Route::get('/{id}/edit', 'edit')->name('user-management.update');
+            Route::put('/{id}','update')->name('user-management.edit');
+
+            // Delete
+            Route::delete('/{id}', 'destroy')->name('user-management.destroy');
         });
     });
 });
