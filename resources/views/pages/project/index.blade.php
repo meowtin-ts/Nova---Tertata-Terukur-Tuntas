@@ -98,7 +98,7 @@ $(function () {
     // EDIT
     $('#tableProject').on('click', '.btn-edit', function () {
         let id = $(this).data('id');
-        window.location.href = "{{ url('project') }}/" + id;
+        window.location.href = "{{ url('project') }}/" + id + "/edit";
     });
 
 });

@@ -31,6 +31,10 @@ class ClientController extends Controller
             ->addColumn('action', function ($row) {
                 return '
                     <div class="d-flex justify-content-center gap-2">
+                        <button class="btn btn-icon btn-sm btn-light-info btn-show"
+                            data-id="' . $row->id . '">
+                            <i class="ki-solid ki-eye fs-5"></i>
+                        </button>
                         <button 
                             class="btn btn-icon btn-sm btn-primary btn-edit"
                             data-id="'.$row->id.'"
@@ -91,7 +95,12 @@ class ClientController extends Controller
 
     public function edit($id)
     {
-        return Client::findOrFail($id);
+        $client = Client::findOrFail($id);
+
+        return response()->json([
+            'status' => true,
+            'data' => $client
+        ]);
     }
 
     public function update(Request $request, $id)
@@ -104,6 +113,15 @@ class ClientController extends Controller
 
         return response()->json([
             'message' => 'Client berhasil diperbarui'
+        ]);
+    }
+
+    public function show($id) {
+        $client = Client::findOrFail($id);
+
+        return response()->json([
+            'status' => true,
+            'data' => $client
         ]);
     }
 
