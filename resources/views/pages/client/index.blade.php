@@ -271,6 +271,7 @@ $(function () {
             return;
         }
 
+        
         Swal.fire({
             title: 'Hapus client?',
             text: 'Data yang dihapus tidak dapat dikembalikan',

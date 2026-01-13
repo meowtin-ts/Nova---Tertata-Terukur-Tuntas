@@ -4,9 +4,6 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\ClientController;
-use App\Http\Controllers\MinutesOfMeetingController;
 
 Route::namespace('App\Http\Controllers')->group(function () {
     Route::controller('DashboardController')->group(function () {
@@ -49,6 +46,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
     Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
         Route::get('/', 'index')->name('minutes-of-meeting.index');
+        Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
         Route::get('/create', 'create')->name('minutes-of-meeting.create');
         Route::post('/', 'store')->name('minutes-of-meeting.store');
         Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
