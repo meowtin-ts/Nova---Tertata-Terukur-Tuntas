@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <div class="row g-5"> {{-- ✅ FIX: div normal --}}
+                    <div class="row g-5">
                         <div class="col-md-6">
                             <label class="required fw-semibold">Client Name</label>
                             <input name="client_name" class="form-control form-control-solid" required>
@@ -75,7 +75,7 @@
                             <label class="fw-semibold">Phone</label>
                             <input name="phone" class="form-control form-control-solid">
                         </div>
-                    </div> {{-- ✅ FIX: div row ditutup --}}
+                    </div>
                 </div>
 
                 <div class="modal-footer">

@@ -48,11 +48,12 @@ class ProjectController extends Controller
                     optional($row->end_date)->format('d M Y');
             })
             ->addColumn('action', function ($row) {
-                return '
-                    <a href="' . route('project.show', $row->id) . '"
-                        class="btn btn-icon btn-sm btn-light-info">
+                return '    
+                    <button class="btn btn-icon btn-sm btn-light-info btn-show"
+                            data-id="' . $row->id . '">
+                            
                         <i class="ki-solid ki-eye fs-5"></i>
-                    </a>
+                    </button>
 
                     <button class="btn btn-icon btn-sm btn-light-primary btn-edit"
                             data-id="' . $row->id . '">
@@ -145,12 +146,10 @@ class ProjectController extends Controller
             'documents'
         ])->findOrFail($id);
 
-        $breadcrumb = [
-            'main' => 'Project',
-            'sub'  => 'Detail'
-        ];
-
-        return view('pages.project.show', compact('breadcrumb', 'project'));
+        return response()->json([
+            'status' => true,
+            'data' => $project
+        ]);
     }
 
     public function edit($id)
