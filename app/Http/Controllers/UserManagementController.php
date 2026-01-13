@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class UserManagementController extends Controller
 {
@@ -25,38 +26,33 @@ class UserManagementController extends Controller
         return datatables()
             ->of($projects)
             ->addIndexColumn()
-            ->addColumn('client', fn($row) => $row->client->client_name ?? '-')
-            ->addColumn('status', function ($row) {
-                return '<span class="badge badge-light-primary">'
-                    . $row->status_label .
-                    '</span>';
-            })
-            ->addColumn('phase', fn($row) => $row->phase_label)
-            ->addColumn('period', function ($row) {
-                if (!$row->start_date) return '-';
-                return $row->start_date->format('d M Y')
-                    . ' - ' .
-                    optional($row->end_date)->format('d M Y');
+            ->addColumn('photo', function ($row) {
+                $img = $row->photo
+                    ? asset('storage/' . $row->photo)
+                    : asset('media/avatars/blank.png');
+
+                return ' <img src="' . $img . '" style="width:50px;height:50px;object-fit:cover;border-radius:50%;">
+            ';
             })
             ->addColumn('action', function ($row) {
                 return '
-                    <a href="' . route('project.show', $row->id) . '"
-                        class="btn btn-icon btn-sm btn-light-info">
-                        <i class="ki-solid ki-eye fs-5"></i>
-                    </a>
-
-                    <button class="btn btn-icon btn-sm btn-light-primary btn-edit"
-                            data-id="' . $row->id . '">
-                        <i class="ki-solid ki-pencil fs-5"></i>
+                <button class="btn btn-icon btn-sm btn-light-info btn-show"
+                data-id="' . $row->id . '">
+                <i class="ki-solid ki-eye fs-5"></i>
+                </button>
+                
+                <button class="btn btn-icon btn-sm btn-light-primary btn-edit"
+                data-id="' . $row->id . '">
+                <i class="ki-solid ki-pencil fs-5"></i>
                     </button>
-
+                    
                     <button class="btn btn-icon btn-sm btn-light-danger btn-delete"
-                            data-id="' . $row->id . '">
+                    data-id="' . $row->id . '">
                         <i class="ki-solid ki-trash fs-5"></i>
-                    </button>
-                ';
+                        </button>
+            ';
             })
-            ->rawColumns(['status', 'action'])
+            ->rawColumns(['status', 'action', 'photo'])
             ->make(true);
     }
 
@@ -79,19 +75,85 @@ class UserManagementController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:8',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => bcrypt($validated['password']),
-        ]);
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')
+                ->store('users', 'public');
+        }
+
+        $validated['password'] = bcrypt($validated['password']);
+
+        $user = User::create($validated);
 
         return response()->json([
             'status' => 'success',
             'title' => 'Berhasil',
-            'message' => 'User berhasil ditambahkan',
-            'data' => $user
+            'message' => 'User berhasil ditambahkan'
+        ]);
+    }
+
+
+
+    public function destroy($id)
+    {
+        $user = User::findOrFail($id);
+        $user->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'title' => 'Berhasil',
+            'message' => $user->name . ' berhasil dihapus'
+        ]);
+    }
+
+    public function show($id)
+    {
+        $user = User::findOrFail($id);
+        return view('pages.user-management.show', compact('user'));
+    }
+
+
+
+    public function edit($id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('pages.user-management.edit', compact('user'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|min:8',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+        ]);
+
+        if ($request->hasFile('photo')) {
+            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+                Storage::disk('public')->delete($user->photo);
+            }
+
+            $validated['photo'] = $request->file('photo')
+                ->store('users', 'public');
+        }
+
+        if (!empty($validated['password'])) {
+            $validated['password'] = bcrypt($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+
+        $user->update($validated);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'User berhasil diperbarui'
         ]);
     }
 }

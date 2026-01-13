@@ -38,6 +38,39 @@
         </div>
     </div>
 
+    <div class="modal fade" id="kt_modal_show_user" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-body">
+                    <div class="text-center text-muted" id="showUserContent">Loading...</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="kt_modal_edit_user" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h2 class="fw-bold">Edit User</h2>
+                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">
+                        <i class="ki-duotone ki-cross fs-2"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body" id="editUserContent">
+                    <div class="text-center text-muted">Loading...</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
     <div class="card">
         <div class="card-body">
             Ini dashboard
@@ -46,6 +79,7 @@
                     <thead>
                         <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
                             <th class="w-10px">No</th>
+                            <th></th>
                             <th>Name</th>
                             <th>Email</th>
                             <th class="text-end min-w-100px">Action</th>
@@ -59,88 +93,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-    let userTable = null;
-
-    $(document).ready(function () {
-
-        // INIT DATATABLE
-        userTable = $('#tableUsers').DataTable({
-            processing: true,
-            serverSide: true,
-            ajax: "{{ route('user-management.datatable') }}",
-            order: [[1, 'asc']],
-            columns: [
-                { data: 'DT_RowIndex', orderable: false, searchable: false },
-                { data: 'name' },
-                { data: 'email' },
-                {
-                    data: 'action',
-                    orderable: false,
-                    searchable: false,
-                    className: 'text-end'
-                }
-            ]
-        });
-
-    });
-
-    // SUBMIT FORM AJAX
-    $(document).on('submit', '#userForm', function (e) {
-        e.preventDefault();
-
-        let form = $(this);
-        let btn = $('#btnSubmit');
-
-        btn.prop('disabled', true);
-        btn.find('.indicator-label').addClass('d-none');
-        btn.find('.indicator-progress').removeClass('d-none');
-
-        $.ajax({
-            url: form.attr('action'),
-            type: 'POST',
-            data: form.serialize(),
-            success: function (res) {
-
-                $('#kt_modal_create_user').modal('hide');
-                form.trigger('reset');
-
-                userTable.ajax.reload(null, false);
-
-                Swal.fire({
-                    icon: res.status,
-                    title: res.title,
-                    text: res.message,
-                    timer: 2000,
-                    showConfirmButton: false
-                });
-
-            },
-            error: function (xhr) {
-
-                btn.prop('disabled', false);
-                btn.find('.indicator-label').removeClass('d-none');
-                btn.find('.indicator-progress').addClass('d-none');
-
-                if (xhr.status === 422) {
-                    let errors = xhr.responseJSON.errors;
-                    let message = Object.values(errors)[0][0];
-
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Validasi gagal',
-                        text: message
-                    });
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Terjadi kesalahan sistem'
-                    });
-                }
-            }
-        });
-    });
-</script>
-
+    @include('pages.user-management.scripts.script')
 @endpush

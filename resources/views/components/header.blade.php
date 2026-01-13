@@ -11,8 +11,8 @@
             </div>
             <!--begin::Logo image-->
             <a href="index.html">
-                <img alt="Logo" src="media/1.png" class="h-25px theme-light-show" />
-                <img alt="Logo" src="media/1.png" class="h-25px theme-dark-show" />
+                <img alt="Logo" src="media/icon.png" class="h-25px theme-light-show" />
+                <img alt="Logo" src="media/icon.png" class="h-25px theme-dark-show" />
             </a>
             <!--end::Logo image-->
         </div>

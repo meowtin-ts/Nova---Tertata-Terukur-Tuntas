@@ -1,5 +1,5 @@
     <div class="card">
-        <form id="userForm" method="POST" action="{{ route('user-management.store') }}">
+        <form id="userForm" method="POST" action="{{ route('user-management.store') }}" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
                 <div class="row g-5">
@@ -38,6 +38,12 @@
                         @enderror
                     </div>
 
+                    <div class="col-md-6">
+                        <label class="form-label">Photo</label>
+                        <input type="file" name="photo" class="form-control form-control-solid">
+                    </div>
+
+
                 </div>
             </div>
 
@@ -48,13 +54,11 @@
                         <i class="ki-solid ki-check fs-4 me-1"></i>
                         Save User
                     </span>
-                    <span class="indicator-progress d-none">
+                    <span class="indicator-progress">
                         Saving...
                         <span class="spinner-border spinner-border-sm ms-2"></span>
                     </span>
                 </button>
-
-
             </div>
         </form>
     </div>
