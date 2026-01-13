@@ -1,7 +1,7 @@
 @extends('base')
 
 @section('action')
-<a href="{{ route('user-management.index') }}" class="btn btn-light-primary h-40px fs-7 fw-bold">
+<a href="{{ route('user-management') }}" class="btn btn-light-primary h-40px fs-7 fw-bold">
     <i class="ki-solid ki-arrow-left fs-4 me-1"></i>
     Back
 </a>

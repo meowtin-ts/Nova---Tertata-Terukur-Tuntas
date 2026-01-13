@@ -65,6 +65,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
         Route::prefix('user-management')->group(function () {
             // List
             Route::get('/', 'index')->name('user-management');
+            Route::get('/datatable', 'datatable')->name('user-management.datatable');
 
             // Create
             Route::get('/create', 'create')->name('user-management.create');
