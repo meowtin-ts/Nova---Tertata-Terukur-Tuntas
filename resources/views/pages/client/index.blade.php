@@ -74,10 +74,24 @@
                             <input name="phone" class="form-control form-control-solid">
                         </div>
 
-                        <div class="col-md-12">
-                            <label class="fw-semibold">Address</label>
-                            <textarea name="address" class="form-control form-control-solid"></textarea>
-                        </div>
+                    <div class="col-md-6">
+                        <label class="fw-semibold">Client Type</label>
+                        <select name="client_type" class="form-select form-select-solid">
+                            <option value="">-- Select --</option>
+                            <option value="Pemerintah">Pemerintah</option>
+                            <option value="Swasta">Swasta</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>PIC Name</label>
+                        <input id="edit_pic_name" name="pic_name" class="form-control form-control-solid">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Email</label>
+                        <input id="edit_email" name="email" class="form-control form-control-solid">
+
                     </div>
                 </div>
 

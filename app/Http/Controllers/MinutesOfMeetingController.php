@@ -31,6 +31,8 @@ class MinutesOfMeetingController extends Controller
             'main' => 'MoM',
             'sub'  => 'Minutes of Meeting'
         ];
+
+        $projects = Project::orderBy('project_name')->get();
         
         return view('pages.minutes-of-meeting.create', compact('breadcrumb'));
     }
@@ -41,24 +43,40 @@ class MinutesOfMeetingController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'meeting_date' => 'required|date',
-            'topic'        => 'required|string|max:255',
+            'meeting_datetime' => 'required|date',
+            'project_id'       => 'required|exists:projects,id',
+            'topic'            => 'required|string|max:255',
         ]);
 
         DB::transaction(function () use ($request) {
+
+            $datetime = $request->meeting_datetime;
+            $meetingDate = date('Y-m-d', strtotime($datetime));
+            $meetingTime = date('H:i:s', strtotime($datetime));
+
+            // Handle file attachments
+            $attachmentFiles = [];
+            if ($request->hasFile('attachments')) {
+                foreach ($request->file('attachments') as $file) {
+                    $filename = time() . '_' . $file->getClientOriginalName();
+                    $file->storeAs('minutes-of-meeting', $filename, 'public');
+                    $attachmentFiles[] = $filename;
+                }
+            }
+
             MinutesOfMeeting::create([
-                'project_id'         => $request->project_id,
-                'meeting_date'       => $request->meeting_date,
-                'meeting_time'       => $request->meeting_time,
-                'location'           => $request->location,
-                'topic'              => $request->topic,
-                'participants'       => $request->participants,
-                'discussion_result'  => $request->discussion_result,
-                'developer_tasks'    => $request->developer_tasks,
-                'client_tasks'       => $request->client_tasks,
-                'attachments'        => $request->attachments,
-                'note'               => $request->note,
-                // 'created_by'         => auth()->id(),
+                'project_id'        => $request->project_id,
+                'meeting_date'      => $meetingDate,
+                'meeting_time'      => $meetingTime,
+                'location'          => $request->location,
+                'topic'             => $request->topic,
+                'participants'      => $request->participants,
+                'discussion_result' => $request->discussion_result,
+                'developer_tasks'   => json_encode($request->developer_tasks ?? []),
+                'client_tasks'      => json_encode($request->client_tasks ?? []),
+                'attachments'       => json_encode($attachmentFiles),
+                'note'              => $request->attachments_note,
+                'created_by'        => auth()->id(),
             ]);
         });
 
@@ -67,6 +85,7 @@ class MinutesOfMeetingController extends Controller
             'message' => 'Minutes of Meeting berhasil disimpan'
         ]);
     }
+
 
     /* =========================
        SHOW (VIEW DETAIL)
