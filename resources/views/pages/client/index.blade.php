@@ -20,6 +20,7 @@
                             <th>Client Name</th>
                             <th>PIC</th>
                             <th>Email</th>
+                            <th>No Telepon</th>
                             <th>Status</th>
                             <th class="text-center">Action</th>
                         </tr>
@@ -36,6 +37,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <form method="POST" action="{{ route('client.store') }}" class="modal-content">
                 @csrf
+
                 <div class="modal-header">
                     <h5 class="modal-title">Add Client</h5>
                     <div class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal">
@@ -44,7 +46,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <div class="row g-5">
+                    <div class="row g-5"> {{-- ✅ FIX: div normal --}}
                         <div class="col-md-6">
                             <label class="required fw-semibold">Client Name</label>
                             <input name="client_name" class="form-control form-control-solid" required>
@@ -52,7 +54,7 @@
 
                         <div class="col-md-6">
                             <label class="fw-semibold">Client Type</label>
-                            <select name="client_type" class="form-select form-select-solid">
+                            <select id="edit_client_type" name="client_type" class="form-select form-select-solid">
                                 <option value="">-- Select --</option>
                                 <option value="Pemerintah">Pemerintah</option>
                                 <option value="Swasta">Swasta</option>
@@ -73,26 +75,7 @@
                             <label class="fw-semibold">Phone</label>
                             <input name="phone" class="form-control form-control-solid">
                         </div>
-
-                    <div class="col-md-6">
-                        <label class="fw-semibold">Client Type</label>
-                        <select name="client_type" class="form-select form-select-solid">
-                            <option value="">-- Select --</option>
-                            <option value="Pemerintah">Pemerintah</option>
-                            <option value="Swasta">Swasta</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>PIC Name</label>
-                        <input id="edit_pic_name" name="pic_name" class="form-control form-control-solid">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>Email</label>
-                        <input id="edit_email" name="email" class="form-control form-control-solid">
-
-                    </div>
+                    </div> {{-- ✅ FIX: div row ditutup --}}
                 </div>
 
                 <div class="modal-footer">
@@ -103,10 +86,12 @@
                         Save
                     </button>
                 </div>
+
             </form>
         </div>
     </div>
 
+    {{-- MODAL UPDATE CLIENT --}}
     <div class="modal fade" id="modalEditClient" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <form id="formEditClient" class="modal-content">
@@ -119,7 +104,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <input type="hidden" id="edit_id">
+                    <input type="hidden" id="edit_id" name="id">
 
                     <div class="row g-5">
                         <div class="col-md-6">
@@ -129,8 +114,8 @@
 
                         <div class="col-md-6">
                             <label class="fw-semibold">Client Type</label>
-                            <select name="client_type" class="form-select form-select-solid">
-                                <option value="">-- Select --</option>
+                            <select id="edit_client_type" name="client_type" class="form-select form-select-solid">
+                                <option selected value="" id="edit_client_type"></option>
                                 <option value="Pemerintah">Pemerintah</option>
                                 <option value="Swasta">Swasta</option>
                             </select>
@@ -139,6 +124,11 @@
                         <div class="col-md-6">
                             <label>PIC Name</label>
                             <input id="edit_pic_name" name="pic_name" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Phone</label>
+                            <input id="edit_phone" name="phone" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
@@ -155,13 +145,68 @@
             </form>
         </div>
     </div>
+
+    {{-- MODAL SHOW CLIENT --}}
+    <div class="modal fade" id="modalShowClient" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div id="formShowClient" class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Client</h5>
+                    <div class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">✕</div>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="show_id" name="id">
+
+                    <div class="row g-5">
+                        <div class="col-md-6">
+                            <label class="required fw-semibold">Client Name</label>
+                            <input id="show_client_name" name="client_name" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Client Type</label>
+                            <select id="show_client_type" name="client_type" class="form-select form-select-solid">
+                                <option selected value="" id="edit_client_type"></option>
+                                <option value="Pemerintah">Pemerintah</option>
+                                <option value="Swasta">Swasta</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>PIC Name</label>
+                            <input id="show_pic_name" name="pic_name" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Phone</label>
+                            <input id="show_phone" name="phone" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Email</label>
+                            <input id="show_email" name="email" class="form-control form-control-solid">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    {{-- <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary">Update</button> --}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
 @endsection
 
 @push('scripts')
     <script>
         /* =========================
-           GLOBAL AJAX CSRF
-        ========================== */
+                           GLOBAL AJAX CSRF
+                        ========================== */
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
@@ -221,6 +266,10 @@
                         defaultContent: '-'
                     },
                     {
+                        data: 'phone',
+                        defaultContent: '-'
+                    },
+                    {
                         data: 'status',
                         orderable: false,
                         searchable: false
@@ -238,6 +287,36 @@
             })
         });
 
+
+
+        /* =========================
+           SHOW CLIENT (OPEN MODAL)
+        ========================== */
+
+        $('#clientTable').on('click', '.btn-show', function(){
+            let id = $(this).data('id');
+
+            if (!id) {
+                mandalaToast('ID client tidak ditemukan', 'error')
+            }
+
+            $.get(`{{ url('client') }}/${id}`)
+                .done(function(res) {
+                    let data = res.data;
+                    $('#show_id').val(data.id);
+                    $('#show_client_name').val(data.client_name);
+                    $('#show_client_type').val(data.client_type);
+                    $('#show_pic_name').val(data.pic_name);
+                    $('#show_email').val(data.email);
+                    $('#show_phone').val(data.phone);
+
+                    $('#modalShowClient').modal('show');
+                })
+                .fail(function() {
+                    mandalaToast('Gagal mengambil data client', 'error')
+                })
+        });
+
         /* =========================
            EDIT CLIENT (OPEN MODAL)
         ========================== */
@@ -251,17 +330,21 @@
 
             $.get(`{{ url('client') }}/${id}/edit`)
                 .done(function(res) {
-                    $('#edit_id').val(res.id);
-                    $('#edit_client_name').val(res.client_name);
-                    $('#edit_client_type').val(res.client_type);
-                    $('#edit_pic_name').val(res.pic_name);
-                    $('#edit_email').val(res.email);
+                    let data = res.data;
+
+                    $('#edit_id').val(data.id);
+                    $('#edit_client_name').val(data.client_name);
+                    $('#edit_client_type').val(data.client_type);
+                    $('#edit_pic_name').val(data.pic_name);
+                    $('#edit_email').val(data.email);
+                    $('#edit_phone').val(data.phone);
 
                     $('#modalEditClient').modal('show');
                 })
                 .fail(function() {
                     mandalaToast('Gagal mengambil data client', 'error');
                 });
+
         });
 
         /* =========================
