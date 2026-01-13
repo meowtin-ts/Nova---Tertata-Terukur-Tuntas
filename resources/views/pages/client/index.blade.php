@@ -116,8 +116,12 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label>Client Type</label>
-                        <input id="edit_client_type" name="client_type" class="form-control form-control-solid">
+                        <label class="fw-semibold">Client Type</label>
+                        <select name="client_type" class="form-select form-select-solid">
+                            <option value="">-- Select --</option>
+                            <option value="Pemerintah">Pemerintah</option>
+                            <option value="Swasta">Swasta</option>
+                        </select>
                     </div>
 
                     <div class="col-md-6">
