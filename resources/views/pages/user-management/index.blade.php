@@ -31,7 +31,7 @@
                 </div>
 
                 <div class="modal-body">
-                    @include('pages.user-management.components.form', ['action' => route('user-management.store'), 'method' => 'POST'])
+                    @include('pages.user-management.components.form')
                 </div>
 
             </div>
@@ -59,78 +59,88 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-    <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
     <script>
-        new FullCalendar.Calendar(...)
-    </script>
-    <script>
-        $(function() {
+    let userTable = null;
 
-            let table = $('#tableUsers').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('user-management.datatable') }}",
-                order: [
-                    [1, 'asc']
-                ],
-                columns: [{
-                        data: 'DT_RowIndex',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'name'
-                    },
-                    {
-                        data: 'email'
-                    },
-                    {
-                        data: 'action',
-                        orderable: false,
-                        searchable: false,
-                        className: 'text-end'
-                    }
-                ]
-            });
+    $(document).ready(function () {
 
-            // DELETE
-            $('#tableUsers').on('click', '.btn-delete', function() {
-                let id = $(this).data('id');
+        // INIT DATATABLE
+        userTable = $('#tableUsers').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('user-management.datatable') }}",
+            order: [[1, 'asc']],
+            columns: [
+                { data: 'DT_RowIndex', orderable: false, searchable: false },
+                { data: 'name' },
+                { data: 'email' },
+                {
+                    data: 'action',
+                    orderable: false,
+                    searchable: false,
+                    className: 'text-end'
+                }
+            ]
+        });
+
+    });
+
+    // SUBMIT FORM AJAX
+    $(document).on('submit', '#userForm', function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let btn = $('#btnSubmit');
+
+        btn.prop('disabled', true);
+        btn.find('.indicator-label').addClass('d-none');
+        btn.find('.indicator-progress').removeClass('d-none');
+
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            data: form.serialize(),
+            success: function (res) {
+
+                $('#kt_modal_create_user').modal('hide');
+                form.trigger('reset');
+
+                userTable.ajax.reload(null, false);
 
                 Swal.fire({
-                    title: 'Hapus User?',
-                    text: 'User yang dihapus tidak dapat dikembalikan',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, hapus',
-                    cancelButtonText: 'Batal',
-                    confirmButtonColor: '#f1416c'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "{{ url('user-management') }}/" + id,
-                            type: 'DELETE',
-                            data: {
-                                _token: "{{ csrf_token() }}"
-                            },
-                            success: function(res) {
-                                table.ajax.reload(null, false);
-                                mandalaToast(res.message ?? 'User berhasil dihapus');
-                            },
-                            error: function() {
-                                mandalaToast('Gagal menghapus user', 'error');
-                            }
-                        });
-                    }
+                    icon: res.status,
+                    title: res.title,
+                    text: res.message,
+                    timer: 2000,
+                    showConfirmButton: false
                 });
-            });
 
-            $('#tableProject').on('click', '.btn-edit', function() {
-                let id = $(this).data('id');
-                window.location.href = "{{ url('project') }}/" + id + "/edit";
-            });
+            },
+            error: function (xhr) {
 
+                btn.prop('disabled', false);
+                btn.find('.indicator-label').removeClass('d-none');
+                btn.find('.indicator-progress').addClass('d-none');
+
+                if (xhr.status === 422) {
+                    let errors = xhr.responseJSON.errors;
+                    let message = Object.values(errors)[0][0];
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validasi gagal',
+                        text: message
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Terjadi kesalahan sistem'
+                    });
+                }
+            }
         });
-    </script>
+    });
+</script>
+
 @endpush

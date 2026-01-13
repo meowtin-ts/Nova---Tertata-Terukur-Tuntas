@@ -83,8 +83,8 @@
     <div class="d-flex flex-column flex-root app-root" id="kt_app_root">
         <!--begin::Page-->
         <div class="app-page flex-column flex-column-fluid" id="kt_app_page">
-            
-					@include('components.header')
+
+            @include('components.header')
             <!--begin::Wrapper-->
             <div class="app-wrapper flex-column flex-row-fluid" id="kt_app_wrapper">
                 <!--begin::Sidebar-->
@@ -209,8 +209,7 @@
     <script src="{{ asset('js/scripts.bundle.js') }}"></script>
 
     @stack('scripts')
-
-    <!--end::Global Javascript Bundle-->
+    
     <!--begin::Vendors Javascript(used for this page only)-->
     <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
     <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
@@ -244,7 +243,6 @@
         };
     </script>
 
-    @yield('script')
 </body>
 <!--end::Body-->
 

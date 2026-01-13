@@ -1,3 +1,4 @@
+@section('script')
 <script>
     var hostUrl = "{{ asset('/') }}";
 </script>
@@ -19,3 +20,4 @@
         });
     };
 </script>
+@stack('scripts')

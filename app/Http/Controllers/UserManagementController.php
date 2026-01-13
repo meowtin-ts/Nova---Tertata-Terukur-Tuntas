@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class UserManagementController extends Controller
 {
@@ -20,7 +20,7 @@ class UserManagementController extends Controller
 
     public function datatable(Request $request)
     {
-        $projects = User::with('client')->latest();
+        $projects = User::query();
 
         return datatables()
             ->of($projects)
@@ -60,7 +60,7 @@ class UserManagementController extends Controller
             ->make(true);
     }
 
-    
+
     public function create()
     {
         $breadcrumb = [
@@ -68,17 +68,30 @@ class UserManagementController extends Controller
             'sub'   => 'Create User'
         ];
 
-        return view('pages.user-management.create', compact('breadcrumb'));
+        $clients = Client::active()->get();
+
+        return view('pages.user-management.create', compact('breadcrumb', 'clients'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8',
         ]);
 
-        return redirect()->route('user-management')->with('success', 'User created successfully.');
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => bcrypt($validated['password']),
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'title' => 'Berhasil',
+            'message' => 'User berhasil ditambahkan',
+            'data' => $user
+        ]);
     }
 }
