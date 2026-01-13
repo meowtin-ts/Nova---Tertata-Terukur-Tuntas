@@ -11,7 +11,7 @@
         <div class="row g-5">
             <div class="col-md-4">
                 <label class="required form-label">Hari / Tanggal</label>
-                <input type="datetime-local" name="meeting_date" class="form-control form-control-solid">
+                <input type="datetime-local" name="meeting_datetime" class="form-control form-control-solid">
             </div>
 
             <div class="col-md-4">
@@ -24,10 +24,24 @@
                 <input type="text" name="topic" class="form-control form-control-solid">
             </div>
 
-            <div class="col-md-6">
-                <label class="form-label">Pekerjaan</label>
-                <input type="text" name="project_name" class="form-control form-control-solid">
+           <div class="col-md-6">
+                <label class="required form-label">Pekerjaan</label>
+                <select name="project_id"
+                        class="form-select form-select-solid @error('project_id') is-invalid @enderror"
+                        required>
+                    <option value="">-- Pilih Project --</option>
+                    @foreach($projects as $project)
+                        <option value="{{ $project->id }}"
+                            {{ old('project_id', $mom->project_id ?? '') == $project->id ? 'selected' : '' }}>
+                            {{ $project->project_name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('developer_task')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
+
         </div>
     </div>
 </div>
@@ -97,7 +111,7 @@
         <h3 class="mb-5">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
 
         <div id="repeater_consultant">
-            <div data-repeater-list="consultant_tasks">
+            <div data-repeater-list="developer_tasks">
                 <div data-repeater-item class="row mb-3">
                     <div class="col-md-6">
                         <input type="text" name="task"
@@ -133,6 +147,7 @@
 </div>
 
 <div class="text-end">
+    <a href="{{ route('minutes-of-meeting.index') }}" class="btn btn-light">Cancel</a>
     <button type="submit" class="btn btn-primary">
         <i class="ki-duotone ki-save"></i> Simpan MoM
     </button>
