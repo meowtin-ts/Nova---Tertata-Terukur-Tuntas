@@ -111,6 +111,7 @@ class ProjectController extends Controller
                 ? ((int) substr($last->project_code, -3)) + 1
                 : 1;
 
+                
             $projectCode = 'PRJ-' . $year . '-' . str_pad($next, 3, '0', STR_PAD_LEFT);
 
             Project::create([
