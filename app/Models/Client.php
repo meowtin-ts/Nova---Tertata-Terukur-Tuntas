@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Client extends Model
 {
@@ -16,4 +17,12 @@ class Client extends Model
         'address',
         'status'
     ];
+    
+    /**
+     * Scope a query to only include active clients.
+     */
+    public function scopeActive(Builder $query)
+    {
+        return $query->where('status', 'active');
+    }
 }

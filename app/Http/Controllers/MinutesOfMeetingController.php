@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
-use DB;
+use Illuminate\Support\Facades\DB;
 
 class MinutesOfMeetingController extends Controller
 {
@@ -19,7 +19,7 @@ class MinutesOfMeetingController extends Controller
             'sub'  => 'Minutes of Meeting'
         ];
 
-        return view('minutes-of-meeting.index', compact('breadcrumb'));
+        return view('pages.minutes-of-meeting.index', compact('breadcrumb'));
     }
 
     /* =========================
@@ -32,7 +32,7 @@ class MinutesOfMeetingController extends Controller
             'sub'  => 'Minutes of Meeting'
         ];
         
-        return view('minutes-of-meeting.create', compact('breadcrumb'));
+        return view('pages.minutes-of-meeting.create', compact('breadcrumb'));
     }
 
     /* =========================
@@ -58,7 +58,7 @@ class MinutesOfMeetingController extends Controller
                 'client_tasks'       => $request->client_tasks,
                 'attachments'        => $request->attachments,
                 'note'               => $request->note,
-                'created_by'         => auth()->id(),
+                // 'created_by'         => auth()->id(),
             ]);
         });
 

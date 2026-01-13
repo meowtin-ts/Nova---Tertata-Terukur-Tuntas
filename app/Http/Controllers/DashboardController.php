@@ -13,6 +13,6 @@ class DashboardController extends Controller
             'sub'   => 'Index'
         ];
 
-        return view('dashboard.index', compact('breadcrumb'));
+        return view('pages.dashboard.index', compact('breadcrumb'));
     }
 }
