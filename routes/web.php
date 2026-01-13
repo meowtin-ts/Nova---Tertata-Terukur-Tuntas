@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\MinutesOfMeetingController;
 
 Route::namespace('App\Http\Controllers')->group(function () {
     Route::controller('DashboardController')->group(function () {

@@ -19,7 +19,9 @@ class MinutesOfMeetingController extends Controller
             'sub'  => 'Minutes of Meeting'
         ];
 
-        return view('minutes-of-meeting.index', compact('breadcrumb'));
+        $item = MinutesOfMeeting::with('project')->latest()->get();
+
+        return view('minutes-of-meeting.index', compact('breadcrumb', 'item'));
     }
 
     /* =========================
@@ -54,7 +56,7 @@ class MinutesOfMeetingController extends Controller
             $meetingDate = date('Y-m-d', strtotime($datetime));
             $meetingTime = date('H:i:s', strtotime($datetime));
 
-            // Handle file attachments
+
             $attachmentFiles = [];
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
@@ -84,6 +86,8 @@ class MinutesOfMeetingController extends Controller
             'status'  => true,
             'message' => 'Minutes of Meeting berhasil disimpan'
         ]);
+
+        return view('minutes-of-meeting.index', compact('breadcrumb', 'projects'));
     }
 
 

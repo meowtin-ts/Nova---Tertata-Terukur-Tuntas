@@ -1,0 +1,137 @@
+<!-- BULAN -->
+            <div class="w-350px">
+
+                <h4 class="text-gray-700 mb-5 text-center">
+                    October 2025
+                </h4>
+
+                <div class="timeline">
+
+                    <!-- ITEM -->
+                    <div class="timeline-item">
+
+                        <div class="timeline-line"></div>
+
+                        <div class="timeline-icon symbol symbol-circle symbol-35px">
+                            <div class="symbol-label bg-light-info">
+                                <i class="ki-duotone ki-message-text fs-4 text-info"></i>
+                            </div>
+                        </div>
+
+                        <div class="timeline-content mb-6 mt-n1">
+
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <div class="fw-bold fs-6">01 October 2025</div>
+
+                                    <span class="badge badge-light mb-3">
+                                        E-Talenta
+                                    </span>
+
+                                    <div class="d-flex justify-content-between fs-7 mb-2">
+                                        <span>Online</span>
+                                        <span class="fw-semibold">20:00 - 21:00</span>
+                                    </div>
+
+                                    <div class="text-muted fs-7 mb-3">
+                                        Zoom Meeting
+                                    </div>
+
+                                    <hr>
+
+                                    <div class="d-flex flex-column gap-2">
+                                        <a href="#" class="btn btn-light-danger btn-sm text-start">
+                                            <i class="ki-solid ki-file fs-4 me-2"></i>
+                                            Surat_Konfirmasi.pdf
+                                        </a>
+
+                                        <a href="#" class="btn btn-light-primary btn-sm text-start">
+                                            <i class="ki-solid ki-eye fs-4 me-2"></i>
+                                            Detail
+                                        </a>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!-- END ITEM -->
+
+
+
+                    <!-- BULAN -->
+                <div class="w-350px">
+
+                    <h4 class="text-gray-700 mb-5 text-center">
+                        {{ $monthYear }}
+                    </h4>
+
+                    <div class="timeline">
+
+                        @foreach($items as $mom)
+                            <!-- ITEM -->
+                            <div class="timeline-item">
+
+                                <div class="timeline-line"></div>
+
+                                <div class="timeline-icon symbol symbol-circle symbol-35px">
+                                    <div class="symbol-label bg-light-info">
+                                        <i class="ki-duotone ki-message-text fs-4 text-info"></i>
+                                    </div>
+                                </div>
+
+                                <div class="timeline-content mb-6 mt-n1">
+
+                                    <div class="card shadow-sm">
+                                        <div class="card-body">
+                                            <div class="fw-bold fs-6">{{ $mom->meeting_date->format('d F Y') }}</div>
+
+                                            <span class="badge badge-light mb-3">
+                                                {{ $mom->project->project_name }}
+                                            </span>
+
+                                            <div class="d-flex justify-content-between fs-7 mb-2">
+                                                <span>{{ $mom->location }}</span>
+                                                <span class="fw-semibold">{{ $mom->meeting_time }}</span>
+                                            </div>
+
+                                            <div class="text-muted fs-7 mb-3">
+                                                {{ $mom->topic }}
+                                            </div>
+
+                                            <hr>
+
+                                            <div class="d-flex flex-column gap-2">
+                                                @if($mom->attachments && count($mom->attachments) > 0)
+                                                    @foreach($mom->attachments as $file)
+                                                        <a href="{{ asset('storage/minutes-of-meeting/' . $file) }}" class="btn btn-light-danger btn-sm text-start" target="_blank">
+                                                            <i class="ki-solid ki-file fs-4 me-2"></i>
+                                                            {{ $file }}
+                                                        </a>
+                                                    @endforeach
+                                                @endif
+
+                                                <a href="{{ route('minutes-of-meeting.show', $mom->id) }}" class="btn btn-light-primary btn-sm text-start">
+                                                    <i class="ki-solid ki-eye fs-4 me-2"></i>
+                                                    Detail
+                                                </a>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <!-- END ITEM -->
+                        @endforeach
+
+                    </div>
+                </div>
+            @empty
+                <div class="col-12">
+                    <div class="alert alert-info" role="alert">
+                        Tidak ada data Minutes of Meeting
+                    </div>
+                </div>
+            @endforelse
