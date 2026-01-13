@@ -34,7 +34,7 @@ class MinutesOfMeetingController extends Controller
 
         $projects = Project::orderBy('project_name')->get();
         
-        return view('pages.minutes-of-meeting.create', compact('breadcrumb'));
+        return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects'));
     }
 
     /* =========================
