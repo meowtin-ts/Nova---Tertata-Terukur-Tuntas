@@ -42,15 +42,16 @@
 
 @push('scripts')
 <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-<script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
+{{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
 <script>
     new FullCalendar.Calendar(...)
-</script>
+</script> --}}
 <script>
 $(function () {
 
     let table = $('#tableProject').DataTable({
-        processing: true,
+        "bDestroy": true,
+        processing: false,
         serverSide: true,
         ajax: "{{ route('project.datatable') }}",
         order: [[1, 'asc']],
