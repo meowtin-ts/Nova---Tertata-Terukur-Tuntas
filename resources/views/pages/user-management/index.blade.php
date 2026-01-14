@@ -83,6 +83,7 @@
                             <th>Name</th>
                             <th>Email</th>
                             <th class="text-end min-w-100px">Action</th>
+                            {{-- <th></th> --}}
                         </tr>
                     </thead>
                     <tbody></tbody>
