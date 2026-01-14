@@ -13,6 +13,7 @@ class project_tasks extends Model
         'deadline'
     ];
 
+
     public function project()
     {
         return $this->belongsTo(Project::class);
