@@ -1,4 +1,4 @@
-@extends('layouts.app') {{-- GANTI dari base --}}
+@extends('layouts.app')
 
 @push('styles')
 <link href="{{ asset('plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet">
@@ -41,15 +41,20 @@
 @endsection
 
 @push('scripts')
+{{-- Pastikan di layouts.app TIDAK load datatables.bundle.js lagi --}}
 <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-<script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
-<script>
-    new FullCalendar.Calendar(...)
-</script>
-<script>
-$(function () {
 
-    let table = $('#tableProject').DataTable({
+<script>
+$(document).ready(function () {
+
+    let table;
+
+    // Cegah "Cannot reinitialise DataTable"
+    if ($.fn.DataTable.isDataTable('#tableProject')) {
+        $('#tableProject').DataTable().destroy();
+    }
+
+    table = $('#tableProject').DataTable({
         processing: true,
         serverSide: true,
         ajax: "{{ route('project.datatable') }}",
@@ -61,10 +66,15 @@ $(function () {
             { data: 'status', orderable: false, searchable: false },
             { data: 'phase' },
             { data: 'action', orderable: false, searchable: false, className: 'text-end' }
-        ]
+        ],
+        language: {
+            processing: "Loading data..."
+        }
     });
 
-    // DELETE
+    /* =========================
+       DELETE
+    ========================== */
     $('#tableProject').on('click', '.btn-delete', function () {
         let id = $(this).data('id');
 
@@ -81,7 +91,9 @@ $(function () {
                 $.ajax({
                     url: "{{ url('project') }}/" + id,
                     type: 'DELETE',
-                    data: { _token: "{{ csrf_token() }}" },
+                    data: {
+                        _token: "{{ csrf_token() }}"
+                    },
                     success: function (res) {
                         table.ajax.reload(null, false);
                         mandalaToast(res.message ?? 'Project berhasil dihapus');
@@ -94,8 +106,18 @@ $(function () {
         });
     });
 
-    // EDIT
+    /* =========================
+       EDIT
+    ========================== */
     $('#tableProject').on('click', '.btn-edit', function () {
+        let id = $(this).data('id');
+        window.location.href = "{{ url('project') }}/" + id + "/edit";
+    });
+
+    /* =========================
+       SHOW / DETAIL
+    ========================== */
+    $('#tableProject').on('click', '.btn-show', function () {
         let id = $(this).data('id');
         window.location.href = "{{ url('project') }}/" + id;
     });
