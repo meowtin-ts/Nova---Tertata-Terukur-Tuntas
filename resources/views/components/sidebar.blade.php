@@ -183,7 +183,7 @@
                         <span class="menu-text">My Projects</span>
                         <span class="menu-badge">
                             <span
-                                class="badge badge-light-danger badge-circle fw-bold fs-7">{{ $projects }}</span>
+                                class="badge badge-light-success badge-circle fw-bold fs-7">{{ $projects }}</span>
                         </span>
                     </a>
                 </div>
