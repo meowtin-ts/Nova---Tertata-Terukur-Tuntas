@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
-use Illuminate\Support\Facades\DB;
+use DB;
 
 class MinutesOfMeetingController extends Controller
 {
@@ -22,7 +22,10 @@ class MinutesOfMeetingController extends Controller
         $item = MinutesOfMeeting::with('project')->latest()->get();
 
         return view('pages.minutes-of-meeting.index', compact('breadcrumb', 'item'));
+<<<<<<< HEAD
+=======
 
+>>>>>>> de932980f8e5c3f6843064fe02abfa8df85e27a8
     }
 
     /* =========================
@@ -57,7 +60,7 @@ class MinutesOfMeetingController extends Controller
             $meetingDate = date('Y-m-d', strtotime($datetime));
             $meetingTime = date('H:i:s', strtotime($datetime));
 
-
+            // Handle file attachments
             $attachmentFiles = [];
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
@@ -87,8 +90,6 @@ class MinutesOfMeetingController extends Controller
             'status'  => true,
             'message' => 'Minutes of Meeting berhasil disimpan'
         ]);
-
-        return view('minutes-of-meeting.index', compact('breadcrumb', 'projects'));
     }
 
 
@@ -98,8 +99,12 @@ class MinutesOfMeetingController extends Controller
     public function show($id)
     {
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
+        $breadcrumb = [
+            'main' => 'MoM',
+            'sub'  => 'Minutes of Meeting Detail'
+        ];
 
-        return view('minutes-of-meeting.show', compact('mom'));
+        return view('pages.minutes-of-meeting.show', compact('mom', 'breadcrumb'));
     }
 
     /* =========================
@@ -158,5 +163,30 @@ class MinutesOfMeetingController extends Controller
             'status'  => true,
             'message' => 'Minutes of Meeting berhasil dihapus'
         ]);
+    }
+
+    public function datatable()
+    {
+        $moms = MinutesOfMeeting::with('project')->latest()->get();
+
+        return datatables()->of($moms)
+            ->addIndexColumn()
+            ->addColumn('project_name', function ($mom) {
+                return $mom->project ? $mom->project->project_name : '-';
+            })
+            ->addColumn('meeting_date', function ($mom) {
+                return $mom->meeting_date ? $mom->meeting_date->format('d M Y') : '-';
+            })
+            ->addColumn('action', function ($mom) {
+                $viewUrl = route('minutes-of-meeting.show', $mom->id);
+                $editUrl = route('minutes-of-meeting.edit', $mom->id);
+                return '
+                    <a href="' . $viewUrl . '" class="btn btn-sm btn-primary">View</a>
+                    <button data-id="' . $mom->id . '" class="btn btn-sm btn-warning btn-edit">Edit</button>
+                    <button data-id="' . $mom->id . '" class="btn btn-sm btn-danger btn-delete">Delete</button>
+                ';
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 }

@@ -1,3 +1,4 @@
+Waqqir Humaid, [1/14/2026 8:51 AM]
 @extends('layouts.app') {{-- GANTI dari base --}}
 
 @push('styles')
@@ -99,6 +100,7 @@
     </div>
 @endsection
 
+Waqqir Humaid, [1/14/2026 8:51 AM]
 @push('scripts')
     <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
     {{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
@@ -204,7 +206,8 @@
                     return;
                 }
 
-                $.get(`{{ url('project') }}/${id}`)
+Waqqir Humaid, [1/14/2026 8:51 AM]
+$.get({{ url('project') }}/${id})
                     .done(function(res) {
                         let data = res.data;
                         const statusMap = {
