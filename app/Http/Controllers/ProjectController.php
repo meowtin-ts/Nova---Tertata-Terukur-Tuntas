@@ -30,7 +30,7 @@ class ProjectController extends Controller
     public function datatable(Request $request)
     {
         Auth::id();
-        $projects = Project::with('client')->where('created_by', auth::id())->latest();
+        $projects = Project::with('client')->latest();
 
         return datatables()
             ->of($projects)
