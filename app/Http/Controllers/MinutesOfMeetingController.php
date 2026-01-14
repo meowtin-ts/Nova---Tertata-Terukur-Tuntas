@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
-use DB;
+use Illuminate\Support\Facades\DB;
 
 class MinutesOfMeetingController extends Controller
 {
@@ -22,10 +22,6 @@ class MinutesOfMeetingController extends Controller
         $item = MinutesOfMeeting::with('project')->latest()->get();
 
         return view('pages.minutes-of-meeting.index', compact('breadcrumb', 'item'));
-<<<<<<< HEAD
-=======
-
->>>>>>> de932980f8e5c3f6843064fe02abfa8df85e27a8
     }
 
     /* =========================
