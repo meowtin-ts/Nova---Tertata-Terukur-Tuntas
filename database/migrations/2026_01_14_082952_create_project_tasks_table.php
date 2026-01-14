@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('project_id')
                   ->constrained()
                   ->cascadeOnDelete();
+            $table->date('deadline');
             $table->enum('status', ['active', 'inactive'])
                   ->default('active');
             $table->timestamps();

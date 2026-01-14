@@ -9,7 +9,8 @@ class project_tasks extends Model
     protected $fillable = [
         'project_id',
         'note',
-        'status'
+        'status',
+        'deadline'
     ];
 
     public function project()
