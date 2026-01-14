@@ -1,96 +1,105 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
 Route::namespace('App\Http\Controllers')->group(function () {
-    Route::controller('DashboardController')->group(function () {
-        Route::get('/', 'index')->name('dashboard');
-    });
+    Route::middleware('auth')->group(function () {
 
-    Route::controller(ProjectController::class)->group(function () {
-        Route::prefix('project')->group(function () {
-            // List
-            Route::get('/', 'index')->name('project.index');
-            Route::get('/datatable', 'datatable')->name('project.datatable');
-
-            // Create
-            Route::get('/create', 'create')->name('project.create');
-            Route::post('/', 'store')->name('project.store');
-
-            // Detail
-            Route::get('/{id}', 'show')->name('project.show');
-
-            // Edit & Update (AJAX)
-            Route::get('/{id}/edit', 'edit')->name('project.edit');
-            Route::put('/{id}', 'update')->name('project.update');
-
-            // Delete
-            Route::delete('/{id}', 'destroy')->name('project.destroy');
+        Route::controller('DashboardController')->group(function () {
+            Route::get('/', 'index')->name('dashboard');
         });
-    });
 
+        Route::controller(ProjectController::class)->group(function () {
+            Route::prefix('project')->group(function () {
+                // List
+                Route::get('/', 'index')->name('project.index');
+                Route::get('/datatable', 'datatable')->name('project.datatable');
 
-    Route::controller(ClientController::class)->group(function () {
-        Route::prefix('client')->group(function () {
-            Route::get('/', 'index')->name('client');
-            Route::get('/datatable', 'datatable')->name('client.datatable');
-            Route::post('/store', 'store')->name('client.store');
-            Route::get('/{id}', 'show')->name('client.show');
-            Route::get('/{id}/edit', 'edit')->name('client.edit');
-            Route::put('/{id}', 'update')->name('client.update');
-            Route::delete('/{id}', 'destroy')->name('client.destroy');
+                // Create
+                Route::get('/create', 'create')->name('project.create');
+                Route::post('/', 'store')->name('project.store');
+
+                // Detail
+                Route::get('/{id}', 'show')->name('project.show');
+
+                // Edit & Update (AJAX)
+                Route::get('/{id}/edit', 'edit')->name('project.edit');
+                Route::put('/{id}', 'update')->name('project.update');
+
+                // Delete
+                Route::delete('/{id}', 'destroy')->name('project.destroy');
+            });
         });
-    });
-
-    Route::get('/user-photo/{filename}', function ($filename) {
-        $path = storage_path('app/public/users/' . $filename);
-
-        abort_unless(file_exists($path), 404);
-
-        return response()->file($path);
-    });
 
 
-    Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
-        Route::get('/', 'index')->name('minutes-of-meeting.index');
-        Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
-        Route::get('/create', 'create')->name('minutes-of-meeting.create');
-        Route::post('/', 'store')->name('minutes-of-meeting.store');
-        Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
-        Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
-        Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
-        Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
-    });
-
-
-    Route::controller('ManagerReportController')->group(function () {
-        Route::prefix('manager-report')->group(function () {
-            Route::get('/', 'index')->name('manager-report');
+        Route::controller(ClientController::class)->group(function () {
+            Route::prefix('client')->group(function () {
+                Route::get('/', 'index')->name('client');
+                Route::get('/datatable', 'datatable')->name('client.datatable');
+                Route::post('/store', 'store')->name('client.store');
+                Route::get('/{id}', 'show')->name('client.show');
+                Route::get('/{id}/edit', 'edit')->name('client.edit');
+                Route::put('/{id}', 'update')->name('client.update');
+                Route::delete('/{id}', 'destroy')->name('client.destroy');
+            });
         });
-    });
 
-    Route::controller('UserManagementController')->group(function () {
-        Route::prefix('user-management')->group(function () {
-            // List
-            Route::get('/', 'index')->name('user-management');
-            Route::get('/datatable', 'datatable')->name('user-management.datatable');
+        Route::get('/user-photo/{filename}', function ($filename) {
+            $path = storage_path('app/public/users/' . $filename);
 
-            // Create
-            Route::get('/create', 'create')->name('user-management.create');
-            Route::post('/', 'store')->name('user-management.store');
+            abort_unless(file_exists($path), 404);
 
-            // Detail
-            Route::get('/{id}', 'show')->name('user-management.show');
+            return response()->file($path);
+        });
 
-            //Edit
-            Route::get('/{id}/edit', 'edit')->name('user-management.update');
-            Route::put('/{id}', 'update')->name('user-management.edit');
 
-            // Delete
-            Route::delete('/{id}', 'destroy')->name('user-management.destroy');
+        Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
+            Route::get('/', 'index')->name('minutes-of-meeting.index');
+            Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
+            Route::get('/create', 'create')->name('minutes-of-meeting.create');
+            Route::post('/', 'store')->name('minutes-of-meeting.store');
+            Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
+            Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
+            Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
+            Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
+        });
+
+
+        Route::controller('ManagerReportController')->group(function () {
+            Route::prefix('manager-report')->group(function () {
+                Route::get('/', 'index')->name('manager-report');
+            });
+        });
+
+        Route::controller('UserManagementController')->group(function () {
+            Route::prefix('user-management')->group(function () {
+                // List
+                Route::get('/', 'index')->name('user-management');
+                Route::get('/datatable', 'datatable')->name('user-management.datatable');
+
+                // Create
+                Route::get('/create', 'create')->name('user-management.create');
+                Route::post('/', 'store')->name('user-management.store');
+
+                // Detail
+                Route::get('/{id}', 'show')->name('user-management.show');
+
+                //Edit
+                Route::get('/{id}/edit', 'edit')->name('user-management.update');
+                Route::put('/{id}', 'update')->name('user-management.edit');
+
+                // Delete
+                Route::delete('/{id}', 'destroy')->name('user-management.destroy');
+            });
         });
     });
 });
