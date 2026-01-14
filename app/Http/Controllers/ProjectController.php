@@ -6,11 +6,11 @@ use App\Models\Project;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ProjectController extends Controller
 {
+
     /* =========================
        INDEX
     ========================== */
@@ -29,7 +29,8 @@ class ProjectController extends Controller
     ========================== */
     public function datatable(Request $request)
     {
-        $projects = Project::with('client')->latest();
+        Auth::id();
+        $projects = Project::with('client')->where('created_by', auth::id())->latest();
 
         return datatables()
             ->of($projects)
@@ -91,6 +92,7 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
+        Auth::id();
         $request->validate([
             'project_name' => 'required',
             'client_id'    => 'required|exists:clients,id',
@@ -126,6 +128,7 @@ class ProjectController extends Controller
                 'priority'     => $request->priority ?? 'medium',
                 'status'       => 'planning',
                 'phase'        => 'pra',
+                'created_by' => auth::id(),
             ]);
         });
 

@@ -158,7 +158,8 @@
                             <div class="fw-bold d-flex align-items-center fs-5">{{ auth()->user()->name }}
                                 <span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">Pro</span>
                             </div>
-                            <a href="#" class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->email }}</a>
+                            <a href="#"
+                                class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->email }}</a>
                         </div>
                         <!--end::Username-->
                     </div>
@@ -173,11 +174,16 @@
                 </div>
                 <!--end::Menu item-->
                 <!--begin::Menu item-->
+                @php
+                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->id())->count() : 0;
+                @endphp
+
                 <div class="menu-item px-5">
                     <a href="apps/projects/list.html" class="menu-link px-5">
                         <span class="menu-text">My Projects</span>
                         <span class="menu-badge">
-                            <span class="badge badge-light-danger badge-circle fw-bold fs-7">3</span>
+                            <span
+                                class="badge badge-light-danger badge-circle fw-bold fs-7">{{ $projects }}</span>
                         </span>
                     </a>
                 </div>
