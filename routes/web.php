@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,12 @@ Route::namespace('App\Http\Controllers')->group(function () {
             Route::get('/', 'index')->name('dashboard');
         });
 
+        Route::controller(ProfileController::class)->group(function () {
+            Route::prefix('profile')->group(function () {
+                Route::get('/', 'index')->name('profile.index');
+            });
+        });
+        
         Route::controller(ProjectController::class)->group(function () {
             Route::prefix('project')->group(function () {
                 // List
@@ -53,6 +60,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
         });
 
+        //Photo
         Route::get('/user-photo/{filename}', function ($filename) {
             $path = storage_path('app/public/users/' . $filename);
 

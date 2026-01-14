@@ -170,7 +170,7 @@
                 <!--end::Menu separator-->
                 <!--begin::Menu item-->
                 <div class="menu-item px-5">
-                    <a href="account/overview.html" class="menu-link px-5">My Profile</a>
+                    <a href="{{ route('profile.index') }}" class="menu-link px-5">My Profile</a>
                 </div>
                 <!--end::Menu item-->
                 <!--begin::Menu item-->
@@ -183,7 +183,7 @@
                         <span class="menu-text">My Projects</span>
                         <span class="menu-badge">
                             <span
-                                class="badge badge-light-danger badge-circle fw-bold fs-7">{{ $projects }}</span>
+                                class="badge badge-light-success badge-circle fw-bold fs-7">{{ $projects }}</span>
                         </span>
                     </a>
                 </div>

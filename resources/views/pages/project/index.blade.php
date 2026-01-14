@@ -39,7 +39,6 @@
     </div>
 
     {{-- MODAL SHOW PROJECT --}}
-    {{-- MODAL SHOW PROJECT --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
