@@ -96,7 +96,7 @@ class ClientController extends Controller
     public function edit($id)
     {
         $client = Client::findOrFail($id);
-
+    
         return response()->json([
             'status' => true,
             'data' => $client
