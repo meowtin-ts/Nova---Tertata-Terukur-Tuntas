@@ -1,9 +1,5 @@
 @extends('layouts.app') {{-- GANTI dari base --}}
 
-@push('styles')
-    <link href="{{ asset('plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet">
-@endpush
-
 @section('action')
     <a href="{{ route('project.create') }}" class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
         <i class="ki-duotone ki-plus fs-4 me-1"></i>
@@ -37,6 +33,7 @@
             </div>
         </div>
     </div>
+
 
     {{-- MODAL SHOW PROJECT --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1">

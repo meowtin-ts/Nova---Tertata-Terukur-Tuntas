@@ -22,7 +22,7 @@
         @enderror
     </form> --}}
 
-    <section class="vh-100" style="background-color: #eeeeee;" >
+    <section class="vh-100" style="background-color: #eeeeee;">
         <div class="container py-5 h-100">
             <div class="row d-flex justify-content-center align-items-center h-100">
                 <div class="col col-xl-10">
@@ -42,7 +42,8 @@
                                             <span class="h1 fw-bold mb-0">Logo</span>
                                         </div> --}}
 
-                                        <h5 class="fw-normal mb-3 pb-3" style="letter-spacing: 1px;">Silahkan kamu untuk ogin</h5>
+                                        <h5 class="fw-normal mb-3 pb-3" style="letter-spacing: 1px;">Silahkan kamu untuk
+                                            ogin</h5>
                                         <div data-mdb-input-init class="form-outline mb-4">
                                             <label class="form-label" for="form2Example17">Email address</label>
                                             <input type="email" id="form2Example17"
@@ -65,7 +66,10 @@
                                                 class="btn btn-primary btn-lg   ">Login</button>
                                         </div>
                                     </form>
-
+                                    <div class="">
+                                        <p>belum punya akun ?</p>
+                                        <a href="/register">Daftar</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>

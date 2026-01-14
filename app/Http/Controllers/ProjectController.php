@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Client;
+use App\Models\project_tasks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +82,7 @@ class ProjectController extends Controller
             'sub'  => 'Create'
         ];
 
-        $clients = Client::get();
+        $clients = Client::all();
 
         return view('pages.project.create', compact('breadcrumb', 'clients'));
     }
@@ -92,32 +93,23 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
-        Auth::id();
+
         $request->validate([
             'project_name' => 'required',
-            'client_id'    => 'required|exists:clients,id',
-            'start_date'   => 'nullable|date',
-            'end_date'     => 'nullable|date|after_or_equal:start_date',
+            'client_id'    => 'required',
         ]);
 
         DB::transaction(function () use ($request) {
-
             $year = now()->year;
-
             $last = Project::withTrashed()
                 ->whereYear('created_at', $year)
-                ->lockForUpdate()
                 ->orderBy('id', 'desc')
                 ->first();
 
-            $next = $last
-                ? ((int) substr($last->project_code, -3)) + 1
-                : 1;
-
-                
+            $next = $last ? ((int) substr($last->project_code, -3)) + 1 : 1;
             $projectCode = 'PRJ-' . $year . '-' . str_pad($next, 3, '0', STR_PAD_LEFT);
 
-            Project::create([
+            $project = Project::create([
                 'project_code' => $projectCode,
                 'project_name' => $request->project_name,
                 'client_id'    => $request->client_id,
@@ -128,16 +120,25 @@ class ProjectController extends Controller
                 'priority'     => $request->priority ?? 'medium',
                 'status'       => 'planning',
                 'phase'        => 'pra',
-                'created_by' => auth::id(),
+                'created_by'   => Auth::id(),
             ]);
+
+            if ($request->has('client_tasks')) {
+                foreach ($request->client_tasks as $item) {
+                    if (!empty($item['note'])) {
+                        project_tasks::create([
+                            'project_id' => $project->id,
+                            'note'       => $item['note'],
+                            'deadline'   => $item['deadline'],
+                            'status'     => 'active',
+                        ]);
+                    }
+                }
+            }
         });
 
-
-        return redirect()
-            ->route('project.index')
-            ->with('success', 'Project berhasil dibuat');
+        return redirect()->route('project.index')->with('success', 'Berhasil!');
     }
-
     /* =========================
        DETAIL
     ========================== */

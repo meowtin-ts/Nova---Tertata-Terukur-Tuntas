@@ -11,8 +11,8 @@
             </div>
             <!--begin::Logo image-->
             <a href="index.html">
-                <img alt="Logo" src="media/icon.png" class="h-25px theme-light-show" />
-                <img alt="Logo" src="media/icon.png" class="h-25px theme-dark-show" />
+                <img alt="Logo" src="{{ asset('media/icon.png') }}" class="h-25px theme-light-show" />
+                <img alt="Logo" src="{{ asset('media/icon.png') }}" class="h-25px theme-dark-show" />
             </a>
             <!--end::Logo image-->
         </div>
@@ -80,7 +80,7 @@
                                         class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
-                                            <img src="media/avatars/300-6.jpg" alt="" />
+                                            <img src="{{ asset('media/avatars/300-6.jpg') }}" alt="" />
                                         </div>
                                         <!--end::Symbol-->
                                         <!--begin::Title-->
@@ -93,26 +93,26 @@
                                     <!--end::Item-->
                                     <!--begin::Item-->
                                     <a href="#"
-                                        class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
+                                    class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
+                                    <!--begin::Symbol-->
+                                    <div class="symbol symbol-40px me-4">
+                                        <img src="{{ asset('media/avatars/300-2.jpg') }}" alt="" />
+                                    </div>
+                                    <!--end::Symbol-->
+                                    <!--begin::Title-->
+                                    <div class="d-flex flex-column justify-content-start fw-semibold">
+                                        <span class="fs-6 fw-semibold">Olivia Bold</span>
+                                        <span class="fs-7 fw-semibold text-muted">Software Engineer</span>
+                                    </div>
+                                    <!--end::Title-->
+                                </a>
+                                <!--end::Item-->
+                                <!--begin::Item-->
+                                <a href="#"
+                                class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
-                                            <img src="media/avatars/300-2.jpg" alt="" />
-                                        </div>
-                                        <!--end::Symbol-->
-                                        <!--begin::Title-->
-                                        <div class="d-flex flex-column justify-content-start fw-semibold">
-                                            <span class="fs-6 fw-semibold">Olivia Bold</span>
-                                            <span class="fs-7 fw-semibold text-muted">Software Engineer</span>
-                                        </div>
-                                        <!--end::Title-->
-                                    </a>
-                                    <!--end::Item-->
-                                    <!--begin::Item-->
-                                    <a href="#"
-                                        class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
-                                        <!--begin::Symbol-->
-                                        <div class="symbol symbol-40px me-4">
-                                            <img src="media/avatars/300-9.jpg" alt="" />
+                                            <img src="{{ asset('media/avatars/300-9.jpg') }}" alt="" />
                                         </div>
                                         <!--end::Symbol-->
                                         <!--begin::Title-->
@@ -128,7 +128,7 @@
                                         class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
-                                            <img src="media/avatars/300-14.jpg" alt="" />
+                                            <img src="{{ asset('media/avatars/300-14.jpg') }}" alt="" />
                                         </div>
                                         <!--end::Symbol-->
                                         <!--begin::Title-->
@@ -144,7 +144,7 @@
                                         class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
-                                            <img src="media/avatars/300-11.jpg" alt="" />
+                                            <img src="{{ asset('media/avatars/300-11.jpg') }}" alt="" />
                                         </div>
                                         <!--end::Symbol-->
                                         <!--begin::Title-->
@@ -158,15 +158,14 @@
                                     <!--begin::Category title-->
                                     <h3 class="fs-5 text-muted m-0 pt-5 pb-5" data-kt-search-element="category-title">
                                         Customers</h3>
-                                    <!--end::Category title-->
-                                    <!--begin::Item-->
-                                    <a href="#"
+                                        <!--end::Category title-->
+                                        <!--begin::Item-->
+                                        <a href="#"
                                         class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
                                             <span class="symbol-label bg-light">
-                                                <img class="w-20px h-20px" src="media/svg/brand-logos/volicity-9.svg"
-                                                    alt="" />
+                                                <img class="w-20px h-20px" src="{{ asset('media/svg/brand-logos/volicity-9.svg') }}"alt="" />
                                             </span>
                                         </div>
                                         <!--end::Symbol-->
@@ -184,8 +183,7 @@
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
                                             <span class="symbol-label bg-light">
-                                                <img class="w-20px h-20px" src="media/svg/brand-logos/tvit.svg"
-                                                    alt="" />
+                                                <img class="w-20px h-20px" src="{{ asset('media/svg/brand-logos/tvit.svg') }}" alt="" />
                                             </span>
                                         </div>
                                         <!--end::Symbol-->
@@ -199,12 +197,11 @@
                                     <!--end::Item-->
                                     <!--begin::Item-->
                                     <a href="#"
-                                        class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
-                                        <!--begin::Symbol-->
-                                        <div class="symbol symbol-40px me-4">
-                                            <span class="symbol-label bg-light">
-                                                <img class="w-20px h-20px" src="media/svg/misc/infography.svg"
-                                                    alt="" />
+                                    class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
+                                    <!--begin::Symbol-->
+                                    <div class="symbol symbol-40px me-4">
+                                        <span class="symbol-label bg-light">
+                                                <img class="w-20px h-20px" src="{{ asset('media/svg/misc/infography.svg') }}" alt="" />
                                             </span>
                                         </div>
                                         <!--end::Symbol-->
@@ -218,12 +215,11 @@
                                     <!--end::Item-->
                                     <!--begin::Item-->
                                     <a href="#"
-                                        class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
-                                        <!--begin::Symbol-->
-                                        <div class="symbol symbol-40px me-4">
-                                            <span class="symbol-label bg-light">
-                                                <img class="w-20px h-20px" src="media/svg/brand-logos/leaf.svg"
-                                                    alt="" />
+                                    class="d-flex text-gray-900 text-hover-primary align-items-center mb-5">
+                                    <!--begin::Symbol-->
+                                    <div class="symbol symbol-40px me-4">
+                                        <span class="symbol-label bg-light">
+                                                <img class="w-20px h-20px" src="{{ asset('media/svg/brand-logos/leaf.svg') }}" alt="" />
                                             </span>
                                         </div>
                                         <!--end::Symbol-->
@@ -241,8 +237,7 @@
                                         <!--begin::Symbol-->
                                         <div class="symbol symbol-40px me-4">
                                             <span class="symbol-label bg-light">
-                                                <img class="w-20px h-20px" src="media/svg/brand-logos/tower.svg"
-                                                    alt="" />
+                                                <img class="w-20px h-20px" src="{{ asset('media/svg/brand-logos/tower.svg') }}" alt="" />
                                             </span>
                                         </div>
                                         <!--end::Symbol-->
