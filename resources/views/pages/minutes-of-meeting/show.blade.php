@@ -1,3 +1,4 @@
+
 @extends('base')
 
 @push('styles')
@@ -107,3 +108,4 @@ $(function () {
 });
 </script>
 @endpush
+

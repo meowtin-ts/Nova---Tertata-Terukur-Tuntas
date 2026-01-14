@@ -38,6 +38,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
             Route::get('/', 'index')->name('client');
             Route::get('/datatable', 'datatable')->name('client.datatable');
             Route::post('/store', 'store')->name('client.store');
+            Route::get('/{id}', 'show')->name('client.show');
             Route::get('/{id}/edit', 'edit')->name('client.edit');
             Route::put('/{id}', 'update')->name('client.update');
             Route::delete('/{id}', 'destroy')->name('client.destroy');

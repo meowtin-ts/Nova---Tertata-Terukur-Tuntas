@@ -1,127 +1,240 @@
-@extends('layouts.app')
+Waqqir Humaid, [1/14/2026 8:51 AM]
+@extends('layouts.app') {{-- GANTI dari base --}}
 
 @push('styles')
-<link href="{{ asset('plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet">
+    <link href="{{ asset('plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet">
 @endpush
 
 @section('action')
-<a href="{{ route('project.create') }}"
-   class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
-    <i class="ki-duotone ki-plus fs-4 me-1"></i>
-    Add Project
-</a>
+    <a href="{{ route('project.create') }}" class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
+        <i class="ki-duotone ki-plus fs-4 me-1"></i>
+        Add Project
+    </a>
 @endsection
 
 @section('content')
-<div class="card">
-    <div class="card-header border-0 pt-6">
-        <div class="card-title">
-            <h3 class="fw-bold">List Project</h3>
+    <div class="card">
+        <div class="card-header border-0 pt-6">
+            <div class="card-title">
+                <h3 class="fw-bold">List Project</h3>
+            </div>
+        </div>
+
+        <div class="card-body pt-0">
+            <div class="table-responsive">
+                <table class="table align-middle table-row-dashed fs-6 gy-5" id="tableProject">
+                    <thead>
+                        <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+                            <th class="w-10px">No</th>
+                            <th>Project Name</th>
+                            <th>Client</th>
+                            <th>Status</th>
+                            <th>Phase</th>
+                            <th class="text-end min-w-100px">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    <div class="card-body pt-0">
-        <div class="table-responsive">
-            <table class="table align-middle table-row-dashed fs-6 gy-5" id="tableProject">
-                <thead>
-                    <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-                        <th class="w-10px">No</th>
-                        <th>Project Name</th>
-                        <th>Client</th>
-                        <th>Status</th>
-                        <th>Phase</th>
-                        <th class="text-end min-w-100px">Action</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+    {{-- MODAL SHOW PROJECT --}}
+    {{-- MODAL SHOW PROJECT --}}
+    <div class="modal fade" id="modalShowProject" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Project</h5>
+                    <div class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">✕</div>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-5">
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Project Code</label>
+                            <input id="show_project_code" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Project Name</label>
+                            <input id="show_project_name" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Client</label>
+                            <input id="show_client_name" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Status</label>
+                            <input id="show_status" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Phase</label>
+                            <input id="show_phase" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Priority</label>
+                            <input id="show_priority" class="form-control form-control-solid" readonly>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="fw-semibold">Description</label>
+                            <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                </div>
+
+            </div>
         </div>
     </div>
-</div>
 @endsection
 
+Waqqir Humaid, [1/14/2026 8:51 AM]
 @push('scripts')
-{{-- Pastikan di layouts.app TIDAK load datatables.bundle.js lagi --}}
-<script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-
+    <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
+    {{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
 <script>
-$(document).ready(function () {
+    new FullCalendar.Calendar(...)
+</script> --}}
+    <script>
+        window.mandalaToast = function(message, type = 'success') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: type, // success | error | warning | info
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-toast'
+                }
+            });
+        };
+        $(function() {
 
-    let table;
-
-    // Cegah "Cannot reinitialise DataTable"
-    if ($.fn.DataTable.isDataTable('#tableProject')) {
-        $('#tableProject').DataTable().destroy();
-    }
-
-    table = $('#tableProject').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: "{{ route('project.datatable') }}",
-        order: [[1, 'asc']],
-        columns: [
-            { data: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'project_name' },
-            { data: 'client' },
-            { data: 'status', orderable: false, searchable: false },
-            { data: 'phase' },
-            { data: 'action', orderable: false, searchable: false, className: 'text-end' }
-        ],
-        language: {
-            processing: "Loading data..."
-        }
-    });
-
-    /* =========================
-       DELETE
-    ========================== */
-    $('#tableProject').on('click', '.btn-delete', function () {
-        let id = $(this).data('id');
-
-        Swal.fire({
-            title: 'Hapus Project?',
-            text: 'Project yang dihapus tidak dapat dikembalikan',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, hapus',
-            cancelButtonText: 'Batal',
-            confirmButtonColor: '#f1416c'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: "{{ url('project') }}/" + id,
-                    type: 'DELETE',
-                    data: {
-                        _token: "{{ csrf_token() }}"
+            let table = $('#tableProject').DataTable({
+                "bDestroy": true,
+                processing: false,
+                serverSide: true,
+                ajax: "{{ route('project.datatable') }}",
+                order: [
+                    [1, 'asc']
+                ],
+                columns: [{
+                        data: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
                     },
-                    success: function (res) {
-                        table.ajax.reload(null, false);
-                        mandalaToast(res.message ?? 'Project berhasil dihapus');
+                    {
+                        data: 'project_name'
                     },
-                    error: function () {
-                        mandalaToast('Gagal menghapus project', 'error');
+                    {
+                        data: 'client'
+                    },
+                    {
+                        data: 'status',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'phase'
+                    },
+                    {
+                        data: 'action',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-end'
+                    }
+                ]
+            });
+
+            // DELETE
+            $('#tableProject').on('click', '.btn-delete', function() {
+                let id = $(this).data('id');
+
+                Swal.fire({
+                    title: 'Hapus Project?',
+                    text: 'Project yang dihapus tidak dapat dikembalikan',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#f1416c'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "{{ url('project') }}/" + id,
+                            type: 'DELETE',
+                            data: {
+                                _token: "{{ csrf_token() }}"
+                            },
+                            success: function(res) {
+                                table.ajax.reload(null, false);
+                                mandalaToast(res.message ?? 'Project berhasil dihapus');
+                            },
+                            error: function() {
+                                mandalaToast('Gagal menghapus project', 'error');
+                            }
+                        });
                     }
                 });
-            }
+            });
+
+            // EDIT
+            $('#tableProject').on('click', '.btn-edit', function() {
+                let id = $(this).data('id');
+                window.location.href = "{{ url('project') }}/" + id + "/edit";
+            });
+
+            $('#tableProject').on('click', '.btn-show', function() {
+                let id = $(this).data('id');
+
+                if (!id) {
+                    mandalaToast('ID project tidak ditemukan', 'error');
+                    return;
+                }
+
+Waqqir Humaid, [1/14/2026 8:51 AM]
+$.get({{ url('project') }}/${id})
+                    .done(function(res) {
+                        let data = res.data;
+                        const statusMap = {
+                            planning: 'Perencanaan',
+                            running: 'Berjalan',
+                            completed: 'Selesai'
+                        };
+
+                        $('#show_status').val(statusMap[data.status] ?? data.status);
+
+
+                        $('#show_project_code').val(data.project_code);
+                        $('#show_project_name').val(data.project_name);
+                        $('#show_client_name').val(data.client?.client_name ?? '-');
+                        $('#show_status').val(data.status);
+                        $('#show_phase').val(data.phase);
+                        $('#show_priority').val(data.priority);
+                        $('#show_description').val(data.description ?? '-');
+
+                        $('#modalShowProject').modal('show');
+                    })
+                    .fail(function() {
+                        mandalaToast('Gagal mengambil detail project', 'error');
+                    });
+            });
+
+
         });
-    });
-
-    /* =========================
-       EDIT
-    ========================== */
-    $('#tableProject').on('click', '.btn-edit', function () {
-        let id = $(this).data('id');
-        window.location.href = "{{ url('project') }}/" + id + "/edit";
-    });
-
-    /* =========================
-       SHOW / DETAIL
-    ========================== */
-    $('#tableProject').on('click', '.btn-show', function () {
-        let id = $(this).data('id');
-        window.location.href = "{{ url('project') }}/" + id;
-    });
-
-});
-</script>
+    </script>
 @endpush

@@ -22,6 +22,10 @@ class MinutesOfMeetingController extends Controller
         $item = MinutesOfMeeting::with('project')->latest()->get();
 
         return view('pages.minutes-of-meeting.index', compact('breadcrumb', 'item'));
+<<<<<<< HEAD
+=======
+
+>>>>>>> de932980f8e5c3f6843064fe02abfa8df85e27a8
     }
 
     /* =========================
