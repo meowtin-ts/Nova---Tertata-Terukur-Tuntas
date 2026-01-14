@@ -45,6 +45,15 @@ Route::namespace('App\Http\Controllers')->group(function () {
         });
     });
 
+    Route::get('/user-photo/{filename}', function ($filename) {
+        $path = storage_path('app/public/users/' . $filename);
+
+        abort_unless(file_exists($path), 404);
+
+        return response()->file($path);
+    });
+
+
     Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
         Route::get('/', 'index')->name('minutes-of-meeting.index');
         Route::get('/create', 'create')->name('minutes-of-meeting.create');
@@ -77,7 +86,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
             //Edit
             Route::get('/{id}/edit', 'edit')->name('user-management.update');
-            Route::put('/{id}','update')->name('user-management.edit');
+            Route::put('/{id}', 'update')->name('user-management.edit');
 
             // Delete
             Route::delete('/{id}', 'destroy')->name('user-management.destroy');

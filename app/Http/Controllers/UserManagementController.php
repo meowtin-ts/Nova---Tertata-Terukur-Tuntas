@@ -31,8 +31,7 @@ class UserManagementController extends Controller
                     ? asset('storage/' . $row->photo)
                     : asset('media/avatars/blank.png');
 
-                return ' <img src="' . $img . '" style="width:50px;height:50px;object-fit:cover;border-radius:50%;">
-            ';
+                return '<img src="' . url('/user-photo/' . basename($row->photo)) . '" style="width:50px;height:50px;object-fit:cover;border-radius:50%;">';
             })
             ->addColumn('action', function ($row) {
                 return '
