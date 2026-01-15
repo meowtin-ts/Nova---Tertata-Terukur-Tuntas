@@ -7,6 +7,7 @@ use App\Models\MinutesOfMeeting;
 use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class MinutesOfMeetingController extends Controller
 {
@@ -37,6 +38,7 @@ class MinutesOfMeetingController extends Controller
         ];
 
         $projects = Project::orderBy('project_name')->get();
+        
 
         return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects'));
     }
@@ -83,10 +85,9 @@ class MinutesOfMeetingController extends Controller
             ]);
         });
 
-        return response()->json([
-            'status'  => true,
-            'message' => 'Minutes of Meeting berhasil disimpan'
-        ]);
+        return redirect()
+    ->route('minutes-of-meeting.index')
+    ->with('success', 'Minutes of Meeting berhasil disimpan');
     }
 
 
@@ -146,12 +147,27 @@ class MinutesOfMeetingController extends Controller
         $meetingDate = date('Y-m-d', strtotime($datetime));
         $meetingTime = date('H:i:s', strtotime($datetime));
 
+        $attachmentFiles = json_decode($mom->attachments, true) ?? [];
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $file->storeAs('minutes-of-meeting', $filename, 'public');
+                $attachmentFiles[] = $filename;
+            }
+        }
+
         $mom->update([
-            'project_id'   => $request->project_id,
-            'meeting_date' => $meetingDate,
-            'meeting_time' => $meetingTime,
-            'location'     => $request->location,
-            'topic'        => $request->topic,
+            'project_id'        => $request->project_id,
+            'meeting_date'      => $meetingDate,
+            'meeting_time'      => $meetingTime,
+            'location'          => $request->location,
+            'topic'             => $request->topic,
+            'participants'      => $request->participants,
+            'discussion_result' => $request->discussion_result,
+            'developer_tasks'   => json_encode($request->developer_tasks ?? []),
+            'client_tasks'      => json_encode($request->client_tasks ?? []),
+            'attachments'       => json_encode($attachmentFiles), // Sekarang sudah aman
+            'note'              => $request->attachments_note,
         ]);
 
         return response()->json([
@@ -204,4 +220,16 @@ class MinutesOfMeetingController extends Controller
             ->rawColumns(['status', 'action'])
             ->make(true);
     }
+
+    public function generatePdf($id)
+    {
+        $mom = MinutesOfMeeting::with('project')->findOrFail($id);
+
+        $pdf = Pdf::loadView(
+            'pages.minutes-of-meeting.pdf.minutes-of-meeting',
+            compact('mom')
+            )->setPaper('A4', 'portrait');
+        return $pdf->download('Surat_Konfirmasi_MoM_'.$mom->id.'.pdf');
+    }
+
 }

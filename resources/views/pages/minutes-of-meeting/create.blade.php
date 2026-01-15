@@ -61,8 +61,11 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Lampiran</h3>
-                <textarea name="attachments_note" id="attachments_note" class="my-editor"></textarea>
+                <h3 class="mb-5">Lampiran Meeting</h3>
+
+                <textarea name="attachments_note" class="my-editor"></textarea>
+
+                <input type="file" name="attachments[]" multiple class="form-control form-control-solid mt-3">
             </div>
         </div>
 

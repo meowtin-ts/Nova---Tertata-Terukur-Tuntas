@@ -96,7 +96,7 @@
                                     <hr>
 
                                     <div class="d-flex flex-column gap-2">
-                                        <a href="#" class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start">
+                                        <a href="{{ route('mom.pdf', $mom->id) }}" class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start">
                                             <i class="ki-solid ki-file fs-4 me-2"></i>
                                             Surat_Konfirmasi.pdf
                                         </a>
