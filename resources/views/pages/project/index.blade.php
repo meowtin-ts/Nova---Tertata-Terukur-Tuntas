@@ -83,6 +83,12 @@
                             <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
                         </div>
 
+                        <div class="col-md-12 ">
+                            <label class="fw-semibold">Project Tasks</label>
+                            <ul id="show_task_list" class="list-group gap-5">
+                            </ul>
+                        </div>
+
                     </div>
                 </div>
 
@@ -97,16 +103,12 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-    {{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
-<script>
-    new FullCalendar.Calendar(...)
-</script> --}}
     <script>
         window.mandalaToast = function(message, type = 'success') {
             Swal.fire({
                 toast: true,
                 position: 'top-end',
-                icon: type, // success | error | warning | info
+                icon: type,
                 title: message,
                 showConfirmButton: false,
                 timer: 3000,
@@ -116,7 +118,17 @@
                 }
             });
         };
+
         $(function() {
+
+            @if (session('success'))
+                mandalaToast("{{ session('success') }}", 'success');
+            @endif
+
+            @if (session('error'))
+                mandalaToast("{{ session('error') }}", 'error');
+            @endif
+
 
             let table = $('#tableProject').DataTable({
                 "bDestroy": true,
@@ -192,6 +204,7 @@
                 window.location.href = "{{ url('project') }}/" + id + "/edit";
             });
 
+            // show
             $('#tableProject').on('click', '.btn-show', function() {
                 let id = $(this).data('id');
 
@@ -202,23 +215,39 @@
 
                 $.get(`{{ url('project') }}/${id}`)
                     .done(function(res) {
-                        let data = res.data;
+                        let data = res.project;
+                        let tasks = res.tasks;
+
                         const statusMap = {
                             planning: 'Perencanaan',
                             running: 'Berjalan',
                             completed: 'Selesai'
                         };
 
-                        $('#show_status').val(statusMap[data.status] ?? data.status);
-
-
                         $('#show_project_code').val(data.project_code);
                         $('#show_project_name').val(data.project_name);
                         $('#show_client_name').val(data.client?.client_name ?? '-');
-                        $('#show_status').val(data.status);
+                        $('#show_status').val(statusMap[data.status] ?? data.status);
                         $('#show_phase').val(data.phase);
                         $('#show_priority').val(data.priority);
                         $('#show_description').val(data.description ?? '-');
+
+                        $('#show_task_list').empty();
+
+                        if (tasks && tasks.length > 0) {
+                            tasks.forEach(function(task) {
+                                $('#show_task_list').append(`
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>${task.note}</span>
+                            <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
+                        </li>
+                    `);
+                            });
+                        } else {
+                            $('#show_task_list').append(
+                                '<li class="list-group-item text-muted text-center">Tidak ada task</li>'
+                                );
+                        }
 
                         $('#modalShowProject').modal('show');
                     })
@@ -230,4 +259,17 @@
 
         });
     </script>
+
+    @if ($errors->any())
+        <script>
+            $(document).ready(function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal',
+                    text: 'Mohon periksa kembali rincian input Anda.',
+                    confirmButtonColor: '#f1416c'
+                });
+            });
+        </script>
+    @endif
 @endpush

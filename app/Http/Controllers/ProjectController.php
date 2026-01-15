@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Client;
 use App\Models\project_tasks;
+use Exception;
+use Illuminate\Console\View\Components\Alert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,17 @@ class ProjectController extends Controller
         ];
 
         return view('pages.project.index', compact('breadcrumb'));
+    }
+
+    public function deleteTask($id)
+    {
+        try {
+            $task = project_tasks::findOrFail($id);
+            $task->delete();
+            return response()->json(['message' => 'Tugas berhasil dihapus']);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
+        }
     }
 
     /* =========================
@@ -129,7 +142,7 @@ class ProjectController extends Controller
                         project_tasks::create([
                             'project_id' => $project->id,
                             'note'       => $item['note'],
-                            'deadline'   => $item['deadline'],
+                            'deadline'   => $item['deadline'] ? $item['deadline']  : now(),
                             'status'     => 'active',
                         ]);
                     }
@@ -137,7 +150,7 @@ class ProjectController extends Controller
             }
         });
 
-        return redirect()->route('project.index')->with('success', 'Berhasil!');
+        return redirect()->route('project.index')->with('success', 'Project baru berhasil disimpan!');
     }
     /* =========================
        DETAIL
@@ -147,12 +160,17 @@ class ProjectController extends Controller
         $project = Project::with([
             'client',
             'minutesOfMeetings',
-            'documents'
+            'documents',
+            'project_task'
         ])->findOrFail($id);
 
+
+        $tasks = project_tasks::where('project_id', $id)->get();
+
         return response()->json([
-            'status' => true,
-            'data' => $project
+            'status'  => true,
+            'project' => $project,
+            'tasks'   => $tasks
         ]);
     }
 
@@ -160,42 +178,50 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $clients = Client::active()->get();
+        $tasks = project_tasks::where('project_id', $id)->get();
 
         $breadcrumb = [
             'main' => 'Project',
             'sub'  => 'Edit'
         ];
 
-        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients'));
+        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks'));
     }
 
     public function update(Request $request, $id)
     {
         $project = Project::findOrFail($id);
+        $project->update($request->all());
 
-        $request->validate([
-            'project_name' => 'required',
-            'client_id'    => 'required|exists:clients,id',
-            'end_date'     => 'nullable|after_or_equal:start_date',
-        ]);
+        if ($request->has('client_tasks')) {
+            $tasksData = $request->client_tasks;
 
-        $project->update([
-            'project_name' => $request->project_name,
-            'client_id'    => $request->client_id,
-            'project_type' => $request->project_type,
-            'priority'     => $request->priority,
-            'status'       => $request->status,
-            'phase'        => $request->phase,
-            'start_date'   => $request->start_date,
-            'end_date'     => $request->end_date,
-            'description'  => $request->description,
-            // 'updated_by'   => auth()->id()
-        ]);
+            $keptIds = collect($tasksData)->pluck('id')->filter()->toArray();
 
-        return redirect()
-            ->route('project.index')
-            ->with('success', 'Project berhasil diperbarui');
+
+            project_tasks::where('project_id', $id)
+                ->whereNotIn('id', $keptIds)
+                ->delete();
+
+            foreach ($tasksData as $item) {
+                if (!empty($item['note'])) {
+                    project_tasks::updateOrCreate(
+                        ['id' => $item['id'] ?? null],
+                        [
+                            'project_id' => $id,
+                            'note'       => $item['note'],
+                            'deadline'   => $item['deadline'] ? $item['deadline'] : now(),
+                        ]
+                    );
+                }
+            }
+        } else {
+            project_tasks::where('project_id', $id)->delete();
+        }
+
+        return redirect()->route('project.index')->with('success', 'Project updated successfully');
     }
+
 
     /* =========================
        DELETE

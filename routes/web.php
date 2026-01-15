@@ -44,6 +44,8 @@ Route::namespace('App\Http\Controllers')->group(function () {
                 Route::get('/{id}/edit', 'edit')->name('project.edit');
                 Route::put('/{id}', 'update')->name('project.update');
 
+                Route::delete('/task/delete/{id}', 'deleteTask')->name('project.task.delete');
+
                 // Delete
                 Route::delete('/{id}', 'destroy')->name('project.destroy');
             });
