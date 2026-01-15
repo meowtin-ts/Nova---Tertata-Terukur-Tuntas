@@ -97,16 +97,12 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-    {{-- <script src="{{ asset('plugins/custom/fullcalendar/fullcalendar.bundle.js') }}"></script>
-<script>
-    new FullCalendar.Calendar(...)
-</script> --}}
     <script>
         window.mandalaToast = function(message, type = 'success') {
             Swal.fire({
                 toast: true,
                 position: 'top-end',
-                icon: type, // success | error | warning | info
+                icon: type,
                 title: message,
                 showConfirmButton: false,
                 timer: 3000,
@@ -116,7 +112,17 @@
                 }
             });
         };
+
         $(function() {
+
+            @if (session('success'))
+                mandalaToast("{{ session('success') }}", 'success');
+            @endif
+
+            @if (session('error'))
+                mandalaToast("{{ session('error') }}", 'error');
+            @endif
+
 
             let table = $('#tableProject').DataTable({
                 "bDestroy": true,
@@ -230,4 +236,18 @@
 
         });
     </script>
+
+    {{-- 3. Handle Error Validasi (Sudah benar pakai tag script) --}}
+    @if ($errors->any())
+        <script>
+            $(document).ready(function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal',
+                    text: 'Mohon periksa kembali rincian input Anda.',
+                    confirmButtonColor: '#f1416c'
+                });
+            });
+        </script>
+    @endif
 @endpush
