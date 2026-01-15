@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Client;
 use App\Models\project_tasks;
+use Illuminate\Console\View\Components\Alert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -137,7 +138,7 @@ class ProjectController extends Controller
             }
         });
 
-        return redirect()->route('project.index')->with('success', 'Berhasil!');
+        return redirect()->route('project.index')->with('success', 'Project baru berhasil disimpan!');
     }
     /* =========================
        DETAIL
@@ -149,7 +150,7 @@ class ProjectController extends Controller
             'minutesOfMeetings',
             'documents'
         ])->findOrFail($id);
-
+        
         return response()->json([
             'status' => true,
             'data' => $project
@@ -189,12 +190,10 @@ class ProjectController extends Controller
             'start_date'   => $request->start_date,
             'end_date'     => $request->end_date,
             'description'  => $request->description,
-            // 'updated_by'   => auth()->id()
+            'updated_by'   => Auth::id()
         ]);
 
-        return redirect()
-            ->route('project.index')
-            ->with('success', 'Project berhasil diperbarui');
+        return redirect()->route('project.index')->with('success', 'Perubahan project berhasil diperbarui!');
     }
 
     /* =========================

@@ -149,7 +149,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.repeater/1.2.1/jquery.repeater.min.js"></script>
     <script>
         $(document).ready(function() {
-            // Inisialisasi Repeater
             $('#repeater_task').repeater({
                 initEmpty: false,
                 show: function() {
@@ -162,7 +161,6 @@
                 }
             });
 
-            // Loading submit
             $('#projectForm').on('submit', function() {
                 const btn = $('#btnSubmit');
                 btn.prop('disabled', true);
