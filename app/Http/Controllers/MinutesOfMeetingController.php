@@ -58,7 +58,6 @@ class MinutesOfMeetingController extends Controller
             $meetingDate = date('Y-m-d', strtotime($datetime));
             $meetingTime = date('H:i:s', strtotime($datetime));
 
-            // Handle file attachments
             $attachmentFiles = [];
             if ($request->hasFile('attachments')) {
                 foreach ($request->file('attachments') as $file) {
@@ -94,52 +93,41 @@ class MinutesOfMeetingController extends Controller
     /* =========================
        SHOW (VIEW DETAIL)
     ========================== */
-    public function show(Request $request, $id)
+    public function show($id)
     {
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
 
-        if ($request->ajax()) {
-            return response()->json([
-                'data' => [
-                    'id'            => $mom->id,
-                    'project_name'  => $mom->project?->project_name ?? '-',
-                    'meeting_date'  => $mom->meeting_date,
-                    'meeting_time'  => $mom->meeting_time,
-                    'location'      => $mom->location ?? '-',
-                    'topic'         => $mom->topic ?? '-',
-                    'participants'  => $mom->participants ?? '-',
-                    'discussion_result' => $mom->discussion_result ?? '-',
-                    'developer_tasks'   => $mom->developer_tasks ?? '-',
-                    'client_tasks'      => $mom->client_tasks ?? '-',
-                    'attachments'       => json_decode($mom->attachments, true) ?? [],
-                    'note'              => $mom->note ?? '-',
-                ]
-            ]);
-        }
-
-        $breadcrumb = [
-            'main' => 'MoM',
-            'sub'  => 'Minutes of Meeting Detail'
-        ];
-
-         $projects = Project::orderBy('project_name')->get();
-
-        return view('pages.minutes-of-meeting.show', compact('mom', 'breadcrumb', 'projects'));
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'id' => $mom->id,
+                'project_name' => $mom->project->project_name ?? '-',
+                'meeting_date' => $mom->meeting_date,
+                'meeting_time' => $mom->meeting_time,
+                'location' => $mom->location,
+                'topic' => $mom->topic,
+            ]
+        ]);
     }
+
 
     /* =========================
        EDIT
     ========================== */
     public function edit($id)
     {
-        $MoM = MinutesOfMeeting::findOrFail($id);
-    
-        return response()->json([
-            'status' => true,
-            'data' => $MoM
-        ]);
+        $mom = MinutesOfMeeting::findOrFail($id);
+        $projects = Project::all();
+        $breadcrumb = [
+            'main' => 'MoM',
+            'sub'  => 'Edit Minutes of Meeting'
+        ];
 
+        return view('pages.minutes-of-meeting.edit', compact('mom', 'projects', 'breadcrumb'));
     }
+
+
+
 
     /* =========================
        UPDATE
@@ -177,7 +165,8 @@ class MinutesOfMeetingController extends Controller
     ========================== */
     public function destroy($id)
     {
-        MinutesOfMeeting::findOrFail($id)->delete();
+        $mom = MinutesOfMeeting::findOrFail($id);
+        $mom->delete();
 
         return response()->json([
             'status'  => true,
@@ -187,61 +176,32 @@ class MinutesOfMeetingController extends Controller
 
     public function datatable()
     {
-        return DataTables::of(MinutesOfMeeting::with('project')->latest())
+        return DataTables::of(MinutesOfMeeting::query())
             ->addIndexColumn()
-
-            ->addColumn('project_name', function ($row) {
-                return $row->project ? $row->project->project_name : '-';
+            ->editColumn('status', function ($row) {
+                return '<span class="badge badge-light-success">Active</span>';
             })
-
-            ->editColumn('meeting_date', function ($row) {
-                return $row->meeting_date
-                    ? \Carbon\Carbon::parse($row->meeting_date)->format('d M Y')
-                    : '-';
-            })
-
-            ->editColumn('meeting_time', function ($row) {
-                return $row->meeting_time ?? '-';
-            })
-
-            ->editColumn('location', function ($row) {
-                return $row->location ?? '-';
-            })
-
-            ->editColumn('topic', function ($row) {
-                return $row->topic ?? '-';
-            })
-
             ->addColumn('action', function ($row) {
-                $showUrl = route('minutes-of-meeting.show', $row->id);
-                $editUrl = route('minutes-of-meeting.edit', $row->id);
-
                 return '
-                 <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex justify-content-center gap-2">
                         <button class="btn btn-icon btn-sm btn-light-info btn-show"
                             data-id="' . $row->id . '">
                             <i class="ki-solid ki-eye fs-5"></i>
                         </button>
                         <button 
-                            class="btn btn-icon btn-sm btn-primary btn-edit"
-                            data-id="' . $row->id . '"
-                            data-bs-toggle="tooltip"
-                            title="Edit">
-                            <i class="ki-solid ki-pencil fs-5"></i>
-                        </button>
-
-                        <button 
                             class="btn btn-icon btn-sm btn-danger btn-delete"
-                            data-id="' . $row->id . '"
+                            data-id="'.$row->id.'"
                             data-bs-toggle="tooltip"
                             title="Hapus">
                             <i class="ki-solid ki-trash fs-5"></i>
                         </button>
                     </div>
-                 ';
+                ';
             })
-
             ->rawColumns(['action'])
+
+
+            ->rawColumns(['status', 'action'])
             ->make(true);
     }
 }

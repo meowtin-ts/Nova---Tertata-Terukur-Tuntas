@@ -62,10 +62,17 @@
                         <div class="timeline-line"></div>
 
                         <div class="timeline-icon symbol symbol-circle symbol-35px">
-                            <div class="symbol-label bg-light-info">
-                                <i class="ki-duotone ki-message-text fs-4 text-info"></i>
-                            </div>
+                        <div class="symbol-label p-0 overflow-hidden">
+                            <img
+                                src="{{ auth()->user()->photo
+                                    ? asset('storage/' . auth()->user()->photo)
+                                    : asset('media/avatars/blank.png') }}"
+                                alt="User Avatar"
+                                class="w-100 h-100 object-fit-cover"
+                            >
                         </div>
+                    </div>
+
 
                         <div class="timeline-content mb-6 mt-n1">
 
@@ -94,18 +101,19 @@
                                             Surat_Konfirmasi.pdf
                                         </a>
 
-                                        <a href="{{ route('minutes-of-meeting.index', $mom->id) }}" 
-                                        class="btn btn-light-primary btn-sm d-flex align-items-center justify-content-start">
+                                        <button type="button"
+                                            class="btn btn-light-primary btn-sm d-flex align-items-center justify-content-start btn-show"
+                                            data-id="{{ $mom->id }}">
                                             <i class="ki-solid ki-eye fs-4 me-2"></i>
                                             Detail
-                                        </a>
+                                        </button>
 
-                                        <button type="button" 
-                                                class="btn btn-light-success btn-sm d-flex align-items-center justify-content-start btn-edit" 
-                                                data-id="{{ $mom->id }}">
+                                        <a href="{{ route('minutes-of-meeting.edit', $mom->id) }}"
+                                            class="btn btn-light-success btn-sm d-flex align-items-center justify-content-start">
                                             <i class="ki-solid ki-pencil fs-4 me-2"></i>
                                             Edit
-                                        </button>
+                                        </a>
+
 
                                         <button type="button" 
                                                 class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start btn-delete" 
@@ -131,198 +139,202 @@
     </div>
 </div>
 
-{{-- =======================
-        MODAL EDIT MoM
-    ======================== --}}
-    <div class="modal fade" id="modalEditMoM" tabindex="-1">
+{{-- MODAL SHOW MoM --}}
+    <div class="modal fade" id="modalShowMom" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form id="formEditMoM" method="POST" class="modal-content">
-                @csrf
-                @method('PUT')
+            <div id="formShowMom" class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit MoM</h5>
-                    <div class="btn btn-icon btn-sm btn-active-light-primary"
-                         data-bs-dismiss="modal">✕</div>
+                    <h5 class="modal-title">Detail MoM</h5>
+                    <div class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">✕</div>
                 </div>
 
                 <div class="modal-body">
-                    <input type="hidden" id="edit_id" name="id">
+                    <input type="hidden" id="show_id" name="id">
 
                     <div class="row g-5">
-                        <div class="col-md-4">
-                            <label class="required form-label">Hari / Tanggal</label>
-                            <input type="datetime-local"
-                                   id="edit_meeting_datetime"
-                                   name="meeting_datetime"
-                                   class="form-control form-control-solid">
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="required form-label">Tempat</label>
-                            <input type="text"
-                                   id="edit_location"
-                                   name="location"
-                                   class="form-control form-control-solid">
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="required form-label">Topik Pembahasan</label>
-                            <input type="text"
-                                   id="edit_topic"
-                                   name="topic"
-                                   class="form-control form-control-solid">
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Project</label>
+                            <input id="show_project_name"
+                                class="form-control form-control-solid"
+                                disabled>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="required form-label">Pekerjaan</label>
-                            <select id="edit_project_id"
-                                    name="project_id"
-                                    class="form-select form-select-solid"
-                                    required>
-                                <option value="">-- Pilih Project --</option>
-                                @foreach ($projects as $project)
-                                    <option value="{{ $project->id }}">
-                                        {{ $project->project_name }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label class="fw-semibold">Meeting Date</label>
+                            <input id="show_meeting_date"
+                                class="form-control form-control-solid"
+                                disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Meeting Time</label>
+                            <input id="show_meeting_time"
+                                class="form-control form-control-solid"
+                                disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Location</label>
+                            <input id="show_location"
+                                class="form-control form-control-solid"
+                                disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Topic</label>
+                            <input id="show_topic"
+                                class="form-control form-control-solid"
+                                disabled>
                         </div>
                     </div>
                 </div>
-
                 <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-light"
-                            data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                    <button class="btn btn-primary">Update</button>
+                    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
                 </div>
-            </form>
         </div>
     </div>
+    {{-- END MODAL SHOW MoM --}}
+
 
 @endsection
 
 @push('scripts')
-<script src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}"></script>
-
 <script>
-/* =======================
-   GLOBAL CONFIG
-======================= */
-$.ajaxSetup({
-    headers: {
-        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-    }
-});
+        /* =========================
+                        GLOBAL AJAX CSRF
+                        ========================== */
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        });
 
-window.mandalaToast = function (message, type = 'success') {
-    Swal.fire({
-        toast: true,
-        position: 'top-end',
-        icon: type,
-        title: message,
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true
-    });
-};
-
-let table;
-
-/* =======================
-   DOCUMENT READY
-======================= */
-$(document).ready(function () {
-
-    table = $('#tablemoms').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: "{{ route('minutes-of-meeting.datatable') }}",
-        order: [[1, 'desc']],
-        columns: [
-            { data: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'project_name' },
-            { data: 'meeting_date' },
-            { data: 'meeting_time' },
-            { data: 'location', defaultContent: '-' },
-            { data: 'topic', defaultContent: '-' },
-            { data: 'action', orderable: false, searchable: false, className: 'text-end' }
-        ]
-    });
-
-
-   /* =======================
-   EDIT
-======================= */
-$(document).on('click', '.btn-edit', function () {
-    const id = $(this).data('id');
-
-    $.get(`{{ url('minutes-of-meeting') }}/${id}/edit`)
-        .done(res => {
-            const d = res.data;
-
-            $('#edit_id').val(d.id);
-            $('#edit_meeting_datetime').val(
-                `${d.meeting_date}T${d.meeting_time.substring(0,5)}`
-            );
-            $('#edit_location').val(d.location);
-            $('#edit_topic').val(d.topic);
-            $('#edit_project_id').val(d.project_id);
-
-            $('#formEditMoM').attr(
-                'action',
-                `{{ url('minutes-of-meeting') }}/${id}`
-            );
-
-            $('#modalEditMoM').modal('show');
-        })
-        .fail(() => mandalaToast('Gagal mengambil data MoM', 'error'));
-});
-
-/* =======================
-   SUBMIT EDIT
-======================= */
-$('#formEditMoM').on('submit', function (e) {
-    e.preventDefault();
-
-    $.post($(this).attr('action'), $(this).serialize())
-        .done(res => {
-            $('#modalEditMoM').modal('hide');
-            mandalaToast(res.message);
-            location.reload(); // 🔥 refresh timeline
-        })
-        .fail(() => mandalaToast('Gagal update MoM', 'error'));
-});
-
-/* =======================
-   DELETE
-======================= */
-$(document).on('click', '.btn-delete', function () {
-    const id = $(this).data('id');
-
-    Swal.fire({
-        title: 'Are you sure?',
-        text: 'Data MoM yang dihapus tidak bisa dikembalikan!',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then(result => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `{{ url('minutes-of-meeting') }}/${id}`,
-                type: 'DELETE',
-                data: { _token: '{{ csrf_token() }}' }
-            }).done(res => {
-                mandalaToast(res.message);
-                location.reload();
+        /* =========================
+        METRONIC TOAST (SweetAlert2)
+        ========================== */
+        window.mandalaToast = function(message, type = 'success') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: type, // success | error | warning | info
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-toast'
+                }
             });
-        }
-    });
-});
+        };
 
-</script>
+        let table = null;
+
+        $(document).ready(function() {
+            table = $('#MomTable').DataTable({
+                processing: true,
+                serverSide: true,
+                responsive: true,
+                searching: true,
+                ajax: {
+                    url: "{{ route('minutes-of-meeting.datatable') }}",
+                    type: "GET"
+                },
+                order: [
+                    [1, 'desc']
+                ],
+                columns: [{
+                        data: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'project_name'
+                    },
+                    {
+                        data: 'meeting_date'
+                    },
+                    {
+                        data: 'meeting_time'
+                    },
+                    {
+                        data: 'location',
+                        defaultContent: '-'
+                    },
+                    {
+                        data: 'topic',
+                        defaultContent: '-'
+                    }
+                ],
+                drawCallback: function() {
+                    // Tooltip / dropdown Metronic-safe
+                    $('[data-bs-toggle="tooltip"]').tooltip();
+                }
+            })
+        });
+
+        /* =========================
+        SHOW CLIENT (OPEN MODAL)
+        ========================== */
+
+        $(document).on('click', '.btn-show', function () {
+            let id = $(this).data('id');
+
+            if (!id) {
+                mandalaToast('ID MoM tidak ditemukan', 'error')
+            }
+
+            $.get(`{{ url('minutes-of-meeting') }}/${id}`)
+                .done(function(res) {
+                    let data = res.data;
+                    $('#show_id').val(data.id);
+                    $('#show_project_name').val(data.project_name);
+                    $('#show_meeting_date').val(data.meeting_date);
+                    $('#show_meeting_time').val(data.meeting_time);
+                    $('#show_location').val(data.location);
+                    $('#show_topic').val(data.topic);
+                    $('#modalShowMom').modal('show');
+                })
+                .fail(function() {
+                    mandalaToast('Gagal mengambil data MoM', 'error')
+                })
+        });
+
+        /* =========================
+        DELETE CLIENT
+        ========================== */
+        $(document).on('click', '.btn-delete', function () {
+            let id = $(this).data('id');
+
+            if (!id) {
+                mandalaToast('ID MoM tidak ditemukan', 'error');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Hapus MoM?',
+                text: 'Data yang dihapus tidak dapat dikembalikan',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#f1416c'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                            url: `{{ url('minutes-of-meeting') }}/${id}`,
+                            method: 'DELETE'
+                        })
+                        .done(function(res) {
+                            table.ajax.reload(null, false);
+                            mandalaToast(res.message ?? 'Client berhasil dihapus');
+                        })
+                        .fail(function() {
+                            mandalaToast('Gagal menghapus client', 'error');
+                        });
+                }
+            });
+        });
+
+    </script>
 @endpush

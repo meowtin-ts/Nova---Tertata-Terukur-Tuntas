@@ -16,12 +16,12 @@
 
                     <div class="col-md-4">
                         <label class="required form-label">Tempat</label>
-                        <input type="text" name="location" class="form-control form-control-solid">
+                        <input type="text" name="location" class="form-control form-control-solid" placeholder="Tentukan tempat...">
                     </div>
 
                     <div class="col-md-4">
                         <label class="required form-label">Topik Pembahasan</label>
-                        <input type="text" name="topic" class="form-control form-control-solid">
+                        <input type="text" name="topic" class="form-control form-control-solid" placeholder="Masukan Topik Pembahasan...">
                     </div>
 
                     <div class="col-md-6">
@@ -48,24 +48,21 @@
         <div class="card mb-5">
             <div class="card-body">
                 <h3 class="mb-5">Peserta</h3>
-                <textarea name="participants" class="ckeditor"></textarea>
+                <textarea name="participants" id="participants" class="my-editor"></textarea>
             </div>
         </div>
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hasil Pembahasan dan Kesepakatan</h3>
-                <textarea name="discussion_result" class="ckeditor"></textarea>
+                <h3 class="mb-5">Hasil Pembahasan</h3>
+                <textarea name="discussion_result" id="discussion_result" class="my-editor"></textarea>
             </div>
         </div>
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Lampiran Meeting</h3>
-
-                <textarea name="attachments_note" class="ckeditor"></textarea>
-
-                <input type="file" name="attachments[]" multiple class="form-control form-control-solid mt-3">
+                <h3 class="mb-5">Lampiran</h3>
+                <textarea name="attachments_note" id="attachments_note" class="my-editor"></textarea>
             </div>
         </div>
 
@@ -141,55 +138,60 @@
     </form>
 @endsection
 
-@section('script')
-    <script>
-        ['participants', 'discussion_result', 'attachments_note'].forEach(id => {
-            ClassicEditor.create(document.querySelector('#' + id))
-                .catch(error => console.error(error));
-        });
-
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll('.ckeditor').forEach((el) => {
-                ClassicEditor.create(el, {
-                    toolbar: [
-                        'heading',
-                        '|',
-                        'bold',
-                        'italic',
-                        'underline',
-                        'link',
-                        'bulletedList',
-                        'numberedList',
-                        '|',
-                        'blockQuote',
-                        'undo',
-                        'redo'
-                    ]
-                }).catch(error => console.error(error));
+@push('scripts')
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const initEditors = () => {
+            const editors = document.querySelectorAll('.my-editor');
+            editors.forEach(el => {
+                if (!el.classList.contains('ck-initialized')) {
+                    ClassicEditor
+                        .create(el, {
+                            toolbar: [
+                                'heading', '|', 'bold', 'italic', 'link', 
+                                'bulletedList', 'numberedList', 'blockQuote', '|', 
+                                'undo', 'redo'
+                            ]
+                        })
+                        .then(editor => {
+                            el.classList.add('ck-initialized');
+                            // Atur tinggi editor
+                            editor.editing.view.change(writer => {
+                                writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
+                            });
+                        })
+                        .catch(error => {
+                            console.error('CKEditor error on element:', el, error);
+                        });
+                }
             });
+        };
 
-            // Repeater consultant
-            $('#repeater_consultant').repeater({
+        initEditors();
+
+        if (typeof $.fn.repeater !== 'undefined') {
+            $('#repeater_consultant, #repeater_client').repeater({
                 initEmpty: false,
                 show: function() {
                     $(this).slideDown();
                 },
                 hide: function(deleteElement) {
-                    $(this).slideUp(deleteElement);
+                    if (confirm('Hapus baris ini?')) {
+                        $(this).slideUp(deleteElement);
+                    }
                 }
             });
+        }
+    });
+</script>
 
-            // Repeater client
-            $('#repeater_client').repeater({
-                initEmpty: false,
-                show: function() {
-                    $(this).slideDown();
-                },
-                hide: function(deleteElement) {
-                    $(this).slideUp(deleteElement);
-                }
-            });
-            F
-        });
-    </script>
-@endsection
+<style>
+    .ck-editor__editable {
+        min-height: 200px !important;
+    }
+    .ck-rounded-corners .ck.ck-editor__main>.ck-editor__editable, 
+    .ck.ck-editor__main>.ck-editor__editable.ck-rounded-corners {
+        background-color: #ffffff;
+    }
+</style>
+@endpush
