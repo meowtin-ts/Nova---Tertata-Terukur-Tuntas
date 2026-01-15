@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
     <a href="{{ route('project.index') }}" class="btn btn-light-primary h-40px fs-7 fw-bold">
@@ -9,30 +9,34 @@
 
 @section('content')
     <div class="card">
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="card-header">
             <h3 class="card-title fw-bold">Create Project</h3>
         </div>
 
         <form id="projectForm" method="POST" action="{{ route('project.store') }}">
-
             @csrf
 
             <div class="card-body">
                 <div class="row g-5">
-
-                    <!-- Project Name -->
                     <div class="col-md-6">
                         <label class="required form-label">Project Name</label>
                         <input type="text" name="project_name"
                             class="form-control form-control-solid @error('project_name') is-invalid @enderror"
                             value="{{ old('project_name') }}" required>
-
                         @error('project_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <!-- Client -->
                     <div class="col-md-6">
                         <label class="required form-label">Client</label>
                         <select name="client_id"
@@ -44,89 +48,125 @@
                                 </option>
                             @endforeach
                         </select>
-
                         @error('client_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <!-- Project Type -->
                     <div class="col-md-4">
                         <label class="form-label">Project Type</label>
                         <input type="text" name="project_type" class="form-control form-control-solid"
                             value="{{ old('project_type') }}">
                     </div>
 
-                    <!-- Priority -->
                     <div class="col-md-4">
                         <label class="form-label">Priority</label>
                         <select name="priority" class="form-select form-select-solid">
                             <option value="low" {{ old('priority') == 'low' ? 'selected' : '' }}>Low</option>
-                            <option value="medium" {{ old('priority', 'medium') == 'medium' ? 'selected' : '' }}>Medium</option>
+                            <option value="medium" {{ old('priority', 'medium') == 'medium' ? 'selected' : '' }}>Medium
+                            </option>
                             <option value="high" {{ old('priority') == 'high' ? 'selected' : '' }}>High</option>
                         </select>
                     </div>
 
-                    <!-- Status -->
                     <div class="col-md-4">
                         <label class="form-label">Status</label>
                         <input type="text" class="form-control form-control-solid" value="Planning" readonly>
                     </div>
 
-                    <!-- Start Date -->
                     <div class="col-md-6">
                         <label class="form-label">Start Date</label>
                         <input type="date" name="start_date" class="form-control form-control-solid"
                             value="{{ old('start_date') }}">
                     </div>
 
-                    <!-- End Date -->
                     <div class="col-md-6">
                         <label class="form-label">End Date</label>
                         <input type="date" name="end_date" class="form-control form-control-solid"
                             value="{{ old('end_date') }}">
                     </div>
 
-                    <!-- Description -->
-                    <div class="col-12">
+                    <div class="col-12 mb-10">
                         <label class="form-label">Description</label>
                         <textarea name="description" rows="4" class="form-control form-control-solid">{{ old('description') }}</textarea>
                     </div>
 
+                    <hr>
+                    <h4 class="mb-5">Daftar Tugas (Tasks)</h4>
+
+                    <div id="repeater_task">
+                        <div data-repeater-list="client_tasks">
+                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                <div class="card-header min-h-50px">
+                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
+                                    <div class="card-toolbar">
+                                        <button data-repeater-delete type="button"
+                                            class="btn btn-sm btn-icon btn-light-danger">
+                                            <i class="ki-solid ki-trash fs-3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="card-body py-4">
+                                    <div class="row g-5">
+                                        <div class="col-md-8">
+                                            <label class="form-label fw-bold">Rincian Pekerjaan (Note)</label>
+                                            <input type="text" name="note" class="form-control form-control-solid"
+                                                placeholder="Apa yang harus dikerjakan?">
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Deadline Tugas</label>
+                                            <input type="date" name="deadline" class="form-control form-control-solid">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <button data-repeater-create type="button" class="btn btn-light-primary">
+                                <i class="ki-solid ki-plus fs-3"></i> Tambah Tugas
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2">
                 <a href="{{ route('project.index') }}" class="btn btn-light">Cancel</a>
                 <button type="submit" id="btnSubmit" class="btn btn-primary">
-                    <span class="indicator-label">
-                        <i class="ki-solid ki-check fs-4 me-1"></i>
-                        Save Project
-                    </span>
-                    <span class="indicator-progress d-none">
-                        Saving...
-                        <span class="spinner-border spinner-border-sm ms-2"></span>
-                    </span>
+                    <span class="indicator-label"><i class="ki-solid ki-check fs-4 me-1"></i> Save Project</span>
+                    <span class="indicator-progress d-none">Saving... <span
+                            class="spinner-border spinner-border-sm ms-2"></span></span>
                 </button>
-
-
             </div>
         </form>
     </div>
 @endsection
 
+@push('scripts')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.repeater/1.2.1/jquery.repeater.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#repeater_task').repeater({
+                initEmpty: false,
+                show: function() {
+                    $(this).slideDown();
+                },
+                hide: function(deleteElement) {
+                    if (confirm('Hapus tugas ini?')) {
+                        $(this).slideUp(deleteElement);
+                    }
+                }
+            });
 
-@section('script')
-<script>
-$('#projectForm').on('submit', function () {
-    const btn = $('#btnSubmit');
-
-    // disable tombol
-    btn.prop('disabled', true);
-
-    // tampilkan loading
-    btn.find('.indicator-label').addClass('d-none');
-    btn.find('.indicator-progress').removeClass('d-none');
-});
-</script>
-@endsection
+            $('#projectForm').on('submit', function() {
+                const btn = $('#btnSubmit');
+                btn.prop('disabled', true);
+                btn.find('.indicator-label').addClass('d-none');
+                btn.find('.indicator-progress').removeClass('d-none');
+            });
+        });
+    </script>
+@endpush

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\projectTask;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -56,6 +57,15 @@ class Project extends Model
     public function client()
     {
         return $this->belongsTo(Client::class);
+    }
+
+    
+    
+    /**
+     * Project has many Project Tasks
+     */
+    public function project_task(){
+        return $this->hasMany(project_tasks::class);
     }
 
     /**

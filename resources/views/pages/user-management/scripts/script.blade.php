@@ -108,7 +108,7 @@
             cancelButtonText: 'Batal',
             confirmButtonColor: '#f1416c'
         }).then((result) => {
-            if (result.isConfirm) {
+            if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('user-management') }}/" + id,
                     type: 'DELETE',

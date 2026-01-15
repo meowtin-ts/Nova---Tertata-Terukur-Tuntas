@@ -21,6 +21,7 @@
                             <th>PIC</th>
                             <th>Email</th>
                             <th>No Telepon</th>
+                            <th>Address</th>
                             <th>Status</th>
                             <th class="text-center">Action</th>
                         </tr>
@@ -69,6 +70,11 @@
                         <div class="col-md-6">
                             <label class="fw-semibold">Email</label>
                             <input type="email" name="email" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Address</label>
+                            <input type="text" name="addres" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
@@ -132,6 +138,11 @@
                         </div>
 
                         <div class="col-md-6">
+                            <label>Address</label>
+                            <input id="edit_address" name="address" class="form-control form-control-solid">
+                        </div>
+
+                        <div class="col-md-6">
                             <label>Email</label>
                             <input id="edit_email" name="email" class="form-control form-control-solid">
                         </div>
@@ -178,6 +189,11 @@
                         <div class="col-md-6">
                             <label>Phone</label>
                             <input id="show_phone" name="phone" class="form-control form-control-solid" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Address</label>
+                            <input id="show_address" name="address" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
@@ -266,6 +282,10 @@
                         defaultContent: '-'
                     },
                     {
+                        data: 'address',
+                        defaultContent: '-'
+                    },
+                    {
                         data: 'status',
                         orderable: false,
                         searchable: false
@@ -305,6 +325,7 @@
                     $('#show_pic_name').val(data.pic_name);
                     $('#show_email').val(data.email);
                     $('#show_phone').val(data.phone);
+                    $('#show_address').val(data.address);
 
                     $('#modalShowClient').modal('show');
                 })
@@ -334,6 +355,7 @@
                     $('#edit_pic_name').val(data.pic_name);
                     $('#edit_email').val(data.email);
                     $('#edit_phone').val(data.phone);
+                    $('#edit_address').val(data.address);
 
                     $('#modalEditClient').modal('show');
                 })

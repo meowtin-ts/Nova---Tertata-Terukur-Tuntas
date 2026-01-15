@@ -18,6 +18,12 @@
         <!--end::Aside toggle-->
     </div>
     <!--begin::sidebar menu-->
+    @php
+        $photo =
+            auth()->check() && auth()->user()->photo
+                ? url('/user-photo/' . basename(auth()->user()->photo))
+                : asset('media/avatars/blank.png');
+    @endphp
     <div class="app-sidebar-menu flex-column-fluid">
         <!--begin::Menu wrapper-->
         <div id="kt_app_sidebar_menu_wrapper" class="hover-scroll-overlay-y my-5" data-kt-scroll="true"
@@ -121,10 +127,9 @@
             <div class="d-flex align-items-center" data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
                 data-kt-menu-overflow="true" data-kt-menu-placement="top-start">
                 <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mr-3"
-                        style="width: 40px; height: 40px; font-weight: bold;">
-                        {{ strtoupper(collect(explode(' ', auth()->user()->name))->map(fn($word) => substr($word, 0, 1))->implode('')) }}
-                    </div>
+                    <img src="{{ $photo }}"
+                        class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mr-3"
+                        style="width: 40px; height: 40px; font-weight: bold;" />
                 </div>
                 <!--begin::Name-->
                 <div class="d-flex flex-column align-items-start justify-content-center ms-3">
@@ -142,13 +147,6 @@
                 <div class="menu-item px-3">
                     <div class="menu-content d-flex align-items-center px-3">
                         <!--begin::Avatar-->
-                        @php
-                            $photo =
-                                auth()->check() && auth()->user()->photo
-                                    ? url('/user-photo/' . basename(auth()->user()->photo))
-                                    : asset('media/avatars/blank.png');
-                        @endphp
-
                         <div class="symbol symbol-50px me-5">
                             <img src="{{ $photo }}" alt="User Photo" class="rounded-circle"
                                 style="width:50px;height:50px;object-fit:cover;">
@@ -160,7 +158,8 @@
                             <div class="fw-bold d-flex align-items-center fs-5">{{ auth()->user()->name }}
                                 <span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">Pro</span>
                             </div>
-                            <a href="#" class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->email }}</a>
+                            <a href="#"
+                                class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->email }}</a>
                         </div>
                         <!--end::Username-->
                     </div>
@@ -171,15 +170,20 @@
                 <!--end::Menu separator-->
                 <!--begin::Menu item-->
                 <div class="menu-item px-5">
-                    <a href="account/overview.html" class="menu-link px-5">My Profile</a>
+                    <a href="{{ route('profile.index') }}" class="menu-link px-5">My Profile</a>
                 </div>
                 <!--end::Menu item-->
                 <!--begin::Menu item-->
+                @php
+                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->id())->count() : 0;
+                @endphp
+
                 <div class="menu-item px-5">
                     <a href="apps/projects/list.html" class="menu-link px-5">
                         <span class="menu-text">My Projects</span>
                         <span class="menu-badge">
-                            <span class="badge badge-light-danger badge-circle fw-bold fs-7">3</span>
+                            <span
+                                class="badge badge-light-success badge-circle fw-bold fs-7">{{ $projects }}</span>
                         </span>
                     </a>
                 </div>

@@ -51,7 +51,7 @@ class UserManagementController extends Controller
                         </button>
             ';
             })
-            ->rawColumns(['status', 'action', 'photo'])
+            ->rawColumns(['status   ', 'action', 'photo'])
             ->make(true);
     }
 

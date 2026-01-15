@@ -3,12 +3,15 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::namespace('App\Http\Controllers')->group(function () {
@@ -18,6 +21,12 @@ Route::namespace('App\Http\Controllers')->group(function () {
             Route::get('/', 'index')->name('dashboard');
         });
 
+        Route::controller(ProfileController::class)->group(function () {
+            Route::prefix('profile')->group(function () {
+                Route::get('/', 'index')->name('profile.index');
+            });
+        });
+        
         Route::controller(ProjectController::class)->group(function () {
             Route::prefix('project')->group(function () {
                 // List
@@ -34,6 +43,8 @@ Route::namespace('App\Http\Controllers')->group(function () {
                 // Edit & Update (AJAX)
                 Route::get('/{id}/edit', 'edit')->name('project.edit');
                 Route::put('/{id}', 'update')->name('project.update');
+
+                Route::delete('/task/delete/{id}', 'deleteTask')->name('project.task.delete');
 
                 // Delete
                 Route::delete('/{id}', 'destroy')->name('project.destroy');
@@ -53,6 +64,7 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
         });
 
+        //Photo
         Route::get('/user-photo/{filename}', function ($filename) {
             $path = storage_path('app/public/users/' . $filename);
 
