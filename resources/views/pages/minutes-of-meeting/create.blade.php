@@ -65,7 +65,7 @@
 
                 <textarea name="attachments_note" class="my-editor"></textarea>
 
-                <input type="file" name="attachments[]" multiple class="form-control form-control-solid mt-3">
+                <input type="file" name="attachments[]" multiple class="form-control form-control-solid mt-3 ">
             </div>
         </div>
 

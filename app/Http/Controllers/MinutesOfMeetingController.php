@@ -47,69 +47,85 @@ class MinutesOfMeetingController extends Controller
        STORE
     ========================== */
     public function store(Request $request)
-    {
-        $request->validate([
-            'meeting_datetime' => 'required|date',
-            'project_id'       => 'required|exists:projects,id',
-            'topic'            => 'required|string|max:255',
-        ]);
+{
+    $request->validate([
+        'meeting_datetime' => 'required|date',
+        'project_id'       => 'required|exists:projects,id',
+        'topic'            => 'required|string|max:255',
+    ]);
 
-        DB::transaction(function () use ($request) {
+    DB::transaction(function () use ($request) {
+        $datetime = $request->meeting_datetime;
+        $meetingDate = date('Y-m-d', strtotime($datetime));
+        $meetingTime = date('H:i:s', strtotime($datetime));
 
-            $datetime = $request->meeting_datetime;
-            $meetingDate = date('Y-m-d', strtotime($datetime));
-            $meetingTime = date('H:i:s', strtotime($datetime));
+        $participants = trim(strip_tags(str_replace('</li>', ', ', $request->participants)), ', ');
+        $discussion   = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], $request->discussion_result)));
+        $note         = trim(strip_tags($request->attachments_note));
 
-            $attachmentFiles = [];
-            if ($request->hasFile('attachments')) {
-                foreach ($request->file('attachments') as $file) {
-                    $filename = time() . '_' . $file->getClientOriginalName();
-                    $file->storeAs('minutes-of-meeting', $filename, 'public');
-                    $attachmentFiles[] = $filename;
-                }
+        $cleanDevTasks = collect($request->developer_tasks ?? [])->map(function($task) {
+            return array_map(fn($v) => is_string($v) ? strip_tags($v) : $v, $task);
+        })->toArray();
+
+        $cleanClientTasks = collect($request->client_tasks ?? [])->map(function($task) {
+            return array_map(fn($v) => is_string($v) ? strip_tags($v) : $v, $task);
+        })->toArray();
+
+        $attachmentFiles = [];
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $file->storeAs('minutes-of-meeting', $filename, 'public');
+                $attachmentFiles[] = $filename;
             }
+        }
 
-            MinutesOfMeeting::create([
-                'project_id'        => $request->project_id,
-                'meeting_date'      => $meetingDate,
-                'meeting_time'      => $meetingTime,
-                'location'          => $request->location,
-                'topic'             => $request->topic,
-                'participants'      => $request->participants,
-                'discussion_result' => $request->discussion_result,
-                'developer_tasks'   => json_encode($request->developer_tasks ?? []),
-                'client_tasks'      => json_encode($request->client_tasks ?? []),
-                'attachments'       => json_encode($attachmentFiles),
-                'note'              => $request->attachments_note,
-                'created_by'        => auth()->id(),
-            ]);
-        });
+        MinutesOfMeeting::create([
+            'project_id'        => $request->project_id,
+            'meeting_date'      => $meetingDate,
+            'meeting_time'      => $meetingTime,
+            'location'          => $request->location,
+            'topic'             => $request->topic,
+            'participants'      => $participants,
+            'discussion_result' => $discussion,
+            'developer_tasks'   => json_encode($cleanDevTasks),
+            'client_tasks'      => json_encode($cleanClientTasks),
+            'attachments'       => json_encode($attachmentFiles),
+            'note'              => $note,
+            'created_by'        => auth()->id(),
+        ]);
+    });
 
-        return redirect()
-    ->route('minutes-of-meeting.index')
-    ->with('success', 'Minutes of Meeting berhasil disimpan');
-    }
-
+    return redirect()
+        ->route('minutes-of-meeting.index')
+        ->with('success', 'Minutes of Meeting berhasil disimpan');
+}
 
     /* =========================
        SHOW (VIEW DETAIL)
     ========================== */
     public function show($id)
-    {
-        $mom = MinutesOfMeeting::with('project')->findOrFail($id);
+{
+    $mom = MinutesOfMeeting::with('project')->findOrFail($id);
 
-        return response()->json([
-            'status' => true,
-            'data' => [
-                'id' => $mom->id,
-                'project_name' => $mom->project->project_name ?? '-',
-                'meeting_date' => $mom->meeting_date,
-                'meeting_time' => $mom->meeting_time,
-                'location' => $mom->location,
-                'topic' => $mom->topic,
-            ]
-        ]);
-    }
+    return response()->json([
+        'status' => true,
+        'data' => [
+            'id'                => $mom->id,
+            'project_name'      => $mom->project->project_name ?? '-',
+            'meeting_date'      => $mom->meeting_date,
+            'meeting_time'      => $mom->meeting_time,
+            'location'          => $mom->location,
+            'topic'             => $mom->topic,
+            'participants'      => $mom->participants,
+            'discussion_result' => $mom->discussion_result,
+            'client_tasks'      => $mom->client_tasks,    
+            'developer_tasks'   => $mom->developer_tasks, 
+            'note'              => $mom->note,
+            'attachments'       => $mom->attachments,
+        ]
+    ]);
+}
 
 
     /* =========================
@@ -134,26 +150,32 @@ class MinutesOfMeetingController extends Controller
        UPDATE
     ========================== */
     public function update(Request $request, $id)
-    {
-        $request->validate([
-            'meeting_datetime' => 'required|date',
-            'project_id'       => 'required|exists:projects,id',
-            'topic'            => 'required|string|max:255',
-        ]);
+{
+    $request->validate([
+        'meeting_datetime' => 'required|date',
+        'project_id'       => 'required|exists:projects,id',
+        'topic'            => 'required|string|max:255',
+        'attachment'       => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx|max:2048',
+    ]);
 
-        $mom = MinutesOfMeeting::findOrFail($id);
+    $mom = MinutesOfMeeting::findOrFail($id);
 
+    DB::transaction(function () use ($request, $mom) {
         $datetime = $request->meeting_datetime;
         $meetingDate = date('Y-m-d', strtotime($datetime));
         $meetingTime = date('H:i:s', strtotime($datetime));
 
-        $attachmentFiles = json_decode($mom->attachments, true) ?? [];
-        if ($request->hasFile('attachments')) {
-            foreach ($request->file('attachments') as $file) {
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $file->storeAs('minutes-of-meeting', $filename, 'public');
-                $attachmentFiles[] = $filename;
-            }
+        $participants = trim(strip_tags(str_replace('</li>', ', ', $request->participants)), ', ');
+        $discussion   = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], $request->discussion_result)));
+
+        $attachmentFilename = $mom->attachments;
+        if ($request->hasFile('attachment')) {
+
+            $file = $request->file('attachment');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->storeAs('minutes-of-meeting', $filename, 'public');
+            
+            $attachmentFilename = json_encode([$filename]);
         }
 
         $mom->update([
@@ -162,19 +184,17 @@ class MinutesOfMeetingController extends Controller
             'meeting_time'      => $meetingTime,
             'location'          => $request->location,
             'topic'             => $request->topic,
-            'participants'      => $request->participants,
-            'discussion_result' => $request->discussion_result,
+            'participants'      => $participants,
+            'discussion_result' => $discussion,
             'developer_tasks'   => json_encode($request->developer_tasks ?? []),
             'client_tasks'      => json_encode($request->client_tasks ?? []),
-            'attachments'       => json_encode($attachmentFiles), // Sekarang sudah aman
-            'note'              => $request->attachments_note,
+            'attachments'       => $attachmentFilename,
+            'note'              => strip_tags($request->attachments_note),
         ]);
+    });
 
-        return response()->json([
-            'status'  => true,
-            'message' => 'Minutes of Meeting berhasil diperbarui'
-        ]);
-    }
+    return redirect()->route('minutes-of-meeting.index')->with('success', 'MoM berhasil diperbarui');
+}
 
     /* =========================
        DELETE
