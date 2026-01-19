@@ -74,16 +74,21 @@ Route::namespace('App\Http\Controllers')->group(function () {
         });
 
 
-        Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
-            Route::get('/', 'index')->name('minutes-of-meeting.index');
-            Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
-            Route::get('/create', 'create')->name('minutes-of-meeting.create');
-            Route::post('/', 'store')->name('minutes-of-meeting.store');
-            Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
-            Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
-            Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
-            Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
-        });
+        Route::controller(MinutesOfMeetingController::class)
+            ->prefix('minutes-of-meeting')
+            ->group(function () {
+
+        Route::get('/', 'index')->name('minutes-of-meeting.index');
+        Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
+        Route::get('/create', 'create')->name('minutes-of-meeting.create');
+        Route::post('/', 'store')->name('minutes-of-meeting.store');
+        Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
+        Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
+        Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
+        Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
+        Route::get('/minutes-of-meeting/{id}/pdf',[MinutesOfMeetingController::class, 'generatePdf'])->name('mom.pdf');
+
+    });
 
 
         Route::controller('ManagerReportController')->group(function () {

@@ -163,7 +163,7 @@
             <div id="formShowClient" class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Client</h5>
+                    <h5 class="modal-title">Detail Client</h5>
                     <div class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">✕</div>
                 </div>
 
@@ -172,27 +172,23 @@
 
                     <div class="row g-5">
                         <div class="col-md-6">
-                            <label class="required fw-semibold">Client Name</label>
-                            <input id="show_client_name" name="client_name" class="form-control form-control-solid">
+                            <label class=" fw-semibold">Client Name</label>
+                            <input id="show_client_name" name="client_name" class="form-control form-control-solid" disabled>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Client Type</label>
-                            <select id="show_client_type" name="client_type" class="form-select form-select-solid">
-                                <option selected value="" id="edit_client_type"></option>
-                                <option value="Pemerintah">Pemerintah</option>
-                                <option value="Swasta">Swasta</option>
-                            </select>
+                            <label class=" fw-semibold">Client Type</label>
+                            <input id="show_client_type" name="client_type" class="form-control form-control-solid" disabled>
                         </div>
 
                         <div class="col-md-6">
                             <label>PIC Name</label>
-                            <input id="show_pic_name" name="pic_name" class="form-control form-control-solid">
+                            <input id="show_pic_name" name="pic_name" class="form-control form-control-solid" disabled>
                         </div>
 
                         <div class="col-md-6">
                             <label>Phone</label>
-                            <input id="show_phone" name="phone" class="form-control form-control-solid">
+                            <input id="show_phone" name="phone" class="form-control form-control-solid" disabled>
                         </div>
 
                         <div class="col-md-6">
@@ -202,7 +198,7 @@
 
                         <div class="col-md-6">
                             <label>Email</label>
-                            <input id="show_email" name="email" class="form-control form-control-solid">
+                            <input id="show_email" name="email" class="form-control form-control-solid" disabled>
                         </div>
                     </div>
                 </div>
