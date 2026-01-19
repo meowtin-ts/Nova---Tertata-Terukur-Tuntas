@@ -13,6 +13,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
 
 Route::namespace('App\Http\Controllers')->group(function () {
     Route::middleware('auth')->group(function () {
@@ -48,6 +49,8 @@ Route::namespace('App\Http\Controllers')->group(function () {
 
                 // Delete
                 Route::delete('/{id}', 'destroy')->name('project.destroy');
+
+                Route::delete('/file/{id}', 'deleteDocument')->name('project.document.delete');
             });
         });
 
