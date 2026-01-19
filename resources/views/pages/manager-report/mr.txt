@@ -1,0 +1,72 @@
+{{-- =========================
+    PROJECT PROGRESS TABLE
+    ========================= --}}
+
+    <div class="card mb-5">
+        <div class="card-header">
+            <h3 class="card-title fw-bold">Project Progress</h3>
+        </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-row-bordered align-middle">
+                <thead class="bg-light">
+                    <tr class="fw-semibold text-muted">
+                        <th>Project</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                        <th>PIC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Nova ERP</td>
+                        <td>
+                            <div class="progress h-6px w-100px">
+                                <div class="progress-bar bg-success" style="width: 80%"></div>
+                            </div>
+                            <span class="fs-7">80%</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-light-success">On Track</span>
+                        </td>
+                        <td>30 Mar 2026</td>
+                        <td>Andi</td>
+                    </tr>
+
+                    <tr>
+                        <td>Mobile App</td>
+                        <td>
+                            <div class="progress h-6px w-100px">
+                                <div class="progress-bar bg-warning" style="width: 55%"></div>
+                            </div>
+                            <span class="fs-7">55%</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-light-warning">Risk</span>
+                        </td>
+                        <td>12 Feb 2026</td>
+                        <td>Budi</td>
+                    </tr>
+
+                    <tr>
+                        <td>Landing Page</td>
+                        <td>
+                            <div class="progress h-6px w-100px">
+                                <div class="progress-bar bg-danger" style="width: 30%"></div>
+                            </div>
+                            <span class="fs-7">30%</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-light-danger">Delay</span>
+                        </td>
+                        <td>20 Jan 2026</td>
+                        <td>Sinta</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    </div>

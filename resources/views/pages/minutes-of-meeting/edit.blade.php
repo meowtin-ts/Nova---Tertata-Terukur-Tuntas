@@ -115,14 +115,14 @@
                                 <input type="date" name="deadline" class="form-control form-control-solid" value="{{ $task['deadline'] ?? '' }}">
                             </div>
                             <div class="col-md-1">
-                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon"><i class="ki-duotone ki-trash"></i></button>
+                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2"><i class="ki-duotone ki-trash"></i></button>
                             </div>
                         </div>
                         @empty
                         <div data-repeater-item class="row mb-3">
                             <div class="col-md-8"><input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan"></div>
                             <div class="col-md-3"><input type="date" name="deadline" class="form-control form-control-solid"></div>
-                            <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon"><i class="ki-duotone ki-trash"></i></button></div>
+                            <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2"><i class="ki-duotone ki-trash"></i></button></div>
                         </div>
                         @endforelse
                     </div>
@@ -150,7 +150,7 @@
                                 <input type="text" name="case_code" class="form-control form-control-solid" placeholder="Kode" value="{{ $item['case_code'] ?? '' }}">
                             </div>
                             <div class="col-md-1">
-                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon"><i class="ki-duotone ki-trash"></i></button>
+                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2"><i class="ki-duotone ki-trash"></i></button>
                             </div>
                         </div>
                         @empty
@@ -158,7 +158,7 @@
                             <div class="col-md-6"><input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan"></div>
                             <div class="col-md-3"><input type="date" name="deadline" class="form-control form-control-solid"></div>
                             <div class="col-md-2"><input type="text" name="case_code" class="form-control form-control-solid" placeholder="Kode"></div>
-                            <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon"><i class="ki-duotone ki-trash"></i></button></div>
+                            <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2"><i class="ki-duotone ki-trash"></i></button></div>
                         </div>
                         @endforelse
                     </div>

@@ -84,7 +84,7 @@
                                 <input type="date" name="deadline" class="form-control form-control-solid">
                             </div>
                             <div class="col-md-1">
-                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon">
+                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2">
                                     <i class="ki-duotone ki-trash"></i>
                                 </button>
                             </div>
@@ -117,7 +117,7 @@
                                     placeholder="Kode Perkara">
                             </div>
                             <div class="col-md-1">
-                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon">
+                                <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon ki-solid ki-trash fs-4 me-2">
                                     <i class="ki-duotone ki-trash"></i>
                                 </button>
                             </div>

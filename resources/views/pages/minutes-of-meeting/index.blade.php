@@ -10,14 +10,35 @@
 
         <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
 
-            <input class="form-control form-control-solid w-300px"
-                placeholder="20/07/2025 - 31/12/2025"/>
+            <form method="GET" action="{{ route('minutes-of-meeting.index') }}" id="filterForm">
+                <input
+                    type="text"
+                    id="date_range"
+                    name="date_range"
+                    class="form-control form-control-solid w-300px"
+                    placeholder="20/07/2025 - 31/12/2025"
+                    value="{{ request('date_range') }}"
+                />
+            </form>
 
-            <select class="form-select form-select-solid w-300px">
-                <option>Filter berdasarkan pekerjaan</option>
-                <option>BOQ A.1</option>
-                <option>BOQ A.2</option>
-            </select>
+
+
+            <form method="GET" action="{{ route('minutes-of-meeting.index') }}">
+                <select name="project_id"
+                        class="form-select form-select-solid w-300px"
+                        onchange="this.form.submit()">
+
+                    <option value="">Filter berdasarkan pekerjaan</option>
+
+                    @foreach ($projects as $project)
+                        <option value="{{ $project->id }}"
+                            {{ request('project_id') == $project->id ? 'selected' : '' }}>
+                            {{ $project->project_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+
 
             <div class="ms-auto d-flex gap-2">
                 <button class="btn btn-warning btn-sm">
@@ -433,7 +454,6 @@
                             })
                             .then(editor => {
                                 el.classList.add('ck-initialized');
-                                // Atur tinggi editor
                                 editor.editing.view.change(writer => {
                                     writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
                                 });
@@ -473,5 +493,16 @@
         }
 </style>
 
+    <script>
+        flatpickr("#date_range", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        onClose: function(selectedDates) {
+            if (selectedDates.length === 2) {
+                document.getElementById('filterForm').submit();
+            }
+        }
+    });
     </script>
+</script
 @endpush
