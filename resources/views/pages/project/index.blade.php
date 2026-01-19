@@ -33,8 +33,7 @@
             </div>
         </div>
     </div>
-
-
+    
     {{-- MODAL SHOW PROJECT --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -81,6 +80,12 @@
                         <div class="col-md-12">
                             <label class="fw-semibold">Description</label>
                             <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
+                        </div>
+
+                        <div class="col-md-12 ">
+                            <label class="fw-semibold">Project Tasks</label>
+                            <ul id="show_task_list" class="list-group gap-5">
+                            </ul>
                         </div>
 
                     </div>
@@ -198,6 +203,7 @@
                 window.location.href = "{{ url('project') }}/" + id + "/edit";
             });
 
+            // show
             $('#tableProject').on('click', '.btn-show', function() {
                 let id = $(this).data('id');
 
@@ -208,23 +214,39 @@
 
                 $.get(`{{ url('project') }}/${id}`)
                     .done(function(res) {
-                        let data = res.data;
+                        let data = res.project;
+                        let tasks = res.tasks;
+
                         const statusMap = {
                             planning: 'Perencanaan',
                             running: 'Berjalan',
                             completed: 'Selesai'
                         };
 
-                        $('#show_status').val(statusMap[data.status] ?? data.status);
-
-
                         $('#show_project_code').val(data.project_code);
                         $('#show_project_name').val(data.project_name);
                         $('#show_client_name').val(data.client?.client_name ?? '-');
-                        $('#show_status').val(data.status);
+                        $('#show_status').val(statusMap[data.status] ?? data.status);
                         $('#show_phase').val(data.phase);
                         $('#show_priority').val(data.priority);
                         $('#show_description').val(data.description ?? '-');
+
+                        $('#show_task_list').empty();
+
+                        if (tasks && tasks.length > 0) {
+                            tasks.forEach(function(task) {
+                                $('#show_task_list').append(`
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>${task.note}</span>
+                            <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
+                        </li>
+                    `);
+                            });
+                        } else {
+                            $('#show_task_list').append(
+                                '<li class="list-group-item text-muted text-center">Tidak ada task</li>'
+                                );
+                        }
 
                         $('#modalShowProject').modal('show');
                     })
@@ -237,7 +259,6 @@
         });
     </script>
 
-    {{-- 3. Handle Error Validasi (Sudah benar pakai tag script) --}}
     @if ($errors->any())
         <script>
             $(document).ready(function() {

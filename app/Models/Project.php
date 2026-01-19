@@ -65,7 +65,7 @@ class Project extends Model
      * Project has many Project Tasks
      */
     public function project_task(){
-        return $this->hasMany(projectTask::class);
+        return $this->hasMany(project_tasks::class);
     }
 
     /**
