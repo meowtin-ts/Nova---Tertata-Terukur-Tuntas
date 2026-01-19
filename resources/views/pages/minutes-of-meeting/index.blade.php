@@ -433,7 +433,6 @@
                             })
                             .then(editor => {
                                 el.classList.add('ck-initialized');
-                                // Atur tinggi editor
                                 editor.editing.view.change(writer => {
                                     writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
                                 });
