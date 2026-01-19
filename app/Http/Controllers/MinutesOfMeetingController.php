@@ -14,18 +14,44 @@ class MinutesOfMeetingController extends Controller
     /* =========================
        INDEX
     ========================== */
-    public function index()
+    public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'MoM',
             'sub'  => 'Minutes of Meeting'
         ];
 
-        $item = MinutesOfMeeting::with('project')->latest()->get();
+        $projectId = $request->project_id;
+        $dateRange = $request->date_range;
+
+        $query = MinutesOfMeeting::with('project');
+
+        // FILTER PROJECT
+        if ($projectId) {
+            $query->where('project_id', $projectId);
+        }
+
+        // FILTER DATE RANGE
+        if ($dateRange) {
+            [$start, $end] = explode(' to ', $dateRange);
+
+            $query->whereBetween('meeting_date', [
+                $start,
+                $end
+            ]);
+        }
+
+        $item = $query->latest()->get();
         $projects = Project::orderBy('project_name')->get();
 
-        return view('pages.minutes-of-meeting.index', compact('breadcrumb', 'item', 'projects'));
+        return view('pages.minutes-of-meeting.index', compact(
+            'breadcrumb',
+            'item',
+            'projects'
+        ));
     }
+
+
 
     /* =========================
        CREATE
