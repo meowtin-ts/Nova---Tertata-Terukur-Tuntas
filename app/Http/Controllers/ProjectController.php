@@ -285,6 +285,7 @@ class ProjectController extends Controller
                         'description' => $item['description'] ?? null,
                     ];
 
+                    
                     if (isset($item['project_file']) && $item['project_file'] instanceof UploadedFile) {
                         $file = $item['project_file'];
                         $fileName = time() . '_' . $file->getClientOriginalName();
