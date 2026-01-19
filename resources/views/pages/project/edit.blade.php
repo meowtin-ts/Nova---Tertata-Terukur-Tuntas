@@ -140,9 +140,14 @@
                                         <div class="row g-5">
                                             <div class="col-md-5">
                                                 <label class="form-label fw-bold">Document Name</label>
-                                                <div class="form-control form-control-solid bg-light text-truncate">
-                                                    <p> <i class="ki-solid ki-file fs-4"></i> {{ $doc->name }}
-                                                    </p>
+                                                <div class="position-relative">
+                                                    <div class="position-absolute top-50 translate-middle-y ms-4">
+                                                        <i class="ki-solid ki-file fs-4 text-primary"></i>
+                                                    </div>
+
+                                                    <input type="text" name="document_name"
+                                                        class="form-control form-control-solid bg-light ps-12 text-truncate"
+                                                        value="{{ $doc->name }}" placeholder="Nama dokumen..." />
                                                 </div>
                                             </div>
                                             <div class="col-md-5">
@@ -152,16 +157,15 @@
                                             </div>
                                         </div>
                                         <label class="form-label fw-bold mt-3">Deskripsi</label>
-                                        <textarea name="description" rows="2" class="form-control form-control-solid">{{ $doc->description }}</textarea>
+                                        <textarea name="description_document" rows="2" class="form-control form-control-solid">{{ $doc->description }}</textarea>
                                     </div>
                                 </div>
                             @endforeach
 
-                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5"
-                                @if ($documents->isNotEmpty()) style="display:none;" @endif>
+                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
                                 <input type="hidden" name="id" value="">
                                 <div class="card-header min-h-50px">
-                                    <div class="card-title"><span class="badge badge-light-success">Document Baru</span>
+                                    <div class="card-title"><span class="badge badge-light-primary">Document Baru</span>
                                     </div>
                                     <div class="card-toolbar">
                                         <button data-repeater-delete type="button"
@@ -170,16 +174,29 @@
                                         </button>
                                     </div>
                                 </div>
+
                                 <div class="card-body py-4">
                                     <div class="row g-5">
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-bold">Document Name</label>
+                                            <div class="position-relative">
+                                                <div class="position-absolute top-50 translate-middle-y ms-4">
+                                                    <i class="ki-solid ki-file fs-4 text-primary"></i>
+                                                </div>
+
+                                                <input type="text" name="document_name"
+                                                    class="form-control form-control-solid bg-light ps-12 text-truncate"  placeholder="Nama dokumen..." />
+                                            </div>
+                                        </div>
                                         <div class="col-md-5">
                                             <label class="form-label fw-bold">Pilih File</label>
                                             <input type="file" name="project_file"
                                                 class="form-control form-control-solid">
                                         </div>
+                                        
                                         <div class="col-md-7">
                                             <label class="form-label fw-bold">Deskripsi</label>
-                                            <textarea name="description" rows="2" class="form-control form-control-solid"
+                                            <textarea name="description_document" rows="2" class="form-control form-control-solid"
                                                 placeholder="Keterangan dokumen..."></textarea>
                                         </div>
                                     </div>
@@ -365,9 +382,9 @@
                 },
                 hide: function(deleteElement) {
                     const row = $(this);
-                    // const id = row.find('input[name*="[id]"]').val();
+                    const id = row.find('input[name*="[id]"]').val();
 
-                    if (id) {       
+                    if (id) {
                         Swal.fire({
                             title: 'Hapus Document?',
                             text: 'Document ini akan langsung dihapus dari database.',
@@ -379,7 +396,7 @@
                         }).then((result) => {
                             if (result.isConfirmed) {
                                 $.ajax({
-                                    url: "{{ url('/project/file/') }}/" + id,
+                                    url: "{{ url('project/file/') }}/" + id,
                                     type: 'DELETE',
                                     data: {
                                         _token: '{{ csrf_token() }}'
@@ -401,38 +418,6 @@
                     }
                 },
                 isFirstItemUndeletable: false
-            })
-
-            // DELETE
-            $('#listDocument').on('click', '.btn-delete', function() {
-                let id = $(this).data('id');
-
-                Swal.fire({
-                    title: 'Hapus File Project?',
-                    text: 'File Project yang dihapus tidak dapat dikembalikan',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, hapus',
-                    cancelButtonText: 'Batal',
-                    confirmButtonColor: '#f1416c'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "{{ url('project/file') }}/" + id,
-                            type: 'DELETE',
-                            data: {
-                                _token: "{{ csrf_token() }}"
-                            },
-                            success: function(res) {
-                                table.ajax.reload(null, false);
-                                mandalaToast(res.message ?? 'Project berhasil dihapus');
-                            },
-                            error: function() {
-                                mandalaToast('Gagal menghapus project', 'error');
-                            }
-                        });
-                    }
-                });
             });
 
         });

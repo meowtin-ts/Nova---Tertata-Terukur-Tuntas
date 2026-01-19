@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PDO;
 
+use function Symfony\Component\Clock\now;
+
 class ProjectController extends Controller
 {
 
@@ -114,12 +116,15 @@ class ProjectController extends Controller
         $request->validate([
             'project_name' => 'required',
             'client_id'    => 'required',
-            'file_attachment' => 'nullable|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+
             'client_documents.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+            'client_documents.*.document_name' => 'nullable|string|max:255',
+            'client_documents.*.document_description' => 'nullable|string|max:255',
         ]);
 
+
         return DB::transaction(function () use ($request) {
-            $year = now()->year;
+            $year = date('Y');
             $last = Project::withTrashed()
                 ->whereYear('created_at', $year)
                 ->orderBy('id', 'desc')
@@ -161,22 +166,22 @@ class ProjectController extends Controller
             }
 
             if ($request->has('client_documents')) {
-                foreach ($request->client_documents as $item) {
-                    if (isset($item['project_file']) && $item['project_file'] instanceof \Illuminate\Http\UploadedFile) {
-                        $file = $item['project_file'];
-                        $originalName = $file->getClientOriginalName();
-                        $fileName = time() . '_' . $originalName;
+                foreach ($request->client_documents as $index => $item) {
 
-                        $path = $file->storeAs('documents', $fileName, 'public');
+                    $file = $request->file("client_documents.$index.project_file");
+
+                    if ($file) {
 
                         ProjectDocument::create([
-                            'project_id' => $project->id,
-                            'name'       => $originalName,
-                            'file_path'  => $path
+                            'project_id'  => $project->id,
+                            'name'        => $item['document_name'],
+                            'description' => $item['document_description'],
+                            'file_path'   => $file->store('documents', 'public')
                         ]);
                     }
                 }
             }
+
 
             return redirect()->route('project.index')->with('success', 'Project dan Dokumen berhasil disimpan!');
         });
@@ -208,14 +213,13 @@ class ProjectController extends Controller
     public function downloadDocument($id)
     {
         $document = ProjectDocument::findOrFail($id);
-
         $fullPath = storage_path('app/public/' . $document->file_path);
 
         if (file_exists($fullPath)) {
-            return response()->download($fullPath, $document->name);
+            return response()->download($fullPath);
         }
 
-        return back()->with('error', 'File fisik tidak ditemukan.');
+        return redirect()->route('project.index')->with('error', 'File fisik tidak ditemukan.');
     }
 
     /* =========================
@@ -234,7 +238,7 @@ class ProjectController extends Controller
 
         $document->delete();
 
-        return back()->with('success', 'File berhasil dihapus.');
+        return response()->json(['message' => 'File berhasil dihapus']);
     }
 
     /* =========================
@@ -264,44 +268,55 @@ class ProjectController extends Controller
     ========================== */
     public function update(Request $request, $id)
     {
-        // 1. Validasi (Pastikan mendukung array)
-        $request->validate([
-            'client_document.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
-        ]);
-
         return DB::transaction(function () use ($request, $id) {
             $project = Project::findOrFail($id);
-            $project->update($request->all());
+
+            $project->update($request->only([
+                'project_name',
+                'client_id',
+                'project_type',
+                'priority',
+                'status',
+                'phase',
+                'start_date',
+                'end_date',
+                'description'
+            ]));
 
             if ($request->has('client_document')) {
-                $documentsData = $request->client_document;
-
-                $keptIds = collect($documentsData)->pluck('id')->filter()->toArray();
-                ProjectDocument::where('project_id', $id)->whereNotIn('id', $keptIds)->delete();
-
-                foreach ($documentsData as $item) {
+                foreach ($request->client_document as $item) {
                     $data = [
-                        'project_id'  => $id,
-                        'description' => $item['description'] ?? null,
+                        'project_id'  => $project->id,
+                        'description' => $item['description_document'],
+                        'name'        => $item['document_name']
                     ];
 
-                    
                     if (isset($item['project_file']) && $item['project_file'] instanceof UploadedFile) {
                         $file = $item['project_file'];
-                        $fileName = time() . '_' . $file->getClientOriginalName();
-                        $filePath = $file->storeAs('projects', $fileName, 'public');
+                        $path = $file->store('documents', 'public');
 
-                        $data['name'] = $file->getClientOriginalName();
-                        $data['file_path'] = $filePath;
-                    }
-                    
-                    if (empty($item['id']) && !isset($data['name'])) {
-                        continue;
+                        $data['file_path'] = $path;
                     }
 
-                    ProjectDocument::updateOrCreate(
-                        ['id' => $item['id'] ?? null],
-                        $data
+                    if (!empty($item['id'])) {
+                        ProjectDocument::where('id', $item['id'])->update($data);
+                    } elseif (isset($data['name'])) {
+                        ProjectDocument::create($data);
+                    }
+                }
+            }
+
+            if ($request->has('client_tasks')) {
+                foreach ($request->client_tasks as $taskItem) {
+                    if (empty($taskItem['id']) && empty($taskItem['note'])) continue;
+
+                    project_tasks::updateOrCreate(
+                        ['id' => $taskItem['id'] ?? null],
+                        [
+                            'project_id' => $project->id,
+                            'note'       => $taskItem['note'],
+                            'deadline'   => $taskItem['deadline'] ?? now(),
+                        ]
                     );
                 }
             }
@@ -309,7 +324,6 @@ class ProjectController extends Controller
             return redirect()->route('project.index')->with('success', 'Project updated successfully');
         });
     }
-
 
     /* =========================
        DELETE

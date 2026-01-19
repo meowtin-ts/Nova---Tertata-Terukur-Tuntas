@@ -33,7 +33,7 @@
             </div>
         </div>
     </div>
-    
+
     {{-- MODAL SHOW PROJECT --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -84,7 +84,9 @@
 
                         <div class="col-md-12">
                             <label class="fw-semibold">Project Documents</label>
-                            <div id="show_document_list" class="mt-2">
+                            <div class="mt-2">
+                                <div class="my-3" id="show_document_list">
+                                </div>
                             </div>
                         </div>
 
@@ -241,13 +243,20 @@
                         if (data.documents && data.documents.length > 0) {
                             data.documents.forEach(function(doc) {
                                 $('#show_document_list').append(`
-                                    <div class="d-flex align-items-center mb-3">
-                                        <i class="ki-solid ki-file-down fs-2 text-primary me-2"></i>
-                                        <a href="{{ url('project/document/download') }}/${doc.id}" class="text-primary fw-bold">
-                                            ${doc.name}
-                                        </a>
+                                    <div class="d-flex flex-column mb-3">
+                                        <div class='d-flex'>
+                                            <i class="ki-solid ki-file-down fs-2 text-primary me-2"></i>
+                                            <a 
+                                                href="{{ url('project/document/download') }}/${doc.id}"
+                                                class="text-primary fw-bold d-flex mb-2"
+                                            >
+                                                ${doc.name}
+                                            </a>
+                                        </div>
+                                        <textarea id="show_document_list_deks" rows="3" class="form-control form-control-solid" readonly>${doc.description}</textarea>
                                     </div>
                                 `);
+                                
                             });
                         } else {
                             $('#show_document_list').append(
