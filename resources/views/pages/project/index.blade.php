@@ -82,6 +82,12 @@
                             <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
                         </div>
 
+                        <div class="col-md-12">
+                            <label class="fw-semibold">Project Documents</label>
+                            <div id="show_document_list" class="mt-2">
+                            </div>
+                        </div>
+
                         <div class="col-md-12 ">
                             <label class="fw-semibold">Project Tasks</label>
                             <ul id="show_task_list" class="list-group gap-5">
@@ -230,6 +236,24 @@
                         $('#show_phase').val(data.phase);
                         $('#show_priority').val(data.priority);
                         $('#show_description').val(data.description ?? '-');
+                        $('#show_document_list').empty();
+
+                        if (data.documents && data.documents.length > 0) {
+                            data.documents.forEach(function(doc) {
+                                $('#show_document_list').append(`
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="ki-solid ki-file-down fs-2 text-primary me-2"></i>
+                                        <a href="{{ url('project/document/download') }}/${doc.id}" class="text-primary fw-bold">
+                                            ${doc.name}
+                                        </a>
+                                    </div>
+                                `);
+                            });
+                        } else {
+                            $('#show_document_list').append(
+                                '<li class="list-group-item text-muted text-center">Tidak ada document</li>'
+                            );
+                        }
 
                         $('#show_task_list').empty();
 
@@ -245,7 +269,7 @@
                         } else {
                             $('#show_task_list').append(
                                 '<li class="list-group-item text-muted text-center">Tidak ada task</li>'
-                                );
+                            );
                         }
 
                         $('#modalShowProject').modal('show');

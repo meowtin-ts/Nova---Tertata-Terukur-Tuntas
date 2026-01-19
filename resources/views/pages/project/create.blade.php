@@ -22,7 +22,7 @@
             <h3 class="card-title fw-bold">Create Project</h3>
         </div>
 
-        <form id="projectForm" method="POST" action="{{ route('project.store') }}">
+        <form id="projectForm" method="POST" action="{{ route('project.store') }}" enctype="multipart/form-data">
             @csrf
 
             <div class="card-body">
@@ -87,6 +87,50 @@
                     </div>
 
                     <div class="col-12 mb-10">
+                        <label class="form-label">Project Attachment (DPF/Docs)</label>
+                        <div id="repeater_document" class="mb-5">
+                            <div data-repeater-list="client_documents">
+                                <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                    <div class="card-header min-h-50px">
+                                        <div class="card-title"><span class="badge badge-light-primary">Document Baru</span>
+                                        </div>
+                                        <div class="card-toolbar">
+                                            <button data-repeater-delete type="button"
+                                                class="btn btn-sm btn-icon btn-light-danger">
+                                                <i class="ki-solid ki-trash fs-3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="card-body py-4">
+                                        <div class="row g-5">
+                                            <div class="col-md-8">
+                                                <label class="form-label fw-bold">Rincian Document</label>
+                                                <input type="file" name="project_file"
+                                                    class="form-control form-control-solid">
+                                                <div class="form-text">Maksimal 10MB (Format: pdf, doc, docx)</div>
+                                                
+                                                @if ($errors->has('client_documents.*.project_file'))
+                                                    <div class="text-danger fs-7 mt-2">Cek kembali format atau ukuran file
+                                                        Anda.</div>
+                                                @endif
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <button data-repeater-create type="button" class="btn btn-light-primary">
+                                    <i class="ki-solid ki-plus fs-3"></i> Tambah Document
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 mb-10">
                         <label class="form-label">Description</label>
                         <textarea name="description" rows="4" class="form-control form-control-solid">{{ old('description') }}</textarea>
                     </div>
@@ -98,7 +142,8 @@
                         <div data-repeater-list="client_tasks">
                             <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
                                 <div class="card-header min-h-50px">
-                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
+                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span>
+                                    </div>
                                     <div class="card-toolbar">
                                         <button data-repeater-delete type="button"
                                             class="btn btn-sm btn-icon btn-light-danger">
@@ -117,7 +162,8 @@
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Deadline Tugas</label>
-                                            <input type="date" name="deadline" class="form-control form-control-solid">
+                                            <input type="date" name="deadline"
+                                                class="form-control form-control-solid">
                                         </div>
                                     </div>
                                 </div>
@@ -130,6 +176,7 @@
                             </button>
                         </div>
                     </div>
+
                 </div>
             </div>
 
@@ -156,6 +203,18 @@
                 },
                 hide: function(deleteElement) {
                     if (confirm('Hapus tugas ini?')) {
+                        $(this).slideUp(deleteElement);
+                    }
+                }
+            });
+
+            $('#repeater_document').repeater({
+                initEmpty: false,
+                show: function() {
+                    $(this).slideDown();
+                },
+                hide: function(deleteElement) {
+                    if (confirm('Hapus dokumen ini?')) {
                         $(this).slideUp(deleteElement);
                     }
                 }

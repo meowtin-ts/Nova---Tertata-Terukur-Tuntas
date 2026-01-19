@@ -16,7 +16,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('project.update', $project->id) }}">
+        <form method="POST" action="{{ route('project.update', $project->id) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -120,14 +120,14 @@
                         <textarea name="description" rows="4" class="form-control form-control-solid">{{ old('description', $project->description) }}</textarea>
                     </div>
 
+                    <div id="repeater_document">
+                        <div data-repeater-list="client_document">
 
-                    <div id="repeater_task">
-                        <div data-repeater-list="client_tasks">
-                            @foreach ($tasks as $task)
+                            @foreach ($documents as $doc)
                                 <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
-                                    <input type="hidden" name="id" value="{{ $task->id }}">
+                                    <input type="hidden" name="id" value="{{ $doc->id }}">
                                     <div class="card-header min-h-50px">
-                                        <div class="card-title"><span class="badge badge-light-primary">Tugas Sedia
+                                        <div class="card-title"><span class="badge badge-light-primary">Document Sedia
                                                 Ada</span></div>
                                         <div class="card-toolbar">
                                             <button data-repeater-delete type="button"
@@ -138,70 +138,143 @@
                                     </div>
                                     <div class="card-body py-4">
                                         <div class="row g-5">
-                                            <div class="col-md-8">
-                                                <label class="form-label fw-bold">Rincian Pekerjaan</label>
-                                                <input type="text" name="note" class="form-control form-control-solid"
-                                                    value="{{ $task->note }}">
+                                            <div class="col-md-5">
+                                                <label class="form-label fw-bold">Document Name</label>
+                                                <div class="form-control form-control-solid bg-light text-truncate">
+                                                    <p> <i class="ki-solid ki-file fs-4"></i> {{ $doc->name }}
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div class="col-md-4">
-                                                <label class="form-label fw-bold">Deadline</label>
-                                                <input type="date" name="deadline"
-                                                    class="form-control form-control-solid"
-                                                    value="{{ optional($task->deadline)->format('Y-m-d') }}">
+                                            <div class="col-md-5">
+                                                <label class="form-label fw-bold">Ganti File (Opsional)</label>
+                                                <input type="file" name="project_file"
+                                                    class="form-control form-control-solid">
                                             </div>
                                         </div>
+                                        <label class="form-label fw-bold mt-3">Deskripsi</label>
+                                        <textarea name="description" rows="2" class="form-control form-control-solid">{{ $doc->description }}</textarea>
                                     </div>
                                 </div>
                             @endforeach
 
-                            @if ($tasks->isEmpty())
-                                <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
-                                    <div class="card-header min-h-50px">
-                                        <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span>
-                                        </div>
-                                        <div class="card-toolbar">
-                                            <button data-repeater-delete type="button"
-                                                class="btn btn-sm btn-icon btn-light-danger">
-                                                <i class="ki-solid ki-trash fs-3"></i>
-                                            </button>
-                                        </div>
+                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5"
+                                @if ($documents->isNotEmpty()) style="display:none;" @endif>
+                                <input type="hidden" name="id" value="">
+                                <div class="card-header min-h-50px">
+                                    <div class="card-title"><span class="badge badge-light-success">Document Baru</span>
                                     </div>
-                                    <div class="card-body py-4">
-                                        <div class="row g-5">
-                                            <div class="col-md-8">
-                                                <label class="form-label fw-bold">Rincian Pekerjaan</label>
-                                                <input type="text" name="note"
-                                                    class="form-control form-control-solid"
-                                                    placeholder="Apa yang harus dikerjakan?">
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label class="form-label fw-bold">Deadline</label>
-                                                <input type="date" name="deadline"
-                                                    class="form-control form-control-solid">
-                                            </div>
+                                    <div class="card-toolbar">
+                                        <button data-repeater-delete type="button"
+                                            class="btn btn-sm btn-icon btn-light-danger">
+                                            <i class="ki-solid ki-trash fs-3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body py-4">
+                                    <div class="row g-5">
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-bold">Pilih File</label>
+                                            <input type="file" name="project_file"
+                                                class="form-control form-control-solid">
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label class="form-label fw-bold">Deskripsi</label>
+                                            <textarea name="description" rows="2" class="form-control form-control-solid"
+                                                placeholder="Keterangan dokumen..."></textarea>
                                         </div>
                                     </div>
                                 </div>
-                            @endif
+                            </div>
                         </div>
 
-                        <div class="form-group mt-3">
+                        <div class="form-group mt-3 mb-5">
                             <button data-repeater-create type="button" class="btn btn-light-primary">
-                                <i class="ki-solid ki-plus fs-3"></i> Tambah Tugas
+                                <i class="ki-solid ki-plus fs-3"></i> Tambah Document
                             </button>
                         </div>
                     </div>
 
                 </div>
 
+                <div id="repeater_task">
+                    <div data-repeater-list="client_tasks">
+                        @foreach ($tasks as $task)
+                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                <input type="hidden" name="id" value="{{ $task->id }}">
+                                <div class="card-header min-h-50px">
+                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Sedia
+                                            Ada</span></div>
+                                    <div class="card-toolbar">
+                                        <button data-repeater-delete type="button"
+                                            class="btn btn-sm btn-icon btn-light-danger">
+                                            <i class="ki-solid ki-trash fs-3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body py-4">
+                                    <div class="row g-5">
+                                        <div class="col-md-8">
+                                            <label class="form-label fw-bold">Rincian Pekerjaan</label>
+                                            <input type="text" name="note" class="form-control form-control-solid"
+                                                value="{{ $task->note }}">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Deadline</label>
+                                            <input type="date" name="deadline" class="form-control form-control-solid"
+                                                value="{{ optional($task->deadline)->format('Y-m-d') }}">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+
+                        @if ($tasks->isEmpty())
+                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                <div class="card-header min-h-50px">
+                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span>
+                                    </div>
+                                    <div class="card-toolbar">
+                                        <button data-repeater-delete type="button"
+                                            class="btn btn-sm btn-icon btn-light-danger">
+                                            <i class="ki-solid ki-trash fs-3"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body py-4">
+                                    <div class="row g-5">
+                                        <div class="col-md-8">
+                                            <label class="form-label fw-bold">Rincian Pekerjaan</label>
+                                            <input type="text" name="note" class="form-control form-control-solid"
+                                                placeholder="Apa yang harus dikerjakan?">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Deadline</label>
+                                            <input type="date" name="deadline"
+                                                class="form-control form-control-solid">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <button data-repeater-create type="button" class="btn btn-light-primary">
+                            <i class="ki-solid ki-plus fs-3"></i> Tambah Tugas
+                        </button>
+                    </div>
+                </div>
+
             </div>
-            <div class="card-footer d-flex justify-content-end gap-2">
-                <a href="{{ route('project.index') }}" class="btn btn-light">Cancel</a>
-                <button type="submit" class="btn btn-primary">
-                    <i class="ki-duotone ki-save fs-4 me-1"></i>
-                    Update Project
-                </button>
-            </div>
+
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+        <a href="{{ route('project.index') }}" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+            <i class="ki-duotone ki-save fs-4 me-1"></i>
+            Update Project
+        </button>
+    </div>
     </div>
 
     </form>
@@ -280,6 +353,88 @@
                 },
                 isFirstItemUndeletable: false
             });
+
+            $('#repeater_document').repeater({
+                initEmpty: false,
+                show: function() {
+                    $(this).slideDown();
+                    $(this).find('input[type="text"], input[type="file"], textarea').val('');
+                    $(this).find('input[type="hidden"]').val('');
+                    $(this).find('.form-control-solid.bg-light').remove();
+                    $(this).find('input[type="file"]').show();
+                },
+                hide: function(deleteElement) {
+                    const row = $(this);
+                    // const id = row.find('input[name*="[id]"]').val();
+
+                    if (id) {       
+                        Swal.fire({
+                            title: 'Hapus Document?',
+                            text: 'Document ini akan langsung dihapus dari database.',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Ya, hapus',
+                            cancelButtonText: 'Batal',
+                            confirmButtonColor: '#f1416c'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                $.ajax({
+                                    url: "{{ url('/project/file/') }}/" + id,
+                                    type: 'DELETE',
+                                    data: {
+                                        _token: '{{ csrf_token() }}'
+                                    },
+                                    success: function(res) {
+                                        row.slideUp(deleteElement);
+                                        mandalaToast(res.message ??
+                                            'Document berhasil dihapus');
+                                    },
+                                    error: function() {
+                                        mandalaToast('Gagal menghapus document',
+                                            'error');
+                                    }
+                                });
+                            }
+                        });
+                    } else {
+                        row.slideUp(deleteElement);
+                    }
+                },
+                isFirstItemUndeletable: false
+            })
+
+            // DELETE
+            $('#listDocument').on('click', '.btn-delete', function() {
+                let id = $(this).data('id');
+
+                Swal.fire({
+                    title: 'Hapus File Project?',
+                    text: 'File Project yang dihapus tidak dapat dikembalikan',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#f1416c'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "{{ url('project/file') }}/" + id,
+                            type: 'DELETE',
+                            data: {
+                                _token: "{{ csrf_token() }}"
+                            },
+                            success: function(res) {
+                                table.ajax.reload(null, false);
+                                mandalaToast(res.message ?? 'Project berhasil dihapus');
+                            },
+                            error: function() {
+                                mandalaToast('Gagal menghapus project', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+
         });
     </script>
 @endpush
