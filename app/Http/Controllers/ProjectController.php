@@ -30,8 +30,19 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'All Project'
         ];
+        $planing = Project::where('status', 'planning')->count();
+        $progress = Project::where('status', 'running')->count();
+        $done = Project::where('status', 'completed')->count();
+        $cancelled = Project::where('status', 'cancelled')->count();
 
-        return view('pages.project.index', compact('breadcrumb'));
+        $stats = [
+            'planing'   => $planing,
+            'running'    => $progress,
+            'completed'  => $done,
+            'cancelled'  => $cancelled
+        ];
+
+        return view('pages.project.index', compact('breadcrumb', 'stats', 'planing'));
     }
 
     public function deleteTask($id)
