@@ -22,7 +22,7 @@
             <h3 class="card-title fw-bold">Create Project</h3>
         </div>
 
-        <form id="projectForm" method="POST" action="{{ route('project.store') }}">
+        <form id="projectForm" method="POST" action="{{ route('project.store') }}" enctype="multipart/form-data">
             @csrf
 
             <div class="card-body">
@@ -87,9 +87,73 @@
                     </div>
 
                     <div class="col-12 mb-10">
-                        <label class="form-label">Description</label>
+                        <label class="form-label">Project Description</label>
                         <textarea name="description" rows="4" class="form-control form-control-solid">{{ old('description') }}</textarea>
                     </div>
+
+                    <div class="col-12 mb-10">
+                        <label class="form-label">Document (DPF/Docs)</label>
+                        <div id="repeater_document" class="mb-5">
+                            <div data-repeater-list="client_documents">
+                                <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                    <div class="card-header min-h-50px">
+                                        <div class="card-title"><span class="badge badge-light-primary">Document Baru</span>
+                                        </div>
+                                        <div class="card-toolbar">
+                                            <button data-repeater-delete type="button"
+                                                class="btn btn-sm btn-icon btn-light-danger">
+                                                <i class="ki-solid ki-trash fs-3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="card-body py-4">
+                                        <div class="row g-5">
+                                            <div class="d-flex ">
+                                                <div class="col-md-5">
+                                                    <label class="form-label fw-bold">Document name</label>
+                                                    <input type="text" name="document_name"
+                                                        class="form-control form-control-solid">
+                                                    @error('document_name')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+
+                                                <div class="col-md-5 mx-4">
+                                                    <label class="form-label fw-bold">Rincian Document</label>
+                                                    <input type="file" name="project_file"
+                                                        class="form-control form-control-solid">
+
+                                                    @if ($errors->has('client_documents.*.project_file'))
+                                                        <div class="text-danger fs-7 mt-2">Cek kembali format atau ukuran
+                                                            file
+                                                            Anda.</div>
+                                                    @endif
+                                                </div>
+                                            </div>
+
+                                            <div class="">
+                                                <label for="form-label fw-bold">Document description</label>
+                                                <textarea name="document_description" rows="2" class="form-control form-control-solid"
+                                                    placeholder="Keterangan dokumen..."></textarea>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <button data-repeater-create type="button" class="btn btn-light-primary">
+                                    <i class="ki-solid ki-plus fs-3"></i> Tambah Document
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+
 
                     <hr>
                     <h4 class="mb-5">Daftar Tugas (Tasks)</h4>
@@ -98,7 +162,8 @@
                         <div data-repeater-list="client_tasks">
                             <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
                                 <div class="card-header min-h-50px">
-                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
+                                    <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span>
+                                    </div>
                                     <div class="card-toolbar">
                                         <button data-repeater-delete type="button"
                                             class="btn btn-sm btn-icon btn-light-danger">
@@ -117,7 +182,8 @@
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Deadline Tugas</label>
-                                            <input type="date" name="deadline" class="form-control form-control-solid">
+                                            <input type="date" name="deadline"
+                                                class="form-control form-control-solid">
                                         </div>
                                     </div>
                                 </div>
@@ -130,6 +196,7 @@
                             </button>
                         </div>
                     </div>
+
                 </div>
             </div>
 
@@ -156,6 +223,18 @@
                 },
                 hide: function(deleteElement) {
                     if (confirm('Hapus tugas ini?')) {
+                        $(this).slideUp(deleteElement);
+                    }
+                }
+            });
+
+            $('#repeater_document').repeater({
+                initEmpty: false,
+                show: function() {
+                    $(this).slideDown();
+                },
+                hide: function(deleteElement) {
+                    if (confirm('Hapus dokumen ini?')) {
                         $(this).slideUp(deleteElement);
                     }
                 }

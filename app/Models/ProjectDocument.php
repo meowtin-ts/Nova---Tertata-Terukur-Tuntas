@@ -6,5 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProjectDocument extends Model
 {
-    //
+     protected $fillable = [
+        'project_id',
+        'name',
+        'file_path',
+        'description',
+     ];
 }

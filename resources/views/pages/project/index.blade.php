@@ -33,7 +33,7 @@
             </div>
         </div>
     </div>
-    
+
     {{-- MODAL SHOW PROJECT --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -80,6 +80,14 @@
                         <div class="col-md-12">
                             <label class="fw-semibold">Description</label>
                             <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="fw-semibold">Project Documents</label>
+                            <div class="mt-2">
+                                <div class="my-3" id="show_document_list">
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-md-12 ">
@@ -230,6 +238,31 @@
                         $('#show_phase').val(data.phase);
                         $('#show_priority').val(data.priority);
                         $('#show_description').val(data.description ?? '-');
+                        $('#show_document_list').empty();
+
+                        if (data.documents && data.documents.length > 0) {
+                            data.documents.forEach(function(doc) {
+                                $('#show_document_list').append(`
+                                    <div class="d-flex flex-column mb-3">
+                                        <div class='d-flex'>
+                                            <i class="ki-solid ki-file-down fs-2 text-primary me-2"></i>
+                                            <a 
+                                                href="{{ url('project/document/download') }}/${doc.id}"
+                                                class="text-primary fw-bold d-flex mb-2"
+                                            >
+                                                ${doc.name}
+                                            </a>
+                                        </div>
+                                        <textarea id="show_document_list_deks" rows="3" class="form-control form-control-solid" readonly>${doc.description}</textarea>
+                                    </div>
+                                `);
+                                
+                            });
+                        } else {
+                            $('#show_document_list').append(
+                                '<li class="list-group-item text-muted text-center">Tidak ada document</li>'
+                            );
+                        }
 
                         $('#show_task_list').empty();
 
@@ -245,7 +278,7 @@
                         } else {
                             $('#show_task_list').append(
                                 '<li class="list-group-item text-muted text-center">Tidak ada task</li>'
-                                );
+                            );
                         }
 
                         $('#modalShowProject').modal('show');
