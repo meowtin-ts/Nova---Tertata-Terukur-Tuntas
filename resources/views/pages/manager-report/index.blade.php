@@ -169,15 +169,16 @@
 
     <div class="card">
         <div class="card-body">
-            {{-- TABLE CLIENT --}}
+            {{-- TABLE MoM --}}
             <div class="table-responsive">
                 <table id="MomTable" class="table table-row-bordered align-middle">
                     <thead class="fw-bold text-muted">
                         <tr>
                             <th>Project</th>
-                            <th>Total Task</th>
-                            <th>Completed</th>
-                            <th>Pending</th>
+                            <th>Topik</th>
+                            <th>Tanggal</th>
+                            <th>Waktu</th>
+                            <th>Lokasi</th>
                         </tr>
                     </thead>
 
@@ -198,7 +199,6 @@
         processing: true,
         serverSide: true,
         responsive: true,
-        // Pastikan route ini sesuai dengan route datatable project Anda
         ajax: "{{ route('project.datatable') }}", 
         columns: [
             { data: 'project_name', name: 'project_name' },
@@ -248,59 +248,21 @@
 });
 
 //MoM
-    $(document).ready(function() {
-        $('#MomTable').DataTable({
-            processing: true,
-            serverSide: true,
-            responsive: true,
-            // Pastikan route ini sesuai dengan route datatable project Anda
-            ajax: "{{ route('minutes-of-meeting.datatable') }}", 
-            columns: [
-                { data: 'project', name: 'project_name' },
-                { 
-                    data: 'progress', 
-                    render: function(data) {
-                        return `
-                            <div class="d-flex align-items-center w-100px w-sm-150px flex-column mt-3">
-                                <div class="d-flex justify-content-between w-100 mt-auto mb-2">
-                                    <span class="fw-semibold fs-7 text-gray-400">${data}%</span>
-                                </div>
-                                <div class="h-5px mx-3 w-100 bg-light-success rounded">
-                                    <div class="bg-success rounded h-5px" role="progressbar" style="width: ${data}%;"></div>
-                                </div>
-                            </div>`;
-                    }
-                },
-                { 
-                    data: 'status',
-                    render: function(data) {
-                        let color = {
-                            'planning': 'primary',
-                            'running': 'info',
-                            'completed': 'success',
-                            'cancelled': 'danger'
-                        }[data] || 'secondary';
-                        return `<span class="badge badge-light-${color} text-capitalize">${data}</span>`;
-                    }
-                },
-                { 
-                    data: 'end_date', 
-                    name: 'end_date',
-                    render: function(data, type, row) {
-                        if (!data) return '-';
-                        
-                        const date = new Date(data);
-                        return date.toLocaleDateString('id-ID', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric'
-                        });
-                    }
-                },
-                { data: 'client', name: 'pic_name', defaultContent: '-' }
-            ]
-        });
+    $('#MomTable').DataTable({
+        processing: true,
+        serverSide: true,
+        responsive: true,
+        ajax: "{{ route('minutes-of-meeting.datatable') }}",
+        order: [[2, 'desc']], // order by meeting_date
+        columns: [
+            { data: 'project_name', orderable: false, searchable: false },
+            { data: 'topic' },
+            { data: 'meeting_date' },
+            { data: 'meeting_time' },
+            { data: 'location' }
+        ]
     });
+
 
 </script>
 @endpush
