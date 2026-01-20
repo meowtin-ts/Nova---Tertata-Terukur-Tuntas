@@ -179,19 +179,12 @@
                 @endphp
 
                 <div class="menu-item px-5">
-                    <a href="apps/projects/list.html" class="menu-link px-5">
+                    <a href="{{ route('project.index') }}" class="menu-link px-5">
                         <span class="menu-text">My Projects</span>
                         <span class="menu-badge">
                             <span
                                 class="badge badge-light-success badge-circle fw-bold fs-7">{{ $projects }}</span>
                         </span>
-                    </a>
-                </div>
-                <!--end::Menu item-->
-                <!--begin::Menu item-->
-                <div class="menu-item px-5 my-1">
-                    <a href="account/settings.html" class="menu-link px-5">
-                        Account Settings
                     </a>
                 </div>
                 <!--end::Menu item-->
