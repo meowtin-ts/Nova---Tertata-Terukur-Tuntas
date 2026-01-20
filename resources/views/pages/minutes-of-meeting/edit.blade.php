@@ -12,7 +12,6 @@
                     <div class="col-md-4">
                         <label class="required form-label">Hari / Tanggal</label>
                         @php
-                            // Menggabungkan date dan time untuk input datetime-local
                             $dt = $mom->meeting_date . ' ' . $mom->meeting_time;
                             $formattedDt = date('Y-m-d\TH:i', strtotime($dt));
                         @endphp
