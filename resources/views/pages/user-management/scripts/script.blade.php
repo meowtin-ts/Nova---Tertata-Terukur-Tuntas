@@ -26,6 +26,9 @@
                     data: 'email'
                 },
                 {
+                    data: 'role'
+                },
+                {
                     data: 'action'
                 }
             ]

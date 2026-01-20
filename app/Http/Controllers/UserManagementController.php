@@ -26,6 +26,15 @@ class UserManagementController extends Controller
         return datatables()
             ->of($projects)
             ->addIndexColumn()
+            ->addColumn('role', function ($row) {
+                if ($row->role == 'admin') {
+                    return '<span class="badge badge-light-warning">' . $row->role . '</span>';
+                } else if ($row->role == 'manager') {
+                    return '<span class="badge badge-light-success">' . $row->role . '</span>';
+                } else {
+                    return '<span class="badge badge-light-primary">' . $row->role . '</span>';
+                }
+            })
             ->addColumn('photo', function ($row) {
                 $img = $row->photo
                     ? asset('storage/' . $row->photo)
@@ -51,7 +60,7 @@ class UserManagementController extends Controller
                         </button>
             ';
             })
-            ->rawColumns(['status   ', 'action', 'photo'])
+            ->rawColumns(['status', 'action', 'photo', 'role'])
             ->make(true);
     }
 
