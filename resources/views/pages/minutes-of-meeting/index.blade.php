@@ -69,7 +69,7 @@
             <div class="w-350px">
 
                 <h4 class="text-gray-700 mb-5 text-center">
-                    October 2025
+                    {{ \Carbon\Carbon::parse($mom->created_at)->format('d M Y') }}
                 </h4>
 
                 <div class="timeline">
@@ -96,7 +96,7 @@
 
                             <div class="card shadow-sm">
                                 <div class="card-body">
-                                    <div class="fw-bold fs-6">{{$mom->meeting_date}}</div>
+                                    <div class="fw-bold fs-6">{{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }}</div>
 
                                     <span class="badge badge-light mb-3">
                                         {{$mom->project->project_name}}
@@ -104,7 +104,7 @@
 
                                     <div class="d-flex justify-content-between fs-7 mb-2">
                                         <span>{{$mom->project->status}}</span>
-                                        <span class="fw-semibold">{{$mom->meeting_time}}</span>
+                                        <span class="fw-semibold">{{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }} WIB</span>
                                     </div>
 
                                     <div class="text-muted fs-7 mb-3">
@@ -116,7 +116,7 @@
                                     <div class="d-flex flex-column gap-2">
                                         <a href="{{ route('mom.pdf', $mom->id) }}" class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start">
                                             <i class="ki-solid ki-file fs-4 me-2"></i>
-                                            Surat_Konfirmasi.pdf
+                                            Surat Konfirmasi.pdf
                                         </a>
 
                                         <button type="button"
