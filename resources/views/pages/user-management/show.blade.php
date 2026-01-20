@@ -4,7 +4,7 @@
         <div class="card-body p-4">
             <div class="d-flex">
                 <div class="flex-0">
-                    <img src="{{ $user->photo ? asset('storage/' . $user->photo) : asset('media/avatars/blank.png') }}"
+                    <img src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
                         alt="Generic placeholder image" class="img-fluid" style="width: 180px; border-radius: 10px;">
                     <div class="text-center mb-4">
                     </div>

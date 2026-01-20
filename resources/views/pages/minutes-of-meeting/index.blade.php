@@ -10,44 +10,53 @@
 
         <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
 
-            <form method="GET" action="{{ route('minutes-of-meeting.index') }}" id="filterForm">
-                <input
-                    type="text"
-                    id="date_range"
-                    name="date_range"
-                    class="form-control form-control-solid w-300px"
-                    placeholder="20/07/2025 - 31/12/2025"
-                    value="{{ request('date_range') }}"
-                />
-            </form>
+            <form
+                id="filterForm"
+                method="GET"
+                action="{{ route('minutes-of-meeting.index') }}"
+                class="d-flex flex-wrap gap-3 align-items-center"
+            >
+                
+                <div class="w-300px">
+                    <input
+                        type="text"
+                        id="date_range"
+                        name="date_range"
+                        class="form-control form-control-solid"
+                        placeholder="20/07/2025 - 31/12/2025"
+                        value="{{ request('date_range') }}"
+                    >
+                </div>
 
-
-
-            <form method="GET" action="{{ route('minutes-of-meeting.index') }}">
-                <select name="project_id"
-                        class="form-select form-select-solid w-300px"
+                
+                <div class="w-300px">
+                    <select
+                        name="project_id"
+                        class="form-select form-select-solid"
                         onchange="this.form.submit()">
+                        <option value="">Filter berdasarkan pekerjaan</option>
 
-                    <option value="">Filter berdasarkan pekerjaan</option>
-
-                    @foreach ($projects as $project)
-                        <option value="{{ $project->id }}"
-                            {{ request('project_id') == $project->id ? 'selected' : '' }}>
-                            {{ $project->project_name }}
-                        </option>
-                    @endforeach
-                </select>
+                        @foreach ($projects as $project)
+                            <option
+                                value="{{ $project->id }}"
+                                @selected(request('project_id') == $project->id)>
+                                {{ $project->project_name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </form>
+
 
 
             <div class="ms-auto d-flex gap-2">
-                <button class="btn btn-warning btn-sm">
+                <a href="{{ route('minutes-of-meeting.index') }}"
+                class="btn btn-warning btn-sm">
                     <i class="ki-solid ki-arrows-circle fs-4"></i>
                     Muat Ulang
-                </button>
+                </a>
             </div>
         </div>
-
         <div class="d-flex flex-wrap gap-2">
             <span class="badge badge-light-primary">Notulensi Rapat</span>
             <span class="badge badge-light-success">Berita Acara</span>
@@ -69,7 +78,7 @@
             <div class="w-350px">
 
                 <h4 class="text-gray-700 mb-5 text-center">
-                    {{ \Carbon\Carbon::parse($mom->created_at)->format('d M Y') }}
+                    October 2025
                 </h4>
 
                 <div class="timeline">
@@ -96,7 +105,7 @@
 
                             <div class="card shadow-sm">
                                 <div class="card-body">
-                                    <div class="fw-bold fs-6">{{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }}</div>
+                                    <div class="fw-bold fs-6">{{$mom->meeting_date}}</div>
 
                                     <span class="badge badge-light mb-3">
                                         {{$mom->project->project_name}}
@@ -104,7 +113,7 @@
 
                                     <div class="d-flex justify-content-between fs-7 mb-2">
                                         <span>{{$mom->project->status}}</span>
-                                        <span class="fw-semibold">{{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }} WIB</span>
+                                        <span class="fw-semibold">{{$mom->meeting_time}}</span>
                                     </div>
 
                                     <div class="text-muted fs-7 mb-3">
@@ -116,7 +125,7 @@
                                     <div class="d-flex flex-column gap-2">
                                         <a href="{{ route('mom.pdf', $mom->id) }}" class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start">
                                             <i class="ki-solid ki-file fs-4 me-2"></i>
-                                            Surat Konfirmasi.pdf
+                                            Surat_Konfirmasi.pdf
                                         </a>
 
                                         <button type="button"
@@ -504,5 +513,11 @@
         }
     });
     </script>
-</script
+
+    <script>
+        document.getElementById('date_range').addEventListener('change', function () {
+            document.getElementById('filterForm').submit();
+        });
+    </script>
+
 @endpush

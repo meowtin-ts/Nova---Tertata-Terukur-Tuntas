@@ -22,7 +22,7 @@ class ProjectController extends Controller
 {
 
     /* =========================
-       INDEX
+        INDEX
     ========================== */
     public function index()
     {
@@ -46,7 +46,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       DATATABLE
+        DATATABLE
     ========================== */
     public function datatable(Request $request)
     {
@@ -93,7 +93,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       CREATE
+        CREATE
     ========================== */
     public function create()
     {
@@ -108,7 +108,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       STORE
+        STORE
     ========================== */
 
     public function store(Request $request)
@@ -189,7 +189,7 @@ class ProjectController extends Controller
 
 
     /* =========================
-       EDIT
+        EDIT
     ========================== */
     public function edit($id)
     {
@@ -207,7 +207,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       DOWLOAD FILE 
+        DOWLOAD FILE 
     ========================== */
 
     public function downloadDocument($id)
@@ -223,7 +223,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       DELETE FILE 
+        DELETE FILE 
     ========================== */
 
     public function deleteDocument($id)
@@ -242,7 +242,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       DETAIL
+        DETAIL
     ========================== */
     public function show($id)
     {
@@ -264,7 +264,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       UPDATE
+        UPDATE
     ========================== */
     public function update(Request $request, $id)
     {
@@ -326,7 +326,7 @@ class ProjectController extends Controller
     }
 
     /* =========================
-       DELETE
+        DELETE
     ========================== */
     public function destroy($id)
     {
