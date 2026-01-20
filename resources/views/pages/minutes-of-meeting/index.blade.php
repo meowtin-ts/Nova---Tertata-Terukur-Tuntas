@@ -73,22 +73,20 @@
 
         <div class="d-flex gap-6" style="min-width: max-content">
 
-            @foreach ($item as $mom)
+            @forelse ($item as $mom)
 
-            <div class="w-350px">
+        <div class="w-350px">
 
-                <h4 class="text-gray-700 mb-5 text-center">
-                    October 2025
-                </h4>
+            <h4 class="text-gray-700 mb-5 text-center">
+            {{ \Carbon\Carbon::parse($mom->created_at)->format('d M Y') }}
+            </h4>
 
-                <div class="timeline">
+            <div class="timeline">
 
-                    <!-- ITEM -->
-                    <div class="timeline-item">
+                <div class="timeline-item">
+                    <div class="timeline-line"></div>
 
-                        <div class="timeline-line"></div>
-
-                        <div class="timeline-icon symbol symbol-circle symbol-35px">
+                    <div class="timeline-icon symbol symbol-circle symbol-35px">
                         <div class="symbol-label p-0 overflow-hidden">
                             <img
                                 src="{{ auth()->user()->photo
@@ -100,67 +98,90 @@
                         </div>
                     </div>
 
+                    <div class="timeline-content mb-6 mt-n1">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
 
-                        <div class="timeline-content mb-6 mt-n1">
-
-                            <div class="card shadow-sm">
-                                <div class="card-body">
-                                    <div class="fw-bold fs-6">{{$mom->meeting_date}}</div>
-
-                                    <span class="badge badge-light mb-3">
-                                        {{$mom->project->project_name}}
-                                    </span>
-
-                                    <div class="d-flex justify-content-between fs-7 mb-2">
-                                        <span>{{$mom->project->status}}</span>
-                                        <span class="fw-semibold">{{$mom->meeting_time}}</span>
-                                    </div>
-
-                                    <div class="text-muted fs-7 mb-3">
-                                        {{$mom->topic}}
-                                    </div>
-
-                                    <hr>
-
-                                    <div class="d-flex flex-column gap-2">
-                                        <a href="{{ route('mom.pdf', $mom->id) }}" class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start">
-                                            <i class="ki-solid ki-file fs-4 me-2"></i>
-                                            Surat_Konfirmasi.pdf
-                                        </a>
-
-                                        <button type="button"
-                                            class="btn btn-light-primary btn-sm d-flex align-items-center justify-content-start btn-show"
-                                            data-id="{{ $mom->id }}">
-                                            <i class="ki-solid ki-eye fs-4 me-2"></i>
-                                            Detail
-                                        </button>
-
-                                        <a href="{{ route('minutes-of-meeting.edit', $mom->id) }}"
-                                            class="btn btn-light-success btn-sm d-flex align-items-center justify-content-start">
-                                            <i class="ki-solid ki-pencil fs-4 me-2"></i>
-                                            Edit
-                                        </a>
-
-
-                                        <button type="button" 
-                                                class="btn btn-light-danger btn-sm d-flex align-items-center justify-content-start btn-delete" 
-                                                data-id="{{ $mom->id }}">
-                                            <i class="ki-solid ki-trash fs-4 me-2"></i>
-                                            Delete
-                                        </button>
-                                    </div>
-
-
+                                <div class="fw-bold fs-6">
+                                    {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }}
                                 </div>
-                            </div>
 
+                                <span class="badge badge-light mb-3">
+                                    {{ $mom->project->project_name ?? '-' }}
+                                </span>
+
+                                <div class="d-flex justify-content-between fs-7 mb-2">
+                                    <span>{{ $mom->project->status ?? 'Active' }}</span>
+                                    <span class="fw-semibold">
+                                        {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }} WIB
+                                    </span>
+                                </div>
+
+                                <div class="text-muted fs-7 mb-3">
+                                    {{ $mom->topic }}
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex flex-column gap-2">
+                                    <a href="{{ route('mom.pdf', $mom->id) }}"
+                                    class="btn btn-light-danger btn-sm d-flex align-items-center">
+                                        <i class="ki-solid ki-file fs-4 me-2"></i>
+                                        Surat_Konfirmasi.pdf
+                                    </a>
+
+                                    <button type="button"
+                                        class="btn btn-light-primary btn-sm d-flex align-items-center btn-show"
+                                        data-id="{{ $mom->id }}">
+                                        <i class="ki-solid ki-eye fs-4 me-2"></i>
+                                        Detail
+                                    </button>
+
+                                    <a href="{{ route('minutes-of-meeting.edit', $mom->id) }}"
+                                    class="btn btn-light-success btn-sm d-flex align-items-center">
+                                        <i class="ki-solid ki-pencil fs-4 me-2"></i>
+                                        Edit
+                                    </a>
+
+                                    <button type="button"
+                                        class="btn btn-light-danger btn-sm d-flex align-items-center btn-delete"
+                                        data-id="{{ $mom->id }}">
+                                        <i class="ki-solid ki-trash fs-4 me-2"></i>
+                                        Delete
+                                    </button>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
-                    <!-- END ITEM -->
-
                 </div>
+
             </div>
-            @endforeach
+        </div>
+
+    @empty
+        {{-- EMPTY STATE --}}
+        <div class="w-100">
+            <div class="text-center py-15">
+                <i class="ki-solid ki-calendar-remove fs-3x text-muted mb-4"></i>
+
+                <h4 class="text-gray-700 mb-2">
+                    Belum ada Minutes of Meeting
+                </h4>
+
+                <div class="text-muted fs-7 mb-4">
+                    Data MoM belum tersedia atau tidak sesuai dengan filter yang dipilih
+                </div>
+
+                <a href="{{ route('minutes-of-meeting.create') }}"
+                class="btn btn-primary btn-sm">
+                    <i class="ki-solid ki-plus fs-5 me-1"></i>
+                    Buat MoM Baru
+                </a>
+            </div>
+        </div>
+    @endforelse
+
             <!-- END BULAN -->
         </div>
     </div>
