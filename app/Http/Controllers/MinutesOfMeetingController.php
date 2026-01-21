@@ -12,44 +12,48 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class MinutesOfMeetingController extends Controller
 {
     /* =========================
-       INDEX
+    INDEX
     ========================== */
     public function index(Request $request)
-    {
-        $breadcrumb = [
-            'main' => 'MoM',
-            'sub'  => 'Minutes of Meeting'
-        ];
+{
+    $breadcrumb = [
+        'main' => 'MoM',
+        'sub'  => 'Minutes of Meeting'
+    ];
 
-        $projectId = $request->project_id;
-        $dateRange = $request->date_range;
+    $query = MinutesOfMeeting::with('project');
 
-        $query = MinutesOfMeeting::with('project');
-
-        // FILTER PROJECT
-        if ($projectId) {
-            $query->where('project_id', $projectId);
-        }
-
-        // FILTER DATE RANGE
-        if ($dateRange) {
-            [$start, $end] = explode(' to ', $dateRange);
-
-            $query->whereBetween('meeting_date', [
-                $start,
-                $end
-            ]);
-        }
-
-        $item = $query->latest()->get();
-        $projects = Project::orderBy('project_name')->get();
-
-        return view('pages.minutes-of-meeting.index', compact(
-            'breadcrumb',
-            'item',
-            'projects'
-        ));
+    if ($request->filled('project_id')) {
+        $query->where('project_id', $request->project_id);
     }
+
+    if ($request->filled('date_range')) {
+        $dates = explode(' to ', $request->date_range);
+        
+        if (count($dates) === 2) {
+            $startDate = $dates[0];
+            $endDate = $dates[1];
+            
+            $query->whereBetween('meeting_date', [$startDate, $endDate]);
+        }
+    }
+
+    $items = $query
+        ->latest()
+        ->get()
+        ->groupBy(function ($mom) {
+            return \Carbon\Carbon::parse($mom->created_at)->format('Y-m');
+        });
+
+    $projects = Project::orderBy('project_name')->get();
+
+    return view('pages.minutes-of-meeting.index', compact(
+        'breadcrumb',
+        'items',
+        'projects'
+    ));
+}
+
 
 
 
