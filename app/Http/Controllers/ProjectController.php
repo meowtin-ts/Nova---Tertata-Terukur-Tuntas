@@ -30,8 +30,19 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'All Project'
         ];
+        $planing = Project::where('status', 'planning')->count();
+        $progress = Project::where('status', 'running')->count();
+        $done = Project::where('status', 'completed')->count();
+        $cancelled = Project::where('status', 'cancelled')->count();
 
-        return view('pages.project.index', compact('breadcrumb'));
+        $stats = [
+            'planing'   => $planing,
+            'running'    => $progress,
+            'completed'  => $done,
+            'cancelled'  => $cancelled
+        ];
+
+        return view('pages.project.index', compact('breadcrumb', 'stats', 'planing'));
     }
 
     public function deleteTask($id)
@@ -50,48 +61,46 @@ class ProjectController extends Controller
     ========================== */
     public function datatable(Request $request)
     {
-        Auth::id();
-        $projects = Project::with('client')->latest();
+        $user = Auth::user();
+        $query = Project::with('client');
 
+        if ($user->role === 'manager') {
+            $query->where('created_by', $user->id); 
+        } elseif ($user->role === 'staff') {
+            $query->where('created_by', $user->manager_id);
+        }
         return datatables()
-            ->of($projects)
+            ->of($query)
             ->addIndexColumn()
             ->addColumn('client', fn($row) => $row->client->client_name ?? '-')
             ->addColumn('status', function ($row) {
-                return '<span class="badge badge-light-primary">'
-                    . $row->status_label .
-                    '</span>';
+                return '<span class="badge badge-light-primary">' . $row->status_label . '</span>';
             })
             ->addColumn('phase', fn($row) => $row->phase_label)
             ->addColumn('period', function ($row) {
                 if (!$row->start_date) return '-';
-                return $row->start_date->format('d M Y')
-                    . ' - ' .
-                    optional($row->end_date)->format('d M Y');
+                $start = $row->start_date ? $row->start_date->format('d M Y') : '-';
+                $end = $row->end_date ? $row->end_date->format('d M Y') : '-';
+                return $start . ' - ' . $end;
             })
-            ->addColumn('action', function ($row) {
-                return '    
-                    <button class="btn btn-icon btn-sm btn-light-info btn-show"
-                            data-id="' . $row->id . '">
-                            
+            ->addColumn('action', function ($row) use ($user) {
+                $btn = ' <button class="btn btn-icon btn-sm btn-light-info btn-show" data-id="' . $row->id . '">
                         <i class="ki-solid ki-eye fs-5"></i>
-                    </button>
+                    </button>';
 
-                    <button class="btn btn-icon btn-sm btn-light-primary btn-edit"
-                            data-id="' . $row->id . '">
-                        <i class="ki-solid ki-pencil fs-5"></i>
-                    </button>
-
-                    <button class="btn btn-icon btn-sm btn-light-danger btn-delete"
-                            data-id="' . $row->id . '">
-                        <i class="ki-solid ki-trash fs-5"></i>
-                    </button>
-                ';
+                if ($user->role !== 'staff') {
+                    $btn .= ' <button class="btn btn-icon btn-sm btn-light-primary btn-edit" data-id="' . $row->id . '">
+                            <i class="ki-solid ki-pencil fs-5"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-light-danger btn-delete" data-id="' . $row->id . '">
+                            <i class="ki-solid ki-trash fs-5"></i>
+                        </button>';
+                }
+                return $btn;
             })
             ->rawColumns(['status', 'action'])
             ->make(true);
     }
-
     /* =========================
         CREATE
     ========================== */

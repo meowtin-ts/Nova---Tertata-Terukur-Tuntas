@@ -145,7 +145,7 @@
                                                 <a href="{{ route('mom.pdf', $mom->id) }}"
                                                     class="btn btn-light-danger btn-sm d-flex align-items-center">
                                                     <i class="ki-solid ki-file fs-4 me-2"></i>
-                                                    Surat_Konfirmasi.pdf
+                                                    Surat Konfirmasi.pdf
                                                 </a>
 
                                                 <button

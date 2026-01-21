@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('Users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'client', 'manager', 'staff'])->default('client');
+            $table->enum('role', ['admin', 'manager', 'staff'])->default('staff');
+            $table->foreignId('manager_id')->nullable()->constrained('users')->onDelete('set null');
         });
     }
 

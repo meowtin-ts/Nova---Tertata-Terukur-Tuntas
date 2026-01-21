@@ -26,6 +26,9 @@
                     data: 'email'
                 },
                 {
+                    data: 'role'
+                },
+                {
                     data: 'action'
                 }
             ]
@@ -169,16 +172,38 @@
     $(document).on('submit', '#editUserForm', function(e) {
         e.preventDefault();
 
-        let form = $(this);
+        let form = this;
+        let role = $(form).find('[name="role"]').val();
 
-        let formData = new FormData(this);
+        if (role === 'admin') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Konfirmasi Role Admin',
+                text: 'Mengubah role menjadi Admin memberikan akses penuh. Lanjutkan?',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, ubah',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    submitForm(form);
+                }
+            });
+
+            return;
+        }
+
+        submitForm(form);
+    });
+
+    function submitForm(form) {
+        let formData = new FormData(form);
+
         $.ajax({
-            url: form.attr('action'),
+            url: $(form).attr('action'),
             type: 'POST',
             data: formData,
             processData: false,
             contentType: false,
-
             success: function(res) {
                 $('#kt_modal_edit_user').modal('hide');
                 userTable.ajax.reload(null, false);
@@ -199,5 +224,5 @@
                 });
             }
         });
-    });
+    }
 </script>
