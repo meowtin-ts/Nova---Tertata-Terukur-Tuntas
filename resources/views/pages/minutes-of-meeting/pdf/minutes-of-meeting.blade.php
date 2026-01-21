@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <title>Surat Konfirmasi MoM - {{ $mom->project->project_name }}</title>
     <style>
-        /* Desain oleh Lulusan DKV - Fokus pada Legibilitas dan Estetika */
         @page {
             margin: 2cm;
         }
@@ -65,7 +64,7 @@
         .text-content {
             padding: 0 12px;
             font-size: 11.5px;
-            white-space: pre-line; /* Menjaga format baris baru */
+            white-space: pre-line; 
         }
         .task-container {
             display: table;
@@ -123,25 +122,59 @@
         </div>
     </div>
 
-    <div class="content-section">
-        <div class="section-title">PESERTA & NOTED</div>
-        <div class="text-content">
-            <strong>Peserta:</strong> {{ $mom->participants }} <br>
-            <strong>Catatan:</strong> {{ $mom->note }}
+        <div class="content-section">
+            <div class="section-title">PESERTA & NOTED</div>
+            <div class="text-content">
+                <strong>Peserta:</strong> {{ $mom->participants }} <br>
+                <strong>Catatan:</strong> {{ $mom->note }}
+            </div>
         </div>
-    </div>
 
-    <div class="task-container">
+        <div class="task-container">
         <div class="task-box client">
             <div style="font-weight: bold; color: #e74c3c; margin-bottom: 5px;">CLIENT TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                {{ $mom->client_tasks }}
+                @php $clientTasks = json_decode($mom->client_tasks, true); @endphp
+                
+                @if(is_array($clientTasks) && count($clientTasks) > 0 && !empty($clientTasks[0]['task']))
+                    <ul style="padding-left: 15px; margin: 0;">
+                        @foreach($clientTasks as $task)
+                            @if(!empty($task['task']))
+                                <li>
+                                    {{ $task['task'] }} 
+                                    <span style="color: #7f8c8d;">(DL: {{ $task['deadline'] ?? '-' }})</span>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                @else
+                    <span style="color: #bdc3c7;">Tidak ada tugas khusus.</span>
+                @endif
             </div>
         </div>
-        <div style="display: table-cell; width: 2%;"></div> <div class="task-box dev">
+
+        <div style="display: table-cell; width: 2%;"></div> 
+
+        <div class="task-box dev">
             <div style="font-weight: bold; color: #2ecc71; margin-bottom: 5px;">DEVELOPER TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                {{ $mom->developer_tasks }}
+                @php $devTasks = json_decode($mom->developer_tasks, true); @endphp
+                
+                @if(is_array($devTasks) && count($devTasks) > 0 && !empty($devTasks[0]['task']))
+                    <ul style="padding-left: 15px; margin: 0;">
+                        @foreach($devTasks as $task)
+                            @if(!empty($task['task']))
+                                <li>
+                                    <strong>[{{ $task['case_code'] ?? 'N/A' }}]</strong> 
+                                    {{ $task['task'] }}
+                                    <br><small style="color: #7f8c8d;">Deadline: {{ $task['deadline'] ?? '-' }}</small>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                @else
+                    <span style="color: #bdc3c7;">Tidak ada tugas khusus.</span>
+                @endif
             </div>
         </div>
     </div>

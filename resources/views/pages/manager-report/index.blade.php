@@ -248,21 +248,22 @@
 });
 
 //MoM
-    $('#MomTable').DataTable({
-        processing: true,
-        serverSide: true,
-        responsive: true,
-        ajax: "{{ route('minutes-of-meeting.datatable') }}",
-        order: [[2, 'desc']], // order by meeting_date
-        columns: [
-            { data: 'project_name', orderable: false, searchable: false },
-            { data: 'topic' },
-            { data: 'meeting_date' },
-            { data: 'meeting_time' },
-            { data: 'location' }
-        ]
-    });
+    $(document).ready(function () {
+        $('#MomTable').DataTable({
+            processing: true,
+            serverSide: true,
+            responsive: true,
+            ajax: "{{ route('minutes-of-meeting.datatable') }}",
+            columns: [
+                { data: 'project_name', name: 'project_name' },
+                { data: 'topic', name: 'topic' },
+                { data: 'date', name: 'date' },
+                { data: 'time', name: 'time' },
+                { data: 'location', name: 'location' }
+            ]
+        });
 
+    });
 
 </script>
 @endpush
