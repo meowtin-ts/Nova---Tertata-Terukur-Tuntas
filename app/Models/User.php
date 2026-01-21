@@ -21,9 +21,23 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'manager_id',
         'photo',
         'pic_user'
     ];
+
+    // Relasi untuk mendapatkan siapa Manager-nya si Staff
+    public function manager()
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    // Relasi untuk mendapatkan daftar Staff di bawah Manager
+    public function staff()
+    {
+        return $this->hasMany(User::class, 'manager_id');
+    }
 
 
     /**

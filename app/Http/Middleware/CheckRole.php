@@ -5,21 +5,24 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
-    public function handle(Request $request, Closure $next, $role): Response
+    public function handle(Request $request, Closure $next, ...$roles)
     {
-
         if (!Auth::check()) {
-            return redirect('/login');
+            return redirect('login');
         }
 
-        if (Auth::user()->role === $role) {
-            return $next($request); 
+        $user = Auth::user();
+
+        // trim untuk jaga-jaga
+        $roles = array_map('trim', $roles);
+
+        if (in_array($user->role, $roles)) {
+            return $next($request);
         }
 
-        return back()->with('error', 'Anda tidak punya akses ke halaman ini.');
+        abort(403, 'Anda tidak punya hak akses.');
     }
 }
