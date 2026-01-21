@@ -65,9 +65,9 @@ class ProjectController extends Controller
         $query = Project::with('client');
 
         if ($user->role === 'manager') {
-            $query->where('created_at', $user->id); 
+            $query->where('created_by', $user->id); 
         } elseif ($user->role === 'staff') {
-            $query->where('created_at', $user->manager_id);
+            $query->where('created_by', $user->manager_id);
         }
         return datatables()
             ->of($query)
