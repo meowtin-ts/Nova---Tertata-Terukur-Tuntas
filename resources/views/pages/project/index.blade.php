@@ -8,12 +8,83 @@
 @endsection
 
 @section('content')
+    {{-- <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 ">
+                <div class="card-body d-flex flex-column pt-5">
+                    <div class="d-flex align-items-center mb-5">
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-gray-800 text-primary fs-6">Projek Berjalan</span>
+                            <span class="text-gray-500 fw-semibold">Status Aktif</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['running'] }}</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-light-primary fw-bold">Detail Projek</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 ">
+                <div class="card-body d-flex flex-column pt-5">
+                    <div class="d-flex align-items-center mb-5">
+                        
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-gray-800 text-warning fs-6">Perencanaan</span>
+                            <span class="text-gray-500 fw-semibold">Tahap Awal</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['planing'] }}</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-light-warning fw-bold text-white">Detail Projek</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body d-flex flex-column pt-5">
+                    <div class="d-flex align-items-center mb-5">
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-gray-800 text-success fs-6">Selesai</span>
+                            <span class="text-gray-500 fw-semibold">Terselesaikan</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['completed'] }}</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-light-success fw-bold text-white">Detail Projek</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body d-flex flex-column pt-5">
+                    <div class="d-flex align-items-center mb-5">
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-gray-800 text-danger fs-6">Dibatalkan</span>
+                            <span class="text-gray-500 fw-semibold">Tidak Aktif</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['cancelled'] }}</span>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-light-danger fw-bold">Detail Projek</a>
+                </div>
+            </div>
+        </div>
+    </div> --}}
+
     <div class="card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
                 <h3 class="fw-bold">List Project</h3>
             </div>
-        </div>
+        </div>  
 
         <div class="card-body pt-0">
             <div class="table-responsive">
@@ -256,7 +327,7 @@
                                         <textarea id="show_document_list_deks" rows="3" class="form-control form-control-solid" readonly>${doc.description}</textarea>
                                     </div>
                                 `);
-                                
+
                             });
                         } else {
                             $('#show_document_list').append(
