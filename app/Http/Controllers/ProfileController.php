@@ -16,4 +16,10 @@ class ProfileController extends Controller
 
         return view('pages.profile.index', compact('user', 'projectCount'));
     }
+
+    public function edit($id)
+    {
+        $user = Auth::user();
+        return view('pages.profile.edit', compact('user'));
+    }
 }

@@ -35,7 +35,7 @@
                 data-kt-menu="true" data-kt-menu-expand="false">
                 <!--begin:Menu item-->
                 <a href="{{ route('dashboard') }}"
-                    class="menu-item  {{ Request::routeIs('dahboard.*') ? 'here' : '' }} menu-accordion">
+                    class="menu-item menu-accordion {{ Request::routeIs('dashboard', 'dashboard.*') ? 'here' : '' }}">
                     <!--begin:Menu link-->
                     <span class="menu-link">
                         <span class="menu-icon">

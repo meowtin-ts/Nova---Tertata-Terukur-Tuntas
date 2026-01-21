@@ -23,11 +23,12 @@ Route::namespace('App\Http\Controllers')->group(function () {
             Route::get('/', 'index')->name('dashboard');
         });
 
-        Route::controller(ProfileController::class)->group(function () {
-            Route::prefix('profile')->group(function () {
-                Route::get('/', 'index')->name('profile.index');
-            });
-        });
+        Route::prefix('profile')->name('profile.')->group(function () {
+        Route::get('/', [ProfileController::class, 'index'])->name('index');
+        Route::get('/{id}/edit', 'edit')->name('profile.edit');
+        Route::put('/update', [ProfileController::class, 'update'])->name('update');
+        Route::delete('/remove-photo', [ProfileController::class, 'removePhoto'])->name('remove-photo');
+    });
 
 
         Route::controller(ProjectController::class)->group(function () {
@@ -95,8 +96,8 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
 
 
-        Route::controller('ManagerReportController')->group(function () {
-            Route::prefix('manager-report')->group(function () {
+            Route::controller('ManagerReportController')->group(function () {
+                Route::prefix('manager-report')->group(function () {
                 Route::get('/', 'index')->name('manager-report');
             });
         });

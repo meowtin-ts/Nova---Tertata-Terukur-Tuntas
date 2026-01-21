@@ -199,7 +199,6 @@
         processing: true,
         serverSide: true,
         responsive: true,
-        // Pastikan route ini sesuai dengan route datatable project Anda
         ajax: "{{ route('project.datatable') }}", 
         columns: [
             { data: 'project_name', name: 'project_name' },
