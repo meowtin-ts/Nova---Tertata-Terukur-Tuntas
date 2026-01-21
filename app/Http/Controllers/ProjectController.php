@@ -168,7 +168,8 @@ class ProjectController extends Controller
                             'project_id' => $project->id,
                             'note'       => $item['note'],
                             'deadline'   => $item['deadline'] ?? now(),
-                            'status'     => 'active',
+                            'status'     => $item['status'],
+                            'nama'       => $item['nama']
                         ]);
                     }
                 }

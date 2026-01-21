@@ -18,8 +18,6 @@ return new class extends Migration
                   ->constrained()
                   ->cascadeOnDelete();
             $table->date('deadline');
-            $table->enum('status', ['active', 'inactive'])
-                  ->default('active');
             $table->timestamps();
         });
     }

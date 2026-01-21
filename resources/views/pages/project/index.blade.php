@@ -361,6 +361,8 @@
     tasks.forEach(function(task, index) {
         // Buat ID unik menggunakan index (contoh: collapse-0, collapse-1, dst)
         let collapseId = 'collapse-task-' + index;
+        let color = task.status === 'completed' ? 'success' : 'primary';
+        
 
         $('#show_task_list').append(`
             <div class="accordion accordion-icon-toggle mb-3">
@@ -379,9 +381,21 @@
                     </h2>
                     <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
                         <div class="accordion-body text-gray-600">
-                            <div class="fw-semibold mb-2">Notes:</div>
-                            ${task.note ?? '<i class="text-muted">No description available</i>'}
-                            ${task.phase}
+                            <div class="fw-semibold mb-2">
+                                <div class="fw-semibold mb-2">Notes:</div>
+                                ${task.note ?? '<i class="text-muted">No description available</i>'}
+                                
+                                <div class="fw-semibold mt-3 mb-2 ">Status : ${task.status}</div>
+                            </div>
+                            <div class="form-floating">
+                                <select class="form-select" id="floatingSelect" name='phase' aria-label="Floating label select example">
+                                    <option selected>Open this select menu</option>
+                                    <option value="belum dimulai">belum dimulai</option>
+                                    <option value="sedang berjalan">sedang berjalan</option>
+                                    <option value="selesai">selesai</option>
+                                </select>
+                                <label for="floatingSelect">Silahkan ganti phase task</label>
+                            </div>
                         </div>
                     </div>
                 </div>

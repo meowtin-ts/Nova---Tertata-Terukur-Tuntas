@@ -11,7 +11,9 @@ class project_tasks extends Model
         'project_id',
         'note',
         'status',
-        'deadline'
+        'deadline',
+        'phase',
+        'nama'
     ];
 
 

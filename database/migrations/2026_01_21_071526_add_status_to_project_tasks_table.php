@@ -12,7 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('project_tasks', function (Blueprint $table) {
-            $table->enum('phase', ['belum dimulai', 'sedang berjalan', 'selesai'])->default('belum dimulai');
+            $table->enum('status', [
+                'planning',
+                'running',
+                'completed',
+                'cancelled'
+            ])->default('planning');
+
+            $table->enum('phase', [
+                'pra',
+                'pelaksanaan',
+                'pasca'
+            ])->default('pra');
             $table->string('nama');
         });
     }

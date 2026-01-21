@@ -5,6 +5,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\projectTask;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\Routing\Router;
@@ -98,6 +99,12 @@ Route::namespace('App\Http\Controllers')->group(function () {
         Route::controller('ManagerReportController')->group(function () {
             Route::prefix('manager-report')->group(function () {
                 Route::get('/', 'index')->name('manager-report');
+            });
+        });
+
+        Route::controller(projectTask::class)->group(function () {
+            Route::prefix('project-task')->group(function () {
+                Route::put('/{id}', 'updatePhase')->name('project-task.phase.update');
             });
         });
 
