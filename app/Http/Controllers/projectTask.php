@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\project_tasks;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class projectTask extends Controller
 {
-    public function show($id) {
+    public function show($id)
+    {
         $projectTask = Project::where('id', $id)->latest();
 
         return response()->json([
@@ -16,19 +19,19 @@ class projectTask extends Controller
         ]);
     }
 
-    public function updatePhase(Request $request, $id) {
-        $projectTask = Project::where($id)->latest();
+    public function updateStatus(Request $request, $id)
+    {
+        $currentUser = Auth::user();
+        $task = project_tasks::findOrFail($id);
 
-        $projectTask->update([
-            'phase' => $request->phase
+        $task->update([
+            'status'     => $request->status,
+            'updated_by' => $currentUser->id
         ]);
 
         return response()->json([
             'status' => true,
-            'data' => $projectTask,
-            'message' => 'Phase updated successfully'
+            'message' => 'Status task berhasil diperbarui'
         ]);
     }
-
-    
 }

@@ -25,11 +25,11 @@ Route::namespace('App\Http\Controllers')->group(function () {
         });
 
         Route::prefix('profile')->name('profile.')->group(function () {
-        Route::get('/', [ProfileController::class, 'index'])->name('index');
-        Route::get('/{id}/edit', 'edit')->name('profile.edit');
-        Route::put('/update', [ProfileController::class, 'update'])->name('update');
-        Route::delete('/remove-photo', [ProfileController::class, 'removePhoto'])->name('remove-photo');
-    });
+            Route::get('/', [ProfileController::class, 'index'])->name('index');
+            // Route::get('/{id}/edit', 'edit')->name('profile.edit');
+            Route::put('/update', [ProfileController::class, 'update'])->name('update');
+            Route::delete('/remove-photo', [ProfileController::class, 'removePhoto'])->name('remove-photo');
+        });
 
 
         Route::controller(ProjectController::class)->group(function () {
@@ -97,17 +97,13 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
 
 
-            Route::controller('ManagerReportController')->group(function () {
-                Route::prefix('manager-report')->group(function () {
+        Route::controller('ManagerReportController')->group(function () {
+            Route::prefix('manager-report')->group(function () {
                 Route::get('/', 'index')->name('manager-report');
             });
         });
 
-        Route::controller(projectTask::class)->group(function () {
-            Route::prefix('project-task')->group(function () {
-                Route::put('/{id}', 'updatePhase')->name('project-task.phase.update');
-            });
-        });
+        Route::put('project-task/{id}', [ProjectTask::class, 'updateStatus']);
 
         Route::controller(UserManagementController::class)->group(function () {
             Route::middleware('role:admin,manager')->prefix('user-management')->group(function () {

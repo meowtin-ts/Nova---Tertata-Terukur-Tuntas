@@ -169,7 +169,8 @@ class ProjectController extends Controller
                             'note'       => $item['note'],
                             'deadline'   => $item['deadline'] ?? now(),
                             'status'     => $item['status'],
-                            'nama'       => $item['nama']
+                            'nama'       => $item['nama'],
+                            'updated_by' => $user->id
                         ]);
                     }
                 }
@@ -280,6 +281,7 @@ class ProjectController extends Controller
     {
         return DB::transaction(function () use ($request, $id) {
             $project = Project::findOrFail($id);
+            $user = User::findOrFail(Auth::id());
 
             $project->update($request->only([
                 'project_name',
@@ -326,6 +328,9 @@ class ProjectController extends Controller
                             'project_id' => $project->id,
                             'note'       => $taskItem['note'],
                             'deadline'   => $taskItem['deadline'] ?? now(),
+                            'status'     => 'planning',
+                            'nama'       => 'cihuy',
+                            'updated_by' => $user->id
                         ]
                     );
                 }

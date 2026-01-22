@@ -25,6 +25,7 @@ return new class extends Migration
                 'pasca'
             ])->default('pra');
             $table->string('nama');
+            $table->integer('updated_by');
         });
     }
 

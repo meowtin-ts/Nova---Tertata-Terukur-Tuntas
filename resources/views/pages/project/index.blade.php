@@ -10,77 +10,6 @@
 @endsection
 
 @section('content')
-    {{-- <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 ">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-primary fs-6">Projek Berjalan</span>
-                            <span class="text-gray-500 fw-semibold">Status Aktif</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['running'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-primary fw-bold">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 ">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-warning fs-6">Perencanaan</span>
-                            <span class="text-gray-500 fw-semibold">Tahap Awal</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['planing'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-warning fw-bold text-white">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-success fs-6">Selesai</span>
-                            <span class="text-gray-500 fw-semibold">Terselesaikan</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['completed'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-success fw-bold text-white">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-danger fs-6">Dibatalkan</span>
-                            <span class="text-gray-500 fw-semibold">Tidak Aktif</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['cancelled'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-danger fw-bold">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-    </div> --}}
-
     <div class="card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
@@ -171,7 +100,8 @@
                             <label class="fw-bold fs-5 mb-5 d-block">Project Tasks</label>
                             <div class="pe-3" style="max-height: 600px; overflow-y: auto;">
 
-                                <div class="accordion" id="accordionPanelsStayOpenExample" style=" border: 1px solid #ffff;">
+                                <div class="accordion" id="accordionPanelsStayOpenExample"
+                                    style=" border: 1px solid #ffff;">
 
 
                                     <div class="accordion-item">
@@ -354,57 +284,60 @@
 
                         $('#show_task_list').empty();
 
-                       if (tasks && tasks.length > 0) {
-    // Kosongkan list sebelum append untuk menghindari duplikasi saat modal dibuka ulang
-    $('#show_task_list').empty(); 
+                        if (tasks && tasks.length > 0) {
+                            $('#show_task_list').empty();
 
-    tasks.forEach(function(task, index) {
-        // Buat ID unik menggunakan index (contoh: collapse-0, collapse-1, dst)
-        let collapseId = 'collapse-task-' + index;
-        let color = task.status === 'completed' ? 'success' : 'primary';
-        
+                            tasks.forEach(function(task, index) {
+                                let collapseId = 'collapse-task-' + index;
+                                let color = 'primary';
+                                if (task.status === 'completed') {
+                                    color = 'success';
+                                } else if (task.status === 'running') {
+                                    color = 'warning';
+                                } else if (task.status === 'planning') {
+                                    color = 'info';
+                                } else if (task.status === 'canceled') {
+                                    color = 'danger';
+                                }
 
-        $('#show_task_list').append(`
-            <div class="accordion accordion-icon-toggle mb-3">
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="${collapseId}_header">
-                        <button class="accordion-button fs-6 collapsed" type="button" 
-                                data-bs-toggle="collapse" 
-                                data-bs-target="#${collapseId}" 
-                                aria-expanded="false" 
-                                aria-controls="${collapseId}">
-                            <div class="d-flex justify-content-between w-100 me-3">
-                                <span>${task.nama ?? 'No Name'}</span>
-                                <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
-                            </div>
-                        </button>
-                    </h2>
-                    <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
-                        <div class="accordion-body text-gray-600">
-                            <div class="fw-semibold mb-2">
-                                <div class="fw-semibold mb-2">Notes:</div>
-                                ${task.note ?? '<i class="text-muted">No description available</i>'}
-                                
-                                <div class="fw-semibold mt-3 mb-2 ">Status : ${task.status}</div>
-                            </div>
-                            <div class="form-floating">
-                                <select class="form-select" id="floatingSelect" name='phase' aria-label="Floating label select example">
-                                    <option selected>Open this select menu</option>
-                                    <option value="belum dimulai">belum dimulai</option>
-                                    <option value="sedang berjalan">sedang berjalan</option>
-                                    <option value="selesai">selesai</option>
-                                </select>
-                                <label for="floatingSelect">Silahkan ganti phase task</label>
+                                $('#show_task_list').append(`
+                        <div class="accordion accordion-icon-toggle mb-3">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="${collapseId}_header">
+                                    <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                                        <div class="d-flex justify-content-between w-100 me-3">
+                                            <span>${task.nama ?? 'No Name'}</span>
+                                            <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
+                                    <div class="accordion-body text-gray-600">
+                                        <div class="fw-semibold mb-2">Notes:</div>
+                                        <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
+                                        <div class="fw-semibold mb-4 text-${color}"><storng>Status saat ini : </storng>${task.status}</div>
+                                        
+                                        <div class="form-floating">
+                                            <select class="form-select update-task-status" style="cursor: pointer;" 
+                                                    data-id="${task.id}" 
+                                                    id="select_${task.id}">
+                                                <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
+                                                <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
+                                                <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
+                                                <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                            </select>
+                                            <label for="select_${task.id}">Status Task</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        `);
-    });
-} else {
-    $('#show_task_list').html('<div class="text-center text-muted p-5">No tasks found</div>');
-}
+                    `);
+                            });
+                        } else {
+                            $('#show_task_list').html(
+                                '<div class="text-center text-muted p-5">No tasks found</div>');
+                        }
 
                         $('#modalShowProject').modal('show');
                     })
@@ -414,6 +347,26 @@
             });
 
 
+        });
+
+        $(document).on('change', '.update-task-status', function() {
+            let taskId = $(this).data('id');
+            let statusValue = $(this).val();
+
+            $.ajax({
+                url: "{{ url('project-task') }}/" + taskId,
+                type: 'PUT',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    status: statusValue
+                },
+                success: function(res) {
+                    mandalaToast(res.message, 'success');
+                },
+                error: function() {
+                    mandalaToast('Gagal update status', 'error');
+                }
+            });
         });
     </script>
 
