@@ -343,7 +343,6 @@ class ProjectController extends Controller
                 foreach ($request->client_tasks as $taskItem) {
                     if (empty($taskItem['id']) && empty($taskItem['note'])) continue;
 
-                    // 1. Cari data lama jika ada ID
                     $existingTask = null;
                     if (!empty($taskItem['id'])) {
                         $existingTask = project_tasks::find($taskItem['id']);
@@ -355,13 +354,7 @@ class ProjectController extends Controller
                             'project_id' => $project->id,
                             'note'       => $taskItem['note'],
                             'deadline'   => $taskItem['deadline'] ?? now(),
-
-                            // 2. LOGIKA STATUS: 
-                            // Jika ada di request (dari input), pakai itu.
-                            // Jika tidak ada tapi data lama ada, pakai status lama.
-                            // Jika benar-benar baru, baru set 'planning'.
                             'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
-
                             'nama'       => $taskItem['nama'],
                             'updated_by' => $user->id,
                             'user_id'    => $taskItem['user_id'] ?? ($existingTask->user_id ?? null)
