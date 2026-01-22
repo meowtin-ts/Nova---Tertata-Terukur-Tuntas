@@ -376,7 +376,7 @@
                     text: 'Task yang diselesaikan tidak dapat dikembalikan',
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonText: 'Ya, hapus',
+                    confirmButtonText: 'Ya, Ganti',
                     cancelButtonText: 'Batal',
                     confirmButtonColor: '#f1416c'
                 }).then((result) => {
