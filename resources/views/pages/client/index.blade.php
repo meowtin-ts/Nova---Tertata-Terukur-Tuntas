@@ -74,7 +74,7 @@
 
                         <div class="col-md-6">
                             <label class="fw-semibold">Address</label>
-                            <input type="text" name="addres" class="form-control form-control-solid">
+                            <input type="text" name="address" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
