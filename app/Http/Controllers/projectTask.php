@@ -34,4 +34,28 @@ class projectTask extends Controller
             'message' => 'Status task berhasil diperbarui'
         ]);
     }
+
+    public function updateProgres($id)
+    {
+        $currentUser = Auth::user();
+        $task = project_tasks::findOrFail($id);
+        $projectId = $task->project_id;
+
+        $totalTasks = project_tasks::where('project_id', $projectId)->count();
+        $completedTasks = project_tasks::where('project_id', $projectId)
+            ->where('status', 'completed')
+            ->count();
+
+        $progres = ($totalTasks > 0) ? ($completedTasks / $totalTasks) * 100 : 0;
+
+        Project::where('id', $projectId)->update([
+            'progress'   => $progres,
+            'updated_by' => $currentUser->id
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Progres project diperbarui: ' . round($progres) . '%'
+        ]);
+    }
 }

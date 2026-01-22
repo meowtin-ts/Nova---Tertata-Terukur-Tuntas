@@ -98,15 +98,12 @@
 
                         <div class="col-lg-5 ps-lg-5">
                             <label class="fw-bold fs-5 mb-5 d-block">Project Tasks</label>
-                            <div class="pe-3" style="max-height: 600px; overflow-y: auto;">
+                            <div class="pe-3" style="max-height: 555px; overflow-y: auto;">
 
                                 <div class="accordion" id="accordionPanelsStayOpenExample"
                                     style=" border: 1px solid #ffff;">
-
-
                                     <div class="accordion-item">
                                         <div id="show_task_list" class="gap-5"></div>
-
                                     </div>
 
 
@@ -299,6 +296,7 @@
                                 } else if (task.status === 'canceled') {
                                     color = 'danger';
                                 }
+                                task.deadline = moment(task.deadline).format('DD MMMM YYYY');
 
                                 $('#show_task_list').append(`
                         <div class="accordion accordion-icon-toggle mb-3">
@@ -306,8 +304,8 @@
                                 <h2 class="accordion-header" id="${collapseId}_header">
                                     <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
                                         <div class="d-flex justify-content-between w-100 me-3">
-                                            <span>${task.nama ?? 'No Name'}</span>
-                                            <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
+                                            <span class="fw-bold">${task.nama ?? 'No Name'}</span>
+                                            <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
                                         </div>
                                     </button>
                                 </h2>
@@ -332,7 +330,7 @@
                                 </div>
                             </div>
                         </div>
-                    `);
+                    `); 
                             });
                         } else {
                             $('#show_task_list').html(
@@ -362,12 +360,32 @@
                 },
                 success: function(res) {
                     mandalaToast(res.message, 'success');
+                    updateProjectProgress(taskId);
+                    $('#tableProject').DataTable().ajax.reload(null, false);
                 },
-                error: function() {
+                error: function(err) {
                     mandalaToast('Gagal update status', 'error');
                 }
             });
         });
+
+        // Fungsi terpisah untuk update progres
+        function updateProjectProgress(taskId) {
+            $.ajax({
+                url: "{{ url('project-progress') }}/" + taskId,
+                type: 'PUT',
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function(res) {
+                    console.log('Progress updated');
+                    // Opsional: reload datatable jika ingin melihat perubahan progress di list
+                },
+                error: function() {
+                    mandalaToast('Gagal sinkronisasi progres project', 'error');
+                }
+            });
+        }
     </script>
 
     @if ($errors->any())

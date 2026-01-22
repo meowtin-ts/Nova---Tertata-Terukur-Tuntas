@@ -103,7 +103,10 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
         });
 
-        Route::put('project-task/{id}', [ProjectTask::class, 'updateStatus']);
+        Route::middleware(('role:admin,manager,staff'))->group(function () {
+            Route::put('/project-task/{id}', [ProjectTask::class, 'updateStatus']);
+            Route::put('/project-progress/{id}', [ProjectTask::class, 'updateProgres']);
+        });
 
         Route::controller(UserManagementController::class)->group(function () {
             Route::middleware('role:admin,manager')->prefix('user-management')->group(function () {
