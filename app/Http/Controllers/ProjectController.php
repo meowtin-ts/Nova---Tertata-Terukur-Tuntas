@@ -65,7 +65,7 @@ class ProjectController extends Controller
         $query = Project::with('client');
 
         if ($user->role === 'manager') {
-            $query->where('created_by', $user->id); 
+            $query->where('created_by', $user->id);
         } elseif ($user->role === 'staff') {
             $query->where('created_by', $user->manager_id);
         }
@@ -113,7 +113,15 @@ class ProjectController extends Controller
 
         $clients = Client::all();
 
-        return view('pages.project.create', compact('breadcrumb', 'clients'));
+        $staffs = collect();
+
+        if (Auth::user()->role === 'manager') {
+            $staffs = User::where('role', 'staff')
+                ->where('manager_id', Auth::user()->id)
+                ->get();
+        }
+
+        return view('pages.project.create', compact('breadcrumb', 'clients', 'staffs'));
     }
 
     /* =========================
@@ -168,9 +176,10 @@ class ProjectController extends Controller
                             'project_id' => $project->id,
                             'note'       => $item['note'],
                             'deadline'   => $item['deadline'] ?? now(),
-                            'status'     => $item['status'],
+                            'status'     => 'planning',
                             'nama'       => $item['nama'],
-                            'updated_by' => $user->id
+                            'updated_by' => $user->id,
+                            'user_id' => $item['user_id']
                         ]);
                     }
                 }
@@ -264,8 +273,7 @@ class ProjectController extends Controller
             'project_task'
         ])->findOrFail($id);
 
-
-        $tasks = project_tasks::where('project_id', $id)->get();
+        $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->get();
 
         return response()->json([
             'status'  => true,
@@ -329,7 +337,7 @@ class ProjectController extends Controller
                             'note'       => $taskItem['note'],
                             'deadline'   => $taskItem['deadline'] ?? now(),
                             'status'     => 'planning',
-                            'nama'       => 'cihuy',
+                            'nama'       => $taskItem['nama'],
                             'updated_by' => $user->id
                         ]
                     );

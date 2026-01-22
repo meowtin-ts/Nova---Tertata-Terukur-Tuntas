@@ -230,6 +230,12 @@
                                 </div>
                                 <div class="card-body py-4">
                                     <div class="row g-5">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Nama Tugas</label>
+                                            <input type="text" name="nama"
+                                                class="form-control form-control-solid"
+                                                value="{{ $task->nama }}">
+                                        </div>
                                         <div class="col-md-8">
                                             <label class="form-label fw-bold">Rincian Pekerjaan</label>
                                             <input type="text" name="note" class="form-control form-control-solid"
@@ -259,6 +265,11 @@
                                 </div>
                                 <div class="card-body py-4">
                                     <div class="row g-5">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Nama Tugas</label>
+                                            <input type="text" name="nama"
+                                                class="form-control form-control-solid">
+                                        </div>
                                         <div class="col-md-8">
                                             <label class="form-label fw-bold">Rincian Pekerjaan</label>
                                             <input type="text" name="note" class="form-control form-control-solid"
@@ -329,7 +340,7 @@
                 initEmpty: false,
                 show: function() {
                     $(this).slideDown();
-                    $(this).find('input[name*="[id]"]').val('');
+                    $(this).find('input[nama*="[id]"]').val('');
                 },
                 hide: function(deleteElement) {
                     const row = $(this);

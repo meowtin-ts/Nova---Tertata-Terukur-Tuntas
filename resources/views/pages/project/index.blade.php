@@ -298,39 +298,51 @@
                                 }
                                 task.deadline = moment(task.deadline).format('DD MMMM YYYY');
 
-                            $('#show_task_list').append(`
-                            <div class="accordion accordion-icon-toggle mb-3">
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="${collapseId}_header">
-                                        <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
-                                            <div class="d-flex justify-content-between w-100 me-3">
-                                                <span class="fw-bold">${task.nama ?? 'No Name'}</span>
-                                                <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
-                                            </div>
-                                        </button>
-                                    </h2>
-                                    <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
-                                        <div class="accordion-body text-gray-600">
-                                            <div class="fw-semibold mb-2">Notes:</div>
-                                            <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
-                                            <div class="fw-semibold mb-4 text-${color}"><storng>Status saat ini : </storng>${task.status}</div>
-                                            
-                                            <div class="form-floating">
-                                                <select class="form-select update-task-status" style="cursor: pointer;" 
-                                                        data-id="${task.id}" 
-                                                        id="select_${task.id}">
-                                                    <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
-                                                    <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
-                                                    <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
-                                                    <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
-                                                </select>
-                                                <label for="select_${task.id}">Status Task</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `); 
+                                $('#show_task_list').append(`
+    <div class="accordion accordion-icon-toggle mb-3">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="${collapseId}_header">
+                <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                    <div class="d-flex justify-content-between w-100 me-3">
+                        <span class="fw-bold">${task.nama ?? 'No Name'}</span>
+                        <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
+                    </div>
+                </button>
+            </h2>
+            <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
+                <div class="accordion-body text-gray-600">
+                    
+                    <div class="fw-semibold mb-2">
+                        Tugas: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
+                    </div>
+
+                    <div class="fw-semibold mb-2">Notes:</div>
+                    <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
+                    
+                    <div class="fw-semibold mb-4 text-${color}">
+                        <strong>Status saat ini : </strong>${task.status}
+                    </div>
+
+                    <div class="fw-semibold mb-4 text-muted">
+                        <small>Terakhir diupdate oleh: ${task.updater ? task.updater.name : '-'}</small>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <select class="form-select update-task-status" style="cursor: pointer;" 
+                                data-id="${task.id}" 
+                                id="select_${task.id}">
+                            <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
+                            <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
+                            <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
+                            <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                        <label for="select_${task.id}">Status Task</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+`);
                             });
                         } else {
                             $('#show_task_list').html(
