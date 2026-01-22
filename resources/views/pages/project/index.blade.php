@@ -299,54 +299,62 @@
                                 task.deadline = moment(task.deadline).format('DD MMMM YYYY');
 
                                 $('#show_task_list').append(`
-    <div class="accordion accordion-icon-toggle mb-3">
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="${collapseId}_header">
-                <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
-                    <div class="d-flex justify-content-between w-100 me-3">
-                        <span class="fw-bold">${task.nama ?? 'No Name'}</span>
-                        <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
-                    </div>
-                </button>
-            </h2>
-            <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
-                <div class="accordion-body text-gray-600">
-                    
-                    <div class="fw-semibold mb-2">
-                        Tugas: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
-                    </div>
+                                    <div class="accordion accordion-icon-toggle mb-3">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="${collapseId}_header">
+                                                <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                                                    <div class="d-flex justify-content-between w-100 me-3">
+                                                        <span class="fw-bold">${task.nama ?? 'No Name'}</span>
+                                                        <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
+                                                    </div>
+                                                </button>
+                                            </h2>
+                                            <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
+                                                <div class="accordion-body text-gray-600">
+                                                    
+                                                    <div class="fw-semibold mb-2">
+                                                        Tugas: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
+                                                    </div>
 
-                    <div class="fw-semibold mb-2">Notes:</div>
-                    <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
-                    
-                    <div class="fw-semibold mb-4 text-${color}">
-                        <strong>Status saat ini : </strong>${task.status}
-                    </div>
+                                                    <div class="fw-semibold mb-2">Notes:</div>
+                                                    <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
+                                                    
+                                                    <div class="fw-semibold mb-4 text-${color}">
+                                                        <strong>Status saat ini : </strong>${task.status}
+                                                    </div>
 
-                    <div class="fw-semibold mb-4 text-muted">
-                        <small>Terakhir diupdate oleh: ${task.updater ? task.updater.name : '-'}</small>
-                    </div>
-                    
-                    <div class="form-floating">
-                        <select class="form-select update-task-status" style="cursor: pointer;" 
-                                data-id="${task.id}" 
-                                id="select_${task.id}">
-                            <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
-                            <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
-                            <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
-                            <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
-                        </select>
-                        <label for="select_${task.id}">Status Task</label>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-`);
+                                                    <div class="fw-semibold mb-4 text-muted">
+                                                        <small>Terakhir diupdate oleh: ${task.updater ? task.updater.name : '-'}</small>
+                                                    </div>
+                                                    
+                                                    <div class="form-floating">
+                                                        <select class="form-select update-task-status" style="cursor: pointer;" 
+                                                                data-id="${task.id}" 
+                                                                id="select_${task.id}">
+                                                            <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
+                                                            <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
+                                                            <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
+                                                            <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                                        </select>
+                                                        <label for="select_${task.id}">Status Task</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `);
                             });
                         } else {
-                            $('#show_task_list').html(
-                                '<div class="text-center text-muted p-5">No tasks found</div>');
+                            $('#show_task_list').html(`
+                                <div class="text-center text-muted p-5">
+                                    <div class="mb-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-box-seam text-gray-400" viewBox="0 0 16 16">
+                                            <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/>
+                                        </svg>
+                                    </div>
+                                    <p class="fs-6 fw-semibold">Tidak ada tugas untuk anda </p>
+                                </div>
+                            `);
                         }
 
                         $('#modalShowProject').modal('show');
@@ -362,23 +370,53 @@
         $(document).on('change', '.update-task-status', function() {
             let taskId = $(this).data('id');
             let statusValue = $(this).val();
-
-            $.ajax({
-                url: "{{ url('project-task') }}/" + taskId,
-                type: 'PUT',
-                data: {
-                    _token: "{{ csrf_token() }}",
-                    status: statusValue
-                },
-                success: function(res) {
-                    mandalaToast(res.message, 'success');
-                    updateProjectProgress(taskId);
-                    $('#tableProject').DataTable().ajax.reload(null, false);
-                },
-                error: function(err) {
-                    mandalaToast('Gagal update status', 'error');
-                }
-            });
+            if (statusValue == 'completed') {
+                Swal.fire({
+                    title: 'Selesaikan Task?',
+                    text: 'Task yang diselesaikan tidak dapat dikembalikan',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#f1416c'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "{{ url('project-task') }}/" + taskId,
+                            type: 'PUT',
+                            data: {
+                                _token: "{{ csrf_token() }}",
+                                status: statusValue
+                            },
+                            success: function(res) {
+                                mandalaToast(res.message, 'success');
+                                updateProjectProgress(taskId);
+                                $('#tableProject').DataTable().ajax.reload(null, false);
+                            },
+                            error: function(err) {
+                                mandalaToast('Gagal update status', 'error');
+                            }
+                        });
+                    }
+                });
+            } else {
+                $.ajax({
+                    url: "{{ url('project-task') }}/" + taskId,
+                    type: 'PUT',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        status: statusValue
+                    },
+                    success: function(res) {
+                        mandalaToast(res.message, 'success');
+                        updateProjectProgress(taskId);
+                        $('#tableProject').DataTable().ajax.reload(null, false);
+                    },
+                    error: function(err) {
+                        mandalaToast('Gagal update status', 'error');
+                    }
+                });
+            }
         });
 
         // Fungsi terpisah untuk update progres

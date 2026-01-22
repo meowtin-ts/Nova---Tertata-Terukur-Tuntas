@@ -222,8 +222,15 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'Edit'
         ];
+        $staffs = collect();
 
-        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents'));
+        if (Auth::user()->role === 'manager') {
+            $staffs = User::where('role', 'staff')
+                ->where('manager_id', Auth::user()->id)
+                ->get();
+        }
+
+        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents', 'staffs'));
     }
 
     /* =========================
@@ -276,9 +283,10 @@ class ProjectController extends Controller
 
         if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {
             $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->get();
-        }
-        $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->get();
+        } else {
 
+            $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->where('status', '!=', 'completed')->get();
+        }
 
         return response()->json([
             'status'  => true,
@@ -335,15 +343,21 @@ class ProjectController extends Controller
                 foreach ($request->client_tasks as $taskItem) {
                     if (empty($taskItem['id']) && empty($taskItem['note'])) continue;
 
+                    $existingTask = null;
+                    if (!empty($taskItem['id'])) {
+                        $existingTask = project_tasks::find($taskItem['id']);
+                    }
+
                     project_tasks::updateOrCreate(
                         ['id' => $taskItem['id'] ?? null],
                         [
                             'project_id' => $project->id,
                             'note'       => $taskItem['note'],
                             'deadline'   => $taskItem['deadline'] ?? now(),
-                            'status'     => 'planning',
+                            'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
                             'nama'       => $taskItem['nama'],
-                            'updated_by' => $user->id
+                            'updated_by' => $user->id,
+                            'user_id'    => $taskItem['user_id'] ?? ($existingTask->user_id ?? null)
                         ]
                     );
                 }

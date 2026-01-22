@@ -185,7 +185,8 @@
                                                 </div>
 
                                                 <input type="text" name="document_name"
-                                                    class="form-control form-control-solid bg-light ps-12 text-truncate"  placeholder="Nama dokumen..." />
+                                                    class="form-control form-control-solid bg-light ps-12 text-truncate"
+                                                    placeholder="Nama dokumen..." />
                                             </div>
                                         </div>
                                         <div class="col-md-5">
@@ -193,7 +194,7 @@
                                             <input type="file" name="project_file"
                                                 class="form-control form-control-solid">
                                         </div>
-                                        
+
                                         <div class="col-md-7">
                                             <label class="form-label fw-bold">Deskripsi</label>
                                             <textarea name="description_document" rows="2" class="form-control form-control-solid"
@@ -232,8 +233,7 @@
                                     <div class="row g-5">
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Nama Tugas</label>
-                                            <input type="text" name="nama"
-                                                class="form-control form-control-solid"
+                                            <input type="text" name="nama" class="form-control form-control-solid"
                                                 value="{{ $task->nama }}">
                                         </div>
                                         <div class="col-md-8">
@@ -244,8 +244,32 @@
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Deadline</label>
                                             <input type="date" name="deadline" class="form-control form-control-solid"
-                                                value="{{ optional($task->deadline)->format('Y-m-d') }}">
+                                                value="{{ $task->deadline }}">
                                         </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Status (tidak bisa diedit)</label>
+                                            <input type="text" disabled name="status" class="form-control form-control-solid"
+                                                value="{{ $task->status }}" >
+                                                
+                                        </div>
+                                        @if (auth()->user()->role === 'manager' || auth()->user()->role === 'admin')
+                                            <div class="col-md-6">
+                                                <label class="required form-label">Assign Staff</label>
+                                                <select name="user_id" class="form-select form-select-solid" required>
+                                                    <option value="">-- Pilih staff --</option>
+                                                    @foreach ($staffs as $staff)
+                                                        <option value="{{ $staff->id }}"
+                                                            {{ old('user_id', $task->user_id) == $staff->id ? 'selected' : '' }}>
+                                                            {{ $staff->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+
+                                                @error('user_id')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -267,8 +291,7 @@
                                     <div class="row g-5">
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Nama Tugas</label>
-                                            <input type="text" name="nama"
-                                                class="form-control form-control-solid">
+                                            <input type="text" name="nama" class="form-control form-control-solid">
                                         </div>
                                         <div class="col-md-8">
                                             <label class="form-label fw-bold">Rincian Pekerjaan</label>
@@ -280,6 +303,7 @@
                                             <input type="date" name="deadline"
                                                 class="form-control form-control-solid">
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -340,7 +364,13 @@
                 initEmpty: false,
                 show: function() {
                     $(this).slideDown();
-                    $(this).find('input[nama*="[id]"]').val('');
+                    // Pastikan ID dikosongkan untuk item baru agar tidak menimpa data lama
+                    $(this).find('input[name*="[id]"]').val('');
+                    // Kosongkan input lainnya
+                    $(this).find('input[type="text"], input[type="date"]').val('');
+                    // Set default staff ke kosong
+                    $(this).find('select').val('');
+
                 },
                 hide: function(deleteElement) {
                     const row = $(this);
