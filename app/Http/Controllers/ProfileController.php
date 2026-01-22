@@ -23,14 +23,14 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'manager') {
-            $projectCount = Project::where('manager_id', $user->id)->count();
+            $projectCount = Project::where('created_by', $user->id)->count();
         } elseif ($user->role === 'admin') {
             $projectCount = Project::count();
         } else {
-            $projectCount = Project::where('created_by', $user->id)->count();
+           $projectCount = Project::where('created_by', $user->manager_id)->count();
         }
 
-        return view('pages.profile.index', compact('user', 'projectCount', 'breadcrumb'));
+        return view('pages.profile.index', compact('user', 'projectCount' ,'breadcrumb'));
     }
 
     /**
