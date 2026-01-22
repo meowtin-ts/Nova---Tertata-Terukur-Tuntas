@@ -51,6 +51,11 @@ class Project extends Model
        RELATIONSHIPS
     ========================== */
 
+    // Di dalam file Model
+    public function creator() // Saya sarankan pakai nama 'creator' agar tidak bentrok dengan nama kolom
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
     /**
      * Project belongs to Client
      */
@@ -59,12 +64,13 @@ class Project extends Model
         return $this->belongsTo(Client::class);
     }
 
-    
-    
+
+
     /**
      * Project has many Project Tasks
      */
-    public function project_task(){
+    public function project_task()
+    {
         return $this->hasMany(project_tasks::class);
     }
 
