@@ -27,6 +27,7 @@
                             <th>Client</th>
                             <th>Status</th>
                             <th>Phase</th>
+                            <th>Created By</th>
                             <th class="text-end min-w-100px">Action</th>
                         </tr>
                     </thead>
@@ -178,6 +179,9 @@
                     },
                     {
                         data: 'phase'
+                    },
+                    {
+                        data: 'created_by'
                     },
                     {
                         data: 'action',

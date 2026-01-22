@@ -55,27 +55,31 @@ class ProjectController extends Controller
             return response()->json(['message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
-
     /* =========================
         DATATABLE
     ========================== */
     public function datatable(Request $request)
     {
         $user = Auth::user();
-        $query = Project::with('client');
+
+        $query = Project::with(['client', 'creator']);
 
         if ($user->role === 'manager') {
             $query->where('created_by', $user->id);
         } elseif ($user->role === 'staff') {
             $query->where('created_by', $user->manager_id);
         }
+
         return datatables()
             ->of($query)
             ->addIndexColumn()
             ->addColumn('client', fn($row) => $row->client->client_name ?? '-')
+            // Kolom created_by sekarang akan mengambil nama dari relasi creator
+
             ->addColumn('status', function ($row) {
                 return '<span class="badge badge-light-primary">' . $row->status_label . '</span>';
             })
+            ->addColumn('created_by', fn($row) => $row->creator->name ?? '-')
             ->addColumn('phase', fn($row) => $row->phase_label)
             ->addColumn('period', function ($row) {
                 if (!$row->start_date) return '-';
