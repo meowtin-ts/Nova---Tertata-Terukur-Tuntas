@@ -5,6 +5,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\projectTask;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\Routing\Router;
@@ -24,11 +25,11 @@ Route::namespace('App\Http\Controllers')->group(function () {
         });
 
         Route::prefix('profile')->name('profile.')->group(function () {
-        Route::get('/', [ProfileController::class, 'index'])->name('index');
-        Route::get('/{id}/edit', 'edit')->name('profile.edit');
-        Route::put('/update', [ProfileController::class, 'update'])->name('update');
-        Route::delete('/remove-photo', [ProfileController::class, 'removePhoto'])->name('remove-photo');
-    });
+            Route::get('/', [ProfileController::class, 'index'])->name('index');
+            // Route::get('/{id}/edit', 'edit')->name('profile.edit');
+            Route::put('/update', [ProfileController::class, 'update'])->name('update');
+            Route::delete('/remove-photo', [ProfileController::class, 'removePhoto'])->name('remove-photo');
+        });
 
 
         Route::controller(ProjectController::class)->group(function () {
@@ -96,10 +97,15 @@ Route::namespace('App\Http\Controllers')->group(function () {
             });
 
 
-            Route::controller('ManagerReportController')->group(function () {
-                Route::prefix('manager-report')->group(function () {
+        Route::controller('ManagerReportController')->group(function () {
+            Route::prefix('manager-report')->group(function () {
                 Route::get('/', 'index')->name('manager-report');
             });
+        });
+
+        Route::middleware(('role:admin,manager,staff'))->group(function () {
+            Route::put('/project-task/{id}', [ProjectTask::class, 'updateStatus']);
+            Route::put('/project-progress/{id}', [ProjectTask::class, 'updateProgres']);
         });
 
         Route::controller(UserManagementController::class)->group(function () {

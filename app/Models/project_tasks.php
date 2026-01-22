@@ -6,12 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class project_tasks extends Model
 {
-    protected $table = 'project_tasks';
     protected $fillable = [
         'project_id',
         'note',
         'status',
-        'deadline'
+        'deadline',
+        'phase',
+        'nama',
+        'updated_by'
     ];
 
 

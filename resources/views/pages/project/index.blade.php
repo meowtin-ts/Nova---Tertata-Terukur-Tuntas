@@ -1,90 +1,21 @@
 @extends('layouts.app') {{-- GANTI dari base --}}
 
 @section('action')
-    <a href="{{ route('project.create') }}" class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
-        <i class="ki-duotone ki-plus fs-4 me-1"></i>
-        Add Project
-    </a>
+    @if (auth()->user()->role !== 'staff')
+        <a href="{{ route('project.create') }}" class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
+            <i class="ki-duotone ki-plus fs-4 me-1"></i>
+            Add Project
+        </a>
+    @endif
 @endsection
 
 @section('content')
-    {{-- <div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 ">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-primary fs-6">Projek Berjalan</span>
-                            <span class="text-gray-500 fw-semibold">Status Aktif</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['running'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-primary fw-bold">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 ">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-warning fs-6">Perencanaan</span>
-                            <span class="text-gray-500 fw-semibold">Tahap Awal</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['planing'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-warning fw-bold text-white">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-success fs-6">Selesai</span>
-                            <span class="text-gray-500 fw-semibold">Terselesaikan</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['completed'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-success fw-bold text-white">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0">
-                <div class="card-body d-flex flex-column pt-5">
-                    <div class="d-flex align-items-center mb-5">
-                        <div class="d-flex flex-column">
-                            <span class="fw-bold text-gray-800 text-danger fs-6">Dibatalkan</span>
-                            <span class="text-gray-500 fw-semibold">Tidak Aktif</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">{{ $stats['cancelled'] }}</span>
-                    </div>
-                    <a href="#" class="btn btn-sm btn-light-danger fw-bold">Detail Projek</a>
-                </div>
-            </div>
-        </div>
-    </div> --}}
-
     <div class="card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
                 <h3 class="fw-bold">List Project</h3>
             </div>
-        </div>  
+        </div>
 
         <div class="card-body pt-0">
             <div class="table-responsive">
@@ -116,55 +47,68 @@
                 </div>
 
                 <div class="modal-body">
-                    <div class="row g-5">
+                    <div class="row h-100">
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Project Code</label>
-                            <input id="show_project_code" class="form-control form-control-solid" readonly>
-                        </div>
+                        <div class="col-lg-7 border-end">
+                            <div class="pe-5" style="max-height: 600px; overflow-y: auto; overflow-x: hidden;">
+                                <div class="row g-5">
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Project Code</label>
+                                        <input id="show_project_code" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Project Name</label>
-                            <input id="show_project_name" class="form-control form-control-solid" readonly>
-                        </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Project Name</label>
+                                        <input id="show_project_name" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Client</label>
-                            <input id="show_client_name" class="form-control form-control-solid" readonly>
-                        </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Client</label>
+                                        <input id="show_client_name" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Status</label>
-                            <input id="show_status" class="form-control form-control-solid" readonly>
-                        </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Status</label>
+                                        <input id="show_status" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Phase</label>
-                            <input id="show_phase" class="form-control form-control-solid" readonly>
-                        </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Phase</label>
+                                        <input id="show_phase" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Priority</label>
-                            <input id="show_priority" class="form-control form-control-solid" readonly>
-                        </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Priority</label>
+                                        <input id="show_priority" class="form-control form-control-solid" readonly>
+                                    </div>
 
-                        <div class="col-md-12">
-                            <label class="fw-semibold">Description</label>
-                            <textarea id="show_description" rows="3" class="form-control form-control-solid" readonly></textarea>
-                        </div>
+                                    <div class="col-md-12">
+                                        <label class="fw-semibold">Description</label>
+                                        <textarea id="show_description" rows="5" class="form-control form-control-solid" readonly></textarea>
+                                    </div>
 
-                        <div class="col-md-12">
-                            <label class="fw-semibold">Project Documents</label>
-                            <div class="mt-2">
-                                <div class="my-3" id="show_document_list">
+                                    <div class="col-md-12">
+                                        <label class="fw-semibold">Project Documents</label>
+                                        <div class="my-3" id="show_document_list">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-md-12 ">
-                            <label class="fw-semibold">Project Tasks</label>
-                            <ul id="show_task_list" class="list-group gap-5">
-                            </ul>
+                        <div class="col-lg-5 ps-lg-5">
+                            <label class="fw-bold fs-5 mb-5 d-block">Project Tasks</label>
+                            <div class="pe-3" style="max-height: 555px; overflow-y: auto;">
+
+                                <div class="accordion" id="accordionPanelsStayOpenExample"
+                                    style=" border: 1px solid #ffff;">
+                                    <div class="accordion-item">
+                                        <div id="show_task_list" class="gap-5"></div>
+                                    </div>
+
+
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -338,18 +282,59 @@
                         $('#show_task_list').empty();
 
                         if (tasks && tasks.length > 0) {
-                            tasks.forEach(function(task) {
+                            $('#show_task_list').empty();
+
+                            tasks.forEach(function(task, index) {
+                                let collapseId = 'collapse-task-' + index;
+                                let color = 'primary';
+                                if (task.status === 'completed') {
+                                    color = 'success';
+                                } else if (task.status === 'running') {
+                                    color = 'warning';
+                                } else if (task.status === 'planning') {
+                                    color = 'info';
+                                } else if (task.status === 'canceled') {
+                                    color = 'danger';
+                                }
+                                task.deadline = moment(task.deadline).format('DD MMMM YYYY');
+
                                 $('#show_task_list').append(`
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>${task.note}</span>
-                            <span class="badge badge-light-primary">${task.deadline ?? '-'}</span>
-                        </li>
-                    `);
+                        <div class="accordion accordion-icon-toggle mb-3">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="${collapseId}_header">
+                                    <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                                        <div class="d-flex justify-content-between w-100 me-3">
+                                            <span class="fw-bold">${task.nama ?? 'No Name'}</span>
+                                            <span class="badge badge-light-${color}">${task.deadline ?? '-'}</span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
+                                    <div class="accordion-body text-gray-600">
+                                        <div class="fw-semibold mb-2">Notes:</div>
+                                        <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
+                                        <div class="fw-semibold mb-4 text-${color}"><storng>Status saat ini : </storng>${task.status}</div>
+                                        
+                                        <div class="form-floating">
+                                            <select class="form-select update-task-status" style="cursor: pointer;" 
+                                                    data-id="${task.id}" 
+                                                    id="select_${task.id}">
+                                                <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
+                                                <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
+                                                <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>
+                                                <option value="cancelled" ${task.status == 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                            </select>
+                                            <label for="select_${task.id}">Status Task</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `); 
                             });
                         } else {
-                            $('#show_task_list').append(
-                                '<li class="list-group-item text-muted text-center">Tidak ada task</li>'
-                            );
+                            $('#show_task_list').html(
+                                '<div class="text-center text-muted p-5">No tasks found</div>');
                         }
 
                         $('#modalShowProject').modal('show');
@@ -361,6 +346,46 @@
 
 
         });
+
+        $(document).on('change', '.update-task-status', function() {
+            let taskId = $(this).data('id');
+            let statusValue = $(this).val();
+
+            $.ajax({
+                url: "{{ url('project-task') }}/" + taskId,
+                type: 'PUT',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    status: statusValue
+                },
+                success: function(res) {
+                    mandalaToast(res.message, 'success');
+                    updateProjectProgress(taskId);
+                    $('#tableProject').DataTable().ajax.reload(null, false);
+                },
+                error: function(err) {
+                    mandalaToast('Gagal update status', 'error');
+                }
+            });
+        });
+
+        // Fungsi terpisah untuk update progres
+        function updateProjectProgress(taskId) {
+            $.ajax({
+                url: "{{ url('project-progress') }}/" + taskId,
+                type: 'PUT',
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function(res) {
+                    console.log('Progress updated');
+                    // Opsional: reload datatable jika ingin melihat perubahan progress di list
+                },
+                error: function() {
+                    mandalaToast('Gagal sinkronisasi progres project', 'error');
+                }
+            });
+        }
     </script>
 
     @if ($errors->any())
