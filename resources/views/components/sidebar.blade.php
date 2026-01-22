@@ -175,7 +175,15 @@
                 <!--end::Menu item-->
                 <!--begin::Menu item-->
                 @php
-                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->id())->count() : 0;
+                if (auth()->user()->role == 'manager') {
+                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->user()->id)->count() : 0;
+                } else if (auth()->user()->role == 'admin') {
+                    $projects = '-';
+                    
+                }else {
+                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->user()->manager_id)->count() : 0;
+                }
+                
                 @endphp
 
                 <div class="menu-item px-5">
