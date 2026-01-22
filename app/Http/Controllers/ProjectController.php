@@ -266,6 +266,7 @@ class ProjectController extends Controller
     ========================== */
     public function show($id)
     {
+        $currentUser = Auth::user();
         $project = Project::with([
             'client',
             'minutesOfMeetings',
@@ -273,7 +274,11 @@ class ProjectController extends Controller
             'project_task'
         ])->findOrFail($id);
 
-        $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->get();
+        if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {
+            $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->get();
+        }
+        $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->get();
+
 
         return response()->json([
             'status'  => true,
