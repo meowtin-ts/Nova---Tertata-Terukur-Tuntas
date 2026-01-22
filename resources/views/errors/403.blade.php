@@ -84,7 +84,7 @@
 
         <img src="{{ asset('media/illustrations/sigma-1/21.png') }}" alt="403 Illustration">
 
-        <a href="{{ url()->previous() }}" class="btn">Kembali</a>
+        <a href="{{ url('/') }}" class="btn">Kembali</a>
 
         <div class="footer">
             © {{ date('Y') }} Nova — Tertata, Terukur, Tuntas

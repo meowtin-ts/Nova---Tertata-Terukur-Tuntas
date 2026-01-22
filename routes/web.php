@@ -40,56 +40,64 @@ Route::middleware('auth')->group(function () {
         return response()->file($path);
     });
 
-    // Project Routes
-    Route::controller(ProjectController::class)->prefix('project')->group(function () {
-        // List
-        Route::get('/', 'index')->name('project.index');
-        Route::get('/datatable', 'datatable')->name('project.datatable');
+    Route::middleware('role:admin,manager,staff')->group(function () {
+        // Project Routes
+        Route::controller(ProjectController::class)->prefix('project')->group(function () {
+            // List
+            Route::get('/', 'index')->name('project.index');
+            Route::get('/datatable', 'datatable')->name('project.datatable');
 
-        // Create
-        Route::get('/create', 'create')->name('project.create');
-        Route::post('/', 'store')->name('project.store');
+            // Create
+            Route::get('/create', 'create')->name('project.create');
+            Route::post('/', 'store')->name('project.store');
 
-        // Detail
-        Route::get('/{id}', 'show')->name('project.show');
+            // Detail
+            Route::get('/{id}', 'show')->name('project.show');
 
-        // Edit & Update
-        Route::get('/{id}/edit', 'edit')->name('project.edit');
-        Route::put('/{id}', 'update')->name('project.update');
+            // Edit & Update
+            Route::get('/{id}/edit', 'edit')->name('project.edit');
+            Route::put('/{id}', 'update')->name('project.update');
 
-        // Delete
-        Route::delete('/task/delete/{id}', 'deleteTask')->name('project.task.delete');
-        Route::delete('/{id}', 'destroy')->name('project.destroy');
-        Route::delete('/file/{id}', 'deleteDocument')->name('project.document.delete');
+            // Delete
+            Route::delete('/task/delete/{id}', 'deleteTask')->name('project.task.delete');
+            Route::delete('/{id}', 'destroy')->name('project.destroy');
+            Route::delete('/file/{id}', 'deleteDocument')->name('project.document.delete');
+        });
     });
 
-    // Client Routes
-    Route::controller(ClientController::class)->prefix('client')->group(function () {
-        Route::get('/', 'index')->name('client');
-        Route::get('/datatable', 'datatable')->name('client.datatable');
-        Route::post('/store', 'store')->name('client.store');
-        Route::get('/{id}', 'show')->name('client.show');
-        Route::get('/{id}/edit', 'edit')->name('client.edit');
-        Route::put('/{id}', 'update')->name('client.update');
-        Route::delete('/{id}', 'destroy')->name('client.destroy');
+    Route::middleware('role:admin,manager')->group(function () {
+        // Client Routes
+        Route::controller(ClientController::class)->prefix('client')->group(function () {
+            Route::get('/', 'index')->name('client');
+            Route::get('/datatable', 'datatable')->name('client.datatable');
+            Route::post('/store', 'store')->name('client.store');
+            Route::get('/{id}', 'show')->name('client.show');
+            Route::get('/{id}/edit', 'edit')->name('client.edit');
+            Route::put('/{id}', 'update')->name('client.update');
+            Route::delete('/{id}', 'destroy')->name('client.destroy');
+        });
     });
 
-    // Minutes of Meeting Routes
-    Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
-        Route::get('/', 'index')->name('minutes-of-meeting.index');
-        Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
-        Route::get('/create', 'create')->name('minutes-of-meeting.create');
-        Route::post('/', 'store')->name('minutes-of-meeting.store');
-        Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
-        Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
-        Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
-        Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
-        Route::get('/{id}/pdf', 'generatePdf')->name('mom.pdf');
+    Route::middleware('role:admin,manager,staff')->group(function () {
+        // Minutes of Meeting Routes
+        Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
+            Route::get('/', 'index')->name('minutes-of-meeting.index');
+            Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
+            Route::get('/create', 'create')->name('minutes-of-meeting.create');
+            Route::post('/', 'store')->name('minutes-of-meeting.store');
+            Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
+            Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
+            Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
+            Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
+            Route::get('/{id}/pdf', 'generatePdf')->name('mom.pdf');
+        });
     });
 
-    // Manager Report Routes
-    Route::controller('App\Http\Controllers\ManagerReportController')->prefix('manager-report')->group(function () {
-        Route::get('/', 'index')->name('manager-report');
+    Route::middleware('role:admin,manager')->group(function () {
+        // Manager Report Routes
+        Route::controller('App\Http\Controllers\ManagerReportController')->prefix('manager-report')->group(function () {
+            Route::get('/', 'index')->name('manager-report');
+        });
     });
 
     // Project Task Routes (dengan role middleware)
@@ -111,5 +119,4 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{id}', 'destroy')->name('user-management.destroy');
         });
     });
-
 });

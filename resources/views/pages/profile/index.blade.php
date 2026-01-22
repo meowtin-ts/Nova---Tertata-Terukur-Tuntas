@@ -19,7 +19,7 @@
                             <div class="col-lg-4 text-center text-lg-start mb-5 mb-lg-0">
                                 <div class="position-relative d-inline-block mb-4">
                                     <img src="{{ $user->photo ? url('user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
-                                        class="rounded-circle-lg border border-white"
+                                        class="rounded-circle-lg border  border-white"
                                         style="width: 140px; height: 140px; object-fit: cover;" alt="User Photo">
                                     
                                     {{-- Online Status Badge --}}

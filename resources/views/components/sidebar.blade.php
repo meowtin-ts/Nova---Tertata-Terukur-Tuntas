@@ -62,17 +62,17 @@
                 <!--end:Menu item-->
                 <!--end:Menu item-->
                 <!--begin:Menu item-->
-                <a href="{{ route('client') }}"
-                    class="menu-item menu-accordion {{ Request::routeIs('client', 'client.*') ? 'here' : '' }}">
-                    <!--begin:Menu link-->
-                    <span class="menu-link">
-                        <span class="menu-icon">
-                            <i class="ki-outline ki-address-book fs-2"></i>
+                @if (auth()->user()->role == 'manager' || auth()->user()->role == 'admin')
+                    <a href="{{ route('client') }}"
+                        class="menu-item menu-accordion {{ Request::routeIs('client', 'client.*') ? 'here' : '' }}">
+                        <span class="menu-link">
+                            <span class="menu-icon">
+                                <i class="ki-outline ki-address-book fs-2"></i>
+                            </span>
+                            <span class="menu-title">Client</span>
                         </span>
-                        <span class="menu-title">Client</span>
-                    </span>
-                    <!--end:Menu link-->
-                </a>
+                    </a>
+                @endif
                 <!--end:Menu item-->
                 <!--begin:Menu item-->
                 <a href="{{ route('minutes-of-meeting.index') }}"
@@ -88,6 +88,7 @@
                 </a>
                 <!--end:Menu item-->
                 <!--begin:Menu item-->
+                @if (auth()->user()->role == 'manager' || auth()->user()->role == 'admin')
                 <a href="{{ route('manager-report') }}"
                     class="menu-item menu-accordion {{ Request::routeIs('manager-report', 'manager-report.*') ? 'here' : '' }}">
                     <!--begin:Menu link-->
@@ -99,8 +100,10 @@
                     </span>
                     <!--end:Menu link-->
                 </a>
+                @endif
                 <!--end:Menu item-->
                 <!--begin:Menu item-->
+                @if (auth()->user()->role == 'manager' || auth()->user()->role == 'admin')
                 <a href="{{ route('user-management') }}"
                     class="menu-item menu-accordion {{ Request::routeIs('user-management', 'user-management.*') ? 'here' : '' }}">
                     <!--begin:Menu link-->
@@ -112,6 +115,7 @@
                     </span>
                     <!--end:Menu link-->
                 </a>
+                @endif
                 <!--end:Menu item-->
             </div>
             <!--end::Menu-->
@@ -156,7 +160,8 @@
                         <!--begin::Username-->
                         <div class="d-flex flex-column">
                             <div class="fw-bold d-flex align-items-center fs-5">{{ auth()->user()->name }}
-                                <span class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">{{ auth()->user()->role }}</span>
+                                <span
+                                    class="badge badge-light-success fw-bold fs-8 px-2 py-1 ms-2">{{ auth()->user()->role }}</span>
                             </div>
                             <a href="#"
                                 class="fw-semibold text-muted text-hover-primary fs-7">{{ auth()->user()->email }}</a>
@@ -175,15 +180,18 @@
                 <!--end::Menu item-->
                 <!--begin::Menu item-->
                 @php
-                if (auth()->user()->role == 'manager') {
-                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->user()->id)->count() : 0;
-                } else if (auth()->user()->role == 'admin') {
-                    $projects = '-';
-                    
-                }else {
-                    $projects = auth()->check() ? \App\Models\Project::where('created_by', auth()->user()->manager_id)->count() : 0;
-                }
-                
+                    if (auth()->user()->role == 'manager') {
+                        $projects = auth()->check()
+                            ? \App\Models\Project::where('created_by', auth()->user()->id)->count()
+                            : 0;
+                    } elseif (auth()->user()->role == 'admin') {
+                        $projects = '-';
+                    } else {
+                        $projects = auth()->check()
+                            ? \App\Models\Project::where('created_by', auth()->user()->manager_id)->count()
+                            : 0;
+                    }
+
                 @endphp
 
                 <div class="menu-item px-5">
