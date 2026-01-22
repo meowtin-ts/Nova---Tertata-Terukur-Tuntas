@@ -27,6 +27,11 @@ class User extends Authenticatable
         'pic_user'
     ];
 
+
+    public function tasks()
+    {
+        return $this->hasMany(project_tasks::class, 'user_id');
+    }
     // Relasi untuk mendapatkan siapa Manager-nya si Staff
     public function manager()
     {
@@ -37,6 +42,18 @@ class User extends Authenticatable
     public function staff()
     {
         return $this->hasMany(User::class, 'manager_id');
+    }
+
+    // Cek apakah user ini adalah bawahan dari user tertentu
+    public function isManagedBy($managerId)
+    {
+        return $this->manager_id === $managerId;
+    }
+
+    // Cek apakah user memiliki staff
+    public function hasStaff()
+    {
+        return $this->staff()->count() > 0;
     }
 
 
