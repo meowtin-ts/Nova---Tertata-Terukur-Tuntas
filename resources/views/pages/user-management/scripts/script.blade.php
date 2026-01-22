@@ -131,23 +131,27 @@
     });
 
     // SHOW
-    $(document).on('click', '.btn-show', function() {
-        let id = $(this).data('id');
+    $(document).on('click', '.btn-show', function () {
+    let id = $(this).data('id');
 
-        $('#kt_modal_show_user').modal('show');
-        $('#showUserContent').html('Loading...');
+    $('#kt_modal_show_user').modal('show');
+    $('#showUserContent').html('Loading...');
 
-        $.get("{{ url('user-management') }}/" + id)
-            .done(function(res) {
-                $('#showUserContent').html(res);
-            })
-            .fail(function(xhr) {
-                console.error(xhr.responseText);
-                $('#showUserContent').html(
-                    '<div class="text-danger">Gagal memuat data</div>'
-                );
-            });
-    });
+    $.get("{{ url('user-management') }}/" + id)
+        .done(function (res) {
+            $('#showUserContent').html(res);
+        })
+        .fail(function (xhr) {
+            console.error(xhr.responseText);
+            $('#showUserContent').html(`
+                <div class="text-center text-danger py-10">
+                    <i class="ki-duotone ki-cross-circle fs-3x mb-3"></i>
+                    <div>Gagal memuat data user</div>
+                </div>
+            `);
+        });
+});
+
 
     // OPEN EDIT MODAL
     $(document).on('click', '.btn-edit', function() {

@@ -1,37 +1,65 @@
-<div class="row d-flex justify-content-center">
-    <div class="col col-md-9 col-lg-7 col-xl-6">
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
 
-        <div class="card-body p-4">
-            <div class="d-flex">
-                <div class="flex-0">
-                    <img src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
-                        alt="Generic placeholder image" class="img-fluid" style="width: 180px; border-radius: 10px;">
-                    <div class="text-center mb-4">
+        {{-- HEADER --}}
+        <div class="d-flex align-items-center mb-5">
+            <div class="symbol symbol-100px symbol-circle me-5">
+                <img
+                    src="{{ $user->photo
+                        ? url('/user-photo/' . basename($user->photo))
+                        : asset('media/avatars/blank.png') }}"
+                    alt="User Photo">
+            </div>
+
+            <div class="flex-grow-1">
+                <h3 class="mb-1 fw-bold">{{ $user->name }}</h3>
+                <div class="text-muted mb-2">{{ $user->email }}</div>
+
+                <span class="badge badge-light-primary me-2">
+                    {{ ucfirst($user->role ?? 'user') }}
+                </span>
+
+                <span class="badge badge-light-success">
+                    {{ $user->status ?? 'Active' }}
+                </span>
+            </div>
+        </div>
+
+        {{-- INFO GRID --}}
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="border rounded p-4 h-100">
+                    <div class="fw-semibold text-muted mb-1">Phone</div>
+                    <div class="fw-bold fs-6">
+                        {{ $user->phone ?? '-' }}
                     </div>
                 </div>
-                <div class="grow ms-3">
-                    <h5 class="mb-1">{{ $user->name }}</h5>
-                    <p class="mb-2 pb-1">{{ $user->email }}</p>
-                    {{-- <div class="d-flex justify-content-start rounded-3 p-2 mb-2 bg-body-tertiary">
-                            <div>
-                                <p class="small text-muted mb-1">Articles</p>
-                                <p class="mb-0">41</p>
-                            </div>
-                            <div class="px-3">
-                                <p class="small text-muted mb-1">Followers</p>
-                                <p class="mb-0">976</p>
-                            </div>
-                            <div>
-                                <p class="small text-muted mb-1">Rating</p>
-                                <p class="mb-0">8.5</p>
-                            </div>
-                        </div>
-                        <div class="d-flex pt-1">
-                            <button type="button" data-mdb-button-init data-mdb-ripple-init
-                                class="btn btn-outline-primary me-1 grow">Chat</button>
-                            <button type="button" data-mdb-button-init data-mdb-ripple-init
-                                class="btn btn-primary grow">Follow</button>
-                        </div> --}}
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded p-4 h-100">
+                    <div class="fw-semibold text-muted mb-1">Address</div>
+                    <div class="fw-bold fs-6">
+                        {{ $user->address ?? '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded p-4 h-100">
+                    <div class="fw-semibold text-muted mb-1">Created At</div>
+                    <div class="fw-bold fs-6">
+                        {{ $user->created_at?->format('d M Y') }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="border rounded p-4 h-100">
+                    <div class="fw-semibold text-muted mb-1">Last Update</div>
+                    <div class="fw-bold fs-6">
+                        {{ $user->updated_at?->diffForHumans() }}
+                    </div>
                 </div>
             </div>
         </div>

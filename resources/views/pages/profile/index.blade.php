@@ -19,7 +19,7 @@
                             <div class="col-lg-4 text-center text-lg-start mb-5 mb-lg-0">
                                 <div class="position-relative d-inline-block mb-4">
                                     <img src="{{ $user->photo ? url('user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
-                                        class="rounded-circle shadow-lg border border-4 border-white"
+                                        class="rounded-circle   -lg border border-4 border-white"
                                         style="width: 140px; height: 140px; object-fit: cover;" alt="User Photo">
                                     
                                     {{-- Online Status Badge --}}
@@ -68,7 +68,7 @@
 
                                 {{-- QUICK ACTIONS --}}
                                 <div class="d-flex flex-column gap-2 mt-4">
-                                    <a href="" class="btn btn-primary btn-sm">
+                                    <a href="{{ route('profile.edit') }}" class="btn btn-primary btn-sm">
                                         <i class="ki-duotone ki-pencil fs-5 me-2">
                                             <span class="path1"></span>
                                             <span class="path2"></span>
