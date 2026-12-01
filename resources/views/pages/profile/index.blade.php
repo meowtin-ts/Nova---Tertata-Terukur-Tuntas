@@ -134,7 +134,7 @@
                                                 </div>
                                                 <div class="flex-grow-1">
                                                     <span class="text-gray-700 fw-semibold d-block fs-7 mb-1">Completed</span>
-                                                    <span class="text-gray-900 fw-bold fs-2">0</span>
+                                                    <span class="text-gray-900 fw-bold fs-2">{{ $completedCount }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -154,7 +154,7 @@
                                                 </div>
                                                 <div class="flex-grow-1">
                                                     <span class="text-gray-700 fw-semibold d-block fs-7 mb-1">In Progress</span>
-                                                    <span class="text-gray-900 fw-bold fs-2">0</span>
+                                                    <span class="text-gray-900 fw-bold fs-2">{{ $runningCount }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -249,18 +249,6 @@
                                                     <div>
                                                         <span class="text-muted fs-7 d-block">Joined Date</span>
                                                         <span class="fw-semibold">{{ $user->created_at->format('d M Y') }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="d-flex align-items-center">
-                                                    <i class="ki-duotone ki-shield-tick fs-2 text-success me-3">
-                                                        <span class="path1"></span>
-                                                        <span class="path2"></span>
-                                                    </i>
-                                                    <div>
-                                                        <span class="text-muted fs-7 d-block">Account Status</span>
-                                                        <span class="badge badge-success">Verified</span>
                                                     </div>
                                                 </div>
                                             </div>

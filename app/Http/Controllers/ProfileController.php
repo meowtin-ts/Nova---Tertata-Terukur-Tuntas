@@ -24,13 +24,19 @@ class ProfileController extends Controller
 
         if ($user->role === 'manager') {
             $projectCount = Project::where('created_by', $user->id)->count();
+            $completedCount = Project::where('created_by', $user->id)->where('status', 'completed')->count();
+            $runningCount = Project::where('created_by', $user->id)->where('status', 'running')->count();
         } elseif ($user->role === 'admin') {
             $projectCount = Project::count();
+            $completedCount = Project::where('status', 'completed')->count();
+            $runningCount = Project::where('status', 'running')->count();
         } else {
            $projectCount = Project::where('created_by', $user->manager_id)->count();
+           $completedCount = Project::where('created_by', $user->manager_id)->where('status', 'completed')->count();
+           $runningCount = Project::where('created_by', $user->manager_id)->where('status', 'running')->count();
         }
 
-        return view('pages.profile.index', compact('user', 'projectCount' ,'breadcrumb'));
+        return view('pages.profile.index', compact('user', 'projectCount', 'completedCount', 'runningCount', 'breadcrumb'));
     }
 
     /**
