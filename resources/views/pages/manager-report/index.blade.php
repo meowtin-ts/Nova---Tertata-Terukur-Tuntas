@@ -179,6 +179,7 @@
                             <th>Tanggal</th>
                             <th>Waktu</th>
                             <th>Lokasi</th>
+                            <th class="text-center">Action</th>
                         </tr>
                     </thead>
 
@@ -189,6 +190,67 @@
         </div>
     </div>
 
+    </div>
+
+    {{-- MODAL DETAIL MoM --}}
+    <div class="modal fade" id="modalDetailMom" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Minutes of Meeting</h5>
+                    <div class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal">✕</div>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-5">
+                        <div class="col-md-6">
+                            <label class="fw-bold">Project</label>
+                            <input type="text" id="detail_project_name" class="form-control form-control-solid" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold">Topik</label>
+                            <input type="text" id="detail_topic" class="form-control form-control-solid" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="fw-bold">Tanggal</label>
+                            <input type="text" id="detail_meeting_date" class="form-control form-control-solid" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="fw-bold">Waktu</label>
+                            <input type="text" id="detail_meeting_time" class="form-control form-control-solid" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="fw-bold">Lokasi</label>
+                            <input type="text" id="detail_location" class="form-control form-control-solid" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="fw-bold">Peserta</label>
+                            <textarea id="detail_participants" class="form-control form-control-solid" rows="2" readonly></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="fw-bold">Hasil Pembahasan</label>
+                            <textarea id="detail_discussion_result" class="form-control form-control-solid" rows="4" readonly></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold">Tindak Lanjut Klien</label>
+                            <textarea id="detail_client_tasks" class="form-control form-control-solid" rows="4" readonly></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold">Tindak Lanjut Developer</label>
+                            <textarea id="detail_developer_tasks" class="form-control form-control-solid" rows="4" readonly></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="fw-bold">Note</label>
+                            <textarea id="detail_note" class="form-control form-control-solid" rows="2" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 
 @endsection
@@ -249,7 +311,7 @@
 
 //MoM
     $(document).ready(function () {
-        $('#MomTable').DataTable({
+        let momTable = $('#MomTable').DataTable({
             processing: true,
             serverSide: true,
             responsive: true,
@@ -257,12 +319,68 @@
             columns: [
                 { data: 'project_name', name: 'project_name' },
                 { data: 'topic', name: 'topic' },
-                { data: 'date', name: 'date' },
-                { data: 'time', name: 'time' },
-                { data: 'location', name: 'location' }
+                { data: 'meeting_date', name: 'meeting_date' },
+                { data: 'meeting_time', name: 'meeting_time' },
+                { data: 'location', name: 'location' },
+                { 
+                    data: 'id',
+                    orderable: false,
+                    searchable: false,
+                    className: 'text-center',
+                    render: function(data) {
+                        return `
+                            <button class="btn btn-sm btn-light-primary btn-detail-mom" data-id="${data}">
+                                <i class="ki-solid ki-eye fs-5"></i> Detail
+                            </button>
+                        `;
+                    }
+                }
             ]
         });
 
+        // Detail MoM
+        $(document).on('click', '.btn-detail-mom', function() {
+            let id = $(this).data('id');
+            
+            $.get(`{{ url('minutes-of-meeting') }}/${id}`)
+                .done(function(res) {
+                    let data = res.data;
+                    
+                    $('#detail_project_name').val(data.project_name || '-');
+                    $('#detail_topic').val(data.topic || '-');
+                    $('#detail_meeting_date').val(data.meeting_date || '-');
+                    $('#detail_meeting_time').val(data.meeting_time || '-');
+                    $('#detail_location').val(data.location || '-');
+                    $('#detail_participants').val(data.participants || '-');
+                    $('#detail_discussion_result').val(data.discussion_result || '-');
+                    $('#detail_note').val(data.note || '-');
+
+                    try {
+                        let cTasks = typeof data.client_tasks === 'string' ? JSON.parse(data.client_tasks) : data.client_tasks;
+                        if (Array.isArray(cTasks) && cTasks.length > 0) {
+                            let clientText = cTasks.map(item => `• ${item.task} (Deadline: ${item.deadline || '-'})`).join('\n');
+                            $('#detail_client_tasks').val(clientText);
+                        } else {
+                            $('#detail_client_tasks').val('Tidak ada tugas.');
+                        }
+                    } catch (e) { $('#detail_client_tasks').val(data.client_tasks || '-'); }
+
+                    try {
+                        let dTasks = typeof data.developer_tasks === 'string' ? JSON.parse(data.developer_tasks) : data.developer_tasks;
+                        if (Array.isArray(dTasks) && dTasks.length > 0) {
+                            let devText = dTasks.map(item => `• [${item.case_code || 'N/A'}] ${item.task} (Deadline: ${item.deadline || '-'})`).join('\n');
+                            $('#detail_developer_tasks').val(devText);
+                        } else {
+                            $('#detail_developer_tasks').val('Tidak ada tugas.');
+                        }
+                    } catch (e) { $('#detail_developer_tasks').val(data.developer_tasks || '-'); }
+
+                    $('#modalDetailMom').modal('show');
+                })
+                .fail(function() {
+                    alert('Gagal mengambil detail MoM');
+                });
+        });
     });
 
 </script>

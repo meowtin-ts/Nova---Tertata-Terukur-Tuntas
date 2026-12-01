@@ -242,8 +242,11 @@ class MinutesOfMeetingController extends Controller
 
     public function datatable()
     {
-        return DataTables::of(MinutesOfMeeting::query())
+        return DataTables::of(MinutesOfMeeting::with('project'))
             ->addIndexColumn()
+            ->addColumn('project_name', function ($row) {
+                return $row->project ? $row->project->project_name : '-';
+            })
             ->editColumn('status', function ($row) {
                 return '<span class="badge badge-light-success">Active</span>';
             })
