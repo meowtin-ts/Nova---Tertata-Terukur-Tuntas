@@ -317,7 +317,7 @@
                                                 <div class="accordion-body text-gray-600">
                                                     
                                                     <div class="fw-semibold mb-2">
-                                                        Tugas: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
+                                                        Ditugaskan ke: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
                                                     </div>
 
                                                     <div class="fw-semibold mb-2">Notes:</div>
@@ -332,9 +332,9 @@
                                                     </div>
                                                     
                                                     <div class="form-floating">
-                                                        <select class="form-select update-task-status" style="cursor: pointer;" 
+                                                        <select class="form-select update-task-status" style="cursor: not-allowed;" 
                                                                 data-id="${task.id}" 
-                                                                id="select_${task.id}">
+                                                                id="select_${task.id}" disabled>
                                                             <option value="planning" ${task.status == 'planning' ? 'selected' : ''}>Planning</option>
                                                             <option value="running" ${task.status == 'running' ? 'selected' : ''}>Running</option>
                                                             <option value="completed" ${task.status == 'completed' ? 'selected' : ''}>Completed</option>

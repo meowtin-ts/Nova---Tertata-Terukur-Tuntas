@@ -191,27 +191,24 @@
                                                 class="form-control form-control-solid">
                                         </div>
 
+                                        <div class="col-md-6">
+                                            <label class="required form-label">Assign Staff</label>
+                                            <select name="user_id"
+                                                class="form-select form-select-solid @error('user_id') is-invalid @enderror"
+                                                required>
+                                                <option value="">-- Pilih staff --</option>
+                                                @foreach ($staffs as $staff)
+                                                    <option value="{{ $staff->id }}"
+                                                        {{ old('user_id') == $staff->id ? 'selected' : '' }}>
+                                                        {{ $staff->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
 
-                                        @if (auth()->user()->role === 'manager')
-                                            <div class="col-md-6">
-                                                <label class="required form-label">Assign Staff</label>
-                                                <select name="user_id"
-                                                    class="form-select form-select-solid @error('user_id') is-invalid @enderror"
-                                                    required>
-                                                    <option value="">-- Pilih staff --</option>
-                                                    @foreach ($staffs as $staff)
-                                                        <option value="{{ $staff->id }}"
-                                                            {{ old('user_id') == $staff->id ? 'selected' : '' }}>
-                                                            {{ $staff->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-
-                                                @error('user_id')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-                                        @endif
+                                            @error('user_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
 
 

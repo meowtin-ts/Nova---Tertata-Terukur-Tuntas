@@ -116,14 +116,7 @@ class ProjectController extends Controller
         ];
 
         $clients = Client::all();
-
-        $staffs = collect();
-
-        if (Auth::user()->role === 'manager') {
-            $staffs = User::where('role', 'staff')
-                ->where('manager_id', Auth::user()->id)
-                ->get();
-        }
+        $staffs = User::all();
 
         return view('pages.project.create', compact('breadcrumb', 'clients', 'staffs'));
     }
@@ -183,7 +176,7 @@ class ProjectController extends Controller
                             'status'     => 'planning',
                             'nama'       => $item['nama'],
                             'updated_by' => $user->id,
-                            'user_id' => $item['user_id']
+                            'user_id' => $item['user_id'] ?? $user->id
                         ]);
                     }
                 }
@@ -226,13 +219,7 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'Edit'
         ];
-        $staffs = collect();
-
-        if (Auth::user()->role === 'manager') {
-            $staffs = User::where('role', 'staff')
-                ->where('manager_id', Auth::user()->id)
-                ->get();
-        }
+        $staffs = User::all();
 
         return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents', 'staffs'));
     }
@@ -247,7 +234,9 @@ class ProjectController extends Controller
         $fullPath = storage_path('app/public/' . $document->file_path);
 
         if (file_exists($fullPath)) {
-            return response()->download($fullPath);
+            $extension = pathinfo($document->file_path, PATHINFO_EXTENSION);
+            $filename = $document->name . '.' . $extension;
+            return response()->download($fullPath, $filename);
         }
 
         return redirect()->route('project.index')->with('error', 'File fisik tidak ditemukan.');

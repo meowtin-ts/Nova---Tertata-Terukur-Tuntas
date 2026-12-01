@@ -252,24 +252,22 @@
                                                 value="{{ $task->status }}" >
                                                 
                                         </div>
-                                        @if (auth()->user()->role === 'manager' || auth()->user()->role === 'admin')
-                                            <div class="col-md-6">
-                                                <label class="required form-label">Assign Staff</label>
-                                                <select name="user_id" class="form-select form-select-solid" required>
-                                                    <option value="">-- Pilih staff --</option>
-                                                    @foreach ($staffs as $staff)
-                                                        <option value="{{ $staff->id }}"
-                                                            {{ old('user_id', $task->user_id) == $staff->id ? 'selected' : '' }}>
-                                                            {{ $staff->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
+                                        <div class="col-md-6">
+                                            <label class="required form-label">Assign Staff</label>
+                                            <select name="user_id" class="form-select form-select-solid" required>
+                                                <option value="">-- Pilih staff --</option>
+                                                @foreach ($staffs as $staff)
+                                                    <option value="{{ $staff->id }}"
+                                                        {{ old('user_id', $task->user_id) == $staff->id ? 'selected' : '' }}>
+                                                        {{ $staff->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
 
-                                                @error('user_id')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-                                        @endif
+                                            @error('user_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -303,7 +301,15 @@
                                             <input type="date" name="deadline"
                                                 class="form-control form-control-solid">
                                         </div>
-
+                                        <div class="col-md-6">
+                                            <label class="required form-label">Assign Staff</label>
+                                            <select name="user_id" class="form-select form-select-solid" required>
+                                                <option value="">-- Pilih staff --</option>
+                                                @foreach ($staffs as $staff)
+                                                    <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
