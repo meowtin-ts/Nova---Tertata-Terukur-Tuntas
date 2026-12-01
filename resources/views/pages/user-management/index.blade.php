@@ -73,7 +73,6 @@
 
     <div class="card">
         <div class="card-body">
-            Ini dashboard
             <div class="table-responsive">
                 <table class="table align-middle table-row-dashed fs-6 gy-5" id="tableUsers">
                     <thead>
@@ -84,7 +83,6 @@
                             <th>Email</th>
                             <th>Role</th>
                             <th class="min-w-100px">Action</th>
-                            {{-- <th></th> --}}
                         </tr>
                     </thead>
                     <tbody></tbody>
