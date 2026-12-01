@@ -55,7 +55,7 @@
 
                         <div class="col-md-6">
                             <label class="fw-semibold">Client Type</label>
-                            <select id="edit_client_type" name="client_type" class="form-select form-select-solid">
+                            <select name="client_type" class="form-select form-select-solid">
                                 <option value="">-- Select --</option>
                                 <option value="Pemerintah">Pemerintah</option>
                                 <option value="Swasta">Swasta</option>
@@ -121,7 +121,7 @@
                         <div class="col-md-6">
                             <label class="fw-semibold">Client Type</label>
                             <select id="edit_client_type" name="client_type" class="form-select form-select-solid">
-                                <option selected value="" id="edit_client_type"></option>
+                                <option value="">-- Select --</option>
                                 <option value="Pemerintah">Pemerintah</option>
                                 <option value="Swasta">Swasta</option>
                             </select>
@@ -193,7 +193,7 @@
 
                         <div class="col-md-6">
                             <label>Address</label>
-                            <input id="show_address" name="address" class="form-control form-control-solid">
+                            <textarea id="show_address" name="address" class="form-control form-control-solid" disabled readonly></textarea>
                         </div>
 
                         <div class="col-md-6">
