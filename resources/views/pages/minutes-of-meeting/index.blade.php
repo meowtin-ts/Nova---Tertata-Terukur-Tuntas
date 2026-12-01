@@ -258,11 +258,11 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-gray-700">Tindak Lanjut Klien</label>
-                        <textarea id="show_client_taks" class="form-control form-control-solid border-light-primary" rows="4" readonly></textarea>
+                        <textarea id="show_client_tasks" class="form-control form-control-solid border-light-primary" rows="4" readonly></textarea>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-gray-700">Tindak Lanjut Developer</label>
-                        <textarea id="show_developer_taks" class="form-control form-control-solid border-light-success" rows="4" readonly></textarea>
+                        <textarea id="show_developer_tasks" class="form-control form-control-solid border-light-success" rows="4" readonly></textarea>
                     </div>
 
                     <div class="col-md-6">

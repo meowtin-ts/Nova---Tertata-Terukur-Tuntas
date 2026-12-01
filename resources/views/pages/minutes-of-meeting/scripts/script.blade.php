@@ -124,21 +124,21 @@
                         let cTasks = typeof data.client_tasks === 'string' ? JSON.parse(data.client_tasks) : data.client_tasks;
                         if (Array.isArray(cTasks) && cTasks.length > 0) {
                             let clientText = cTasks.map(item => `• ${item.task} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#show_client_taks').val(clientText);
+                            $('#show_client_tasks').val(clientText);
                         } else {
-                            $('#show_client_taks').val('Tidak ada tugas.');
+                            $('#show_client_tasks').val('Tidak ada tugas.');
                         }
-                    } catch (e) { $('#show_client_taks').val(data.client_tasks || '-'); }
+                    } catch (e) { $('#show_client_tasks').val(data.client_tasks || '-'); }
 
                     try {
                         let dTasks = typeof data.developer_tasks === 'string' ? JSON.parse(data.developer_tasks) : data.developer_tasks;
                         if (Array.isArray(dTasks) && dTasks.length > 0) {
                             let devText = dTasks.map(item => `• [${item.case_code || 'N/A'}] ${item.task} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#show_developer_taks').val(devText);
+                            $('#show_developer_tasks').val(devText);
                         } else {
-                            $('#show_developer_taks').val('Tidak ada tugas.');
+                            $('#show_developer_tasks').val('Tidak ada tugas.');
                         }
-                    } catch (e) { $('#show_developer_taks').val(data.developer_tasks || '-'); }
+                    } catch (e) { $('#show_developer_tasks').val(data.developer_tasks || '-'); }
 
                     if (data.attachments) {
                         let fileName = data.attachments;
@@ -190,10 +190,10 @@
                         })
                         .done(function(res) {
                             table.ajax.reload(null, false);
-                            mandalaToast(res.message ?? 'Client berhasil dihapus');
+                            mandalaToast(res.message ?? 'MoM berhasil dihapus');
                         })
                         .fail(function() {
-                            mandalaToast('Gagal menghapus client', 'error');
+                            mandalaToast('Gagal menghapus MoM', 'error');
                         });
                 }
             });
