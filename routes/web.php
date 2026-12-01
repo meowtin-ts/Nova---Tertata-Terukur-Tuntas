@@ -5,7 +5,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\projectTask;
+use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
