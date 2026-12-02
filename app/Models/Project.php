@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Http\Controllers\projectTask;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 

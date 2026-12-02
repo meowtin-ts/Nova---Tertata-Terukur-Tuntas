@@ -102,8 +102,8 @@ Route::middleware('auth')->group(function () {
 
     // Project Task Routes (dengan role middleware)
     Route::middleware('role:admin,manager,staff')->group(function () {
-        Route::put('/project-task/{id}', [ProjectTask::class, 'updateStatus']);
-        Route::put('/project-progress/{id}', [ProjectTask::class, 'updateProgres']);
+        Route::put('/project-task/{id}', [ProjectTaskController::class, 'updateStatus']);
+        Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
     });
 
     // User Management Routes (dengan role middleware)
