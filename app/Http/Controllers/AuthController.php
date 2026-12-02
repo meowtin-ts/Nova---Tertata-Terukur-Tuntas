@@ -17,40 +17,47 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->flash('nova_show_login_splash', true);
             return redirect('/');
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah',
-        ]);
+        return back()
+            ->withInput($request->only('email', 'remember'))
+            ->withErrors([
+                'email' => 'Email atau password salah',
+            ]);
     }
 
-    public function showRegister() {
+    public function showRegister()
+    {
         return view('auth.register');
     }
 
-    public function  register(Request $request) {
-         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|min:8|confirmed',
+            'terms'    => 'accepted',
+            'photo'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')
-                ->store('users', 'public');
+            $validated['photo'] = $request->file('photo')->store('users', 'public');
         }
 
         $validated['password'] = bcrypt($validated['password']);
+        unset($validated['terms']);
 
         User::create($validated);
-        return redirect('/login');
+
+        return redirect('/login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
     }
 
     public function logout(Request $request)

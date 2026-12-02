@@ -1,16 +1,1089 @@
+import * as Turbo from '@hotwired/turbo';
 import { Calendar, time, months } from 'vanilla-calendar-pro';
+import idMessages from './i18n/id.json';
+import jaMessages from './i18n/ja.json';
 
+window.Turbo = Turbo;
 window.VanillaCalendarPro = { Calendar, time, months };
 
+if (typeof window.mandalaToast !== 'function') {
+    window.mandalaToast = function (message, type = 'success') {
+        if (typeof Swal === 'undefined') return;
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: type,
+            title: message,
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'swal2-toast swal2-icon-' + type,
+            },
+        });
+    };
+}
+
 const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const JA_MONTHS_SHORT = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 const datePickerInstances = new WeakMap();
 const activeCalendars = new Map();
 const selectInstances = new WeakMap();
+const activeSelectElements = new Set();
+const paginationBindings = new Map();
+const activeCKEditors = new Set();
 
-function pad2(n) {
-    return String(n).padStart(2, '0');
+/* =========================================================
+   0. I18N (id / ja) & THEME MANAGER (light / dark)
+   ========================================================= */
+const I18N_MESSAGES = {
+    id: idMessages,
+    ja: jaMessages,
+};
+
+function getNestedValue(obj, path) {
+    if (!obj || !path) return undefined;
+    return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
 }
+
+const NovaI18n = {
+    getLang() {
+        try {
+            const saved = localStorage.getItem('nova_lang');
+            if (saved === 'ja' || saved === 'id') return saved;
+        } catch (_) {}
+        const docLang = document.documentElement.getAttribute('lang');
+        return docLang === 'ja' ? 'ja' : 'id';
+    },
+
+    t(key, params = {}) {
+        const lang = this.getLang();
+        let text =
+            getNestedValue(I18N_MESSAGES[lang], key) ??
+            getNestedValue(I18N_MESSAGES.id, key) ??
+            key;
+
+        if (typeof text === 'string' && params && typeof params === 'object') {
+            Object.entries(params).forEach(([k, v]) => {
+                text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v ?? ''));
+            });
+        }
+        return text;
+    },
+
+    apply(root = document) {
+        const lang = this.getLang();
+        document.documentElement.setAttribute('lang', lang);
+
+        root.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (!key) return;
+            let params = {};
+            const rawParams = el.getAttribute('data-i18n-params');
+            if (rawParams) {
+                try {
+                    params = JSON.parse(rawParams);
+                } catch (_) {}
+            }
+            el.textContent = this.t(key, params);
+        });
+
+        root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (!key) return;
+            const translated = this.t(key);
+            if (el.tagName === 'INPUT' && el.hasAttribute('data-nova-datepicker')) {
+                el.dataset.placeholder = translated;
+                datePickerInstances.get(el)?.refreshLocale();
+            } else {
+                el.setAttribute('placeholder', translated);
+                if (el.hasAttribute('aria-label')) {
+                    el.setAttribute('aria-label', translated);
+                }
+            }
+        });
+
+        root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria');
+            if (key) el.setAttribute('aria-label', this.t(key));
+        });
+
+        root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-title');
+            if (!key) return;
+            const val = this.t(key);
+            el.setAttribute('title', val);
+            if (el.hasAttribute('data-bs-original-title')) {
+                el.setAttribute('data-bs-original-title', val);
+            }
+        });
+
+        // Refresh custom searchable selects
+        root.querySelectorAll('select[data-nova-select]').forEach((sel) => {
+            const pKey = sel.getAttribute('data-placeholder-i18n');
+            if (pKey) sel.dataset.placeholder = this.t(pKey);
+            const spKey = sel.getAttribute('data-search-placeholder-i18n');
+            if (spKey) sel.dataset.searchPlaceholder = this.t(spKey);
+            sel.dataset.emptyText = this.t('common.not_found');
+            selectInstances.get(sel)?.refreshLocale();
+        });
+
+        // Refresh sort buttons
+        root.querySelectorAll('.nova-sort-btn').forEach((btn) => {
+            updateSortButtonUI(btn, btn.dataset.sortDir || 'asc');
+        });
+
+        // Refresh floating pagination text
+        paginationBindings.forEach((binding) => binding.render());
+
+        // Refresh language switcher state
+        this.syncControls();
+
+        // Refresh sidebar tooltips/aria & music button aria-label
+        NovaSidebar.syncUI();
+        NovaMusicPlayer.syncUI();
+    },
+
+    setLang(lang) {
+        const normalized = lang === 'ja' ? 'ja' : 'id';
+        try {
+            localStorage.setItem('nova_lang', normalized);
+        } catch (_) {}
+        this.apply(document);
+        window.dispatchEvent(new CustomEvent('nova:lang-change', { detail: { lang: normalized } }));
+    },
+
+    syncControls() {
+        const lang = this.getLang();
+        document.querySelectorAll('[data-nova-set-lang]').forEach((btn) => {
+            const active = btn.getAttribute('data-nova-set-lang') === lang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    },
+};
+
+const NovaTheme = {
+    getTheme() {
+        try {
+            const saved = localStorage.getItem('nova_theme');
+            if (saved === 'dark' || saved === 'light') return saved;
+        } catch (_) {}
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    },
+
+    apply(theme) {
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', normalized);
+        document.documentElement.setAttribute('data-bs-theme', normalized);
+        this.syncControls();
+
+        // Sync calendar theme
+        activeCalendars.forEach(({ calendar }) => {
+            try {
+                if (calendar && calendar.context?.isInit && !calendar.context?.isDestroyed) {
+                    calendar.set({ selectedTheme: normalized });
+                }
+            } catch (_) {}
+        });
+    },
+
+    setTheme(theme) {
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        try {
+            localStorage.setItem('nova_theme', normalized);
+        } catch (_) {}
+        this.apply(normalized);
+        window.dispatchEvent(new CustomEvent('nova:theme-change', { detail: { theme: normalized } }));
+    },
+
+    syncControls() {
+        const theme = this.getTheme();
+        document.querySelectorAll('[data-nova-set-theme]').forEach((btn) => {
+            const active = btn.getAttribute('data-nova-set-theme') === theme;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    },
+};
+
+/* =========================================================
+   0.4 SIDEBAR EXPAND / COLLAPSE & FLOATING TOOLTIP PORTAL
+   ========================================================= */
+const NovaSidebar = {
+    tooltipEl: null,
+    activeTarget: null,
+    initialized: false,
+
+    isDesktop() {
+        return window.innerWidth >= 992;
+    },
+
+    isCollapsed() {
+        if (!this.isDesktop()) return false;
+        try {
+            return localStorage.getItem('nova_sidebar_collapsed') === 'true';
+        } catch (_) {
+            return document.documentElement.getAttribute('data-sidebar-collapsed') === 'true';
+        }
+    },
+
+    apply(collapsed) {
+        const val = collapsed ? 'true' : 'false';
+        document.documentElement.setAttribute('data-sidebar-collapsed', val);
+        this.syncUI();
+        if (!collapsed) this.hideTooltip();
+    },
+
+    setCollapsed(collapsed) {
+        const next = Boolean(collapsed);
+        try {
+            localStorage.setItem('nova_sidebar_collapsed', next ? 'true' : 'false');
+        } catch (_) {}
+        this.apply(next);
+    },
+
+    toggle() {
+        this.setCollapsed(!this.isCollapsed());
+    },
+
+    ensureTooltipEl() {
+        if (this.tooltipEl && document.body.contains(this.tooltipEl)) {
+            return this.tooltipEl;
+        }
+        const el = document.createElement('div');
+        el.id = 'novaSidebarTooltip';
+        el.className = 'nova-sidebar-tooltip';
+        el.setAttribute('role', 'tooltip');
+        el.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(el);
+        this.tooltipEl = el;
+        return el;
+    },
+
+    resolveItemLabel(el) {
+        if (!el) return '';
+        if (el.id === 'novaSidebarToggle') {
+            return NovaI18n.t(this.isCollapsed() ? 'nav.expand_sidebar' : 'nav.collapse_sidebar');
+        }
+        const i18nKey = el.getAttribute('data-nova-sidebar-i18n');
+        if (i18nKey) return NovaI18n.t(i18nKey);
+        const span = el.querySelector('[data-i18n]');
+        if (span) {
+            const key = span.getAttribute('data-i18n');
+            if (key) return NovaI18n.t(key);
+            return span.textContent.trim();
+        }
+        return el.getAttribute('aria-label') || el.textContent.trim();
+    },
+
+    showTooltip(target) {
+        if (!target || !this.isCollapsed()) return;
+        const label = this.resolveItemLabel(target);
+        if (!label) return;
+
+        const tooltip = this.ensureTooltipEl();
+        this.activeTarget = target;
+        tooltip.textContent = label;
+        tooltip.setAttribute('aria-hidden', 'false');
+
+        const rect = target.getBoundingClientRect();
+        tooltip.style.left = `${Math.round(rect.right + 12)}px`;
+        tooltip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+        tooltip.classList.add('is-visible');
+    },
+
+    hideTooltip() {
+        this.activeTarget = null;
+        if (!this.tooltipEl) return;
+        this.tooltipEl.classList.remove('is-visible');
+        this.tooltipEl.setAttribute('aria-hidden', 'true');
+    },
+
+    syncUI() {
+        const sidebar = document.getElementById('kt_app_sidebar');
+        if (!sidebar) return;
+
+        const collapsed = this.isCollapsed();
+        const toggleBtn = document.getElementById('novaSidebarToggle');
+        if (toggleBtn) {
+            const label = NovaI18n.t(collapsed ? 'nav.expand_sidebar' : 'nav.collapse_sidebar');
+            toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            toggleBtn.setAttribute('aria-label', label);
+        }
+
+        sidebar.querySelectorAll('.nova-nav-link').forEach((link) => {
+            const label = this.resolveItemLabel(link);
+            if (label) {
+                link.setAttribute('aria-label', label);
+            }
+        });
+
+        if (this.activeTarget && collapsed) {
+            this.showTooltip(this.activeTarget);
+        } else if (!collapsed) {
+            this.hideTooltip();
+        }
+    },
+
+    syncActiveLinks() {
+        const sidebar = document.getElementById('kt_app_sidebar');
+        if (!sidebar) return;
+
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        sidebar.querySelectorAll('.nova-nav-link[href]').forEach((link) => {
+            const rawHref = link.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.endsWith('/logout')) return;
+
+            let linkPath = '/';
+            try {
+                linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+            } catch (_) {
+                return;
+            }
+
+            const isActive = linkPath === '/'
+                ? currentPath === '/'
+                : (currentPath === linkPath || currentPath.startsWith(linkPath + '/'));
+
+            link.classList.toggle('is-active', isActive);
+            if (isActive) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    },
+
+    syncProfileSnapshot() {
+        const sidebar = document.getElementById('kt_app_sidebar');
+        const mainEl = document.querySelector('.nova-shell-main');
+        if (!sidebar || !mainEl) return;
+
+        const nextName = mainEl.dataset.novaUserName;
+        const nextPhoto = mainEl.dataset.novaUserPhoto;
+        if (nextName) {
+            const nameEl = sidebar.querySelector('.nova-sidebar-profile__name');
+            if (nameEl && nameEl.textContent !== nextName) {
+                nameEl.textContent = nextName;
+            }
+        }
+        if (nextPhoto) {
+            const avatarEl = sidebar.querySelector('.nova-sidebar-profile__avatar');
+            if (avatarEl && avatarEl.getAttribute('src') !== nextPhoto) {
+                avatarEl.setAttribute('src', nextPhoto);
+            }
+        }
+        const nextPhotoStyle = mainEl.dataset.novaUserPhotoStyle;
+        if (nextPhotoStyle !== undefined) {
+            const avatarEl = sidebar.querySelector('.nova-sidebar-profile__avatar');
+            if (avatarEl) {
+                avatarEl.setAttribute('style', nextPhotoStyle);
+            }
+        }
+    },
+
+    init() {
+        const sidebar = document.getElementById('kt_app_sidebar');
+        if (!sidebar) return;
+
+        this.apply(this.isCollapsed());
+        this.syncActiveLinks();
+        this.syncProfileSnapshot();
+
+        if (this.initialized) return;
+        this.initialized = true;
+
+        const toggleBtn = document.getElementById('novaSidebarToggle');
+        toggleBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.toggle();
+        });
+
+        const getTipTarget = (node) => node?.closest?.('#kt_app_sidebar .nova-nav-link, #novaSidebarToggle');
+
+        sidebar.addEventListener('mouseover', (e) => {
+            const target = getTipTarget(e.target);
+            if (target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+                this.showTooltip(target);
+            }
+        });
+
+        sidebar.addEventListener('mouseout', (e) => {
+            const target = getTipTarget(e.target);
+            if (target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+                if (this.activeTarget === target) this.hideTooltip();
+            }
+        });
+
+        sidebar.addEventListener('focusin', (e) => {
+            const target = getTipTarget(e.target);
+            if (target) this.showTooltip(target);
+        });
+
+        sidebar.addEventListener('focusout', (e) => {
+            const target = getTipTarget(e.target);
+            if (target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+                if (this.activeTarget === target) this.hideTooltip();
+            }
+        });
+
+        sidebar.querySelector('.nova-sidebar-scroll')?.addEventListener('scroll', () => {
+            this.hideTooltip();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!this.isDesktop()) {
+                this.hideTooltip();
+            } else {
+                this.syncUI();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') this.hideTooltip();
+        });
+    },
+};
+
+/* =========================================================
+   0.5 BACKGROUND MUSIC PLAYER (Global Singleton + Cross-Page Sync)
+   ========================================================= */
+const NovaMusicPlayer = {
+    audio: null,
+    btn: null,
+    playlist: [],
+    trackIndex: 0,
+    enabled: false,
+    pendingGestureResume: false,
+    hasRestoredInitialTime: false,
+    pendingSeekTime: null,
+    initialized: false,
+
+    getStorageBool(key, fallback = false) {
+        try {
+            const val = localStorage.getItem(key);
+            if (val === null) return fallback;
+            return val === 'true';
+        } catch (_) {
+            return fallback;
+        }
+    },
+
+    getStorageNum(key, fallback = 0) {
+        try {
+            const n = parseFloat(localStorage.getItem(key));
+            return Number.isFinite(n) ? n : fallback;
+        } catch (_) {
+            return fallback;
+        }
+    },
+
+    getStorageStr(key, fallback = '') {
+        try {
+            return localStorage.getItem(key) ?? fallback;
+        } catch (_) {
+            return fallback;
+        }
+    },
+
+    normalizeTrackPath(src) {
+        if (!src) return '';
+        try {
+            return new URL(src, window.location.origin).pathname;
+        } catch (_) {
+            return String(src);
+        }
+    },
+
+    resolveTrackIndex(savedSrc, savedIdx) {
+        if (savedSrc) {
+            const exactIdx = this.playlist.indexOf(savedSrc);
+            if (exactIdx >= 0) return exactIdx;
+            const savedPath = this.normalizeTrackPath(savedSrc);
+            const pathIdx = this.playlist.findIndex((item) => this.normalizeTrackPath(item) === savedPath);
+            if (pathIdx >= 0) return pathIdx;
+        }
+        return savedIdx >= 0 && savedIdx < this.playlist.length ? savedIdx : 0;
+    },
+
+    saveCurrentTimeOnly() {
+        try {
+            if (this.audio && this.hasRestoredInitialTime && this.pendingSeekTime === null && !this.audio.seeking) {
+                localStorage.setItem('nova_music_time', String(this.audio.currentTime || 0));
+            }
+        } catch (_) {}
+    },
+
+    saveState({ saveTime = true } = {}) {
+        try {
+            localStorage.setItem('nova_music_enabled', this.enabled ? 'true' : 'false');
+            localStorage.setItem('nova_music_track_index', String(this.trackIndex));
+            if (this.playlist[this.trackIndex]) {
+                localStorage.setItem('nova_music_track_src', this.playlist[this.trackIndex]);
+            }
+            if (this.audio) {
+                localStorage.setItem('nova_music_volume', String(this.audio.volume));
+                if (saveTime) {
+                    this.saveCurrentTimeOnly();
+                }
+            }
+        } catch (_) {}
+    },
+
+    ensureSourceLoaded() {
+        if (!this.audio || this.playlist.length === 0) return;
+        const audio = this.audio;
+        const targetSrc = this.playlist[this.trackIndex];
+        const currentPath = this.normalizeTrackPath(audio.currentSrc || audio.src);
+        const targetPath = this.normalizeTrackPath(targetSrc);
+        if (audio.preload === 'none') {
+            audio.preload = 'metadata';
+        }
+        if (!currentPath || currentPath !== targetPath) {
+            audio.src = targetSrc;
+            audio.load();
+        }
+    },
+
+    scheduleDeferredLoad(cb) {
+        const runIdle = () => {
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(() => cb(), { timeout: 500 });
+            } else {
+                setTimeout(cb, 60);
+            }
+        };
+
+        if (document.readyState === 'complete') {
+            runIdle();
+        } else {
+            window.addEventListener('load', runIdle, { once: true });
+        }
+    },
+
+    isActuallyPlaying() {
+        return Boolean(this.audio && !this.audio.paused && !this.audio.ended);
+    },
+
+    isTimeSeekable(audio, target) {
+        if (!audio.seekable || audio.seekable.length === 0) return false;
+        for (let i = 0; i < audio.seekable.length; i++) {
+            if (target >= audio.seekable.start(i) && target <= audio.seekable.end(i) + 0.25) {
+                return true;
+            }
+        }
+        return false;
+    },
+
+    seekToSavedTime(audio, savedTime) {
+        const wanted = this.pendingSeekTime !== null ? this.pendingSeekTime : savedTime;
+        if (this.hasRestoredInitialTime && this.pendingSeekTime === null) return true;
+        if (!Number.isFinite(wanted) || wanted <= 0) {
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+            return true;
+        }
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
+            return false;
+        }
+
+        const target = Math.min(wanted, Math.max(0, audio.duration - 0.5));
+        if (target <= 0) {
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+            return true;
+        }
+
+        if (Math.abs((audio.currentTime || 0) - target) <= 1.25 && !audio.seeking) {
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+            return true;
+        }
+
+        if (audio.seekable && audio.seekable.length > 0 && !this.isTimeSeekable(audio, target)) {
+            return false;
+        }
+
+        try {
+            audio.currentTime = target;
+        } catch (_) {
+            return false;
+        }
+
+        if (Math.abs((audio.currentTime || 0) - target) <= 1.5 && !audio.seeking) {
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+            return true;
+        }
+
+        return false;
+    },
+
+    applySavedStateFromStorage({ autoplayIfEnabled = true } = {}) {
+        if (!this.audio || this.playlist.length === 0) return;
+        const audio = this.audio;
+
+        this.enabled = this.getStorageBool('nova_music_enabled', false);
+        const savedSrc = this.getStorageStr('nova_music_track_src', '');
+        const savedIdx = Math.floor(this.getStorageNum('nova_music_track_index', 0));
+        this.trackIndex = this.resolveTrackIndex(savedSrc, savedIdx);
+
+        const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
+        const savedVol = Math.min(1, Math.max(0, this.getStorageNum('nova_music_volume', 0.45)));
+
+        this.pendingSeekTime = savedTime > 0 ? savedTime : null;
+        this.hasRestoredInitialTime = savedTime <= 0;
+
+        audio.volume = savedVol;
+
+        // Do not attach or load audio src while music is turned OFF
+        if (!this.enabled) {
+            this.syncUI();
+            return;
+        }
+
+        this.ensureSourceLoaded();
+
+        const attemptSeekAndPlay = () => {
+            if (!this.enabled) {
+                this.syncUI();
+                return;
+            }
+            if (this.pendingSeekTime !== null) {
+                this.seekToSavedTime(audio, this.pendingSeekTime);
+            }
+            if (!autoplayIfEnabled) {
+                this.syncUI();
+                return;
+            }
+            if (!audio.paused && !audio.ended) {
+                this.syncUI();
+                return;
+            }
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise
+                    .then(() => {
+                        if (this.pendingSeekTime !== null) {
+                            this.seekToSavedTime(audio, this.pendingSeekTime);
+                        }
+                        this.syncUI();
+                    })
+                    .catch(() => {
+                        this.armFirstInteractionResume();
+                        this.syncUI();
+                    });
+            }
+        };
+
+        if (audio.readyState >= 1) {
+            attemptSeekAndPlay();
+        } else {
+            audio.addEventListener('loadedmetadata', attemptSeekAndPlay, { once: true });
+        }
+
+        this.syncUI();
+    },
+
+    bindButtonOnce() {
+        if (this.btn && this.btn.dataset.novaMusicBound !== 'true') {
+            this.btn.dataset.novaMusicBound = 'true';
+            this.btn.addEventListener('click', () => {
+                this.toggle();
+            });
+        }
+    },
+
+    tryResumeIfEnabled() {
+        if (!this.audio || this.playlist.length === 0) return;
+        this.enabled = this.getStorageBool('nova_music_enabled', false);
+        if (!this.enabled) {
+            this.syncUI();
+            return;
+        }
+        if (this.isActuallyPlaying() || this.pendingGestureResume) {
+            this.syncUI();
+            return;
+        }
+        this._resumedBySplash = true;
+        this.applySavedStateFromStorage({ autoplayIfEnabled: true });
+    },
+
+    init() {
+        this.btn = document.getElementById('novaMusicToggle');
+        const audio = document.getElementById('novaGlobalAudio');
+        if (!this.btn || !audio) return;
+
+        try {
+            const parsed = JSON.parse(this.btn.dataset.playlist || '[]');
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                this.playlist = parsed;
+            }
+        } catch (_) {}
+
+        if (!Array.isArray(this.playlist) || this.playlist.length === 0) {
+            this.btn.disabled = true;
+            this.syncUI();
+            return;
+        }
+
+        if (this.initialized && audio.dataset.novaAudioInit === 'true') {
+            this.audio = audio;
+            this.bindButtonOnce();
+            this.syncUI();
+            return;
+        }
+
+        this.initialized = true;
+        audio.dataset.novaAudioInit = 'true';
+        audio.preload = 'none';
+        window.__novaMusicAudio = audio;
+        this.audio = audio;
+
+        const tryPendingSeek = () => {
+            if (this.pendingSeekTime !== null) {
+                this.seekToSavedTime(audio, this.pendingSeekTime);
+            }
+        };
+
+        audio.addEventListener('loadedmetadata', tryPendingSeek);
+        audio.addEventListener('canplay', tryPendingSeek);
+        audio.addEventListener('canplaythrough', tryPendingSeek);
+        audio.addEventListener('progress', tryPendingSeek);
+
+        audio.addEventListener('seeked', () => {
+            if (this.pendingSeekTime !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+                const target = Math.min(this.pendingSeekTime, Math.max(0, audio.duration - 0.5));
+                if (Math.abs((audio.currentTime || 0) - target) <= 1.5) {
+                    this.pendingSeekTime = null;
+                    this.hasRestoredInitialTime = true;
+                }
+            }
+        });
+
+        audio.addEventListener('play', () => this.syncUI());
+        audio.addEventListener('playing', () => {
+            tryPendingSeek();
+            this.syncUI();
+        });
+        audio.addEventListener('pause', () => {
+            this.saveState({ saveTime: true });
+            this.syncUI();
+        });
+        audio.addEventListener('volumechange', () => this.saveState({ saveTime: false }));
+
+        audio.addEventListener('ended', () => {
+            this.trackIndex = (this.trackIndex + 1) % this.playlist.length;
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+            audio.preload = 'metadata';
+            audio.src = this.playlist[this.trackIndex];
+            audio.currentTime = 0;
+            this.saveState({ saveTime: true });
+            if (this.enabled) {
+                audio.play().catch(() => this.armFirstInteractionResume());
+            }
+            this.syncUI();
+        });
+
+        // Persist currentTime periodically (~2.5s) instead of on every 250ms timeupdate tick
+        let lastSave = 0;
+        audio.addEventListener('timeupdate', () => {
+            if (this.pendingSeekTime !== null || !this.hasRestoredInitialTime || audio.seeking) return;
+            const now = Date.now();
+            if (now - lastSave >= 2500) {
+                lastSave = now;
+                this.saveCurrentTimeOnly();
+            }
+        });
+
+        const persistOnLeave = () => {
+            if (!this.enabled && audio.paused && !audio.currentSrc) return;
+            const canSaveTime =
+                this.hasRestoredInitialTime &&
+                this.pendingSeekTime === null &&
+                !audio.seeking &&
+                (!audio.paused || (audio.currentTime || 0) > 0);
+            this.saveState({ saveTime: canSaveTime });
+        };
+        window.addEventListener('pagehide', persistOnLeave);
+        window.addEventListener('beforeunload', persistOnLeave);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                persistOnLeave();
+            }
+        });
+
+        // Handle browser Back/Forward bfcache restoration without reloading DOM
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                this.applySavedStateFromStorage({ autoplayIfEnabled: true });
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'nova_music_enabled') {
+                const remoteEnabled = e.newValue === 'true';
+                if (!remoteEnabled && !audio.paused) {
+                    this.enabled = false;
+                    audio.pause();
+                } else if (remoteEnabled && audio.paused) {
+                    this.enabled = true;
+                    this.ensureSourceLoaded();
+                    this.armFirstInteractionResume();
+                }
+                this.syncUI();
+            }
+        });
+
+        this.bindButtonOnce();
+
+        this.enabled = this.getStorageBool('nova_music_enabled', false);
+        this.syncUI();
+
+        if (this.enabled && !this.isActuallyPlaying()) {
+            this.scheduleDeferredLoad(() => {
+                if (!this._resumedBySplash && !this.isActuallyPlaying() && !this.pendingGestureResume) {
+                    this.applySavedStateFromStorage({ autoplayIfEnabled: true });
+                }
+            });
+        }
+    },
+
+    armFirstInteractionResume() {
+        if (this.pendingGestureResume) return;
+        this.pendingGestureResume = true;
+
+        const resume = (e) => {
+            // Let direct toggle click handle itself cleanly without double-toggling
+            if (e?.target?.closest?.('#novaMusicToggle')) {
+                cleanup();
+                this.pendingGestureResume = false;
+                return;
+            }
+            cleanup();
+            this.pendingGestureResume = false;
+            if (!this.enabled || !this.audio) return;
+
+            this.ensureSourceLoaded();
+            const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
+            if (savedTime > 0 && !this.hasRestoredInitialTime) {
+                this.pendingSeekTime = savedTime;
+            }
+            this.seekToSavedTime(this.audio, savedTime);
+            this.audio.play()
+                .then(() => {
+                    this.seekToSavedTime(this.audio, savedTime);
+                    this.syncUI();
+                })
+                .catch(() => {
+                    this.syncUI();
+                });
+        };
+
+        const cleanup = () => {
+            document.removeEventListener('pointerdown', resume, true);
+            document.removeEventListener('keydown', resume, true);
+            document.removeEventListener('touchstart', resume, true);
+        };
+
+        document.addEventListener('pointerdown', resume, true);
+        document.addEventListener('keydown', resume, true);
+        document.addEventListener('touchstart', resume, true);
+    },
+
+    toggle() {
+        if (!this.audio || this.playlist.length === 0) return;
+
+        if (this.isActuallyPlaying()) {
+            this.enabled = false;
+            this.pendingGestureResume = false;
+            this.audio.pause();
+            this.saveState({ saveTime: true });
+            this.syncUI();
+        } else {
+            this.enabled = true;
+            this.pendingGestureResume = false;
+            const savedSrc = this.getStorageStr('nova_music_track_src', '');
+            const savedIdx = Math.floor(this.getStorageNum('nova_music_track_index', 0));
+            this.trackIndex = this.resolveTrackIndex(savedSrc, savedIdx);
+            const savedVol = Math.min(1, Math.max(0, this.getStorageNum('nova_music_volume', 0.45)));
+            this.audio.volume = savedVol;
+            this.ensureSourceLoaded();
+
+            const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
+            if (savedTime > 0) {
+                this.pendingSeekTime = savedTime;
+                this.hasRestoredInitialTime = false;
+            }
+            this.seekToSavedTime(this.audio, savedTime);
+            this.saveState({ saveTime: false });
+            this.audio.play()
+                .then(() => {
+                    this.seekToSavedTime(this.audio, savedTime);
+                    this.saveState({ saveTime: true });
+                    this.syncUI();
+                })
+                .catch(() => {
+                    this.syncUI();
+                });
+            this.syncUI();
+        }
+    },
+
+    syncUI() {
+        if (!this.btn) return;
+        const isPlaying = this.isActuallyPlaying();
+        this.btn.classList.toggle('is-playing', isPlaying);
+        this.btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        const label = NovaI18n.t(isPlaying ? 'header.music_on' : 'header.music_off');
+        this.btn.setAttribute('aria-label', label);
+        this.btn.setAttribute('title', label);
+
+        const offIcon = this.btn.querySelector('.nova-music-icon--off');
+        const onIcon = this.btn.querySelector('.nova-music-icon--on');
+        if (offIcon) offIcon.classList.toggle('d-none', isPlaying);
+        if (onIcon) onIcon.classList.toggle('d-none', !isPlaying);
+    },
+};
+
+/* =========================================================
+   0.6 POST-LOGIN SPLASH SCREEN
+   ========================================================= */
+const NovaLoginSplash = {
+    timers: [],
+    isClosing: false,
+    keyDownHandler: null,
+
+    clearTimers() {
+        while (this.timers.length > 0) {
+            clearTimeout(this.timers.pop());
+        }
+        if (this.keyDownHandler) {
+            document.removeEventListener('keydown', this.keyDownHandler);
+            this.keyDownHandler = null;
+        }
+    },
+
+    schedule(fn, ms) {
+        const id = setTimeout(fn, ms);
+        this.timers.push(id);
+        return id;
+    },
+
+    dismiss(splashEl) {
+        if (!splashEl || this.isClosing) return;
+        this.isClosing = true;
+        this.clearTimers();
+        splashEl.classList.add('is-leaving');
+        const removeDelay = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 160 : 420;
+        this.schedule(() => {
+            splashEl.remove();
+            this.isClosing = false;
+        }, removeDelay);
+    },
+
+    init() {
+        const splashEl = document.getElementById('novaLoginSplash');
+        if (!splashEl || splashEl.dataset.novaSplashInit === 'true') return;
+        splashEl.dataset.novaSplashInit = 'true';
+        this.isClosing = false;
+        this.clearTimers();
+
+        // Resume/start music immediately during splash if previously enabled
+        NovaMusicPlayer.tryResumeIfEnabled();
+
+        const greetingEl = document.getElementById('novaSplashGreeting');
+        const personalEl = document.getElementById('novaSplashPersonal');
+        const skipBtn = document.getElementById('novaSplashSkip');
+        const barFill = document.getElementById('novaSplashBarFill');
+        const userName = (splashEl.dataset.userName || 'User').trim();
+        const lang = NovaI18n.getLang();
+        const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+        const baseGreetings = lang === 'ja'
+            ? ['ようこそ', 'Selamat datang', 'Welcome', '환영합니다', '欢迎']
+            : ['Selamat datang', 'ようこそ', 'Welcome', '환영합니다', '欢迎'];
+
+        const personalGreeting = NovaI18n.t('splash.welcome_user', { name: userName });
+        if (personalEl) {
+            personalEl.textContent = personalGreeting;
+        }
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                this.dismiss(splashEl);
+            }
+        };
+        this.keyDownHandler = onKeyDown;
+        document.addEventListener('keydown', onKeyDown);
+
+        skipBtn?.addEventListener('click', () => {
+            this.dismiss(splashEl);
+        });
+
+        if (reducedMotion) {
+            if (greetingEl) {
+                greetingEl.textContent = '';
+                greetingEl.classList.remove('is-visible');
+            }
+            personalEl?.classList.add('is-visible');
+            if (barFill) barFill.style.transform = 'scaleX(1)';
+            this.schedule(() => {
+                document.removeEventListener('keydown', onKeyDown);
+                this.dismiss(splashEl);
+            }, 1600);
+            return;
+        }
+
+        if (barFill) {
+            requestAnimationFrame(() => {
+                barFill.classList.add('is-running');
+            });
+        }
+
+        const stepMs = 290;
+        if (greetingEl) {
+            greetingEl.textContent = baseGreetings[0];
+            greetingEl.classList.add('is-visible');
+
+            baseGreetings.slice(1).forEach((word, idx) => {
+                const startAt = (idx + 1) * stepMs;
+                this.schedule(() => {
+                    greetingEl.classList.remove('is-visible');
+                    greetingEl.classList.add('is-exiting');
+                    this.schedule(() => {
+                        greetingEl.textContent = word;
+                        greetingEl.classList.remove('is-exiting');
+                        void greetingEl.offsetWidth;
+                        greetingEl.classList.add('is-visible');
+                    }, 110);
+                }, startAt);
+            });
+        }
+
+        const personalStart = baseGreetings.length * stepMs + 60;
+        this.schedule(() => {
+            if (greetingEl) {
+                greetingEl.classList.remove('is-visible');
+                greetingEl.classList.add('is-exiting');
+            }
+            this.schedule(() => {
+                personalEl?.classList.add('is-visible');
+            }, 130);
+        }, personalStart);
+
+        this.schedule(() => {
+            document.removeEventListener('keydown', onKeyDown);
+            this.dismiss(splashEl);
+        }, personalStart + 1250);
+    },
+};
 
 function formatIsoToDisplay(isoDate) {
     if (!isoDate || typeof isoDate !== 'string') return '';
@@ -19,6 +1092,10 @@ function formatIsoToDisplay(isoDate) {
     const year = match[1];
     const monthIdx = parseInt(match[2], 10) - 1;
     const day = match[3];
+    const lang = NovaI18n.getLang();
+    if (lang === 'ja') {
+        return `${year}/${match[2]}/${day}`;
+    }
     return `${day} ${ID_MONTHS_SHORT[monthIdx] || match[2]} ${year}`;
 }
 
@@ -152,19 +1229,31 @@ const queryParams = {
    2. UI ALERT DIALOG (replaces browser alert() / confirm())
    ========================================================= */
 let dialogQueue = Promise.resolve();
+let standaloneDialogActive = false;
 
 function showDialog({
-    title = 'Konfirmasi',
-    description = 'Apakah Anda yakin ingin melanjutkan?',
-    confirmText = 'Lanjutkan',
-    cancelText = 'Batal',
+    title = NovaI18n.t('common.confirm_title'),
+    description = NovaI18n.t('common.confirm_desc'),
+    confirmText = NovaI18n.t('common.confirm_yes'),
+    cancelText = NovaI18n.t('common.cancel'),
     variant = 'primary',
     isAlert = false,
+    onConfirm = null,
 } = {}) {
+    const hasOpenUnderlying = Boolean(document.querySelector('.modal.show:not(#novaAlertDialog)'));
+    const dialogEl = document.getElementById('novaAlertDialog');
+    if (!hasOpenUnderlying && (standaloneDialogActive || dialogEl?.classList.contains('show'))) {
+        return Promise.resolve(false);
+    }
+    if (!hasOpenUnderlying) {
+        standaloneDialogActive = true;
+    }
+
     const run = () =>
         new Promise((resolve) => {
             const modalEl = document.getElementById('novaAlertDialog');
             if (!modalEl || typeof bootstrap === 'undefined') {
+                if (!hasOpenUnderlying) standaloneDialogActive = false;
                 resolve(false);
                 return;
             }
@@ -190,11 +1279,13 @@ function showDialog({
 
             if (cancelBtn) {
                 cancelBtn.textContent = cancelText;
+                cancelBtn.disabled = false;
                 cancelBtn.classList.toggle('d-none', Boolean(isAlert));
             }
 
             if (confirmBtn) {
                 confirmBtn.textContent = confirmText;
+                confirmBtn.disabled = false;
                 confirmBtn.className = 'btn fw-semibold';
                 if (variant === 'danger') {
                     confirmBtn.classList.add('btn-danger');
@@ -206,46 +1297,119 @@ function showDialog({
             }
 
             let settled = false;
+            let isBusy = false;
+            const hasUnderlyingModal = Boolean(document.querySelector('.modal.show:not(#novaAlertDialog)'));
+
+            // Dispose previous instance so `focus` option reflects stacked state cleanly
+            const prevInst = bootstrap.Modal.getInstance(modalEl);
+            if (prevInst && !modalEl.classList.contains('show')) {
+                prevInst.dispose();
+            }
+
             const modal = bootstrap.Modal.getOrCreateInstance(modalEl, {
                 backdrop: 'static',
                 keyboard: true,
+                focus: !hasUnderlyingModal,
             });
 
+            const setBusy = (busy) => {
+                isBusy = busy;
+                if (confirmBtn) {
+                    confirmBtn.disabled = busy;
+                    if (busy) {
+                        confirmBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span>${NovaI18n.t('common.processing')}</span>`;
+                    } else {
+                        confirmBtn.textContent = confirmText;
+                    }
+                }
+                if (cancelBtn) cancelBtn.disabled = busy;
+            };
+
             const cleanup = () => {
-                confirmBtn?.removeEventListener('click', onConfirm);
-                cancelBtn?.removeEventListener('click', onCancel);
-                modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                confirmBtn?.removeEventListener('click', handleConfirm);
+                cancelBtn?.removeEventListener('click', handleCancel);
+                modalEl.removeEventListener('hide.bs.modal', handlePreventHideWhileBusy);
+                modalEl.removeEventListener('shown.bs.modal', handleShown);
+                modalEl.removeEventListener('hidden.bs.modal', handleHidden);
             };
 
             const finish = (value) => {
                 if (settled) return;
                 settled = true;
+                if (!hasOpenUnderlying) standaloneDialogActive = false;
                 cleanup();
                 resolve(value);
             };
 
-            const onConfirm = () => {
-                finish(true);
-                modal.hide();
+            const handlePreventHideWhileBusy = (e) => {
+                if (isBusy) {
+                    e.preventDefault();
+                }
             };
 
-            const onCancel = () => {
+            const handleShown = () => {
+                // Raise stacked backdrop above underlying modal
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                if (backdrops.length > 1) {
+                    backdrops[backdrops.length - 1].style.zIndex = '1070';
+                }
+                (variant === 'danger' ? cancelBtn : confirmBtn)?.focus();
+            };
+
+            const handleConfirm = async () => {
+                if (isBusy || settled) return;
+
+                if (typeof onConfirm !== 'function') {
+                    finish(true);
+                    modal.hide();
+                    return;
+                }
+
+                setBusy(true);
+                let result = false;
+                try {
+                    const ret = await onConfirm();
+                    result = ret !== false;
+                } catch (err) {
+                    result = false;
+                    if (!err?.handled && typeof window.mandalaToast === 'function') {
+                        window.mandalaToast(err?.message || NovaI18n.t('common.request_failed'), 'error');
+                    }
+                } finally {
+                    setBusy(false);
+                }
+
+                finish(result);
+                if (document.body.contains(modalEl)) {
+                    modal.hide();
+                }
+            };
+
+            const handleCancel = () => {
+                if (isBusy || settled) return;
                 finish(false);
                 modal.hide();
             };
 
-            const onHidden = () => {
+            const handleHidden = () => {
+                if (document.querySelector('.modal.show:not(#novaAlertDialog)')) {
+                    document.body.classList.add('modal-open');
+                } else {
+                    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('overflow');
+                    document.body.style.removeProperty('padding-right');
+                }
                 finish(false);
             };
 
-            confirmBtn?.addEventListener('click', onConfirm);
-            cancelBtn?.addEventListener('click', onCancel);
-            modalEl.addEventListener('hidden.bs.modal', onHidden);
+            confirmBtn?.addEventListener('click', handleConfirm);
+            cancelBtn?.addEventListener('click', handleCancel);
+            modalEl.addEventListener('hide.bs.modal', handlePreventHideWhileBusy);
+            modalEl.addEventListener('shown.bs.modal', handleShown, { once: true });
+            modalEl.addEventListener('hidden.bs.modal', handleHidden);
 
             modal.show();
-            setTimeout(() => {
-                (variant === 'danger' ? cancelBtn : confirmBtn)?.focus();
-            }, 150);
         });
 
     dialogQueue = dialogQueue.then(run, run);
@@ -261,9 +1425,9 @@ function alert(options = {}) {
         options = { description: options };
     }
     return showDialog({
-        title: options.title || 'Informasi',
+        title: options.title || NovaI18n.t('common.confirm_title'),
         description: options.description || '',
-        confirmText: options.confirmText || 'Mengerti',
+        confirmText: options.confirmText || NovaI18n.t('common.understood'),
         variant: options.variant || 'primary',
         isAlert: true,
     }).then(() => undefined);
@@ -289,7 +1453,6 @@ function initSearchableSelect(selectEl) {
         return existing;
     }
 
-    // If inside an untouched cloned repeater item, strip stale sibling wrapper if present
     if (selectEl.previousElementSibling?.classList?.contains('nova-select-legacy-cleanup')) {
         selectEl.previousElementSibling.remove();
     }
@@ -301,7 +1464,10 @@ function initSearchableSelect(selectEl) {
     selectEl.classList.add('nova-select-native');
     selectEl.tabIndex = -1;
 
-    const placeholder = selectEl.dataset.placeholder || '-- Pilih --';
+    const getPlaceholder = () => {
+        const pKey = selectEl.getAttribute('data-placeholder-i18n');
+        return (pKey ? NovaI18n.t(pKey) : null) || selectEl.dataset.placeholder || NovaI18n.t('common.select_placeholder');
+    };
     const isSmall = selectEl.classList.contains('form-select-sm') || selectEl.dataset.size === 'sm';
     const allowClear = selectEl.dataset.allowClear !== 'false';
 
@@ -330,7 +1496,7 @@ function initSearchableSelect(selectEl) {
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'nova-select__clear d-none';
-    clearBtn.setAttribute('aria-label', 'Hapus pilihan');
+    clearBtn.setAttribute('aria-label', NovaI18n.t('common.clear_selection'));
     clearBtn.innerHTML = '&times;';
 
     const caretSpan = document.createElement('span');
@@ -352,8 +1518,8 @@ function initSearchableSelect(selectEl) {
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
     searchInput.className = 'nova-select__search';
-    searchInput.placeholder = selectEl.dataset.searchPlaceholder || 'Cari opsi...';
-    searchInput.setAttribute('aria-label', 'Cari opsi dropdown');
+    searchInput.placeholder = selectEl.dataset.searchPlaceholder || NovaI18n.t('common.search_option');
+    searchInput.setAttribute('aria-label', NovaI18n.t('common.search_option'));
     searchWrap.appendChild(searchInput);
 
     const listEl = document.createElement('ul');
@@ -363,7 +1529,7 @@ function initSearchableSelect(selectEl) {
 
     const emptyEl = document.createElement('div');
     emptyEl.className = 'nova-select__empty d-none';
-    emptyEl.textContent = selectEl.dataset.emptyText || 'Data tidak ditemukan';
+    emptyEl.textContent = selectEl.dataset.emptyText || NovaI18n.t('common.not_found');
 
     dropdown.appendChild(searchWrap);
     dropdown.appendChild(listEl);
@@ -378,10 +1544,15 @@ function initSearchableSelect(selectEl) {
     let highlightedIndex = -1;
     let isOpen = false;
 
+    const getOptionLabel = (opt) => {
+        const i18nKey = opt.getAttribute('data-i18n');
+        return i18nKey ? NovaI18n.t(i18nKey) : opt.textContent.trim();
+    };
+
     const getNativeOptions = () =>
         Array.from(selectEl.options).map((opt) => ({
             value: opt.value,
-            text: opt.textContent.trim(),
+            text: getOptionLabel(opt),
             disabled: opt.disabled,
         }));
 
@@ -453,17 +1624,27 @@ function initSearchableSelect(selectEl) {
         const selectedOption = selectEl.options[selectEl.selectedIndex];
         const hasValue = Boolean(selectEl.value);
         if (hasValue && selectedOption) {
-            labelSpan.textContent = selectedOption.textContent.trim();
+            labelSpan.textContent = getOptionLabel(selectedOption);
             labelSpan.classList.remove('nova-select__label--placeholder');
         } else {
             const emptyOpt = Array.from(selectEl.options).find((o) => o.value === '');
-            labelSpan.textContent = emptyOpt ? emptyOpt.textContent.trim() : placeholder;
+            labelSpan.textContent = emptyOpt ? getOptionLabel(emptyOpt) : getPlaceholder();
             labelSpan.classList.add('nova-select__label--placeholder');
         }
 
         clearBtn.classList.toggle('d-none', !(allowClear && hasValue && !selectEl.disabled));
         trigger.disabled = selectEl.disabled;
         wrapper.classList.toggle('is-invalid', selectEl.classList.contains('is-invalid'));
+    };
+
+    const refreshLocale = () => {
+        clearBtn.setAttribute('aria-label', NovaI18n.t('common.clear_selection'));
+        const spKey = selectEl.getAttribute('data-search-placeholder-i18n');
+        searchInput.placeholder = (spKey ? NovaI18n.t(spKey) : null) || NovaI18n.t('common.search_option');
+        searchInput.setAttribute('aria-label', NovaI18n.t('common.search_option'));
+        emptyEl.textContent = NovaI18n.t('common.not_found');
+        syncFromNative();
+        if (isOpen) renderOptions(searchInput.value);
     };
 
     const selectValue = (value) => {
@@ -579,16 +1760,19 @@ function initSearchableSelect(selectEl) {
         open,
         close,
         syncFromNative,
+        refreshLocale,
         destroy() {
             document.removeEventListener('mousedown', onDocMouseDown);
             selectEl.removeEventListener('change', syncFromNative);
             wrapper.remove();
             selectEl.classList.remove('nova-select-native');
             selectInstances.delete(selectEl);
+            activeSelectElements.delete(selectEl);
         },
     };
 
     selectInstances.set(selectEl, instance);
+    activeSelectElements.add(selectEl);
     syncFromNative();
     return instance;
 }
@@ -603,9 +1787,7 @@ function destroyDatePicker(inputEl) {
         if (inst.calendar && !inst.calendar.context?.isDestroyed) {
             inst.calendar.destroy();
         }
-    } catch (_) {
-        // Ignore already destroyed instance
-    }
+    } catch (_) {}
     activeCalendars.delete(inst.wrapper);
     datePickerInstances.delete(inputEl);
     if (inst.wrapper && inst.wrapper.parentNode) {
@@ -623,7 +1805,6 @@ function initDatePicker(inputEl) {
         return existing;
     }
 
-    // Remove stale wrapper if cloned by repeater
     const nextEl = inputEl.nextElementSibling;
     if (nextEl && nextEl.classList.contains('nova-datepicker')) {
         nextEl.remove();
@@ -631,10 +1812,21 @@ function initDatePicker(inputEl) {
 
     const mode = inputEl.dataset.mode === 'range' ? 'range' : 'single';
     const enableTime = inputEl.dataset.enableTime === 'true';
-    const placeholder =
-        inputEl.dataset.placeholder ||
-        inputEl.getAttribute('placeholder') ||
-        (mode === 'range' ? 'Pilih rentang tanggal...' : enableTime ? 'Pilih tanggal & waktu...' : 'Pilih tanggal...');
+    const getPlaceholder = () => {
+        const pKey = inputEl.getAttribute('data-placeholder-i18n');
+        if (pKey) return NovaI18n.t(pKey);
+        return (
+            inputEl.dataset.placeholder ||
+            inputEl.getAttribute('placeholder') ||
+            NovaI18n.t(
+                mode === 'range'
+                    ? 'common.date_range_placeholder'
+                    : enableTime
+                      ? 'common.datetime_placeholder'
+                      : 'common.date_placeholder'
+            )
+        );
+    };
     const isSmall = inputEl.classList.contains('form-control-sm') || inputEl.dataset.size === 'sm';
 
     inputEl.classList.add('nova-datepicker-native');
@@ -652,14 +1844,14 @@ function initDatePicker(inputEl) {
     displayInput.readOnly = true;
     displayInput.autocomplete = 'off';
     displayInput.className = `form-control form-control-solid nova-datepicker__input${isSmall ? ' form-control-sm' : ''}`;
-    displayInput.placeholder = placeholder;
-    displayInput.setAttribute('aria-label', inputEl.dataset.label || placeholder);
+    displayInput.placeholder = getPlaceholder();
+    displayInput.setAttribute('aria-label', inputEl.dataset.label || getPlaceholder());
     if (inputEl.disabled) displayInput.disabled = true;
 
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'nova-datepicker__clear d-none';
-    clearBtn.setAttribute('aria-label', 'Hapus tanggal');
+    clearBtn.setAttribute('aria-label', NovaI18n.t('common.clear_date'));
     clearBtn.innerHTML = '&times;';
 
     wrapper.appendChild(iconWrap);
@@ -688,8 +1880,8 @@ function initDatePicker(inputEl) {
     const calendarOptions = {
         inputMode: true,
         positionToInput: 'auto',
-        selectedTheme: 'light',
-        locale: 'id-ID',
+        selectedTheme: NovaTheme.getTheme(),
+        locale: NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID',
         extensions,
         type: mode === 'range' ? 'multiple' : 'default',
         displayMonthsCount: mode === 'range' ? 2 : 1,
@@ -709,7 +1901,6 @@ function initDatePicker(inputEl) {
                 if (dates.length === 0) {
                     commitValue('');
                 } else if (dates.length === 1) {
-                    // Wait for second click to finalize range, show first date preview
                     displayInput.value = `${formatIsoToDisplay(dates[0])} - ...`;
                 } else {
                     const sorted = [...dates].sort();
@@ -768,6 +1959,19 @@ function initDatePicker(inputEl) {
         }
     };
 
+    const refreshLocale = () => {
+        const ph = getPlaceholder();
+        displayInput.placeholder = ph;
+        displayInput.setAttribute('aria-label', inputEl.dataset.label || ph);
+        clearBtn.setAttribute('aria-label', NovaI18n.t('common.clear_date'));
+        displayInput.value = formatDateValueForDisplay(inputEl.value || '', { mode, enableTime });
+        try {
+            if (calendar.context?.isInit && !calendar.context?.isDestroyed) {
+                calendar.set({ locale: NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID' });
+            }
+        } catch (_) {}
+    };
+
     clearBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (calendar.context?.isInit && !calendar.context?.isDestroyed) {
@@ -785,11 +1989,13 @@ function initDatePicker(inputEl) {
         wrapper,
         displayInput,
         syncFromInput,
+        refreshLocale,
         destroy: () => destroyDatePicker(inputEl),
     };
 
     datePickerInstances.set(inputEl, inst);
     activeCalendars.set(wrapper, { inputEl, calendar });
+    ensureCalendarCleanupObserver();
     return inst;
 }
 
@@ -834,7 +2040,7 @@ function updateSortButtonUI(btn, dir) {
     btn.setAttribute('aria-pressed', normalized === 'desc' ? 'true' : 'false');
     const labelEl = btn.querySelector('[data-nova-sort-label]');
     if (labelEl) {
-        labelEl.textContent = normalized === 'asc' ? 'Lama -> Baru' : 'Baru -> Lama';
+        labelEl.textContent = NovaI18n.t(normalized === 'asc' ? 'common.sort_asc' : 'common.sort_desc');
     }
     const iconEl = btn.querySelector('[data-nova-sort-icon]');
     if (iconEl) {
@@ -894,25 +2100,512 @@ function bindSearchInput(inputOrSelector, onSearch, delay = 300) {
     syncClear();
 }
 
-function datatableLanguage(emptyTitle = 'Data tidak ditemukan', emptyDesc = 'Coba ubah kata kunci pencarian atau reset filter.') {
+function datatableLanguage(emptyTitle, emptyDesc) {
+    const resolvedTitle = emptyTitle || NovaI18n.t('common.not_found');
+    const resolvedDesc = emptyDesc || NovaI18n.t('common.not_found_desc');
     return {
-        processing:
-            '<div class="d-flex align-items-center justify-content-center gap-2 py-3"><span class="spinner-border spinner-border-sm text-primary"></span><span>Memuat data...</span></div>',
-        emptyTable: `<div class="nova-empty-state"><div class="nova-empty-state__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><div class="fw-bold text-gray-800 fs-6 mb-1">${emptyTitle}</div><div class="fs-7 text-muted">${emptyDesc}</div></div>`,
-        zeroRecords: `<div class="nova-empty-state"><div class="nova-empty-state__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><div class="fw-bold text-gray-800 fs-6 mb-1">${emptyTitle}</div><div class="fs-7 text-muted">${emptyDesc}</div></div>`,
+        processing: `<div class="d-flex align-items-center justify-content-center gap-2 py-3"><span class="spinner-border spinner-border-sm text-primary"></span><span>${NovaI18n.t('common.loading')}</span></div>`,
+        emptyTable: `<div class="nova-empty-state"><div class="nova-empty-state__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><div class="fw-bold text-gray-800 fs-6 mb-1" data-i18n="common.not_found">${resolvedTitle}</div><div class="fs-7 text-muted" data-i18n="common.not_found_desc">${resolvedDesc}</div></div>`,
+        zeroRecords: `<div class="nova-empty-state"><div class="nova-empty-state__icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><div class="fw-bold text-gray-800 fs-6 mb-1" data-i18n="common.not_found">${resolvedTitle}</div><div class="fs-7 text-muted" data-i18n="common.not_found_desc">${resolvedDesc}</div></div>`,
     };
 }
 
 /* =========================================================
-   7. DIRTY FORM GUARD (confirm unsaved exit & save confirm)
+   6.5 FLOATING PILL PAGINATION FOR DATATABLES
    ========================================================= */
+function buildPageRange(currentPage, totalPages) {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i);
+    }
+    const pages = new Set([0, totalPages - 1, currentPage]);
+    if (currentPage - 1 > 0) pages.add(currentPage - 1);
+    if (currentPage + 1 < totalPages - 1) pages.add(currentPage + 1);
+
+    const sorted = Array.from(pages).sort((a, b) => a - b);
+    const result = [];
+    for (let i = 0; i < sorted.length; i++) {
+        if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+            result.push('ellipsis');
+        }
+        result.push(sorted[i]);
+    }
+    return result;
+}
+
+function bindDataTablePagination(dtApi, tableEl) {
+    if (!dtApi || !tableEl || !tableEl.id) return null;
+    const footerEl = document.querySelector(`[data-nova-pagination-for="${tableEl.id}"]`);
+    if (!footerEl) return null;
+
+    // Hide native DataTables bottom controls cleanly
+    const wrapperEl = tableEl.closest('.dataTables_wrapper') || tableEl.closest('.dt-container');
+    if (wrapperEl) {
+        wrapperEl.classList.add('nova-dt-has-floating-pagination');
+    }
+
+    const lengthSelect = footerEl.querySelector('[data-nova-page-length]');
+    const infoEl = footerEl.querySelector('[data-nova-page-info]');
+    const prevBtn = footerEl.querySelector('[data-nova-page-prev]');
+    const nextBtn = footerEl.querySelector('[data-nova-page-next]');
+    const numbersEl = footerEl.querySelector('[data-nova-page-numbers]');
+    const navEl = footerEl.querySelector('.nova-floating-pagination');
+
+    const render = () => {
+        const info = dtApi.page.info();
+        const total = info.recordsDisplay ?? 0;
+        const from = total === 0 ? 0 : info.start + 1;
+        const to = total === 0 ? 0 : info.end;
+        const totalPages = Math.max(1, info.pages || 1);
+        const currentPage = info.page || 0;
+
+        if (lengthSelect && String(lengthSelect.value) !== String(info.length)) {
+            lengthSelect.value = String(info.length);
+        }
+
+        if (infoEl) {
+            infoEl.textContent =
+                total === 0
+                    ? NovaI18n.t('common.showing_empty')
+                    : NovaI18n.t('common.showing_records', { from, to, total });
+        }
+
+        if (prevBtn) {
+            prevBtn.disabled = currentPage <= 0 || total === 0;
+        }
+        if (nextBtn) {
+            nextBtn.disabled = currentPage >= totalPages - 1 || total === 0;
+        }
+
+        if (navEl) {
+            navEl.classList.toggle('is-single', totalPages <= 1 && total === 0);
+        }
+
+        if (numbersEl) {
+            numbersEl.innerHTML = '';
+            const items = buildPageRange(currentPage, totalPages);
+            items.forEach((item) => {
+                if (item === 'ellipsis') {
+                    const span = document.createElement('span');
+                    span.className = 'nova-page-ellipsis';
+                    span.textContent = '…';
+                    span.setAttribute('aria-hidden', 'true');
+                    numbersEl.appendChild(span);
+                    return;
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `nova-page-btn${item === currentPage ? ' is-active' : ''}`;
+                btn.textContent = String(item + 1);
+                btn.setAttribute('aria-label', NovaI18n.t('common.page_number', { page: item + 1 }));
+                if (item === currentPage) {
+                    btn.setAttribute('aria-current', 'page');
+                }
+                btn.addEventListener('click', () => {
+                    if (item !== currentPage) {
+                        dtApi.page(item).draw('page');
+                    }
+                });
+                numbersEl.appendChild(btn);
+            });
+        }
+    };
+
+    if (footerEl.dataset.novaPaginationBound !== 'true') {
+        footerEl.dataset.novaPaginationBound = 'true';
+
+        lengthSelect?.addEventListener('change', () => {
+            const len = parseInt(lengthSelect.value, 10) || 10;
+            dtApi.page.len(len).draw();
+        });
+
+        prevBtn?.addEventListener('click', () => {
+            const info = dtApi.page.info();
+            if (info.page > 0) dtApi.page('previous').draw('page');
+        });
+
+        nextBtn?.addEventListener('click', () => {
+            const info = dtApi.page.info();
+            if (info.page < info.pages - 1) dtApi.page('next').draw('page');
+        });
+
+        if (window.jQuery) {
+            window.jQuery(tableEl)
+                .off('.novaPagination')
+                .on('draw.dt.novaPagination length.dt.novaPagination page.dt.novaPagination', render);
+        }
+    }
+
+    const binding = { render };
+    paginationBindings.set(tableEl.id, binding);
+    render();
+    return binding;
+}
+
+/* =========================================================
+   7. DIRTY FORM GUARD, VALIDATION & DATA TABLE HELPERS
+   ========================================================= */
+function extractErrorMessage(xhr, fallback = NovaI18n.t('common.request_failed')) {
+    if (!xhr) return fallback;
+    const json = xhr.responseJSON;
+    if (json?.errors && typeof json.errors === 'object') {
+        const firstGroup = Object.values(json.errors)[0];
+        if (Array.isArray(firstGroup) && firstGroup[0]) return firstGroup[0];
+        if (typeof firstGroup === 'string') return firstGroup;
+    }
+    if (json?.message) return json.message;
+    if (xhr.status === 419) return 'Sesi kedaluwarsa (CSRF). Silakan muat ulang halaman.';
+    if (xhr.status === 403) return 'Anda tidak memiliki izin untuk melakukan aksi ini.';
+    return fallback;
+}
+
+function reloadDataTableAfterDelete(dtApi) {
+    if (!dtApi) return;
+    dtApi.ajax.reload(() => {
+        const info = dtApi.page.info();
+        if (info && info.page > 0 && info.recordsDisplay > 0) {
+            const maxPage = Math.max(0, (info.pages || 1) - 1);
+            if (info.page > maxPage || dtApi.rows({ page: 'current' }).count() === 0) {
+                dtApi.page(maxPage).draw('page');
+            }
+        }
+    }, false);
+}
+
+function validateFormVisibly(form) {
+    if (!form) return true;
+    let firstInvalidTarget = null;
+
+    form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+
+    const controls = Array.from(form.querySelectorAll('input, select, textarea'));
+    for (const field of controls) {
+        if (field.disabled || field.type === 'hidden') continue;
+
+        const isNovaSelect = field.tagName === 'SELECT' && field.hasAttribute('data-nova-select');
+        const isNovaDate = field.tagName === 'INPUT' && field.hasAttribute('data-nova-datepicker');
+
+        if (!isNovaSelect && !isNovaDate && field.offsetParent === null) continue;
+
+        if (!field.checkValidity()) {
+            field.classList.add('is-invalid');
+            if (isNovaSelect) {
+                const wrap = field.nextElementSibling;
+                if (wrap?.classList?.contains('nova-select')) {
+                    wrap.classList.add('is-invalid');
+                    if (!firstInvalidTarget) firstInvalidTarget = wrap.querySelector('.nova-select__trigger') || wrap;
+                }
+            } else if (isNovaDate) {
+                const wrap = field.nextElementSibling;
+                const disp = wrap?.querySelector?.('.nova-datepicker__input');
+                if (disp) {
+                    disp.classList.add('is-invalid');
+                    if (!firstInvalidTarget) firstInvalidTarget = disp;
+                }
+            } else if (!firstInvalidTarget) {
+                firstInvalidTarget = field;
+            }
+        }
+    }
+
+    if (firstInvalidTarget) {
+        firstInvalidTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+            try { firstInvalidTarget.focus(); } catch (_) {}
+        }, 120);
+        if (typeof window.mandalaToast === 'function') {
+            window.mandalaToast(NovaI18n.t('common.validation_failed'), 'error');
+        }
+        return false;
+    }
+
+    return true;
+}
+
+function clearServerValidationErrors(form) {
+    if (!form) return;
+    form.querySelectorAll('[data-nova-server-error]').forEach((el) => el.remove());
+    form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+}
+
+function applyServerValidationErrors(form, xhr) {
+    if (!form) return;
+    clearServerValidationErrors(form);
+    const errors = xhr?.responseJSON?.errors;
+    if (!errors || typeof errors !== 'object') return;
+
+    let firstTarget = null;
+
+    Object.entries(errors).forEach(([fieldName, messages]) => {
+        const msg = Array.isArray(messages) ? messages[0] : String(messages || '');
+        if (!msg) return;
+
+        const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(fieldName) : fieldName;
+        const field =
+            form.querySelector(`[name="${escaped}"]`) ||
+            form.querySelector(`[name="${escaped}[]"]`);
+        if (!field) return;
+
+        field.classList.add('is-invalid');
+        let anchor = field;
+        let focusTarget = field;
+
+        if (field.tagName === 'SELECT' && field.hasAttribute('data-nova-select')) {
+            const wrap = field.nextElementSibling;
+            if (wrap?.classList?.contains('nova-select')) {
+                wrap.classList.add('is-invalid');
+                anchor = wrap;
+                focusTarget = wrap.querySelector('.nova-select__trigger') || wrap;
+            }
+        } else if (field.tagName === 'INPUT' && field.hasAttribute('data-nova-datepicker')) {
+            const wrap = field.nextElementSibling;
+            const disp = wrap?.querySelector?.('.nova-datepicker__input');
+            if (disp) {
+                disp.classList.add('is-invalid');
+                anchor = wrap;
+                focusTarget = disp;
+            }
+        }
+
+        const fb = document.createElement('div');
+        fb.className = 'invalid-feedback d-block';
+        fb.setAttribute('data-nova-server-error', fieldName);
+        fb.textContent = msg;
+        anchor.insertAdjacentElement('afterend', fb);
+
+        const clearOnEdit = () => {
+            field.classList.remove('is-invalid');
+            if (anchor !== field) {
+                anchor.classList.remove('is-invalid');
+                anchor.querySelector?.('.nova-datepicker__input')?.classList.remove('is-invalid');
+            }
+            fb.remove();
+        };
+        field.addEventListener('input', clearOnEdit, { once: true });
+        field.addEventListener('change', clearOnEdit, { once: true });
+
+        if (!firstTarget) firstTarget = focusTarget;
+    });
+
+    if (firstTarget) {
+        try {
+            firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstTarget.focus();
+        } catch (_) {}
+    }
+}
+
+function closeModalSafely(modalOrSelector, guardApi = null) {
+    const modalEl = typeof modalOrSelector === 'string'
+        ? document.querySelector(modalOrSelector)
+        : modalOrSelector;
+    if (!modalEl) return;
+
+    guardApi?.setSubmitting(false);
+    guardApi?.resetDirty();
+    modalEl.dataset.novaForceClose = 'true';
+
+    const cleanupBackdrop = () => {
+        if (!document.querySelector('.modal.show')) {
+            document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+        }
+    };
+
+    modalEl.addEventListener('hidden.bs.modal', cleanupBackdrop, { once: true });
+
+    if (typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+    } else {
+        modalEl.classList.remove('show');
+        modalEl.style.display = 'none';
+    }
+
+    setTimeout(cleanupBackdrop, 420);
+}
+
+function initMediaPositioner({
+    stageEl,
+    imgEl,
+    posXInput,
+    posYInput,
+    zoomInput,
+    zoomRangeEl,
+    zoomReadoutEl,
+    resetBtnEl,
+    controlsEl,
+    hintEl,
+    onChange,
+}) {
+    if (!stageEl || !imgEl) return null;
+
+    const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+    const parseNum = (val, fallback) => {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+    };
+
+    let state = {
+        x: clamp(parseNum(posXInput?.value, 50), 0, 100),
+        y: clamp(parseNum(posYInput?.value, 50), 0, 100),
+        zoom: clamp(parseNum(zoomInput?.value, 1), 1, 3),
+    };
+
+    const hasImage = () => Boolean(imgEl.getAttribute('src')) && !imgEl.classList.contains('d-none');
+
+    const render = () => {
+        const active = hasImage();
+        stageEl.classList.toggle('is-draggable', active);
+        if (controlsEl) controlsEl.classList.toggle('is-disabled', !active);
+        if (hintEl) hintEl.classList.toggle('d-none', !active);
+        if (zoomRangeEl) zoomRangeEl.disabled = !active;
+        if (resetBtnEl) resetBtnEl.disabled = !active;
+
+        imgEl.style.objectPosition = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
+        imgEl.style.transform = `scale(${state.zoom.toFixed(2)})`;
+        imgEl.style.transformOrigin = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
+
+        if (posXInput) posXInput.value = state.x.toFixed(2);
+        if (posYInput) posYInput.value = state.y.toFixed(2);
+        if (zoomInput) zoomInput.value = state.zoom.toFixed(2);
+        if (zoomRangeEl && Math.abs(parseFloat(zoomRangeEl.value) - state.zoom) > 0.001) {
+            zoomRangeEl.value = state.zoom.toFixed(2);
+        }
+        if (zoomReadoutEl) {
+            zoomReadoutEl.textContent = `${state.zoom.toFixed(2).replace(/\.00$/, '.0')}x`;
+        }
+    };
+
+    const setValues = ({ x = state.x, y = state.y, zoom = state.zoom }, { dirty = true } = {}) => {
+        state = {
+            x: clamp(Number(x), 0, 100),
+            y: clamp(Number(y), 0, 100),
+            zoom: clamp(Number(zoom), 1, 3),
+        };
+        render();
+        if (dirty && typeof onChange === 'function') onChange(state);
+    };
+
+    let dragging = false;
+    let startClientX = 0;
+    let startClientY = 0;
+    let startPosX = 50;
+    let startPosY = 50;
+
+    stageEl.addEventListener('pointerdown', (e) => {
+        if (!hasImage() || (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse')) return;
+        dragging = true;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startPosX = state.x;
+        startPosY = state.y;
+        stageEl.classList.add('is-dragging');
+        try {
+            stageEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        e.preventDefault();
+    });
+
+    stageEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = stageEl.getBoundingClientRect();
+        const w = Math.max(rect.width, 60);
+        const h = Math.max(rect.height, 60);
+        const factor = 100 / Math.max(1, state.zoom * 0.85);
+        const dx = ((e.clientX - startClientX) / w) * factor;
+        const dy = ((e.clientY - startClientY) / h) * factor;
+        setValues({ x: startPosX - dx, y: startPosY - dy }, { dirty: true });
+    });
+
+    const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        stageEl.classList.remove('is-dragging');
+        try {
+            if (e?.pointerId !== undefined) stageEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+    };
+
+    stageEl.addEventListener('pointerup', endDrag);
+    stageEl.addEventListener('pointercancel', endDrag);
+
+    stageEl.addEventListener('keydown', (e) => {
+        if (!hasImage()) return;
+        const step = e.shiftKey ? 5 : 2;
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setValues({ x: state.x - step }, { dirty: true });
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            setValues({ x: state.x + step }, { dirty: true });
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setValues({ y: state.y - step }, { dirty: true });
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setValues({ y: state.y + step }, { dirty: true });
+        } else if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            setValues({ zoom: state.zoom + 0.05 }, { dirty: true });
+        } else if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            setValues({ zoom: state.zoom - 0.05 }, { dirty: true });
+        }
+    });
+
+    zoomRangeEl?.addEventListener('input', () => {
+        setValues({ zoom: parseNum(zoomRangeEl.value, 1) }, { dirty: true });
+    });
+
+    resetBtnEl?.addEventListener('click', () => {
+        setValues({ x: 50, y: 50, zoom: 1 }, { dirty: true });
+    });
+
+    render();
+
+    return {
+        refresh: render,
+        resetToCenter: ({ dirty = false } = {}) => setValues({ x: 50, y: 50, zoom: 1 }, { dirty }),
+        getState: () => ({ ...state }),
+    };
+}
+
+function setFormSubmitLoading(form, loading) {
+    if (!form) return;
+    const submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+    submitBtns.forEach((btn) => {
+        btn.disabled = Boolean(loading);
+        const label = btn.querySelector('.indicator-label');
+        const progress = btn.querySelector('.indicator-progress');
+        if (label && progress) {
+            label.classList.toggle('d-none', Boolean(loading));
+            progress.classList.toggle('d-none', !loading);
+        }
+    });
+}
+
+const modalDirtyRegistry = new WeakMap();
+
 function initDirtyFormGuard(formOrSelector, options = {}) {
     const form = typeof formOrSelector === 'string' ? document.querySelector(formOrSelector) : formOrSelector;
-    if (!form || form.dataset.novaDirtyBound === 'true') return null;
+    if (!form) return null;
+
+    if (form.dataset.novaDirtyBound === 'true' && form._novaDirtyApi) {
+        return form._novaDirtyApi;
+    }
     form.dataset.novaDirtyBound = 'true';
+
+    // Use custom visible validation so hidden custom selects/datepickers never block submit silently
+    if (options.confirmSave) {
+        form.setAttribute('novalidate', 'novalidate');
+    }
 
     let isDirty = false;
     let isSubmitting = false;
+    let isConfirming = false;
+    let bypassConfirm = false;
 
     const markDirty = () => {
         if (!isSubmitting) isDirty = true;
@@ -921,97 +2614,42 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
     form.addEventListener('input', markDirty);
     form.addEventListener('change', markDirty);
 
-    // Track clicks on repeater add/delete buttons
     form.addEventListener('click', (e) => {
         if (e.target.closest('[data-repeater-create], [data-repeater-delete]')) {
             markDirty();
         }
     });
 
-    // Confirm on Cancel / Back links marked [data-nova-cancel]
     const cancelTargets = options.cancelSelector
         ? document.querySelectorAll(options.cancelSelector)
         : form.querySelectorAll('[data-nova-cancel]');
 
     cancelTargets.forEach((el) => {
         el.addEventListener('click', async (e) => {
-            if (!isDirty) return;
+            if (!isDirty || isSubmitting) return;
             e.preventDefault();
             const href = el.getAttribute('href');
             const ok = await confirm({
                 title: 'Keluar dari Form?',
                 description: 'Perubahan yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.',
                 confirmText: 'Ya, Keluar',
-                cancelText: 'Tetap di Sini',
+                cancelText: NovaI18n.t('common.cancel'),
                 variant: 'warning',
             });
             if (ok) {
                 isDirty = false;
                 if (href && href !== '#') {
-                    window.location.href = href;
+                    if (window.Turbo?.visit) {
+                        window.Turbo.visit(href);
+                    } else {
+                        window.location.href = href;
+                    }
                 }
             }
         });
     });
 
-    // Optional Bootstrap Modal close guard
-    const modalEl = options.modalSelector ? document.querySelector(options.modalSelector) : form.closest('.modal');
-    if (modalEl) {
-        modalEl.addEventListener('hide.bs.modal', async (e) => {
-            if (!isDirty || isSubmitting || modalEl.dataset.novaForceClose === 'true') {
-                modalEl.dataset.novaForceClose = '';
-                return;
-            }
-            e.preventDefault();
-            const ok = await confirm({
-                title: 'Tutup Form?',
-                description: 'Perubahan yang belum disimpan akan hilang. Yakin ingin menutup?',
-                confirmText: 'Ya, Tutup',
-                cancelText: 'Lanjutkan Edit',
-                variant: 'warning',
-            });
-            if (ok) {
-                isDirty = false;
-                modalEl.dataset.novaForceClose = 'true';
-                bootstrap.Modal.getInstance(modalEl)?.hide();
-            }
-        });
-
-        modalEl.addEventListener('shown.bs.modal', () => {
-            isDirty = false;
-            isSubmitting = false;
-        });
-    }
-
-    // Optional Save confirmation for standard HTML POST/PUT forms
-    if (options.confirmSave) {
-        form.addEventListener('submit', async (e) => {
-            if (isSubmitting || form.dataset.novaConfirmedSubmit === 'true') {
-                form.dataset.novaConfirmedSubmit = '';
-                return;
-            }
-            e.preventDefault();
-            const ok = await confirm({
-                title: options.saveTitle || 'Simpan Perubahan?',
-                description: options.saveDescription || 'Pastikan seluruh data yang dimasukkan sudah benar.',
-                confirmText: options.saveConfirmText || 'Ya, Simpan',
-                cancelText: 'Batal',
-                variant: 'primary',
-            });
-            if (ok) {
-                isSubmitting = true;
-                isDirty = false;
-                form.dataset.novaConfirmedSubmit = 'true';
-                if (typeof options.onConfirmedSubmit === 'function') {
-                    options.onConfirmedSubmit(form);
-                } else {
-                    form.submit();
-                }
-            }
-        });
-    }
-
-    return {
+    const api = {
         markDirty,
         resetDirty: () => {
             isDirty = false;
@@ -1021,12 +2659,437 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
             if (val) isDirty = false;
         },
         isDirty: () => isDirty,
+        isSubmitting: () => isSubmitting,
     };
+    form._novaDirtyApi = api;
+
+    const modalEl = options.modalSelector ? document.querySelector(options.modalSelector) : form.closest('.modal');
+    if (modalEl) {
+        modalDirtyRegistry.set(modalEl, api);
+        if (modalEl.dataset.novaDirtyModalBound !== 'true') {
+            modalEl.dataset.novaDirtyModalBound = 'true';
+
+            modalEl.addEventListener('hide.bs.modal', async (e) => {
+                const activeApi = modalDirtyRegistry.get(modalEl);
+                if (!activeApi) return;
+
+                if (modalEl.dataset.novaForceClose === 'true') {
+                    modalEl.dataset.novaForceClose = '';
+                    activeApi.setSubmitting(false);
+                    return;
+                }
+                if (activeApi.isSubmitting() || modalEl.dataset.novaCloseConfirming === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+                if (!activeApi.isDirty()) {
+                    return;
+                }
+                e.preventDefault();
+                modalEl.dataset.novaCloseConfirming = 'true';
+                let ok = false;
+                try {
+                    ok = await confirm({
+                        title: 'Tutup Form?',
+                        description: 'Perubahan yang belum disimpan akan hilang. Yakin ingin menutup?',
+                        confirmText: 'Ya, Tutup',
+                        cancelText: NovaI18n.t('common.cancel'),
+                        variant: 'warning',
+                    });
+                } finally {
+                    modalEl.dataset.novaCloseConfirming = '';
+                }
+                if (ok) {
+                    activeApi.resetDirty();
+                    modalEl.dataset.novaForceClose = 'true';
+                    bootstrap.Modal.getInstance(modalEl)?.hide();
+                }
+            });
+
+            modalEl.addEventListener('shown.bs.modal', () => {
+                const activeApi = modalDirtyRegistry.get(modalEl);
+                activeApi?.setSubmitting(false);
+                activeApi?.resetDirty();
+            });
+        }
+    }
+
+    if (options.confirmSave) {
+        form.addEventListener('submit', async (e) => {
+            if (bypassConfirm) return;
+            e.preventDefault();
+            if (isSubmitting || isConfirming) return;
+
+            if (typeof options.beforeConfirm === 'function') {
+                options.beforeConfirm(form);
+            }
+
+            if (!validateFormVisibly(form)) return;
+
+            isConfirming = true;
+            try {
+                await confirm({
+                    title: options.saveTitle || 'Simpan Perubahan?',
+                    description: options.saveDescription || 'Pastikan seluruh data yang dimasukkan sudah benar.',
+                    confirmText: options.saveConfirmText || NovaI18n.t('common.save'),
+                    cancelText: NovaI18n.t('common.cancel'),
+                    variant: options.saveVariant || 'primary',
+                    onConfirm: async () => {
+                        isSubmitting = true;
+                        setFormSubmitLoading(form, true);
+
+                        if (typeof options.onConfirmedSubmit === 'function') {
+                            try {
+                                const res = await options.onConfirmedSubmit(form, api);
+                                isDirty = false;
+                                return res;
+                            } catch (err) {
+                                isSubmitting = false;
+                                throw err;
+                            } finally {
+                                setFormSubmitLoading(form, false);
+                            }
+                        }
+
+                        isDirty = false;
+                        if (typeof form.requestSubmit === 'function' && form.dataset.turbo !== 'false') {
+                            bypassConfirm = true;
+                            form.requestSubmit();
+                            bypassConfirm = false;
+                            return await new Promise((resolve) => {
+                                let done = false;
+                                const finishSubmit = () => {
+                                    if (done) return;
+                                    done = true;
+                                    document.removeEventListener('turbo:load', finishSubmit);
+                                    document.removeEventListener('turbo:fetch-request-error', finishSubmit);
+                                    isSubmitting = false;
+                                    setFormSubmitLoading(form, false);
+                                    resolve(true);
+                                };
+                                document.addEventListener('turbo:load', finishSubmit, { once: true });
+                                document.addEventListener('turbo:fetch-request-error', finishSubmit, { once: true });
+                                setTimeout(finishSubmit, 15000);
+                            });
+                        }
+
+                        // Fallback full form submission
+                        form.submit();
+                        return await new Promise((resolve) => {
+                            setTimeout(() => {
+                                isSubmitting = false;
+                                setFormSubmitLoading(form, false);
+                                resolve(true);
+                            }, 15000);
+                        });
+                    },
+                });
+            } finally {
+                isConfirming = false;
+            }
+        });
+    }
+
+    return api;
 }
 
 /* =========================================================
-   8. GLOBAL INIT & CLEANUP OBSERVER
+   7.5 READ-ONLY MoM DETAIL RENDERER (MoM & Manager Report)
    ========================================================= */
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function sanitizeRichHtml(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const template = document.createElement('template');
+    template.innerHTML = raw;
+    const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'A']);
+
+    const walk = (node) => {
+        const children = Array.from(node.childNodes);
+        children.forEach((child) => {
+            if (child.nodeType === Node.ELEMENT_NODE) {
+                if (!allowedTags.has(child.tagName)) {
+                    const textNode = document.createTextNode(child.textContent || '');
+                    node.replaceChild(textNode, child);
+                    return;
+                }
+                Array.from(child.attributes).forEach((attr) => {
+                    if (child.tagName === 'A' && attr.name === 'href') {
+                        const href = attr.value.trim();
+                        if (!/^https?:\/\/|^\//i.test(href)) {
+                            child.removeAttribute('href');
+                        } else {
+                            child.setAttribute('target', '_blank');
+                            child.setAttribute('rel', 'noopener noreferrer');
+                        }
+                    } else {
+                        child.removeAttribute(attr.name);
+                    }
+                });
+                walk(child);
+            }
+        });
+    };
+
+    walk(template.content);
+    return template.innerHTML.trim();
+}
+
+function formatLocalizedDate(dateStr, includeTime = false, timeStr = '') {
+    if (!dateStr) return '-';
+    const raw = String(dateStr).trim();
+    const datePartMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    let parsedDate = null;
+    if (datePartMatch) {
+        parsedDate = new Date(Number(datePartMatch[1]), Number(datePartMatch[2]) - 1, Number(datePartMatch[3]));
+    } else {
+        const d = new Date(raw);
+        if (!Number.isNaN(d.getTime())) parsedDate = d;
+    }
+    if (!parsedDate || Number.isNaN(parsedDate.getTime())) return raw || '-';
+
+    const locale = NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+    const dateFormatted = parsedDate.toLocaleDateString(locale, {
+        weekday: includeTime ? 'long' : undefined,
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    if (includeTime && timeStr) {
+        const hhmm = String(timeStr).trim().slice(0, 5);
+        if (hhmm) {
+            return `${dateFormatted} • ${hhmm}`;
+        }
+    }
+    return dateFormatted;
+}
+
+function parseJsonArraySafe(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw !== 'string') return [];
+    let current = raw.trim();
+    if (!current) return [];
+    for (let i = 0; i < 2; i++) {
+        try {
+            const parsed = JSON.parse(current);
+            if (Array.isArray(parsed)) return parsed;
+            if (typeof parsed === 'string') {
+                current = parsed;
+                continue;
+            }
+            return parsed ? [parsed] : [];
+        } catch (_) {
+            break;
+        }
+    }
+    return [];
+}
+
+function renderRichOrLinesHtml(raw) {
+    if (!raw || String(raw).trim() === '') {
+        return '<span class="text-muted">-</span>';
+    }
+    const text = String(raw).trim();
+    if (/<[a-z][\s\S]*>/i.test(text)) {
+        const safe = sanitizeRichHtml(text);
+        return safe || '<span class="text-muted">-</span>';
+    }
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 0) return '<span class="text-muted">-</span>';
+    if (lines.length === 1) return `<p class="mb-0">${escapeHtml(lines[0])}</p>`;
+    return lines.map((line) => `<p class="mb-1">${escapeHtml(line)}</p>`).join('');
+}
+
+function renderParticipantsHtml(raw) {
+    if (!raw || (Array.isArray(raw) && raw.length === 0) || String(raw).trim() === '') {
+        return '<span class="text-muted">-</span>';
+    }
+    if (Array.isArray(raw)) {
+        const items = raw.map((x) => String(x || '').trim()).filter(Boolean);
+        if (items.length === 0) return '<span class="text-muted">-</span>';
+        return `<ul class="nova-detail-list">${items.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
+    }
+    const text = String(raw).trim();
+    if (/<(ul|ol|li|p)\b/i.test(text)) {
+        const safe = sanitizeRichHtml(text);
+        return safe || '<span class="text-muted">-</span>';
+    }
+    const items = text.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (items.length === 0) return '<span class="text-muted">-</span>';
+    return `<ul class="nova-detail-list">${items.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
+}
+
+function renderTaskListHtml(raw, isDev = false) {
+    const items = parseJsonArraySafe(raw).filter((item) => item && (item.task || item.deadline || item.case_code));
+    if (items.length === 0) {
+        return '<span class="text-muted">-</span>';
+    }
+    return `<ul class="nova-detail-task-list">${items.map((item) => {
+        const taskText = item.task ? escapeHtml(item.task) : '-';
+        const dlText = item.deadline ? formatLocalizedDate(item.deadline, false) : '-';
+        const codeBadge = isDev && item.case_code
+            ? `<span class="badge badge-light-dark me-2">${escapeHtml(item.case_code)}</span>`
+            : '';
+        return `<li class="nova-detail-task-item">
+            <div class="nova-detail-task-item__main">${codeBadge}<span>${taskText}</span></div>
+            <div class="nova-detail-task-item__meta">${escapeHtml(dlText)}</div>
+        </li>`;
+    }).join('')}</ul>`;
+}
+
+function renderAttachmentsHtml(raw, fileBaseUrl) {
+    let files = parseJsonArraySafe(raw);
+    if (files.length === 0 && typeof raw === 'string' && raw.trim() !== '') {
+        files = [raw.trim()];
+    }
+    files = files.map((f) => String(f || '').trim()).filter(Boolean);
+    if (files.length === 0) {
+        return '<span class="text-muted">-</span>';
+    }
+    const base = (fileBaseUrl || '/minutes-of-meeting/file').replace(/\/+$/, '');
+    return `<div class="d-flex flex-column gap-2">${files.map((filename) => {
+        const cleanName = filename.split('/').pop();
+        const url = `${base}/${encodeURIComponent(cleanName)}`;
+        const displayName = cleanName.replace(/^\d+_/, '');
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" data-turbo="false" class="nova-detail-file-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            <span class="text-truncate flex-grow-1">${escapeHtml(displayName || cleanName)}</span>
+            <span class="badge badge-light">${escapeHtml(NovaI18n.t('mom.open_download'))}</span>
+        </a>`;
+    }).join('')}</div>`;
+}
+
+function renderMomDetail(containerEl, data) {
+    if (!containerEl || !data) return;
+    containerEl._novaMomData = data;
+
+    const setField = (name, val) => {
+        const el = containerEl.querySelector(`[data-mom-field="${name}"]`);
+        if (el) el.textContent = val && String(val).trim() !== '' ? String(val) : '-';
+    };
+
+    const setHtml = (name, html) => {
+        const el = containerEl.querySelector(`[data-mom-field="${name}"]`);
+        if (el) el.innerHTML = html;
+    };
+
+    setField('meeting_datetime', formatLocalizedDate(data.meeting_date_iso || data.meeting_date, true, data.meeting_time));
+    setField('location', data.location);
+    setField('topic', data.topic);
+    setField('project_name', data.project_name);
+    setField('client_name', data.client_name);
+
+    setHtml('participants', renderParticipantsHtml(data.participants));
+    setHtml('discussion_result', renderRichOrLinesHtml(data.discussion_result));
+    setHtml('note', renderRichOrLinesHtml(data.note));
+    setHtml('attachments', renderAttachmentsHtml(data.attachments, data.file_base_url));
+    setHtml('client_tasks', renderTaskListHtml(data.client_tasks, false));
+    setHtml('developer_tasks', renderTaskListHtml(data.developer_tasks, true));
+}
+
+/* =========================================================
+   8. GLOBAL INIT, LEGAL MODAL, THEME/LANG & CLEANUP OBSERVER
+   ========================================================= */
+let legalModalInitialized = false;
+function initLegalModal() {
+    if (legalModalInitialized) return;
+    legalModalInitialized = true;
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-nova-legal]');
+        if (!trigger) return;
+        e.preventDefault();
+
+        const kind = trigger.getAttribute('data-nova-legal');
+        const modalEl = document.getElementById('novaLegalModal');
+        if (!modalEl || typeof bootstrap === 'undefined') return;
+
+        const titleEl = document.getElementById('novaLegalModalTitle');
+        const bodyEl = document.getElementById('novaLegalModalBody');
+        if (kind === 'privacy') {
+            if (titleEl) titleEl.textContent = NovaI18n.t('footer.privacy_title');
+            if (bodyEl) bodyEl.textContent = NovaI18n.t('footer.privacy_body');
+        } else {
+            if (titleEl) titleEl.textContent = NovaI18n.t('footer.terms_title');
+            if (bodyEl) bodyEl.textContent = NovaI18n.t('footer.terms_body');
+        }
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+}
+
+let prefControlsInitialized = false;
+function initPreferenceControls() {
+    if (prefControlsInitialized) return;
+    prefControlsInitialized = true;
+    document.addEventListener('click', (e) => {
+        const themeBtn = e.target.closest('[data-nova-set-theme]');
+        if (themeBtn) {
+            NovaTheme.setTheme(themeBtn.getAttribute('data-nova-set-theme'));
+            return;
+        }
+        const langBtn = e.target.closest('[data-nova-set-lang]');
+        if (langBtn) {
+            NovaI18n.setLang(langBtn.getAttribute('data-nova-set-lang'));
+        }
+    });
+}
+
+let ckEditorScriptPromise = null;
+function loadCKEditor() {
+    if (window.ClassicEditor) return Promise.resolve(window.ClassicEditor);
+    if (ckEditorScriptPromise) return ckEditorScriptPromise;
+
+    ckEditorScriptPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-nova-ckeditor]');
+        if (existing) {
+            existing.addEventListener('load', () => resolve(window.ClassicEditor), { once: true });
+            existing.addEventListener('error', (err) => {
+                ckEditorScriptPromise = null;
+                reject(err);
+            }, { once: true });
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js';
+        script.async = true;
+        script.dataset.novaCkeditor = 'true';
+        script.onload = () => resolve(window.ClassicEditor);
+        script.onerror = (err) => {
+            ckEditorScriptPromise = null;
+            reject(err);
+        };
+        document.head.appendChild(script);
+    });
+
+    return ckEditorScriptPromise;
+}
+
+function registerCKEditor(editor) {
+    if (editor) activeCKEditors.add(editor);
+}
+
+async function destroyCKEditors() {
+    const editors = Array.from(activeCKEditors);
+    activeCKEditors.clear();
+    for (const editor of editors) {
+        try {
+            editor.updateSourceElement?.();
+            await editor.destroy?.();
+        } catch (_) {}
+    }
+    document.querySelectorAll('.my-editor.ck-initialized').forEach((el) => {
+        el.classList.remove('ck-initialized');
+    });
+}
+
 function initAll(root = document) {
     root.querySelectorAll('select[data-nova-select]').forEach((el) => initSearchableSelect(el));
     root.querySelectorAll('input[data-nova-datepicker]').forEach((el) => initDatePicker(el));
@@ -1054,25 +3117,206 @@ function cleanupDetachedCalendars() {
                 if (calendar && !calendar.context?.isDestroyed) {
                     calendar.destroy();
                 }
-            } catch (_) {
-                // Ignore
-            }
+            } catch (_) {}
             activeCalendars.delete(wrapper);
             datePickerInstances.delete(inputEl);
         }
     });
+    if (activeCalendars.size === 0 && cleanupObserverActive) {
+        cleanupObserver.disconnect();
+        cleanupObserverActive = false;
+    }
 }
 
+let cleanupScheduled = false;
+let cleanupObserverActive = false;
 const cleanupObserver = new MutationObserver(() => {
-    if (activeCalendars.size > 0) {
+    if (activeCalendars.size === 0 || cleanupScheduled) return;
+    cleanupScheduled = true;
+    requestAnimationFrame(() => {
+        cleanupScheduled = false;
         cleanupDetachedCalendars();
+    });
+});
+
+function ensureCalendarCleanupObserver() {
+    if (cleanupObserverActive || !document.body) return;
+    cleanupObserver.observe(document.body, { childList: true, subtree: true });
+    cleanupObserverActive = true;
+}
+
+// Safety net: keep all Bootstrap modals directly under <body> so backdrop-filter never traps them
+document.addEventListener('show.bs.modal', (e) => {
+    const modalEl = e.target;
+    if (modalEl && modalEl.classList?.contains('modal') && modalEl.parentElement !== document.body) {
+        document.body.appendChild(modalEl);
     }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    initAll(document);
-    cleanupObserver.observe(document.body, { childList: true, subtree: true });
+let globalHooksBound = false;
+
+function cleanupBeforeTurboCache() {
+    NovaSidebar.hideTooltip();
+    closeAllSelects();
+
+    // Close open modals and clear backdrops so cached DOM is never frozen with modal-open
+    document.querySelectorAll('.modal').forEach((modalEl) => {
+        try {
+            const inst = typeof bootstrap !== 'undefined' ? bootstrap.Modal.getInstance(modalEl) : null;
+            if (inst) {
+                modalEl.dataset.novaForceClose = 'true';
+                inst.hide();
+                inst.dispose();
+            }
+        } catch (_) {}
+        modalEl.classList.remove('show');
+        modalEl.removeAttribute('aria-modal');
+        modalEl.style.display = '';
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+    document.body.classList.remove('modal-open');
+    document.body.style.removeProperty('overflow');
+    document.body.style.removeProperty('padding-right');
+
+    // Dispose tooltips
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+        try {
+            if (typeof bootstrap !== 'undefined') {
+                bootstrap.Tooltip.getInstance(el)?.dispose();
+            }
+        } catch (_) {}
+    });
+    document.querySelectorAll('.tooltip').forEach((t) => t.remove());
+
+    // Destroy active CKEditor instances
+    destroyCKEditors();
+
+    // Destroy DataTables cleanly before caching so Back/Forward restores raw table markup
+    if (window.jQuery && window.jQuery.fn?.DataTable) {
+        try {
+            window.jQuery.fn.DataTable.tables({ api: true }).destroy(false);
+        } catch (_) {}
+    }
+
+    // Destroy custom select and datepicker wrappers
+    Array.from(activeSelectElements).forEach((sel) => {
+        selectInstances.get(sel)?.destroy();
+    });
+    Array.from(activeCalendars.values()).forEach(({ inputEl }) => {
+        destroyDatePicker(inputEl);
+    });
+
+    paginationBindings.clear();
+
+    // Reset per-page init markers so restoration visits re-initialize cleanly
+    document.querySelectorAll('[data-nova-page-init]').forEach((el) => el.removeAttribute('data-nova-page-init'));
+    document.querySelectorAll('[data-nova-dirty-bound]').forEach((el) => el.removeAttribute('data-nova-dirty-bound'));
+    document.querySelectorAll('[data-nova-reset-bound]').forEach((el) => el.removeAttribute('data-nova-reset-bound'));
+    document.querySelectorAll('[data-nova-pagination-bound]').forEach((el) => el.removeAttribute('data-nova-pagination-bound'));
+    document.querySelectorAll('[data-nova-repeater-observed]').forEach((el) => el.removeAttribute('data-nova-repeater-observed'));
+    document.querySelectorAll('[data-nova-flash-toast]').forEach((el) => el.remove());
+
+    NovaLoginSplash.clearTimers();
+    document.getElementById('novaLoginSplash')?.remove();
+}
+
+document.addEventListener('turbo:before-visit', () => {
+    NovaSidebar.hideTooltip();
+    closeAllSelects();
+    NovaMusicPlayer.saveCurrentTimeOnly();
+
+    const sidebar = document.getElementById('kt_app_sidebar');
+    if (sidebar && window.KTDrawer) {
+        try {
+            window.KTDrawer.getInstance(sidebar)?.hide();
+        } catch (_) {}
+    }
 });
+
+document.addEventListener('turbo:before-cache', cleanupBeforeTurboCache);
+
+document.addEventListener('turbo:render', () => {
+    NovaTheme.apply(NovaTheme.getTheme());
+    NovaI18n.syncControls();
+});
+
+function handleNovaPageLoad() {
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    if (window.jQuery && csrfMeta) {
+        window.jQuery.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': csrfMeta.getAttribute('content'),
+            },
+        });
+    }
+
+    NovaTheme.apply(NovaTheme.getTheme());
+    initAll(document);
+    NovaSidebar.init();
+    NovaI18n.apply(document);
+    NovaMusicPlayer.init();
+    NovaLoginSplash.init();
+    initLegalModal();
+    initPreferenceControls();
+    if (activeCalendars.size > 0) {
+        ensureCalendarCleanupObserver();
+    }
+
+    if (!globalHooksBound) {
+        globalHooksBound = true;
+
+        window.addEventListener('nova:lang-change', () => {
+            document.querySelectorAll('[data-nova-mom-detail]').forEach((el) => {
+                if (el._novaMomData) renderMomDetail(el, el._novaMomData);
+            });
+        });
+
+        if (window.jQuery) {
+            window.jQuery(document).on('init.dt', function (e, settings) {
+                const api = new window.jQuery.fn.dataTable.Api(settings);
+                bindDataTablePagination(api, settings.nTable);
+            });
+        }
+    }
+
+    if (window.KTScrolltop && typeof window.KTScrolltop.createInstances === 'function') {
+        try {
+            window.KTScrolltop.createInstances();
+        } catch (_) {}
+    }
+
+    if (typeof bootstrap !== 'undefined') {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+            try {
+                bootstrap.Tooltip.getOrCreateInstance(el);
+            } catch (_) {}
+        });
+    }
+
+    document.querySelectorAll('[data-nova-flash-toast]').forEach((el) => {
+        const msg = el.getAttribute('data-message');
+        const type = el.getAttribute('data-type') || 'success';
+        if (msg && typeof window.mandalaToast === 'function') {
+            window.mandalaToast(msg, type);
+        }
+        el.remove();
+    });
+
+    document.querySelectorAll('[data-nova-page]').forEach((el) => {
+        const key = el.getAttribute('data-nova-page');
+        const handler = window.__novaPageHandlers?.[key];
+        if (typeof handler === 'function') {
+            handler(el);
+        }
+    });
+}
+
+document.addEventListener('turbo:load', handleNovaPageLoad);
+
+window.NovaI18n = NovaI18n;
+window.NovaTheme = NovaTheme;
+window.NovaSidebar = NovaSidebar;
+window.NovaMusicPlayer = NovaMusicPlayer;
 
 window.NovaUI = {
     debounce,
@@ -1088,6 +3332,22 @@ window.NovaUI = {
     updateSortButtonUI,
     bindSearchInput,
     datatableLanguage,
+    bindDataTablePagination,
+    reloadDataTableAfterDelete,
+    extractErrorMessage,
+    validateFormVisibly,
+    clearServerValidationErrors,
+    applyServerValidationErrors,
+    closeModalSafely,
+    initMediaPositioner,
+    setFormSubmitLoading,
+    renderMomDetail,
     initDirtyFormGuard,
     initAll,
+    loadCKEditor,
+    registerCKEditor,
+    destroyCKEditors,
+    i18n: NovaI18n,
+    theme: NovaTheme,
+    sidebar: NovaSidebar,
 };

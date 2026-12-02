@@ -1,22 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" data-theme="light" data-bs-theme="light">
 <head>
     @include('layouts.head')
 </head>
 
 <body id="kt_app_body" class="app-default nova-app-body">
-    <script>
-        var defaultThemeMode = "light";
-        if (document.documentElement) {
-            document.documentElement.setAttribute("data-bs-theme", defaultThemeMode);
-        }
-    </script>
+    <audio id="novaGlobalAudio" preload="none" data-turbo-permanent></audio>
+    @include('components.login-splash')
+
+    @php
+        $shellUser = auth()->user();
+        $shellUserPhoto = $shellUser && $shellUser->photo
+            ? url('/user-photo/' . basename($shellUser->photo))
+            : asset('media/avatars/blank.png');
+        $shellUserPhotoStyle = $shellUser ? $shellUser->photoStyle() : '';
+    @endphp
 
     <div class="nova-shell-outer">
         <div class="nova-shell-frame">
             @include('components.sidebar')
 
-            <main class="nova-shell-main">
+            <main class="nova-shell-main" data-nova-user-name="{{ $shellUser->name ?? '' }}" data-nova-user-photo="{{ $shellUserPhoto }}" data-nova-user-photo-style="{{ $shellUserPhotoStyle }}">
                 @include('components.header')
 
                 <div id="kt_app_content" class="flex-grow-1">
@@ -28,7 +32,12 @@
         </div>
     </div>
 
+    <div id="kt_scrolltop" class="scrolltop" data-kt-scrolltop="true" data-turbo-permanent>
+        <i class="ki-outline ki-arrow-up"></i>
+    </div>
+
     <x-ui.confirm-dialog />
+    @stack('modals')
 
     @include('layouts.scripts')
     @stack('scripts')

@@ -1,4 +1,5 @@
 <aside id="kt_app_sidebar" class="app-sidebar flex-column"
+    data-turbo-permanent
     data-kt-drawer="true"
     data-kt-drawer-name="app-sidebar"
     data-kt-drawer-activate="{default: true, lg: false}"
@@ -8,13 +9,14 @@
     data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
 
     @php
-        $photo = auth()->check() && auth()->user()->photo
-            ? url('/user-photo/' . basename(auth()->user()->photo))
+        $authUser = auth()->user();
+        $photo = $authUser && $authUser->photo
+            ? url('/user-photo/' . basename($authUser->photo))
             : asset('media/avatars/blank.png');
     @endphp
 
     <div class="nova-sidebar-logo">
-        <a href="{{ route('dashboard') }}" class="nova-brand-lockup">
+        <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
             <span class="nova-brand-mark" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 17L10 7L14 14L20 5" />
@@ -22,89 +24,119 @@
             </span>
             <span class="nova-brand-name">Nova</span>
         </a>
+
+        <button
+            type="button"
+            id="novaSidebarToggle"
+            class="nova-sidebar-toggle d-none d-lg-inline-flex"
+            aria-expanded="true"
+            aria-controls="kt_app_sidebar"
+            aria-label="Ciutkan sidebar"
+        >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+        </button>
     </div>
 
-    <div class="flex-grow-1 overflow-y-auto pe-1">
-        <div class="nova-sidebar-section">Menu</div>
+    <div class="nova-sidebar-scroll">
+        <div class="nova-sidebar-section" data-i18n="common.menu">Menu</div>
         <nav class="nova-nav-list" aria-label="Main navigation">
             <a href="{{ route('dashboard') }}"
                 class="nova-nav-link {{ Request::routeIs('dashboard', 'dashboard.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.dashboard"
+                aria-label="Dashboard"
                 @if (Request::routeIs('dashboard', 'dashboard.*')) aria-current="page" @endif>
                 <i class="ki-outline ki-category" aria-hidden="true"></i>
-                <span>Dashboard</span>
+                <span data-i18n="nav.dashboard">Dashboard</span>
             </a>
 
             <a href="{{ route('project.index') }}"
                 class="nova-nav-link {{ Request::routeIs('project', 'project.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.project"
+                aria-label="Project"
                 @if (Request::routeIs('project', 'project.*')) aria-current="page" @endif>
                 <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
-                <span>Project</span>
+                <span data-i18n="nav.project">Project</span>
             </a>
 
-            @if (auth()->check() && (auth()->user()->role == 'manager' || auth()->user()->role == 'admin'))
+            @if ($authUser && ($authUser->role == 'manager' || $authUser->role == 'admin'))
                 <a href="{{ route('client') }}"
                     class="nova-nav-link {{ Request::routeIs('client', 'client.*') ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.client"
+                    aria-label="Client"
                     @if (Request::routeIs('client', 'client.*')) aria-current="page" @endif>
                     <i class="ki-outline ki-address-book" aria-hidden="true"></i>
-                    <span>Client</span>
+                    <span data-i18n="nav.client">Client</span>
                 </a>
             @endif
 
             <a href="{{ route('minutes-of-meeting.index') }}"
                 class="nova-nav-link {{ Request::routeIs('minutes-of-meeting', 'minutes-of-meeting.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.mom"
+                aria-label="Minutes of Meeting"
                 @if (Request::routeIs('minutes-of-meeting', 'minutes-of-meeting.*')) aria-current="page" @endif>
                 <i class="ki-outline ki-message-edit" aria-hidden="true"></i>
-                <span>Minutes of Meeting</span>
+                <span data-i18n="nav.mom">Minutes of Meeting</span>
             </a>
 
-            @if (auth()->check() && (auth()->user()->role == 'manager' || auth()->user()->role == 'admin'))
+            @if ($authUser && ($authUser->role == 'manager' || $authUser->role == 'admin'))
                 <a href="{{ route('manager-report') }}"
                     class="nova-nav-link {{ Request::routeIs('manager-report', 'manager-report.*') ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.manager_report"
+                    aria-label="Manager Report"
                     @if (Request::routeIs('manager-report', 'manager-report.*')) aria-current="page" @endif>
                     <i class="ki-outline ki-chart-line-up" aria-hidden="true"></i>
-                    <span>Manager Report</span>
+                    <span data-i18n="nav.manager_report">Manager Report</span>
                 </a>
 
                 <a href="{{ route('user-management') }}"
                     class="nova-nav-link {{ Request::routeIs('user-management', 'user-management.*') ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.user_management"
+                    aria-label="User Management"
                     @if (Request::routeIs('user-management', 'user-management.*')) aria-current="page" @endif>
                     <i class="ki-outline ki-user-square" aria-hidden="true"></i>
-                    <span>User Management</span>
+                    <span data-i18n="nav.user_management">User Management</span>
                 </a>
             @endif
         </nav>
 
-        <div class="nova-sidebar-section mt-2">Account</div>
+        <div class="nova-sidebar-section mt-2" data-i18n="common.account">Akun</div>
         <nav class="nova-nav-list" aria-label="Account navigation">
             <a href="{{ route('profile.index') }}"
                 class="nova-nav-link {{ Request::routeIs('profile.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.settings_profile"
+                aria-label="Pengaturan &amp; Profil"
                 @if (Request::routeIs('profile.*')) aria-current="page" @endif>
                 <i class="ki-outline ki-setting-2" aria-hidden="true"></i>
-                <span>Settings &amp; Profile</span>
+                <span data-i18n="nav.settings_profile">Pengaturan &amp; Profil</span>
             </a>
 
             <a href="{{ route('logout') }}"
                 class="nova-nav-link"
+                data-nova-sidebar-i18n="nav.logout"
+                aria-label="Keluar"
                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="ki-outline ki-exit-right" aria-hidden="true"></i>
-                <span>Logout</span>
+                <span data-i18n="nav.logout">Keluar</span>
             </a>
         </nav>
 
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none" data-turbo="false">
             @csrf
         </form>
     </div>
 
     <div class="nova-sidebar-footer">
-        <a href="{{ route('profile.index') }}" class="d-flex align-items-center gap-3 text-decoration-none px-2 py-1 rounded-pill">
-            <img src="{{ $photo }}" alt="{{ auth()->user()->name }}"
-                class="rounded-circle object-fit-cover flex-shrink-0"
-                style="width: 38px; height: 38px; border: 1.5px solid var(--nova-border-subtle);" />
-            <div class="min-w-0">
-                <div class="fw-semibold text-gray-900 fs-7 text-truncate">{{ auth()->user()->name }}</div>
-                <div class="text-muted fs-8 text-capitalize">{{ auth()->user()->role }}</div>
+        <div class="nova-sidebar-profile" aria-label="User session">
+            <span class="nova-sidebar-profile__avatar-frame">
+                <img src="{{ $photo }}" alt="{{ $authUser->name ?? 'User' }}"
+                    class="nova-sidebar-profile__avatar" style="{{ $authUser?->photoStyle() ?? '' }}" />
+            </span>
+            <div class="nova-sidebar-profile__meta min-w-0">
+                <div class="nova-sidebar-profile__name text-truncate">{{ $authUser->name ?? '-' }}</div>
+                <div class="nova-sidebar-profile__role text-capitalize">{{ $authUser->role ?? '-' }}</div>
             </div>
-        </a>
+        </div>
     </div>
 </aside>

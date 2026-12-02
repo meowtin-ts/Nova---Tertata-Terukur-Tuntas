@@ -16,6 +16,17 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
+Route::get('/media-audio/{filename}', function ($filename) {
+    $safeName = basename($filename);
+    abort_unless(preg_match('/\.(mp3|ogg|wav|m4a|webm)$/i', $safeName) === 1, 404);
+    $path = public_path('media/audio/' . $safeName);
+    abort_unless(is_file($path), 404);
+    $response = response()->file($path);
+    $response->setPublic();
+    $response->setMaxAge(31536000);
+    $response->setImmutable();
+    return $response;
+})->name('media.audio');
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
@@ -31,13 +42,26 @@ Route::middleware('auth')->group(function () {
         Route::get('/edit', 'edit')->name('profile.edit');
         Route::put('/', 'update')->name('profile.update');
         Route::delete('/photo', 'deletePhoto')->name('profile.photo.delete');
+        Route::delete('/banner', 'deleteBanner')->name('profile.banner.delete');
     });
 
-    // User Photo Route
+    // User Photo & Banner Routes
     Route::get('/user-photo/{filename}', function ($filename) {
-        $path = storage_path('app/public/users/' . $filename);
+        $path = storage_path('app/public/users/' . basename($filename));
         abort_unless(file_exists($path), 404);
-        return response()->file($path);
+        $response = response()->file($path);
+        $response->setPublic();
+        $response->setMaxAge(86400);
+        return $response;
+    });
+
+    Route::get('/user-banner/{filename}', function ($filename) {
+        $path = storage_path('app/public/banners/' . basename($filename));
+        abort_unless(file_exists($path), 404);
+        $response = response()->file($path);
+        $response->setPublic();
+        $response->setMaxAge(86400);
+        return $response;
     });
 
     Route::middleware('role:admin,manager,staff')->group(function () {
@@ -85,6 +109,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
+            Route::get('/file/{filename}', function ($filename) {
+                $path = storage_path('app/public/minutes-of-meeting/' . basename($filename));
+                abort_unless(file_exists($path), 404);
+                return response()->file($path);
+            })->name('minutes-of-meeting.file');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
             Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
