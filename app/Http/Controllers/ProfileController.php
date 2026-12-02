@@ -17,26 +17,31 @@ class ProfileController extends Controller
     public function index()
     {
         $breadcrumb = [
-                    'main'  => 'Profil',
-                    'sub'   => 'Index'
-                ];
+            'main' => 'Profil',
+            'sub'  => 'Index',
+        ];
         $user = Auth::user();
 
+        $projectQuery = Project::query();
         if ($user->role === 'manager') {
-            $projectCount = Project::where('created_by', $user->id)->count();
-            $completedCount = Project::where('created_by', $user->id)->where('status', 'completed')->count();
-            $runningCount = Project::where('created_by', $user->id)->where('status', 'running')->count();
-        } elseif ($user->role === 'admin') {
-            $projectCount = Project::count();
-            $completedCount = Project::where('status', 'completed')->count();
-            $runningCount = Project::where('status', 'running')->count();
-        } else {
-           $projectCount = Project::where('created_by', $user->manager_id)->count();
-           $completedCount = Project::where('created_by', $user->manager_id)->where('status', 'completed')->count();
-           $runningCount = Project::where('created_by', $user->manager_id)->where('status', 'running')->count();
+            $projectQuery->where('created_by', $user->id);
+        } elseif ($user->role !== 'admin') {
+            $projectQuery->where('created_by', $user->manager_id);
         }
 
-        return view('pages.profile.index', compact('user', 'projectCount', 'completedCount', 'runningCount', 'breadcrumb'));
+        $projectCount = (clone $projectQuery)->count();
+        $completedCount = (clone $projectQuery)->where('status', 'completed')->count();
+        $runningCount = (clone $projectQuery)->where('status', 'running')->count();
+        $recentProjects = (clone $projectQuery)->latest()->take(3)->get();
+
+        return view('pages.profile.index', compact(
+            'user',
+            'projectCount',
+            'completedCount',
+            'runningCount',
+            'recentProjects',
+            'breadcrumb'
+        ));
     }
 
     /**
@@ -45,11 +50,11 @@ class ProfileController extends Controller
     public function edit()
     {
         $breadcrumb = [
-                    'main'  => 'Profil',
-                    'sub' => 'Edit Profil'
-                ];
+            'main' => 'Profil',
+            'sub'  => 'Edit Profil',
+        ];
         $user = Auth::user();
-        
+
         return view('pages.profile.edit', compact('user', 'breadcrumb'));
     }
 
@@ -61,77 +66,169 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
+            'name'             => ['required', 'string', 'max:255'],
+            'email'            => [
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users')->ignore($user->id)
+                Rule::unique('users')->ignore($user->id),
             ],
             'current_password' => ['nullable', 'required_with:password'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'], // max 2MB
-            'pic_user' => ['nullable', 'string', 'max:255']
+            'password'         => ['nullable', 'string', 'min:8', 'confirmed'],
+            'photo'            => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'banner'           => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,gif', 'max:8192'],
+            'photo_pos_x'      => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'photo_pos_y'      => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'photo_zoom'       => ['nullable', 'numeric', 'min:1', 'max:3'],
+            'banner_pos_x'     => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'banner_pos_y'     => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'banner_zoom'      => ['nullable', 'numeric', 'min:1', 'max:3'],
+            'pic_user'         => ['nullable', 'string', 'max:255'],
+        ], [
+            'photo.uploaded'  => 'Foto gagal diunggah (kemungkinan melebihi batas upload server PHP/web server).',
+            'photo.mimes'     => 'Format foto harus JPG, PNG, WEBP, atau GIF.',
+            'photo.max'       => 'Ukuran foto maksimal 5 MB.',
+            'banner.uploaded' => 'Banner gagal diunggah (periksa batas upload_max_filesize / post_max_size di server).',
+            'banner.mimes'    => 'Format banner harus JPG, PNG, WEBP, atau GIF.',
+            'banner.max'      => 'Ukuran banner maksimal 8 MB.',
         ]);
 
         $dataToUpdate = [
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'pic_user' => $validated['pic_user'] ?? null,
+            'name'         => $validated['name'],
+            'email'        => $validated['email'],
+            'pic_user'     => $validated['pic_user'] ?? null,
+            'photo_pos_x'  => round((float) ($validated['photo_pos_x'] ?? $user->photo_pos_x ?? 50), 2),
+            'photo_pos_y'  => round((float) ($validated['photo_pos_y'] ?? $user->photo_pos_y ?? 50), 2),
+            'photo_zoom'   => round((float) ($validated['photo_zoom'] ?? $user->photo_zoom ?? 1), 2),
+            'banner_pos_x' => round((float) ($validated['banner_pos_x'] ?? $user->banner_pos_x ?? 50), 2),
+            'banner_pos_y' => round((float) ($validated['banner_pos_y'] ?? $user->banner_pos_y ?? 50), 2),
+            'banner_zoom'  => round((float) ($validated['banner_zoom'] ?? $user->banner_zoom ?? 1), 2),
         ];
 
         if (!empty($validated['password'])) {
             if (!Hash::check($request->current_password, $user->password)) {
                 return back()->withErrors([
-                    'current_password' => 'Current password is incorrect.'
+                    'current_password' => 'Password saat ini tidak sesuai.',
                 ])->withInput();
             }
 
             $dataToUpdate['password'] = Hash::make($validated['password']);
         }
 
-        if ($request->hasFile('photo')) {
-            if ($user->photo) {
-                if (Storage::disk('public')->exists('users/' . basename($user->photo))) {
-                    Storage::disk('public')->delete('users/' . basename($user->photo));
-                } elseif (Storage::disk('public')->exists($user->photo)) {
-                    Storage::disk('public')->delete($user->photo);
-                }
-            }
+        if ($request->boolean('remove_photo')) {
+            $this->deleteStoredMedia($user->photo, 'users');
+            $dataToUpdate['photo'] = null;
+            $dataToUpdate['photo_pos_x'] = 50;
+            $dataToUpdate['photo_pos_y'] = 50;
+            $dataToUpdate['photo_zoom'] = 1;
+        }
 
+        if ($request->hasFile('photo')) {
+            $this->deleteStoredMedia($user->photo, 'users');
             $file = $request->file('photo');
-            $filename = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('users', $filename, 'public');
-            
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
+            $filename = time() . '_photo_' . $user->id . '.' . $ext;
+            Storage::disk('public')->makeDirectory('users');
+            $stored = $file->storeAs('users', $filename, 'public');
+            if (!$stored) {
+                return back()->withErrors(['photo' => 'Gagal menyimpan file foto ke storage.'])->withInput();
+            }
             $dataToUpdate['photo'] = $filename;
+        }
+
+        if ($request->boolean('remove_banner')) {
+            $this->deleteStoredMedia($user->banner, 'banners');
+            $dataToUpdate['banner'] = null;
+            $dataToUpdate['banner_pos_x'] = 50;
+            $dataToUpdate['banner_pos_y'] = 50;
+            $dataToUpdate['banner_zoom'] = 1;
+        }
+
+        if ($request->hasFile('banner')) {
+            $this->deleteStoredMedia($user->banner, 'banners');
+            $file = $request->file('banner');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'gif');
+            $filename = time() . '_banner_' . $user->id . '.' . $ext;
+            Storage::disk('public')->makeDirectory('banners');
+            $stored = $file->storeAs('banners', $filename, 'public');
+            if (!$stored) {
+                return back()->withErrors(['banner' => 'Gagal menyimpan file banner ke storage.'])->withInput();
+            }
+            $dataToUpdate['banner'] = $filename;
         }
 
         $user->update($dataToUpdate);
 
         return redirect()->route('profile.index')
-            ->with('success', 'Profile berhasil diperbarui!');
+            ->with('success', 'Profil berhasil diperbarui!');
     }
 
     /**
      * Delete user's profile photo
-     * Method opsional untuk hapus foto
      */
     public function deletePhoto()
     {
         $user = Auth::user();
 
         if ($user->photo) {
-            if (Storage::disk('public')->exists('users/' . basename($user->photo))) {
-                Storage::disk('public')->delete('users/' . basename($user->photo));
-            } elseif (Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
-            }
-            
-            $user->update(['photo' => null]);
+            $this->deleteStoredMedia($user->photo, 'users');
+            $user->update([
+                'photo'       => null,
+                'photo_pos_x' => 50,
+                'photo_pos_y' => 50,
+                'photo_zoom'  => 1,
+            ]);
 
-            return back()->with('success', 'Foto profil berhasil dihapus!');
+            if (request()->expectsJson()) {
+                return response()->json(['status' => true, 'message' => 'Foto profil berhasil direset ke default.']);
+            }
+            return back()->with('success', 'Foto profil berhasil direset ke default.');
         }
 
-        return back()->with('error', 'Foto profil tidak ditemukan!');
+        if (request()->expectsJson()) {
+            return response()->json(['status' => false, 'message' => 'Foto profil sudah default.']);
+        }
+        return back()->with('error', 'Foto profil tidak ditemukan.');
+    }
+
+    /**
+     * Delete user's profile banner
+     */
+    public function deleteBanner()
+    {
+        $user = Auth::user();
+
+        if ($user->banner) {
+            $this->deleteStoredMedia($user->banner, 'banners');
+            $user->update([
+                'banner'       => null,
+                'banner_pos_x' => 50,
+                'banner_pos_y' => 50,
+                'banner_zoom'  => 1,
+            ]);
+
+            if (request()->expectsJson()) {
+                return response()->json(['status' => true, 'message' => 'Banner profil berhasil direset ke default.']);
+            }
+            return back()->with('success', 'Banner profil berhasil direset ke default.');
+        }
+
+        if (request()->expectsJson()) {
+            return response()->json(['status' => false, 'message' => 'Banner profil sudah default.']);
+        }
+        return back()->with('error', 'Banner profil tidak ditemukan.');
+    }
+
+    private function deleteStoredMedia(?string $storedValue, string $folder): void
+    {
+        if (!$storedValue) {
+            return;
+        }
+        $byFolder = $folder . '/' . basename($storedValue);
+        if (Storage::disk('public')->exists($byFolder)) {
+            Storage::disk('public')->delete($byFolder);
+        } elseif (Storage::disk('public')->exists($storedValue)) {
+            Storage::disk('public')->delete($storedValue);
+        }
     }
 }

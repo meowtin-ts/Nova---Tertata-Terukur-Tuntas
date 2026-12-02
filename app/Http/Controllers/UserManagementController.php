@@ -92,24 +92,37 @@ class UserManagementController extends Controller
                     ? url('/user-photo/' . basename($row->photo))
                     : asset('media/avatars/blank.png');
 
-                return '<img src="' . $photoUrl . '" style="width:40px;height:40px;object-fit:cover;border-radius:50%;border: 1px solid #eee;">';
+                return '<div style="width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid #eee;display:inline-block;"><img src="' . e($photoUrl) . '" alt="' . e($row->name) . '" style="width:100%;height:100%;object-fit:cover;display:block;' . e($row->photoStyle()) . '"></div>';
             })
             ->addColumn('action', function ($row) use ($user) {
-                $btn = '
-                <button class="btn btn-icon btn-sm btn-light-info btn-show" data-id="' . $row->id . '">
-                    <i class="ki-solid ki-eye fs-5"></i>
-                </button>
-                <button class="btn btn-icon btn-sm btn-light-primary btn-edit" data-id="' . $row->id . '">
-                    <i class="ki-solid ki-pencil fs-5"></i>
-                </button>';
+                $buttons = [
+                    [
+                        'type' => 'view',
+                        'class' => 'btn-show',
+                        'id' => $row->id,
+                        'title' => 'Lihat Detail',
+                        'i18n' => 'common.view',
+                    ],
+                    [
+                        'type' => 'edit',
+                        'class' => 'btn-edit',
+                        'id' => $row->id,
+                        'title' => 'Edit',
+                        'i18n' => 'common.edit',
+                    ],
+                ];
+
                 if ($user->role === 'admin' || $row->manager_id === $user->id) {
-                    $btn .= '
-                <button class="btn btn-icon btn-sm btn-light-danger btn-delete" data-id="' . $row->id . '">
-                    <i class="ki-solid ki-trash fs-5"></i>
-                </button>';
+                    $buttons[] = [
+                        'type' => 'delete',
+                        'class' => 'btn-delete',
+                        'id' => $row->id,
+                        'title' => 'Hapus',
+                        'i18n' => 'common.delete',
+                    ];
                 }
 
-                return $btn;
+                return $this->renderActionButtons($buttons);
             })
             ->rawColumns(['action', 'photo', 'role'])
             ->make(true);
@@ -122,9 +135,11 @@ class UserManagementController extends Controller
             'sub'   => 'Create User'
         ];
 
+        $auth = Auth::user();
+        $managers = $auth->role === 'admin' ? User::where('role', 'manager')->get() : collect();
         $clients = Client::active()->get();
 
-        return view('pages.user-management.create', compact('breadcrumb', 'clients'));
+        return view('pages.user-management.create', compact('breadcrumb', 'clients', 'managers'));
     }
 
     public function store(Request $request)
@@ -175,11 +190,16 @@ class UserManagementController extends Controller
 
         User::create($validated);
 
-        return response()->json([
-            'status' => 'success',
-            'title'  => 'Berhasil',
-            'message' => 'User ' . $validated['name'] . ' berhasil ditambahkan ke sistem.'
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'title'  => 'Berhasil',
+                'message' => 'User ' . $validated['name'] . ' berhasil ditambahkan ke sistem.'
+            ]);
+        }
+
+        return redirect()->route('user-management')
+            ->with('success', 'User ' . $validated['name'] . ' berhasil ditambahkan ke sistem.');
     }
 
 

@@ -24,6 +24,13 @@ class User extends Authenticatable
         'role',
         'manager_id',
         'photo',
+        'photo_pos_x',
+        'photo_pos_y',
+        'photo_zoom',
+        'banner',
+        'banner_pos_x',
+        'banner_pos_y',
+        'banner_zoom',
         'pic_user'
     ];
 
@@ -77,6 +84,38 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'photo_pos_x' => 'float',
+            'photo_pos_y' => 'float',
+            'photo_zoom' => 'float',
+            'banner_pos_x' => 'float',
+            'banner_pos_y' => 'float',
+            'banner_zoom' => 'float',
         ];
+    }
+
+    public function photoStyle(): string
+    {
+        return $this->buildMediaStyle($this->photo_pos_x, $this->photo_pos_y, $this->photo_zoom);
+    }
+
+    public function bannerStyle(): string
+    {
+        return $this->buildMediaStyle($this->banner_pos_x, $this->banner_pos_y, $this->banner_zoom);
+    }
+
+    private function buildMediaStyle($x, $y, $zoom): string
+    {
+        $px = max(0, min(100, (float) ($x ?? 50)));
+        $py = max(0, min(100, (float) ($y ?? 50)));
+        $sc = max(1, min(3, (float) ($zoom ?? 1)));
+
+        return sprintf(
+            'object-position: %.2F%% %.2F%%; transform: scale(%.2F); transform-origin: %.2F%% %.2F%%;',
+            $px,
+            $py,
+            $sc,
+            $px,
+            $py
+        );
     }
 }

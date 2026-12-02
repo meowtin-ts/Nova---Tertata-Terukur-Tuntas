@@ -3,12 +3,13 @@
 
         {{-- HEADER --}}
         <div class="d-flex align-items-center mb-5">
-            <div class="symbol symbol-100px symbol-circle me-5">
+            <div class="symbol symbol-100px symbol-circle overflow-hidden me-5">
                 <img
                     src="{{ $user->photo
                         ? url('/user-photo/' . basename($user->photo))
                         : asset('media/avatars/blank.png') }}"
-                    alt="User Photo">
+                    alt="{{ $user->name }}"
+                    style="width:100%;height:100%;object-fit:cover;{{ $user->photoStyle() }}">
             </div>
 
             <div class="flex-grow-1">
