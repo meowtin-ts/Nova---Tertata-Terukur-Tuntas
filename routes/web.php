@@ -5,7 +5,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\ProjectTaskController;
+use App\Http\Controllers\projectTask;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -102,8 +102,8 @@ Route::middleware('auth')->group(function () {
 
     // Project Task Routes (dengan role middleware)
     Route::middleware('role:admin,manager,staff')->group(function () {
-        Route::put('/project-task/{id}', [ProjectTaskController::class, 'updateStatus']);
-        Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
+        Route::put('/project-task/{id}', [ProjectTask::class, 'updateStatus']);
+        Route::put('/project-progress/{id}', [ProjectTask::class, 'updateProgres']);
     });
 
     // User Management Routes (dengan role middleware)
