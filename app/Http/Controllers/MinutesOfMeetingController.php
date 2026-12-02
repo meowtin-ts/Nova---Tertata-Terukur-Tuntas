@@ -15,44 +15,55 @@ class MinutesOfMeetingController extends Controller
     INDEX
     ========================== */
     public function index(Request $request)
-{
-    $breadcrumb = [
-        'main' => 'MoM',
-        'sub'  => 'Minutes of Meeting'
-    ];
+    {
+        $breadcrumb = [
+            'main' => 'MoM',
+            'sub'  => 'Minutes of Meeting'
+        ];
 
-    $query = MinutesOfMeeting::with('project');
+        $query = MinutesOfMeeting::with('project');
 
-    if ($request->filled('project_id')) {
-        $query->where('project_id', $request->project_id);
-    }
-
-    if ($request->filled('date_range')) {
-        $dates = explode(' to ', $request->date_range);
-        
-        if (count($dates) === 2) {
-            $startDate = $dates[0];
-            $endDate = $dates[1];
-            
-            $query->whereBetween('meeting_date', [$startDate, $endDate]);
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('topic', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('participants', 'like', "%{$search}%")
+                    ->orWhere('discussion_result', 'like', "%{$search}%")
+                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', 'like', "%{$search}%"));
+            });
         }
+
+        if ($request->filled('project_id')) {
+            $query->where('project_id', $request->project_id);
+        }
+
+        $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
+
+        $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
+
+        $items = $query
+            ->orderBy('meeting_date', $sortDir)
+            ->orderBy('meeting_time', $sortDir)
+            ->orderBy('id', $sortDir)
+            ->get()
+            ->groupBy(function ($mom) {
+                return \Carbon\Carbon::parse($mom->meeting_date ?? $mom->created_at)->format('Y-m');
+            });
+
+        if ($request->ajax() || $request->boolean('partial')) {
+            return view('pages.minutes-of-meeting.partials.timeline', compact('items'));
+        }
+
+        $projects = Project::orderBy('project_name')->get();
+
+        return view('pages.minutes-of-meeting.index', compact(
+            'breadcrumb',
+            'items',
+            'projects',
+            'sortDir'
+        ));
     }
-
-    $items = $query
-        ->latest()
-        ->get()
-        ->groupBy(function ($mom) {
-            return \Carbon\Carbon::parse($mom->created_at)->format('Y-m');
-        });
-
-    $projects = Project::orderBy('project_name')->get();
-
-    return view('pages.minutes-of-meeting.index', compact(
-        'breadcrumb',
-        'items',
-        'projects'
-    ));
-}
 
 
 
@@ -240,9 +251,39 @@ class MinutesOfMeetingController extends Controller
         ]);
     }
 
-    public function datatable()
+    public function datatable(Request $request)
     {
-        return DataTables::of(MinutesOfMeeting::with('project'))
+        $query = MinutesOfMeeting::with('project');
+
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('topic', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('participants', 'like', "%{$search}%")
+                    ->orWhere('discussion_result', 'like', "%{$search}%")
+                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('project_id')) {
+            $query->where('project_id', $request->input('project_id'));
+        }
+
+        if ($request->filled('client_id')) {
+            $query->whereHas('project', fn($pq) => $pq->where('client_id', $request->input('client_id')));
+        }
+
+        $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
+
+        $sortDir = $this->resolveSortDir($request);
+        if (empty($request->input('order'))) {
+            $query->orderBy('meeting_date', $sortDir)
+                  ->orderBy('meeting_time', $sortDir)
+                  ->orderBy('id', $sortDir);
+        }
+
+        return DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('project_name', function ($row) {
                 return $row->project ? $row->project->project_name : '-';

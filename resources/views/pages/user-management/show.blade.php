@@ -1,4 +1,4 @@
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm view-text">
     <div class="card-body">
 
         {{-- HEADER --}}
@@ -12,8 +12,8 @@
             </div>
 
             <div class="flex-grow-1">
-                <h3 class="mb-1 fw-bold">{{ $user->name }}</h3>
-                <div class="text-muted mb-2">{{ $user->email }}</div>
+                <h3 class="mb-1 fw-bold view-text">{{ $user->name }}</h3>
+                <div class="text-muted mb-2 view-text">{{ $user->email }}</div>
 
                 <span class="badge badge-light-primary me-2">
                     {{ ucfirst($user->role ?? 'user') }}
@@ -29,18 +29,18 @@
         <div class="row g-4">
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
-                    <div class="fw-semibold text-muted mb-1">Phone</div>
-                    <div class="fw-bold fs-6">
-                        {{ $user->phone ?? '-' }}
+                    <div class="fw-semibold text-muted mb-1">PIC User</div>
+                    <div class="fw-bold fs-6 view-text">
+                        {{ $user->pic_user ?? '-' }}
                     </div>
                 </div>
             </div>
 
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
-                    <div class="fw-semibold text-muted mb-1">Address</div>
-                    <div class="fw-bold fs-6">
-                        {{ $user->address ?? '-' }}
+                    <div class="fw-semibold text-muted mb-1">Manager</div>
+                    <div class="fw-bold fs-6 view-text">
+                        {{ $user->manager?->name ?? '-' }}
                     </div>
                 </div>
             </div>
@@ -48,8 +48,8 @@
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
                     <div class="fw-semibold text-muted mb-1">Created At</div>
-                    <div class="fw-bold fs-6">
-                        {{ $user->created_at?->format('d M Y') }}
+                    <div class="fw-bold fs-6 view-text">
+                        {{ $user->created_at?->format('d M Y') ?? '-' }}
                     </div>
                 </div>
             </div>
@@ -57,8 +57,8 @@
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
                     <div class="fw-semibold text-muted mb-1">Last Update</div>
-                    <div class="fw-bold fs-6">
-                        {{ $user->updated_at?->diffForHumans() }}
+                    <div class="fw-bold fs-6 view-text">
+                        {{ $user->updated_at?->diffForHumans() ?? '-' }}
                     </div>
                 </div>
             </div>

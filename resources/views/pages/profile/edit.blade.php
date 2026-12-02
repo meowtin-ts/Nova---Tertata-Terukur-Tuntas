@@ -12,7 +12,7 @@
 
                 {{-- BREADCRUMB --}}
                 <div class="mb-5" style="margin-top: -80px;">
-                    <a href="{{ route('profile.index') }}" class="btn btn-sm btn-light-primary">
+                    <a href="{{ route('profile.index') }}" class="btn btn-sm btn-light-primary" data-nova-cancel>
                         <i class="ki-duotone ki-arrow-left fs-5 me-1">
                             <span class="path1"></span>
                             <span class="path2"></span>
@@ -21,7 +21,7 @@
                     </a>
                 </div>
 
-                <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
+                <form id="profileEditForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
@@ -145,7 +145,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Role</label>
                                     <input type="text" 
-                                           class="form-control form-control-lg bg-light" 
+                                           class="form-control form-control-lg view-field" 
                                            value="{{ ucfirst($user->role) }}"
                                            readonly>
                                     <div class="form-text">Role cannot be changed from profile settings</div>
@@ -250,7 +250,7 @@
                     {{-- ACTION BUTTONS --}}
                     <div class="card shadow-sm border-0 rounded-4">
                         <div class="card-body d-flex justify-content-between align-items-center">
-                            <a href="{{ route('profile.index') }}" class="btn btn-light-secondary btn-lg">
+                            <a href="{{ route('profile.index') }}" class="btn btn-light-secondary btn-lg" data-nova-cancel>
                                 <i class="ki-duotone ki-cross fs-3 me-2">
                                     <span class="path1"></span>
                                     <span class="path2"></span>
@@ -315,6 +315,16 @@
             new KTImageInput(imageInput);
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        NovaUI.initDirtyFormGuard('#profileEditForm', {
+            cancelSelector: '[data-nova-cancel]',
+            confirmSave: true,
+            saveTitle: 'Simpan Perubahan Profil?',
+            saveDescription: 'Apakah Anda yakin ingin menyimpan pembaruan profil Anda?',
+            saveConfirmText: 'Ya, Simpan'
+        });
+    });
 </script>
 @endpush
 

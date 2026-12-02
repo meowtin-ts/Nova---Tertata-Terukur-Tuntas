@@ -1,215 +1,360 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
+@php
+    $totalStatusCount = $projectStatuses->count();
+    $activeCount = $projectStatuses->whereIn('status', ['Active', 'On Going'])->count();
+    $finishedCount = $projectStatuses->where('status', 'Finished')->count();
+    $activePct = $totalStatusCount > 0 ? (int) round(($activeCount / $totalStatusCount) * 100) : 0;
+    $finishedPct = $totalStatusCount > 0 ? (int) round(($finishedCount / $totalStatusCount) * 100) : 0;
+    $todayIso = now()->dayOfWeekIso; // 1 (Mon) .. 7 (Sun)
+    $weekLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    $recentMoms = $monthlyMom->take(2);
+    $featuredProjects = $projectStatuses->take(3);
+@endphp
 
-    <!-- SUMMARY CARDS -->
-    <div class="row g-4 mb-5">
-        <!-- Total Projects -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
-                                <i class="bi bi-folder text-primary fs-2"></i>
+<div class="d-flex flex-column gap-4">
+    {{-- BARIS 1: Overall Information (Dark), Activity Overview (Glass), Month Progress (White) --}}
+    <div class="nova-dash-row">
+        {{-- 1. Overall Information (Dark Card) --}}
+        <div class="nova-col-overall">
+            <div class="card nova-card-dark h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="nova-card-head">
+                            <h2 class="nova-card-title text-white">Overall Information</h2>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{{ route('project.index') }}" class="text-white opacity-75 text-decoration-none" title="Lihat semua project" aria-label="Lihat semua project">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                        <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+                                    </svg>
+                                </a>
                             </div>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Project</h6>
-                            <h2 class="mb-0 fw-bold">{{ $totalProjects }}</h2>
+
+                        <div class="nova-big-metrics">
+                            <div class="nova-big-metric">
+                                <span class="nova-big-metric__num">{{ $totalMom }}</span>
+                                <span class="nova-big-metric__label">Minutes of Meeting recorded</span>
+                            </div>
+                            <div class="nova-big-metric">
+                                <span class="nova-big-metric__num">{{ $overdueTasks }}</span>
+                                <span class="nova-big-metric__label">tasks are overdue</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <a href="{{ route('project.index') }}" class="nova-stat-chip nova-stat-chip--active">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+                                </svg>
+                                <div class="nova-stat-chip__num">{{ $totalProjects }}</div>
+                                <div class="nova-stat-chip__label">Projects</div>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="{{ route('minutes-of-meeting.index') }}" class="nova-stat-chip">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="8"/>
+                                </svg>
+                                <div class="nova-stat-chip__num">{{ $pendingTasks }}</div>
+                                <div class="nova-stat-chip__label">Pending</div>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="{{ route('project.index') }}" class="nova-stat-chip">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                                </svg>
+                                <div class="nova-stat-chip__num">{{ $finishedCount }}</div>
+                                <div class="nova-stat-chip__label">Finished</div>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Total MoM -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-success bg-opacity-10 rounded-3 p-3">
-                                <i class="bi bi-journal-text text-success fs-2"></i>
-                            </div>
+        {{-- 2. Weekly / Activity Overview (Glass Card) --}}
+        <div class="nova-col-weekly">
+            <div class="card nova-card-glass h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="nova-card-head mb-2">
+                            <h2 class="nova-card-title">Weekly progress</h2>
+                            <span class="text-muted" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                                </svg>
+                            </span>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Total MoM</h6>
-                            <h2 class="mb-0 fw-bold">{{ $totalMom }}</h2>
+
+                        <div class="nova-legend-row mb-3">
+                            <span><span class="nova-legend-dot" style="background: #1a1a1a;"></span>Projects</span>
+                            <span><span class="nova-legend-dot" style="background: #9a9a9a;"></span>MoM</span>
                         </div>
+                    </div>
+
+                    <div class="position-relative my-1">
+                        <span class="badge badge-light-dark position-absolute" style="top: 6px; right: 20%; font-size: 0.7rem; padding: 0.3rem 0.6rem;">
+                            {{ $activePct }}% active
+                        </span>
+                        <svg viewBox="0 0 320 115" class="w-100" style="height: 112px;" role="img" aria-label="Grafik ringkas aktivitas mingguan">
+                            <line x1="0" y1="28" x2="320" y2="28" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+                            <line x1="0" y1="58" x2="320" y2="58" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+                            <line x1="0" y1="88" x2="320" y2="88" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+                            <path d="M6 72 C 42 54, 72 86, 108 62 C 142 38, 174 72, 212 52 C 248 34, 282 48, 314 64" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M6 48 C 36 92, 68 84, 108 64 C 148 44, 182 88, 224 38 C 254 8, 286 58, 314 68" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="242" cy="27" r="4" fill="#1a1a1a" stroke="#ffffff" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <div class="nova-week-axis" aria-label="Hari dalam minggu">
+                        @foreach ($weekLabels as $idx => $dayChar)
+                            <span class="nova-week-axis__day {{ ($idx + 1) === $todayIso ? 'is-today' : '' }}">
+                                {{ $dayChar }}
+                            </span>
+                        @endforeach
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Pending Tasks -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
-                                <i class="bi bi-clock-history text-warning fs-2"></i>
-                            </div>
+        {{-- 3. Month Progress (White Card) --}}
+        <div class="nova-col-month">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="nova-card-head mb-1">
+                            <h2 class="nova-card-title">Month progress</h2>
+                            <span class="text-muted" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                                </svg>
+                            </span>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Task Pending</h6>
-                            <h2 class="mb-0 fw-bold">{{ $pendingTasks }}</h2>
+                        <p class="text-muted fs-8 mb-3">
+                            <strong class="text-gray-900">{{ $monthlyMom->count() }} MoM</strong> pada {{ now()->format('F Y') }}
+                        </p>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between gap-3 my-1">
+                        <div class="d-flex flex-column gap-2 fs-8 text-secondary">
+                            <div><span class="nova-legend-dot" style="background: #1a1a1a;"></span>Active ({{ $activeCount }})</div>
+                            <div><span class="nova-legend-dot" style="background: #71717a;"></span>Finished ({{ $finishedCount }})</div>
+                            <div><span class="nova-legend-dot" style="background: #d4d4d8;"></span>Pending ({{ $pendingTasks }})</div>
+                        </div>
+
+                        @php
+                            $circumference = 2 * 3.14159 * 38;
+                            $strokeDash = $circumference * ($activePct / 100);
+                        @endphp
+                        <div class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 104px; height: 104px;">
+                            <svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true">
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="#ededf0" stroke-width="7"/>
+                                <circle cx="50" cy="50" r="29" fill="none" stroke="#f4f4f6" stroke-width="5"/>
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="#262626" stroke-width="7"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ number_format($strokeDash, 2, '.', '') }} {{ number_format($circumference, 2, '.', '') }}"
+                                    transform="rotate(-90 50 50)"/>
+                            </svg>
+                            <div class="position-absolute text-center">
+                                <div class="fw-bold text-gray-900 fs-5 lh-1">{{ $activePct }}%</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">active</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Overdue Tasks -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-danger bg-opacity-10 rounded-3 p-3">
-                                <i class="bi bi-exclamation-triangle text-danger fs-2"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Task Overdue</h6>
-                            <h2 class="mb-0 fw-bold">{{ $overdueTasks }}</h2>
-                        </div>
+                    <div class="d-flex align-items-center gap-2 mt-3">
+                        <a href="{{ route('minutes-of-meeting.index') }}" class="nova-icon-circle text-decoration-none" style="background: var(--nova-surface-dark); color: #fff; border-color: transparent;" title="Lihat Semua MoM" aria-label="Lihat Semua MoM">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+                            </svg>
+                        </a>
+                        @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'manager'], true))
+                            <a href="{{ route('manager-report') }}" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px">
+                                <span>Manager Report</span>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                                </svg>
+                            </a>
+                        @else
+                            <a href="{{ route('project.index') }}" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px">
+                                <span>Lihat Semua Project</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- MOM BULAN INI -->
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-0 py-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <h5 class="mb-0 fw-semibold">
-                            <i class="bi bi-calendar-check text-primary me-2"></i>
-                            MoM Bulan Ini
-                        </h5>
-                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ now()->format('F Y') }}</span>
-                    </div>
-                </div>
+    {{-- BARIS 2: Project Checklist (1 kolom) + MoM Bulan Ini (2 kolom, 3 slot kartu) --}}
+    <div class="nova-dash-row align-items-stretch">
+        <div class="nova-col-goals">
+            <div class="card h-100">
                 <div class="card-body">
-                    @if($monthlyMom->count() > 0)
-                        <div class="list-group list-group-flush">
-                            @foreach($monthlyMom as $mom)
-                                <div class="list-group-item px-0 border-bottom">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1 fw-semibold">{{ $mom->topic }}</h6>
-                                            <p class="mb-1 text-muted">
-                                                <i class="bi bi-building me-1"></i>
-                                                <strong>{{ $mom->project->project_name }}</strong>
-                                            </p>
-                                        </div>
-                                        <span class="badge bg-light text-dark">
-                                            {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M') }}
-                                        </span>
-                                    </div>
-                                    <div class="d-flex align-items-center text-muted small">
-                                        <i class="bi bi-clock me-1"></i>
-                                        {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }}
-                                        <span class="mx-2">•</span>
-                                        <i class="bi bi-people me-1"></i>
-                                        {{ $mom->participants }}
-                                    </div>
-                                </div>
+                    <div class="nova-card-head">
+                        <h2 class="nova-card-title">Project goals:</h2>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge badge-light-primary px-3 py-2">{{ $finishedCount }}/{{ $totalStatusCount }}</span>
+                            <a href="{{ route('project.index') }}" class="text-muted text-decoration-none" title="Kelola Project" aria-label="Kelola Project">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    @if ($projectStatuses->count() > 0)
+                        <div class="d-flex flex-column">
+                            @foreach ($projectStatuses->take(4) as $proj)
+                                @php $isDone = $proj->status === 'Finished'; @endphp
+                                <a href="{{ route('project.show', $proj->id) }}" class="nova-goal-item text-decoration-none {{ $isDone ? '' : 'is-pending' }}">
+                                    <span class="nova-goal-check {{ $isDone ? 'is-done' : '' }}" aria-hidden="true">
+                                        @if ($isDone)
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        @endif
+                                    </span>
+                                    <span class="text-truncate fw-medium">{{ $proj->project_name }}</span>
+                                </a>
                             @endforeach
                         </div>
                     @else
-                        <div class="text-center py-5">
-                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
-                            <p class="text-muted mt-3 mb-0">Tidak ada MoM bulan ini</p>
+                        <div class="nova-empty-state py-4">
+                            <p class="mb-0 fs-7">Belum ada project terdaftar.</p>
                         </div>
                     @endif
                 </div>
             </div>
         </div>
 
-        <!-- STATUS PROJECT -->
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white border-0 py-3">
-                    <h5 class="mb-0 fw-semibold">
-                        <i class="bi bi-diagram-3 text-success me-2"></i>
-                        Status Project
-                    </h5>
-                </div>
-                <div class="card-body">
-                    @if($projectStatuses->count() > 0)
-                        <div class="list-group list-group-flush">
-                            @foreach($projectStatuses as $project)
-                                <div class="list-group-item px-0 border-bottom">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div class="flex-grow-1">
-                                            <h6 class="mb-1 fw-semibold">{{ $project->project_name }}</h6>
-                                            @if($project->minutes_of_meetings_max_meeting_date)
-                                                <p class="text-muted mb-0 small">
-                                                    <i class="bi bi-calendar3 me-1"></i>
-                                                    Meeting terakhir: {{ \Carbon\Carbon::parse($project->minutes_of_meetings_max_meeting_date)->format('d M Y') }}
-                                                </p>
-                                            @else
-                                                <p class="text-muted mb-0 small">
-                                                    <i class="bi bi-calendar-x me-1"></i>
-                                                    Belum ada meeting
-                                                </p>
-                                            @endif
-                                        </div>
-                                        <div class="ms-3">
-                                            @php
-                                                $badgeClass = match($project->status) {
-                                                    'Active' => 'bg-success',
-                                                    'On Going' => 'bg-primary',
-                                                    'Finished' => 'bg-secondary',
-                                                    default => 'bg-info'
-                                                };
-                                            @endphp
-                                            <span class="badge {{ $badgeClass }}">{{ $project->status }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
+        <div class="nova-col-tasks d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+                <h2 class="nova-card-title">MoM Bulan Ini ({{ $monthlyMom->count() }})</h2>
+                <a href="{{ route('minutes-of-meeting.index') }}" class="text-muted text-decoration-none fw-medium fs-7 d-inline-flex align-items-center gap-1">
+                    <span>Open archive</span>
+                    <span aria-hidden="true">&rsaquo;</span>
+                </a>
+            </div>
+
+            <div class="nova-task-cards flex-grow-1">
+                @forelse ($recentMoms as $idx => $mom)
+                    <div class="nova-task-note {{ $idx === 0 ? 'nova-task-note--tilted' : '' }}">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-gray-900" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                                </svg>
+                            </span>
+                            <a href="{{ route('minutes-of-meeting.show', $mom->id) }}" class="text-gray-900 text-decoration-none fw-bold fs-5 lh-1" title="Detail MoM" aria-label="Detail {{ $mom->topic }}">
+                                &hellip;
+                            </a>
                         </div>
-                    @else
-                        <div class="text-center py-5">
-                            <i class="bi bi-folder-x text-muted" style="font-size: 3rem;"></i>
-                            <p class="text-muted mt-3 mb-0">Belum ada project</p>
+
+                        <div class="mb-3">
+                            <a href="{{ route('minutes-of-meeting.show', $mom->id) }}" class="text-gray-900 text-decoration-none fw-semibold fs-6 d-block mb-1">
+                                {{ \Illuminate\Support\Str::limit($mom->topic, 46) }}
+                            </a>
+                            <div class="text-muted fs-8 text-truncate">
+                                {{ $mom->project->project_name ?? '-' }}
+                            </div>
                         </div>
-                    @endif
-                </div>
+
+                        <div class="d-flex align-items-center justify-content-between pt-2">
+                            <span class="text-muted fs-8 fw-medium">
+                                {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }} &bull; {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }}
+                            </span>
+                            <a href="{{ route('minutes-of-meeting.show', $mom->id) }}"
+                               class="d-inline-flex align-items-center justify-content-center rounded-3 text-decoration-none"
+                               style="width: 34px; height: 34px; {{ $idx === 0 ? 'background: var(--nova-surface-dark); color: #fff;' : 'background: var(--nova-surface-muted); color: var(--nova-text-primary);' }}"
+                               aria-label="Buka MoM {{ $mom->topic }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                @empty
+                    <div class="nova-task-note justify-content-center align-items-center text-center">
+                        <div class="text-muted fs-7">Tidak ada MoM bulan ini</div>
+                    </div>
+                @endforelse
+
+                <a href="{{ route('minutes-of-meeting.create') }}" class="nova-task-add">
+                    <span class="fs-4 lh-1">+</span>
+                    <span>Add MoM</span>
+                </a>
             </div>
         </div>
     </div>
 
+    {{-- BARIS 3: Last Projects (3 Dark Cards) --}}
+    <div>
+        <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+            <h2 class="nova-card-title">Last Projects</h2>
+            <a href="{{ route('project.index') }}" class="text-muted text-decoration-none fw-medium fs-7 d-inline-flex align-items-center gap-1">
+                <span>View all</span>
+                <span aria-hidden="true">&rsaquo;</span>
+            </a>
+        </div>
+
+        @if ($featuredProjects->count() > 0)
+            <div class="row g-4">
+                @foreach ($featuredProjects as $project)
+                    @php
+                        $isFinished = $project->status === 'Finished';
+                        $ringPct = $isFinished ? 100 : ($project->status === 'Active' ? 65 : 40);
+                        $ringCirc = 2 * 3.14159 * 14;
+                        $ringDash = $ringCirc * ($ringPct / 100);
+                    @endphp
+                    <div class="col-lg-4 col-md-6">
+                        <a href="{{ route('project.show', $project->id) }}" class="nova-project-tile">
+                            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                                <div>
+                                    <h3 class="text-white fw-semibold fs-5 mb-1">{{ $project->project_name }}</h3>
+                                    <div class="d-inline-flex align-items-center gap-2 fs-8" style="color: var(--nova-text-on-dark-muted);">
+                                        <span class="rounded-circle d-inline-block" style="width: 6px; height: 6px; background: {{ $isFinished ? '#ffffff' : '#a1a1aa' }};"></span>
+                                        <span>{{ $project->status }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                                    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                                        <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>
+                                        <circle cx="18" cy="18" r="14" fill="none" stroke="#ffffff" stroke-width="3"
+                                            stroke-linecap="round"
+                                            stroke-dasharray="{{ number_format($ringDash, 2, '.', '') }} {{ number_format($ringCirc, 2, '.', '') }}"
+                                            transform="rotate(-90 18 18)"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="fs-8" style="color: var(--nova-text-on-dark-muted);">
+                                @if ($project->minutes_of_meetings_max_meeting_date)
+                                    <strong class="text-white fw-medium">Meeting terakhir:</strong>
+                                    {{ \Carbon\Carbon::parse($project->minutes_of_meetings_max_meeting_date)->format('d M Y') }}
+                                @else
+                                    Belum ada meeting terjadwal
+                                @endif
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="card">
+                <div class="card-body nova-empty-state">
+                    <p class="mb-0">Belum ada project.</p>
+                </div>
+            </div>
+        @endif
+    </div>
 </div>
-
-<style>
-    .card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    
-    .card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
-    }
-
-    .list-group-item {
-        transition: background-color 0.2s ease;
-    }
-
-    .list-group-item:hover {
-        background-color: #f8f9fa;
-    }
-
-    .badge {
-        font-weight: 500;
-        padding: 0.35rem 0.65rem;
-    }
-</style>
 @endsection

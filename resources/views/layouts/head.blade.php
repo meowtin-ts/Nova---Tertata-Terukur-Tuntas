@@ -9,6 +9,7 @@
 
 <link href="{{ asset('plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
 <link href="{{ asset('css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
+@vite(['resources/css/nova-ui.css'])
 
 <style>
     #tableSubject th { white-space: nowrap; }

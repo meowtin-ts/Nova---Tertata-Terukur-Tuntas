@@ -45,6 +45,36 @@ class UserManagementController extends Controller
             $query->where('role', '!=', 'admin');
         }
 
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('pic_user', 'like', "%{$search}%")
+                    ->orWhere('role', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->input('role'));
+        }
+
+        if ($request->filled('manager_id')) {
+            $mgr = $request->input('manager_id');
+            if ($mgr === 'none') {
+                $query->whereNull('manager_id');
+            } else {
+                $query->where('manager_id', $mgr);
+            }
+        }
+
+        $this->applyDateRangeFilter($query, 'created_at', $request->input('date_range'));
+
+        $sortDir = $this->resolveSortDir($request);
+        if (empty($request->input('order'))) {
+            $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
+        }
+
         return datatables()
             ->of($query) 
             ->addIndexColumn()

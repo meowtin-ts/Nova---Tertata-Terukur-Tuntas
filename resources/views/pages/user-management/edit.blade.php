@@ -4,25 +4,25 @@
 
     <div class="row g-5">
         <div class="col-md-6 mb-3">
-            <label class="form-label">Name</label>
-            <input type="text" name="name" value="{{ $user->name }}" class="form-control form-control-solid">
+            <label class="required form-label">Name</label>
+            <input type="text" name="name" value="{{ $user->name }}" class="form-control form-control-solid" required>
         </div>
 
         <div class="col-md-6 mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" value="{{ $user->email }}" class="form-control form-control-solid">
+            <label class="required form-label">Email</label>
+            <input type="email" name="email" value="{{ $user->email }}" class="form-control form-control-solid" required>
         </div>
 
         <div class="col-md-6 mb-3">
-            <label class="form-label">Pic User</label>
-            <input type="text" name="pic_user" value="{{ $user->pic_user }}" class="form-control form-control-solid">
+            <label class="required form-label">Pic User</label>
+            <input type="text" name="pic_user" value="{{ $user->pic_user }}" class="form-control form-control-solid" required>
         </div>
 
-        {{-- BAGIAN DINAMIS: MANAGER HANYA BISA UBAH MANAGER JIKA ROLENYA STAFF  --}}
+        {{-- BAGIAN DINAMIS: MANAGER HANYA BISA UBAH MANAGER JIKA ROLENYA STAFF --}}
         @if (auth()->user()->role === 'manager' && $user->role === 'staff')
             <div class="col-md-6 mb-3" id="managerWrapperEdit">
                 <label class="form-label">Manager</label>
-                <select name="manager_id" class="form-select form-select-solid" data-control="select2">
+                <select name="manager_id" class="form-select form-select-solid" data-nova-select data-placeholder="-- Tanpa Manager --" data-search-placeholder="Cari manager...">
                     <option value="">-- Tanpa Manager --</option>
                     @foreach ($managers as $m)
                         <option value="{{ $m->id }}" {{ $user->manager_id == $m->id ? 'selected' : '' }}>
@@ -37,7 +37,8 @@
         @if (auth()->user()->role === 'admin')
             <div class="col-md-6 mb-3">
                 <label class="required form-label">Role</label>
-                <select name="role" id="roleSelectEdit" class="form-select form-select-solid" data-control="select2">
+                <select name="role" id="roleSelectEdit" class="form-select form-select-solid"
+                    data-nova-select data-placeholder="Pilih role..." data-search-placeholder="Cari role..." data-allow-clear="false" required>
                     <option value="staff" {{ $user->role == 'staff' ? 'selected' : '' }}>Staff</option>
                     <option value="manager" {{ $user->role == 'manager' ? 'selected' : '' }}>Manager</option>
                     <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
@@ -46,7 +47,7 @@
 
             <div class="col-md-6 mb-3" id="managerWrapperEdit">
                 <label class="form-label">Manager</label>
-                <select name="manager_id" class="form-select form-select-solid" data-control="select2">
+                <select name="manager_id" class="form-select form-select-solid" data-nova-select data-placeholder="-- Tanpa Manager --" data-search-placeholder="Cari manager...">
                     <option value="">-- Tanpa Manager --</option>
                     @foreach ($managers as $m)
                         <option value="{{ $m->id }}" {{ $user->manager_id == $m->id ? 'selected' : '' }}>

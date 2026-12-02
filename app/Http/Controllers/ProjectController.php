@@ -42,7 +42,9 @@ class ProjectController extends Controller
             'cancelled'  => $cancelled
         ];
 
-        return view('pages.project.index', compact('breadcrumb', 'stats', 'planing'));
+        $clients = Client::orderBy('client_name')->get();
+
+        return view('pages.project.index', compact('breadcrumb', 'stats', 'planing', 'clients'));
     }
 
     public function deleteTask($id)
@@ -70,6 +72,39 @@ class ProjectController extends Controller
             $query->where('created_by', $user->manager_id);
         }
 
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('project_name', 'like', "%{$search}%")
+                    ->orWhere('project_code', 'like', "%{$search}%")
+                    ->orWhere('project_type', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhere('phase', 'like', "%{$search}%")
+                    ->orWhereHas('client', fn($cq) => $cq->where('client_name', 'like', "%{$search}%"))
+                    ->orWhereHas('creator', fn($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        if ($request->filled('phase')) {
+            $query->where('phase', $request->input('phase'));
+        }
+
+        if ($request->filled('client_id')) {
+            $query->where('client_id', $request->input('client_id'));
+        }
+
+        $this->applyDateRangeFilter($query, 'projects.created_at', $request->input('date_range'));
+
+        $sortDir = $this->resolveSortDir($request);
+        if (empty($request->input('order'))) {
+            $query->orderBy('projects.created_at', $sortDir)
+                  ->orderBy('projects.id', $sortDir);
+        }
+
         return datatables()
             ->of($query)
             ->addIndexColumn()
@@ -79,6 +114,7 @@ class ProjectController extends Controller
             ->addColumn('status', function ($row) {
                 return '<span class="badge badge-light-primary">' . $row->status_label . '</span>';
             })
+            ->addColumn('status_raw', fn($row) => $row->status)
             ->addColumn('created_by', fn($row) => $row->creator->name ?? '-')
             ->addColumn('phase', fn($row) => $row->phase_label)
             ->addColumn('period', function ($row) {

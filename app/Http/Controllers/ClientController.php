@@ -21,12 +21,45 @@ class ClientController extends Controller
         return view('pages.client.index', compact('breadcrumb', 'clients'));
     }
 
-    public function datatable()
+    public function datatable(Request $request)
     {
-        return DataTables::of(Client::query())
+        $query = Client::query();
+
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('client_code', 'like', "%{$search}%")
+                    ->orWhere('client_name', 'like', "%{$search}%")
+                    ->orWhere('client_type', 'like', "%{$search}%")
+                    ->orWhere('pic_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('client_type')) {
+            $query->where('client_type', $request->input('client_type'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $this->applyDateRangeFilter($query, 'created_at', $request->input('date_range'));
+
+        $sortDir = $this->resolveSortDir($request);
+        if (empty($request->input('order'))) {
+            $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
+        }
+
+        return DataTables::of($query)
             ->addIndexColumn()
             ->editColumn('status', function ($row) {
-                return '<span class="badge badge-light-success">Active</span>';
+                $isActive = ($row->status ?? 'active') === 'active';
+                $badgeClass = $isActive ? 'badge-light-success' : 'badge-light-danger';
+                $label = $isActive ? 'Active' : 'Inactive';
+                return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
             })
             ->addColumn('action', function ($row) {
                 return '

@@ -182,7 +182,7 @@
                                 </div>
 
                                 {{-- ADDITIONAL INFO --}}
-                                <div class="card bg-light border-0">
+                                <div class="card bg-light border-0 view-text">
                                     <div class="card-body p-4">
                                         <h5 class="fw-bold mb-3">Account Information</h5>
                                         <div class="row g-3">

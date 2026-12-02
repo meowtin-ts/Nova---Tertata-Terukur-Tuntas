@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Client;
 use App\Models\Project;
 use App\Models\MinutesOfMeeting;
 
@@ -47,6 +48,9 @@ class ManagerReportController extends Controller
         'total_task' =>$totalTask
     ];
 
-    return view('pages.manager-report.index', compact('stats', 'breadcrumb'));
+    $clients = Client::orderBy('client_name')->get();
+    $projects = Project::orderBy('project_name')->get();
+
+    return view('pages.manager-report.index', compact('stats', 'breadcrumb', 'clients', 'projects'));
 }
 }
