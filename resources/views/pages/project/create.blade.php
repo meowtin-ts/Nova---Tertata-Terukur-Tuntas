@@ -175,9 +175,9 @@
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label class="required form-label">Assign Staff</label>
+                                            <label class="form-label">Assign Staff</label>
                                             <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
-                                                class="form-select form-select-solid @error('user_id') is-invalid @enderror" required>
+                                                class="form-select form-select-solid @error('user_id') is-invalid @enderror">
                                                 <option value="">-- Pilih staff --</option>
                                                 @foreach ($staffs as $staff)
                                                     <option value="{{ $staff->id }}"
@@ -217,8 +217,17 @@
 @endsection
 
 @push('scripts')
+    <div class="d-none" data-nova-page="project-create"></div>
+    @if ($errors->any())
+        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
+    @endif
     <script>
-        $(document).ready(function() {
+        window.__novaPageHandlers = window.__novaPageHandlers || {};
+        window.__novaPageHandlers['project-create'] = function() {
+            const formEl = document.getElementById('projectForm');
+            if (!formEl || formEl.dataset.novaPageInit === 'true') return;
+            formEl.dataset.novaPageInit = 'true';
+
             $('#repeater_task').repeater({
                 initEmpty: false,
                 show: function() {
@@ -273,15 +282,8 @@
                 confirmSave: true,
                 saveTitle: 'Simpan Project Baru?',
                 saveDescription: 'Pastikan data project, dokumen, dan daftar tugas sudah benar.',
-                saveConfirmText: 'Ya, Simpan',
-                onConfirmedSubmit: function(form) {
-                    const btn = $('#btnSubmit');
-                    btn.prop('disabled', true);
-                    btn.find('.indicator-label').addClass('d-none');
-                    btn.find('.indicator-progress').removeClass('d-none');
-                    form.submit();
-                }
+                saveConfirmText: 'Ya, Simpan'
             });
-        });
+        };
     </script>
 @endpush

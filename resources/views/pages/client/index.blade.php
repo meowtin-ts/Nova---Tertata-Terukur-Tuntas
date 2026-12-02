@@ -1,18 +1,59 @@
 @extends('base')
 
 @section('action')
-    <a href="#" class="btn btn-flex btn-primary h-40px fs-7 fw-bold" data-bs-toggle="modal"
+    <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
         data-bs-target="#modalAddClient">
-        <i class="ki-duotone ki-plus fs-4 me-1"></i>
-        Add Client
-    </a>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+        </svg>
+        <span data-i18n="client.add">Tambah Client</span>
+    </button>
 @endsection
 
 @section('content')
+    @php
+        $clientFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterClientType',
+                'name' => 'client_type',
+                'placeholder' => 'Semua Tipe',
+                'placeholderI18n' => 'client.all_type',
+                'searchPlaceholder' => 'Cari tipe client...',
+                'value' => request('client_type', ''),
+                'options' => [
+                    ['value' => 'Pemerintah', 'label' => 'Pemerintah', 'i18n' => 'client.type_gov'],
+                    ['value' => 'Swasta', 'label' => 'Swasta', 'i18n' => 'client.type_private'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterClientStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status',
+                'placeholderI18n' => 'client.all_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => request('status', ''),
+                'options' => [
+                    ['value' => 'active', 'label' => 'Aktif', 'i18n' => 'common.active'],
+                    ['value' => 'inactive', 'label' => 'Nonaktif', 'i18n' => 'common.inactive'],
+                ],
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterClientDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => request('date_range', ''),
+            ],
+        ];
+    @endphp
+
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
-                <h3 class="fw-bold">List Client</h3>
+                <h3 class="fw-bold" data-i18n="client.title">Daftar Client</h3>
             </div>
         </div>
 
@@ -21,79 +62,47 @@
                 search-id="clientSearch"
                 :search-value="request('search', '')"
                 search-placeholder="Cari kode, nama client, PIC, email, telepon..."
+                search-placeholder-i18n="client.search_placeholder"
                 sort-id="clientSortBtn"
                 :sort-dir="request('sort', 'asc')"
                 reset-id="clientResetBtn"
-            >
-                <x-slot:filters>
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterClientType"
-                            placeholder="Semua Tipe"
-                            search-placeholder="Cari tipe client..."
-                            size="sm"
-                        >
-                            <option value="">Semua Tipe</option>
-                            <option value="Pemerintah" @selected(request('client_type') === 'Pemerintah')>Pemerintah</option>
-                            <option value="Swasta" @selected(request('client_type') === 'Swasta')>Swasta</option>
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterClientStatus"
-                            placeholder="Semua Status"
-                            search-placeholder="Cari status..."
-                            size="sm"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="active" @selected(request('status') === 'active')>Active</option>
-                            <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.date-picker
-                            id="filterClientDateRange"
-                            mode="range"
-                            size="sm"
-                            :value="request('date_range', '')"
-                            placeholder="Rentang tanggal..."
-                        />
-                    </div>
-                </x-slot:filters>
-            </x-ui.filter-bar>
+                :filters="$clientFilters"
+            />
 
             {{-- TABLE CLIENT --}}
             <div class="table-responsive">
                 <table id="clientTable" class="table align-middle table-row-dashed fs-6 gy-5">
                     <thead class="fw-bold text-muted">
                         <tr>
-                            <th>No</th>
-                            <th>Code</th>
-                            <th>Client Name</th>
-                            <th>PIC</th>
-                            <th>Email</th>
-                            <th>No Telepon</th>
-                            <th>Address</th>
-                            <th>Status</th>
-                            <th class="text-center">Action</th>
+                            <th data-i18n="client.col_no">No</th>
+                            <th data-i18n="client.col_code">Kode</th>
+                            <th data-i18n="client.col_name">Nama Client</th>
+                            <th data-i18n="client.col_pic">PIC</th>
+                            <th data-i18n="client.col_email">Email</th>
+                            <th data-i18n="client.col_phone">No Telepon</th>
+                            <th data-i18n="client.col_address">Alamat</th>
+                            <th data-i18n="client.col_status">Status</th>
+                            <th class="text-center" data-i18n="client.col_action">Aksi</th>
                         </tr>
                     </thead>
                 </table>
             </div>
+
+            <x-ui.floating-pagination table-id="clientTable" />
         </div>
     </div>
+@endsection
 
+@push('modals')
     {{-- MODAL ADD CLIENT --}}
-    <div class="modal fade" id="modalAddClient" tabindex="-1">
+    <div class="modal fade" id="modalAddClient" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <form id="formAddClient" method="POST" action="{{ route('client.store') }}" class="modal-content">
                 @csrf
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Add Client</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal" aria-label="Tutup">
+                    <h5 class="modal-title" data-i18n="client.add">Tambah Client</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light ms-2" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">
                         ✕
                     </button>
                 </div>
@@ -101,47 +110,51 @@
                 <div class="modal-body">
                     <div class="row g-5">
                         <div class="col-md-6">
-                            <label class="required fw-semibold">Client Name</label>
-                            <input name="client_name" class="form-control form-control-solid" required>
+                            <label class="required fw-semibold" for="add_client_name" data-i18n="client.field_name">Nama Client</label>
+                            <input id="add_client_name" name="client_name" class="form-control form-control-solid" required>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Client Type</label>
-                            <select name="client_type" data-nova-select data-placeholder="-- Select --" data-search-placeholder="Cari tipe..." class="form-select form-select-solid">
-                                <option value="">-- Select --</option>
-                                <option value="Pemerintah">Pemerintah</option>
-                                <option value="Swasta">Swasta</option>
+                            <label class="fw-semibold" for="add_client_type" data-i18n="client.field_type">Tipe Client</label>
+                            <select id="add_client_type" name="client_type" data-nova-select data-placeholder="-- Pilih --" data-search-placeholder="Cari tipe..." class="form-select form-select-solid">
+                                <option value="" data-i18n="common.select_placeholder">-- Pilih --</option>
+                                <option value="Pemerintah" data-i18n="client.type_gov">Pemerintah</option>
+                                <option value="Swasta" data-i18n="client.type_private">Swasta</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">PIC Name</label>
-                            <input name="pic_name" class="form-control form-control-solid">
+                            <label class="fw-semibold" for="add_pic_name" data-i18n="client.field_pic">Nama PIC</label>
+                            <input id="add_pic_name" name="pic_name" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Email</label>
-                            <input type="email" name="email" class="form-control form-control-solid">
+                            <label class="fw-semibold" for="add_email" data-i18n="client.field_email">Email</label>
+                            <input id="add_email" type="email" name="email" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Address</label>
-                            <input type="text" name="address" class="form-control form-control-solid">
+                            <label class="fw-semibold" for="add_address" data-i18n="client.field_address">Alamat</label>
+                            <input id="add_address" type="text" name="address" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Phone</label>
-                            <input name="phone" class="form-control form-control-solid">
+                            <label class="fw-semibold" for="add_phone" data-i18n="client.field_phone">Telepon</label>
+                            <input id="add_phone" name="phone" class="form-control form-control-solid">
                         </div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-                        Cancel
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">
+                        Batal
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        Save
+                        <span class="indicator-label" data-i18n="common.save">Simpan</span>
+                        <span class="indicator-progress d-none">
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span data-i18n="common.saving">Menyimpan...</span>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -149,15 +162,15 @@
     </div>
 
     {{-- MODAL UPDATE CLIENT --}}
-    <div class="modal fade" id="modalEditClient" tabindex="-1">
+    <div class="modal fade" id="modalEditClient" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <form id="formEditClient" class="modal-content">
                 @csrf
                 @method('PUT')
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Client</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
+                    <h5 class="modal-title" data-i18n="client.edit">Edit Client</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
                 <div class="modal-body">
@@ -165,56 +178,62 @@
 
                     <div class="row g-5">
                         <div class="col-md-6">
-                            <label class="required fw-semibold">Client Name</label>
+                            <label class="required fw-semibold" for="edit_client_name" data-i18n="client.field_name">Nama Client</label>
                             <input id="edit_client_name" name="client_name" class="form-control form-control-solid" required>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Client Type</label>
-                            <select id="edit_client_type" name="client_type" data-nova-select data-placeholder="-- Select --" data-search-placeholder="Cari tipe..." class="form-select form-select-solid">
-                                <option value="">-- Select --</option>
-                                <option value="Pemerintah">Pemerintah</option>
-                                <option value="Swasta">Swasta</option>
+                            <label class="fw-semibold" for="edit_client_type" data-i18n="client.field_type">Tipe Client</label>
+                            <select id="edit_client_type" name="client_type" data-nova-select data-placeholder="-- Pilih --" data-search-placeholder="Cari tipe..." class="form-select form-select-solid">
+                                <option value="" data-i18n="common.select_placeholder">-- Pilih --</option>
+                                <option value="Pemerintah" data-i18n="client.type_gov">Pemerintah</option>
+                                <option value="Swasta" data-i18n="client.type_private">Swasta</option>
                             </select>
                         </div>
 
                         <div class="col-md-6">
-                            <label>PIC Name</label>
+                            <label class="fw-semibold" for="edit_pic_name" data-i18n="client.field_pic">Nama PIC</label>
                             <input id="edit_pic_name" name="pic_name" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label>Phone</label>
+                            <label class="fw-semibold" for="edit_phone" data-i18n="client.field_phone">Telepon</label>
                             <input id="edit_phone" name="phone" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label>Address</label>
+                            <label class="fw-semibold" for="edit_address" data-i18n="client.field_address">Alamat</label>
                             <input id="edit_address" name="address" class="form-control form-control-solid">
                         </div>
 
                         <div class="col-md-6">
-                            <label>Email</label>
+                            <label class="fw-semibold" for="edit_email" data-i18n="client.field_email">Email</label>
                             <input id="edit_email" name="email" class="form-control form-control-solid">
                         </div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="indicator-label" data-i18n="common.update">Perbarui</span>
+                        <span class="indicator-progress d-none">
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span data-i18n="common.processing">Memproses...</span>
+                        </span>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     {{-- MODAL SHOW CLIENT (READ-ONLY) --}}
-    <div class="modal fade" id="modalShowClient" tabindex="-1">
+    <div class="modal fade" id="modalShowClient" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div id="formShowClient" class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail Client</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
+                    <h5 class="modal-title" data-i18n="client.detail">Detail Client</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
                 <div class="modal-body">
@@ -222,56 +241,60 @@
 
                     <div class="row g-5">
                         <div class="col-md-6">
-                            <label class="fw-semibold">Client Name</label>
+                            <label class="fw-semibold" for="show_client_name" data-i18n="client.field_name">Nama Client</label>
                             <input id="show_client_name" name="client_name" class="form-control form-control-solid view-field" readonly>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Client Type</label>
+                            <label class="fw-semibold" for="show_client_type" data-i18n="client.field_type">Tipe Client</label>
                             <input id="show_client_type" name="client_type" class="form-control form-control-solid view-field" readonly>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">PIC Name</label>
+                            <label class="fw-semibold" for="show_pic_name" data-i18n="client.field_pic">Nama PIC</label>
                             <input id="show_pic_name" name="pic_name" class="form-control form-control-solid view-field" readonly>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Phone</label>
+                            <label class="fw-semibold" for="show_phone" data-i18n="client.field_phone">Telepon</label>
                             <input id="show_phone" name="phone" class="form-control form-control-solid view-field" readonly>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Address</label>
+                            <label class="fw-semibold" for="show_address" data-i18n="client.field_address">Alamat</label>
                             <textarea id="show_address" name="address" class="form-control form-control-solid view-field" rows="3" readonly></textarea>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-semibold">Email</label>
+                            <label class="fw-semibold" for="show_email" data-i18n="client.field_email">Email</label>
                             <input id="show_email" name="email" class="form-control form-control-solid view-field" readonly>
                         </div>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
                 </div>
             </div>
         </div>
     </div>
-@endsection
+@endpush
 
 @push('scripts')
+    <div class="d-none" data-nova-page="client-index"></div>
+    @if (session('success'))
+        <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
+    @endif
+    @if (session('error'))
+        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
+    @endif
     <script>
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            }
-        });
+        window.__novaPageHandlers = window.__novaPageHandlers || {};
+        window.__novaPageHandlers['client-index'] = function() {
+            const tableEl = document.getElementById('clientTable');
+            if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
+            tableEl.dataset.novaPageInit = 'true';
 
-        let table = null;
-
-        $(document).ready(function() {
             const state = {
                 search: NovaUI.queryParams.get('search', $('#clientSearch').val() || ''),
                 client_type: NovaUI.queryParams.get('client_type', $('#filterClientType').val() || ''),
@@ -288,7 +311,8 @@
                 NovaUI.initDatePicker(document.getElementById('filterClientDateRange'));
             }
 
-            table = $('#clientTable').DataTable({
+            let table = $('#clientTable').DataTable({
+                bDestroy: true,
                 processing: true,
                 serverSide: true,
                 responsive: true,
@@ -315,9 +339,10 @@
                     { data: 'phone', defaultContent: '-' },
                     { data: 'address', defaultContent: '-' },
                     { data: 'status', orderable: false, searchable: false },
-                    { data: 'action', orderable: false, searchable: false }
+                    { data: 'action', orderable: false, searchable: false, className: 'text-center' }
                 ],
                 drawCallback: function() {
+                    if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('clientTable'));
                     $('[data-bs-toggle="tooltip"]').tooltip();
                 }
             });
@@ -383,16 +408,46 @@
                 table.ajax.reload();
             });
 
-            // Dirty guard & Save confirm for Add Client
-            NovaUI.initDirtyFormGuard('#formAddClient', {
+            const addGuard = NovaUI.initDirtyFormGuard('#formAddClient', {
                 modalSelector: '#modalAddClient',
                 confirmSave: true,
                 saveTitle: 'Simpan Client Baru?',
                 saveDescription: 'Apakah Anda yakin data client yang dimasukkan sudah benar?',
-                saveConfirmText: 'Ya, Simpan'
+                saveConfirmText: 'Ya, Simpan',
+                onConfirmedSubmit: function(form) {
+                    NovaUI.clearServerValidationErrors(form);
+                    return new Promise((resolve, reject) => {
+                        $.ajax({
+                            url: $(form).attr('action'),
+                            method: 'POST',
+                            data: $(form).serialize(),
+                            headers: { 'Accept': 'application/json' },
+                        })
+                        .done(function(res) {
+                            form.reset();
+                            $(form).find('select').val('').trigger('change');
+                            NovaUI.clearServerValidationErrors(form);
+                            NovaUI.closeModalSafely('#modalAddClient', addGuard);
+                            table.ajax.reload(null, false);
+                            mandalaToast(res.message ?? 'Client berhasil ditambahkan', 'success');
+                            resolve(res);
+                        })
+                        .fail(function(xhr) {
+                            NovaUI.applyServerValidationErrors(form, xhr);
+                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menambahkan client');
+                            mandalaToast(msg, 'error');
+                            const err = new Error(msg);
+                            err.handled = true;
+                            reject(err);
+                        });
+                    });
+                }
             });
 
-            // Dirty guard & Save confirm for Edit Client (AJAX)
+            document.getElementById('modalAddClient')?.addEventListener('show.bs.modal', () => {
+                NovaUI.clearServerValidationErrors(document.getElementById('formAddClient'));
+            });
+
             const editGuard = NovaUI.initDirtyFormGuard('#formEditClient', {
                 modalSelector: '#modalEditClient',
                 confirmSave: true,
@@ -400,28 +455,38 @@
                 saveDescription: 'Perubahan data client akan disimpan ke sistem.',
                 saveConfirmText: 'Ya, Perbarui',
                 onConfirmedSubmit: function(form) {
-                    let id = $('#edit_id').val();
-                    let btn = $(form).find('button[type="submit"]');
-                    btn.prop('disabled', true);
+                    NovaUI.clearServerValidationErrors(form);
+                    return new Promise((resolve, reject) => {
+                        let id = $('#edit_id').val();
+                        if (!id) {
+                            const err = new Error('ID client tidak ditemukan');
+                            mandalaToast(err.message, 'error');
+                            err.handled = true;
+                            reject(err);
+                            return;
+                        }
 
-                    $.ajax({
-                        url: `{{ url('client') }}/${id}`,
-                        method: 'PUT',
-                        data: $(form).serialize(),
-                    })
-                    .done(function(res) {
-                        editGuard?.setSubmitting(true);
-                        document.getElementById('modalEditClient').dataset.novaForceClose = 'true';
-                        $('#modalEditClient').modal('hide');
-                        table.ajax.reload(null, false);
-                        mandalaToast(res.message ?? 'Client berhasil diperbarui');
-                    })
-                    .fail(function() {
-                        editGuard?.setSubmitting(false);
-                        mandalaToast('Gagal memperbarui client', 'error');
-                    })
-                    .always(function() {
-                        btn.prop('disabled', false);
+                        $.ajax({
+                            url: `{{ url('client') }}/${id}`,
+                            method: 'PUT',
+                            data: $(form).serialize(),
+                            headers: { 'Accept': 'application/json' },
+                        })
+                        .done(function(res) {
+                            NovaUI.clearServerValidationErrors(form);
+                            NovaUI.closeModalSafely('#modalEditClient', editGuard);
+                            table.ajax.reload(null, false);
+                            mandalaToast(res.message ?? 'Client berhasil diperbarui', 'success');
+                            resolve(res);
+                        })
+                        .fail(function(xhr) {
+                            NovaUI.applyServerValidationErrors(form, xhr);
+                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui client');
+                            mandalaToast(msg, 'error');
+                            const err = new Error(msg);
+                            err.handled = true;
+                            reject(err);
+                        });
                     });
                 }
             });
@@ -445,7 +510,7 @@
                         $('#show_phone').val(data.phone || '-');
                         $('#show_address').val(data.address || '-');
 
-                        $('#modalShowClient').modal('show');
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
                     })
                     .fail(function() {
                         mandalaToast('Gagal mengambil data client', 'error');
@@ -463,6 +528,7 @@
                 $.get(`{{ url('client') }}/${id}/edit`)
                     .done(function(res) {
                         let data = res.data;
+                        NovaUI.clearServerValidationErrors(document.getElementById('formEditClient'));
 
                         $('#edit_id').val(data.id);
                         $('#edit_client_name').val(data.client_name);
@@ -473,7 +539,7 @@
                         $('#edit_address').val(data.address);
 
                         editGuard?.resetDirty();
-                        $('#modalEditClient').modal('show');
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditClient')).show();
                     })
                     .fail(function() {
                         mandalaToast('Gagal mengambil data client', 'error');
@@ -487,29 +553,35 @@
                     mandalaToast('ID client tidak ditemukan', 'error');
                     return;
                 }
+                const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
 
-                const confirmed = await NovaUI.confirm({
-                    title: 'Hapus Client?',
-                    description: 'Data yang dihapus tidak dapat dikembalikan.',
-                    confirmText: 'Ya, Hapus',
-                    cancelText: 'Batal',
-                    variant: 'danger'
-                });
-
-                if (!confirmed) return;
-
-                $.ajax({
-                    url: `{{ url('client') }}/${id}`,
-                    method: 'DELETE'
-                })
-                .done(function(res) {
-                    table.ajax.reload(null, false);
-                    mandalaToast(res.message ?? 'Client berhasil dihapus');
-                })
-                .fail(function() {
-                    mandalaToast('Gagal menghapus client', 'error');
+                await NovaUI.confirm({
+                    title: t('client.delete_title'),
+                    description: t('client.delete_desc'),
+                    confirmText: t('project.delete_confirm'),
+                    cancelText: t('common.cancel'),
+                    variant: 'danger',
+                    onConfirm: () => new Promise((resolve, reject) => {
+                        $.ajax({
+                            url: `{{ url('client') }}/${id}`,
+                            method: 'DELETE',
+                            headers: { 'Accept': 'application/json' },
+                        })
+                        .done(function(res) {
+                            NovaUI.reloadDataTableAfterDelete(table);
+                            mandalaToast(res.message ?? 'Client berhasil dihapus', 'success');
+                            resolve(res);
+                        })
+                        .fail(function(xhr) {
+                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus client');
+                            mandalaToast(msg, 'error');
+                            const err = new Error(msg);
+                            err.handled = true;
+                            reject(err);
+                        });
+                    })
                 });
             });
-        });
+        };
     </script>
 @endpush

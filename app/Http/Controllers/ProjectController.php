@@ -64,7 +64,7 @@ class ProjectController extends Controller
     {
         $user = Auth::user();
 
-        $query = Project::with(['client', 'creator']);
+        $query = Project::with(['client', 'creator', 'documents']);
 
         if ($user->role === 'manager') {
             $query->where('created_by', $user->id);
@@ -124,19 +124,46 @@ class ProjectController extends Controller
                 return $start . ' - ' . $end;
             })
             ->addColumn('action', function ($row) use ($user) {
-                $btn = ' <button class="btn btn-icon btn-sm btn-light-info btn-show" data-id="' . $row->id . '">
-                        <i class="ki-solid ki-eye fs-5"></i>
-                    </button>';
+                $buttons = [];
+
+                $firstDoc = $row->documents->first();
+                if ($firstDoc) {
+                    $buttons[] = [
+                        'type' => 'read',
+                        'tag' => 'a',
+                        'href' => route('project.document.download', $firstDoc->id),
+                        'target' => '_blank',
+                        'title' => 'Buka / Unduh File',
+                        'i18n' => 'common.read_file',
+                    ];
+                }
+
+                $buttons[] = [
+                    'type' => 'view',
+                    'class' => 'btn-show',
+                    'id' => $row->id,
+                    'title' => 'Lihat Detail',
+                    'i18n' => 'common.view',
+                ];
 
                 if ($user->role !== 'staff') {
-                    $btn .= ' <button class="btn btn-icon btn-sm btn-light-primary btn-edit" data-id="' . $row->id . '">
-                            <i class="ki-solid ki-pencil fs-5"></i>
-                        </button>
-                        <button class="btn btn-icon btn-sm btn-light-danger btn-delete" data-id="' . $row->id . '">
-                            <i class="ki-solid ki-trash fs-5"></i>
-                        </button>';
+                    $buttons[] = [
+                        'type' => 'edit',
+                        'class' => 'btn-edit',
+                        'id' => $row->id,
+                        'title' => 'Edit',
+                        'i18n' => 'common.edit',
+                    ];
+                    $buttons[] = [
+                        'type' => 'delete',
+                        'class' => 'btn-delete',
+                        'id' => $row->id,
+                        'title' => 'Hapus',
+                        'i18n' => 'common.delete',
+                    ];
                 }
-                return $btn;
+
+                return $this->renderActionButtons($buttons);
             })
             ->rawColumns(['status', 'action'])
             ->make(true);
@@ -204,15 +231,15 @@ class ProjectController extends Controller
 
             if ($request->has('client_tasks')) {
                 foreach ($request->client_tasks as $item) {
-                    if (!empty($item['note'])) {
+                    if (!empty($item['nama']) || !empty($item['note'])) {
                         project_tasks::create([
                             'project_id' => $project->id,
-                            'note'       => $item['note'],
-                            'deadline'   => $item['deadline'] ?? now(),
+                            'note'       => $item['note'] ?: ($item['nama'] ?? '-'),
+                            'deadline'   => !empty($item['deadline']) ? $item['deadline'] : now(),
                             'status'     => 'planning',
-                            'nama'       => $item['nama'],
+                            'nama'       => $item['nama'] ?: ($item['note'] ?? '-'),
                             'updated_by' => $user->id,
-                            'user_id' => $item['user_id'] ?? $user->id
+                            'user_id'    => !empty($item['user_id']) ? $item['user_id'] : $user->id
                         ]);
                     }
                 }
@@ -224,11 +251,11 @@ class ProjectController extends Controller
                     $file = $request->file("client_documents.$index.project_file");
 
                     if ($file) {
-
+                        $docName = trim((string) ($item['document_name'] ?? ''));
                         ProjectDocument::create([
                             'project_id'  => $project->id,
-                            'name'        => $item['document_name'],
-                            'description' => $item['document_description'],
+                            'name'        => $docName !== '' ? $docName : $file->getClientOriginalName(),
+                            'description' => $item['document_description'] ?? null,
                             'file_path'   => $file->store('documents', 'public')
                         ]);
                     }
@@ -329,6 +356,12 @@ class ProjectController extends Controller
     ========================== */
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'project_name' => 'required|string|max:255',
+            'client_id'    => 'required|exists:clients,id',
+            'client_document.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+        ]);
+
         return DB::transaction(function () use ($request, $id) {
             $project = Project::findOrFail($id);
             $user = User::findOrFail(Auth::id());
@@ -347,10 +380,11 @@ class ProjectController extends Controller
 
             if ($request->has('client_document')) {
                 foreach ($request->client_document as $item) {
+                    $docName = trim((string) ($item['document_name'] ?? ''));
                     $data = [
                         'project_id'  => $project->id,
-                        'description' => $item['description_document'],
-                        'name'        => $item['document_name']
+                        'description' => $item['description_document'] ?? null,
+                        'name'        => $docName,
                     ];
 
                     if (isset($item['project_file']) && $item['project_file'] instanceof UploadedFile) {
@@ -358,11 +392,17 @@ class ProjectController extends Controller
                         $path = $file->store('documents', 'public');
 
                         $data['file_path'] = $path;
+                        if ($data['name'] === '') {
+                            $data['name'] = $file->getClientOriginalName();
+                        }
                     }
 
                     if (!empty($item['id'])) {
+                        if ($data['name'] === '') {
+                            unset($data['name']);
+                        }
                         ProjectDocument::where('id', $item['id'])->update($data);
-                    } elseif (isset($data['name'])) {
+                    } elseif (!empty($data['file_path'])) {
                         ProjectDocument::create($data);
                     }
                 }
@@ -370,7 +410,7 @@ class ProjectController extends Controller
 
             if ($request->has('client_tasks')) {
                 foreach ($request->client_tasks as $taskItem) {
-                    if (empty($taskItem['id']) && empty($taskItem['note'])) continue;
+                    if (empty($taskItem['id']) && empty($taskItem['nama']) && empty($taskItem['note'])) continue;
 
                     $existingTask = null;
                     if (!empty($taskItem['id'])) {
@@ -381,18 +421,18 @@ class ProjectController extends Controller
                         ['id' => $taskItem['id'] ?? null],
                         [
                             'project_id' => $project->id,
-                            'note'       => $taskItem['note'],
-                            'deadline'   => $taskItem['deadline'] ?? now(),
+                            'note'       => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
+                            'deadline'   => !empty($taskItem['deadline']) ? $taskItem['deadline'] : ($existingTask->deadline ?? now()),
                             'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
-                            'nama'       => $taskItem['nama'],
+                            'nama'       => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
                             'updated_by' => $user->id,
-                            'user_id'    => $taskItem['user_id'] ?? ($existingTask->user_id ?? null)
+                            'user_id'    => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $user->id)
                         ]
                     );
                 }
             }
 
-            return redirect()->route('project.index')->with('success', 'Project updated successfully');
+            return redirect()->route('project.index')->with('success', 'Project berhasil diperbarui!');
         });
     }
 

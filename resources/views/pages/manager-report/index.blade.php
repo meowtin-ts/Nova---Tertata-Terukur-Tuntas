@@ -2,12 +2,67 @@
 
 @section('action')
     <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" onclick="window.print()">
-        <i class="ki-solid ki-file fs-5"></i>
-        <span>Export PDF</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span data-i18n="report.export_pdf">Export PDF</span>
     </button>
 @endsection
 
 @section('content')
+    @php
+        $reportFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterReportStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status Project',
+                'placeholderI18n' => 'report.all_project_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => request('status', ''),
+                'options' => [
+                    ['value' => 'planning', 'label' => 'Perencanaan', 'i18n' => 'report.planning'],
+                    ['value' => 'running', 'label' => 'Berjalan', 'i18n' => 'report.running'],
+                    ['value' => 'completed', 'label' => 'Selesai', 'i18n' => 'report.completed'],
+                    ['value' => 'cancelled', 'label' => 'Dibatalkan', 'i18n' => 'report.cancelled'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterReportProject',
+                'name' => 'project_id',
+                'placeholder' => 'Semua Project',
+                'placeholderI18n' => 'report.all_project',
+                'searchPlaceholder' => 'Cari project...',
+                'value' => (string) request('project_id', ''),
+                'options' => $projects->map(fn ($p) => [
+                    'value' => (string) $p->id,
+                    'label' => $p->project_name,
+                ])->values()->all(),
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterReportClient',
+                'name' => 'client_id',
+                'placeholder' => 'Semua Client',
+                'placeholderI18n' => 'report.all_client',
+                'searchPlaceholder' => 'Cari client...',
+                'value' => (string) request('client_id', ''),
+                'options' => $clients->map(fn ($c) => [
+                    'value' => (string) $c->id,
+                    'label' => $c->client_name,
+                ])->values()->all(),
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterReportDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => request('date_range', ''),
+            ],
+        ];
+    @endphp
 
     {{-- =========================
     SEARCH, FILTER & SORTING TOOLBAR
@@ -18,70 +73,13 @@
                 search-id="reportSearch"
                 :search-value="request('search', '')"
                 search-placeholder="Cari project, klien, topik MoM, lokasi..."
+                search-placeholder-i18n="report.search_placeholder"
                 sort-id="reportSortBtn"
                 :sort-dir="request('sort', 'asc')"
                 reset-id="reportResetBtn"
+                :filters="$reportFilters"
                 class="mb-0"
-            >
-                <x-slot:filters>
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterReportStatus"
-                            placeholder="Semua Status Project"
-                            search-placeholder="Cari status..."
-                            size="sm"
-                        >
-                            <option value="">Semua Status Project</option>
-                            <option value="planning" @selected(request('status') === 'planning')>Planning</option>
-                            <option value="running" @selected(request('status') === 'running')>Running</option>
-                            <option value="completed" @selected(request('status') === 'completed')>Completed</option>
-                            <option value="cancelled" @selected(request('status') === 'cancelled')>Cancelled</option>
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterReportProject"
-                            placeholder="Semua Project"
-                            search-placeholder="Cari project..."
-                            size="sm"
-                        >
-                            <option value="">Semua Project</option>
-                            @foreach ($projects as $project)
-                                <option value="{{ $project->id }}" @selected((string) request('project_id') === (string) $project->id)>
-                                    {{ $project->project_name }}
-                                </option>
-                            @endforeach
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterReportClient"
-                            placeholder="Semua Client"
-                            search-placeholder="Cari client..."
-                            size="sm"
-                        >
-                            <option value="">Semua Client</option>
-                            @foreach ($clients as $client)
-                                <option value="{{ $client->id }}" @selected((string) request('client_id') === (string) $client->id)>
-                                    {{ $client->client_name }}
-                                </option>
-                            @endforeach
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.date-picker
-                            id="filterReportDateRange"
-                            mode="range"
-                            size="sm"
-                            :value="request('date_range', '')"
-                            placeholder="Rentang tanggal..."
-                        />
-                    </div>
-                </x-slot:filters>
-            </x-ui.filter-bar>
+            />
         </div>
     </div>
 
@@ -92,7 +90,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card nova-card-dark h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="fs-8 fw-medium" style="color: var(--nova-text-on-dark-muted);">Total Project</span>
+                    <span class="fs-8 fw-medium" style="color: var(--nova-text-on-dark-muted);" data-i18n="report.total_project">Total Project</span>
                     <h2 class="fw-bold mt-2 mb-0 text-white">{{ $stats['total'] }}</h2>
                 </div>
             </div>
@@ -101,7 +99,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="text-muted fs-8 fw-medium">Planning</span>
+                    <span class="text-muted fs-8 fw-medium" data-i18n="report.planning">Perencanaan</span>
                     <h2 class="fw-bold mt-2 mb-0 text-gray-900">{{ $stats['planning'] }}</h2>
                 </div>
             </div>
@@ -110,7 +108,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="text-muted fs-8 fw-medium">Running</span>
+                    <span class="text-muted fs-8 fw-medium" data-i18n="report.running">Berjalan</span>
                     <h2 class="fw-bold mt-2 mb-0 text-gray-900">{{ $stats['running'] }}</h2>
                 </div>
             </div>
@@ -119,7 +117,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="text-muted fs-8 fw-medium">Completed</span>
+                    <span class="text-muted fs-8 fw-medium" data-i18n="report.completed">Selesai</span>
                     <h2 class="fw-bold mt-2 mb-0 text-gray-900">{{ $stats['completed'] }}</h2>
                 </div>
             </div>
@@ -128,7 +126,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="text-muted fs-8 fw-medium">Cancelled</span>
+                    <span class="text-muted fs-8 fw-medium" data-i18n="report.cancelled">Dibatalkan</span>
                     <h2 class="fw-bold mt-2 mb-0 text-gray-900">{{ $stats['cancelled'] }}</h2>
                 </div>
             </div>
@@ -137,7 +135,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card nova-card-glass h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="text-muted fs-8 fw-medium">MoM This Month</span>
+                    <span class="text-muted fs-8 fw-medium" data-i18n="report.mom_month">MoM Bulan Ini</span>
                     <h2 class="fw-bold mt-2 mb-0 text-gray-900">{{ $stats['total_mom'] }}</h2>
                 </div>
             </div>
@@ -149,7 +147,7 @@
     ========================= --}}
     <div class="card nova-datatable-card mb-5">
         <div class="card-header">
-            <h3 class="card-title fw-bold">Project Progress</h3>
+            <h3 class="card-title fw-bold" data-i18n="report.project_progress">Progres Project</h3>
         </div>
 
         <div class="card-body pt-0">
@@ -157,16 +155,18 @@
                 <table id="projectTable" class="table align-middle table-row-dashed fs-6 gy-5">
                     <thead class="fw-bold text-muted">
                         <tr>
-                            <th>Project Name</th>
-                            <th>Progress</th>
-                            <th>Status</th>
-                            <th>Deadline</th>
-                            <th>PIC</th>
+                            <th data-i18n="report.col_project_name">Nama Project</th>
+                            <th data-i18n="report.col_progress">Progres</th>
+                            <th data-i18n="report.col_status">Status</th>
+                            <th data-i18n="report.col_deadline">Tenggat</th>
+                            <th data-i18n="report.col_pic">PIC</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
+
+            <x-ui.floating-pagination table-id="projectTable" />
         </div>
     </div>
 
@@ -175,28 +175,28 @@
     ========================= --}}
     <div class="card mb-5">
         <div class="card-header border-0 pb-0">
-            <h3 class="card-title fw-bold">MoM Follow Up</h3>
+            <h3 class="card-title fw-bold" data-i18n="report.mom_followup">Tindak Lanjut MoM</h3>
         </div>
 
         <div class="card-body">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="nova-stat-chip text-start px-4 py-4" style="background: var(--nova-surface-dark); color: #fff;">
-                        <span class="fs-8" style="color: var(--nova-text-on-dark-muted);">Total Task</span>
+                    <div class="nova-stat-chip nova-stat-chip--dark text-start px-4 py-4">
+                        <span class="fs-8" style="color: var(--nova-text-on-dark-muted);" data-i18n="report.total_task">Total Tugas</span>
                         <div class="nova-stat-chip__num text-white">{{ $stats['total_task'] }}</div>
                     </div>
                 </div>
 
                 <div class="col-md-4">
-                    <div class="nova-stat-chip text-start px-4 py-4" style="background: var(--nova-surface-muted);">
-                        <span class="text-muted fs-8">Developer Task</span>
+                    <div class="nova-stat-chip nova-stat-chip--muted text-start px-4 py-4">
+                        <span class="text-muted fs-8" data-i18n="report.dev_task">Tugas Developer</span>
                         <div class="nova-stat-chip__num">{{ $stats['developer'] }}</div>
                     </div>
                 </div>
 
                 <div class="col-md-4">
-                    <div class="nova-stat-chip text-start px-4 py-4" style="background: var(--nova-surface-muted);">
-                        <span class="text-muted fs-8">Client Task</span>
+                    <div class="nova-stat-chip nova-stat-chip--muted text-start px-4 py-4">
+                        <span class="text-muted fs-8" data-i18n="report.client_task">Tugas Klien</span>
                         <div class="nova-stat-chip__num">{{ $stats['client'] }}</div>
                     </div>
                 </div>
@@ -209,7 +209,7 @@
     ========================= --}}
     <div class="card nova-datatable-card">
         <div class="card-header">
-            <h3 class="card-title fw-bold">Team Performance</h3>
+            <h3 class="card-title fw-bold" data-i18n="report.team_performance">Performa Tim</h3>
         </div>
 
         <div class="card-body pt-0">
@@ -217,85 +217,58 @@
                 <table id="MomTable" class="table align-middle table-row-dashed fs-6 gy-5">
                     <thead class="fw-bold text-muted">
                         <tr>
-                            <th>Project</th>
-                            <th>Topik</th>
-                            <th>Tanggal</th>
-                            <th>Waktu</th>
-                            <th>Lokasi</th>
-                            <th class="text-center">Action</th>
+                            <th data-i18n="report.col_project">Project</th>
+                            <th data-i18n="report.col_topic">Topik</th>
+                            <th data-i18n="report.col_date">Tanggal</th>
+                            <th data-i18n="report.col_time">Waktu</th>
+                            <th data-i18n="report.col_location">Lokasi</th>
+                            <th class="text-end" data-i18n="report.col_action">Aksi</th>
                         </tr>
                     </thead>
                 </table>
             </div>
+
+            <x-ui.floating-pagination table-id="MomTable" />
         </div>
     </div>
+@endsection
 
+@push('modals')
     {{-- MODAL DETAIL MoM (READ-ONLY) --}}
-    <div class="modal fade" id="modalDetailMom" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal fade" id="modalDetailMom" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detail Minutes of Meeting</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-3 fw-bold" data-i18n="mom.detail">Detail Minutes of Meeting</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="row g-5">
-                        <div class="col-md-6">
-                            <label class="fw-bold">Project</label>
-                            <input type="text" id="detail_project_name" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-bold">Topik</label>
-                            <input type="text" id="detail_topic" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="fw-bold">Tanggal</label>
-                            <input type="text" id="detail_meeting_date" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="fw-bold">Waktu</label>
-                            <input type="text" id="detail_meeting_time" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="fw-bold">Lokasi</label>
-                            <input type="text" id="detail_location" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-bold">Peserta</label>
-                            <textarea id="detail_participants" class="form-control form-control-solid view-field" rows="2" readonly></textarea>
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-bold">Hasil Pembahasan</label>
-                            <textarea id="detail_discussion_result" class="form-control form-control-solid view-field" rows="4" readonly></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-bold">Tindak Lanjut Klien</label>
-                            <textarea id="detail_client_tasks" class="form-control form-control-solid view-field" rows="4" readonly></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-bold">Tindak Lanjut Developer</label>
-                            <textarea id="detail_developer_tasks" class="form-control form-control-solid view-field" rows="4" readonly></textarea>
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-bold">Note</label>
-                            <textarea id="detail_note" class="form-control form-control-solid view-field" rows="2" readonly></textarea>
-                        </div>
-                    </div>
+                <div class="modal-body py-6">
+                    @include('pages.minutes-of-meeting.partials.detail-content')
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <div class="modal-footer border-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.back">Kembali</button>
+                    <a href="#" id="reportMomModalEditBtn" class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                        <span data-i18n="common.edit">Edit</span>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
-
-@endsection
+@endpush
 
 @push('scripts')
+<div class="d-none" data-nova-page="manager-report-index"></div>
 <script>
-    $(document).ready(function() {
+    window.__novaPageHandlers = window.__novaPageHandlers || {};
+    window.__novaPageHandlers['manager-report-index'] = function() {
+        const momTableEl = document.getElementById('MomTable');
+        if (!momTableEl || momTableEl.dataset.novaPageInit === 'true') return;
+        momTableEl.dataset.novaPageInit = 'true';
         const state = {
             search: NovaUI.queryParams.get('search', $('#reportSearch').val() || ''),
             status: NovaUI.queryParams.get('status', $('#filterReportStatus').val() || ''),
@@ -315,6 +288,7 @@
         }
 
         const projectTable = $('#projectTable').DataTable({
+            bDestroy: true,
             processing: true,
             serverSide: true,
             responsive: true,
@@ -370,7 +344,8 @@
                     render: function(data) {
                         if (!data) return '-';
                         const date = new Date(data);
-                        return date.toLocaleDateString('id-ID', {
+                        const locale = document.documentElement.lang === 'ja' ? 'ja-JP' : 'id-ID';
+                        return date.toLocaleDateString(locale, {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric'
@@ -382,6 +357,7 @@
         });
 
         const momTable = $('#MomTable').DataTable({
+            bDestroy: true,
             processing: true,
             serverSide: true,
             responsive: true,
@@ -407,25 +383,18 @@
                     render: function(data) {
                         if (!data) return '-';
                         const d = new Date(data);
-                        return isNaN(d.getTime()) ? data : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                        const locale = document.documentElement.lang === 'ja' ? 'ja-JP' : 'id-ID';
+                        return isNaN(d.getTime()) ? data : d.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
                     }
                 },
                 { data: 'meeting_time', name: 'meeting_time' },
                 { data: 'location', name: 'location', defaultContent: '-' },
-                {
-                    data: 'id',
-                    orderable: false,
-                    searchable: false,
-                    className: 'text-center',
-                    render: function(data) {
-                        return `
-                            <button type="button" class="btn btn-sm btn-light-primary btn-detail-mom" data-id="${data}">
-                                <i class="ki-solid ki-eye fs-5"></i> Detail
-                            </button>
-                        `;
-                    }
-                }
-            ]
+                { data: 'action', orderable: false, searchable: false, className: 'text-end' }
+            ],
+            drawCallback: function() {
+                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('MomTable'));
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            }
         });
 
         function syncAndReload() {
@@ -502,52 +471,76 @@
         });
 
         // Detail MoM
-        $(document).on('click', '.btn-detail-mom', function() {
+        $('#MomTable').on('click', '.btn-detail-mom', function() {
             let id = $(this).data('id');
+            if (!id) {
+                mandalaToast('ID MoM tidak ditemukan', 'error');
+                return;
+            }
 
-            $.get(`{{ url('minutes-of-meeting') }}/${id}`)
+            $.ajax({
+                url: `{{ url('minutes-of-meeting') }}/${id}`,
+                method: 'GET',
+                headers: { 'Accept': 'application/json' },
+            })
                 .done(function(res) {
-                    let data = res.data;
-
-                    $('#detail_project_name').val(data.project_name || '-');
-                    $('#detail_topic').val(data.topic || '-');
-                    $('#detail_meeting_date').val(data.meeting_date || '-');
-                    $('#detail_meeting_time').val(data.meeting_time || '-');
-                    $('#detail_location').val(data.location || '-');
-                    $('#detail_participants').val(data.participants || '-');
-                    $('#detail_discussion_result').val(data.discussion_result || '-');
-                    $('#detail_note').val(data.note || '-');
-
-                    try {
-                        let cTasks = typeof data.client_tasks === 'string' ? JSON.parse(data.client_tasks) : data.client_tasks;
-                        if (Array.isArray(cTasks) && cTasks.length > 0) {
-                            let clientText = cTasks.map(item => `• ${item.task || '-'} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#detail_client_tasks').val(clientText);
-                        } else {
-                            $('#detail_client_tasks').val('Tidak ada tugas.');
-                        }
-                    } catch (e) { $('#detail_client_tasks').val(data.client_tasks || '-'); }
-
-                    try {
-                        let dTasks = typeof data.developer_tasks === 'string' ? JSON.parse(data.developer_tasks) : data.developer_tasks;
-                        if (Array.isArray(dTasks) && dTasks.length > 0) {
-                            let devText = dTasks.map(item => `• [${item.case_code || 'N/A'}] ${item.task || '-'} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#detail_developer_tasks').val(devText);
-                        } else {
-                            $('#detail_developer_tasks').val('Tidak ada tugas.');
-                        }
-                    } catch (e) { $('#detail_developer_tasks').val(data.developer_tasks || '-'); }
-
-                    $('#modalDetailMom').modal('show');
+                    const data = res.data || {};
+                    const modalEl = document.getElementById('modalDetailMom');
+                    const detailContainer = modalEl?.querySelector('[data-nova-mom-detail]');
+                    if (detailContainer && window.NovaUI?.renderMomDetail) {
+                        window.NovaUI.renderMomDetail(detailContainer, data);
+                    }
+                    const editBtn = document.getElementById('reportMomModalEditBtn');
+                    if (editBtn) {
+                        editBtn.setAttribute('href', data.edit_url || `{{ url('minutes-of-meeting') }}/${id}/edit`);
+                    }
+                    if (modalEl) {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    }
                 })
-                .fail(function() {
+                .fail(function(xhr) {
                     NovaUI.alert({
                         title: 'Gagal Memuat Detail',
-                        description: 'Gagal mengambil detail Minutes of Meeting.',
+                        description: NovaUI.extractErrorMessage(xhr, 'Gagal mengambil detail Minutes of Meeting.'),
                         variant: 'danger'
                     });
                 });
         });
-    });
+
+        // Delete MoM from Team Performance table
+        $('#MomTable').on('click', '.btn-delete', async function() {
+            let id = $(this).data('id');
+            if (!id) return;
+            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+
+            await NovaUI.confirm({
+                title: t('mom.delete_title'),
+                description: t('mom.delete_desc'),
+                confirmText: t('project.delete_confirm'),
+                cancelText: t('common.cancel'),
+                variant: 'danger',
+                onConfirm: () => new Promise((resolve, reject) => {
+                    $.ajax({
+                        url: `{{ url('minutes-of-meeting') }}/${id}`,
+                        method: 'DELETE',
+                        data: { _token: "{{ csrf_token() }}" },
+                        headers: { 'Accept': 'application/json' },
+                    })
+                    .done(function(res) {
+                        NovaUI.reloadDataTableAfterDelete(momTable);
+                        mandalaToast(res.message ?? 'MoM berhasil dihapus', 'success');
+                        resolve(res);
+                    })
+                    .fail(function(xhr) {
+                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus MoM');
+                        mandalaToast(msg, 'error');
+                        const err = new Error(msg);
+                        err.handled = true;
+                        reject(err);
+                    });
+                })
+            });
+        });
+    };
 </script>
 @endpush

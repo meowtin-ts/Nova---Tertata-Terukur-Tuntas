@@ -1,24 +1,23 @@
+<div class="d-none" data-nova-page="mom-index" data-default-sort="{{ $sortDir ?? 'asc' }}"></div>
+@if (session('success'))
+    <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
+@endif
+@if (session('error'))
+    <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
+@endif
 <script>
-    $.ajaxSetup({
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        }
-    });
+    window.__novaPageHandlers = window.__novaPageHandlers || {};
+    window.__novaPageHandlers['mom-index'] = function(pageEl) {
+        const containerEl = document.getElementById('momTimelineContainer');
+        if (!containerEl || containerEl.dataset.novaPageInit === 'true') return;
+        containerEl.dataset.novaPageInit = 'true';
 
-    $(document).ready(function() {
-        @if (session('success'))
-            mandalaToast("{{ session('success') }}", 'success');
-        @endif
-
-        @if (session('error'))
-            mandalaToast("{{ session('error') }}", 'error');
-        @endif
-
+        const defaultSort = pageEl?.dataset?.defaultSort || 'asc';
         const state = {
             search: NovaUI.queryParams.get('search', $('#momSearch').val() || ''),
             project_id: NovaUI.queryParams.get('project_id', $('#momProjectFilter').val() || ''),
             date_range: NovaUI.queryParams.get('date_range', $('#momDateRangePicker').val() || ''),
-            sort: NovaUI.queryParams.get('sort', '{{ $sortDir ?? 'asc' }}') === 'desc' ? 'desc' : 'asc',
+            sort: NovaUI.queryParams.get('sort', defaultSort) === 'desc' ? 'desc' : 'asc',
         };
 
         $('#momSearch').val(state.search);
@@ -48,6 +47,8 @@
             })
             .done(function(html) {
                 $('#momTimelineContainer').html(html);
+                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('momTimelineContainer'));
+                $('[data-bs-toggle="tooltip"]').tooltip();
             })
             .fail(function() {
                 mandalaToast('Gagal memuat daftar MoM', 'error');
@@ -99,108 +100,74 @@
         });
 
         // SHOW MoM (OPEN MODAL)
-        $(document).on('click', '.btn-show', function() {
+        $('#momTimelineContainer').on('click', '.btn-show', function() {
             let id = $(this).data('id');
             if (!id) {
                 mandalaToast('ID MoM tidak ditemukan', 'error');
                 return;
             }
 
-            $.get(`{{ url('minutes-of-meeting') }}/${id}`)
+            $.ajax({
+                url: `{{ url('minutes-of-meeting') }}/${id}`,
+                method: 'GET',
+                headers: { 'Accept': 'application/json' },
+            })
                 .done(function(res) {
-                    let data = res.data;
-
-                    $('#show_id').val(data.id);
-                    $('#show_project_name').val(data.project_name || '-');
-                    $('#show_meeting_date').val(data.meeting_date || '-');
-                    $('#show_meeting_time').val(data.meeting_time || '-');
-                    $('#show_location').val(data.location || '-');
-                    $('#show_topic').val(data.topic || '-');
-                    $('#show_participants').val(data.participants || '-');
-                    $('#show_discussion_result').val(data.discussion_result || '-');
-                    $('#show_note').val(data.note || '-');
-                    $('#show_attachments').val(data.attachments || '-');
-
-                    try {
-                        let cTasks = typeof data.client_tasks === 'string' ? JSON.parse(data.client_tasks) : data.client_tasks;
-                        if (Array.isArray(cTasks) && cTasks.length > 0) {
-                            let clientText = cTasks.map(item => `• ${item.task || '-'} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#show_client_tasks').val(clientText);
-                        } else {
-                            $('#show_client_tasks').val('Tidak ada tugas.');
-                        }
-                    } catch (e) {
-                        $('#show_client_tasks').val(data.client_tasks || '-');
+                    const data = res.data || {};
+                    const modalEl = document.getElementById('modalShowMom');
+                    const detailContainer = modalEl?.querySelector('[data-nova-mom-detail]');
+                    if (detailContainer && window.NovaUI?.renderMomDetail) {
+                        window.NovaUI.renderMomDetail(detailContainer, data);
                     }
-
-                    try {
-                        let dTasks = typeof data.developer_tasks === 'string' ? JSON.parse(data.developer_tasks) : data.developer_tasks;
-                        if (Array.isArray(dTasks) && dTasks.length > 0) {
-                            let devText = dTasks.map(item => `• [${item.case_code || 'N/A'}] ${item.task || '-'} (Deadline: ${item.deadline || '-'})`).join('\n');
-                            $('#show_developer_tasks').val(devText);
-                        } else {
-                            $('#show_developer_tasks').val('Tidak ada tugas.');
-                        }
-                    } catch (e) {
-                        $('#show_developer_tasks').val(data.developer_tasks || '-');
+                    const editBtn = document.getElementById('momModalEditBtn');
+                    if (editBtn) {
+                        editBtn.setAttribute('href', data.edit_url || `{{ url('minutes-of-meeting') }}/${id}/edit`);
                     }
-
-                    if (data.attachments) {
-                        let fileName = data.attachments;
-                        try {
-                            let parsed = JSON.parse(data.attachments);
-                            fileName = Array.isArray(parsed) ? parsed[0] : parsed;
-                        } catch (e) {}
-
-                        if (fileName) {
-                            $('#attachment_link_container').html(`
-                                <a href="{{ asset('storage/minutes-of-meeting') }}/${fileName}" target="_blank" class="btn btn-sm btn-light-primary w-100">
-                                    <i class="ki-solid ki-download fs-4 me-2"></i> Download / Buka File
-                                </a>
-                            `);
-                        } else {
-                            $('#attachment_link_container').empty();
-                        }
-                    } else {
-                        $('#attachment_link_container').empty();
+                    if (modalEl) {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).show();
                     }
-
-                    $('#modalShowMom').modal('show');
                 })
-                .fail(function() {
-                    mandalaToast('Gagal mengambil data MoM', 'error');
+                .fail(function(xhr) {
+                    mandalaToast(NovaUI.extractErrorMessage(xhr, 'Gagal mengambil data MoM'), 'error');
                 });
         });
 
         // DELETE MoM
-        $(document).on('click', '.btn-delete', async function() {
+        $('#momTimelineContainer').on('click', '.btn-delete', async function() {
             let id = $(this).data('id');
             if (!id) {
                 mandalaToast('ID MoM tidak ditemukan', 'error');
                 return;
             }
 
-            const confirmed = await NovaUI.confirm({
-                title: 'Hapus Minutes of Meeting?',
-                description: 'Data MoM yang dihapus tidak dapat dikembalikan.',
-                confirmText: 'Ya, Hapus',
-                cancelText: 'Batal',
-                variant: 'danger'
-            });
-
-            if (!confirmed) return;
-
-            $.ajax({
-                url: `{{ url('minutes-of-meeting') }}/${id}`,
-                method: 'DELETE'
-            })
-            .done(function(res) {
-                mandalaToast(res.message ?? 'MoM berhasil dihapus');
-                fetchTimeline();
-            })
-            .fail(function() {
-                mandalaToast('Gagal menghapus MoM', 'error');
+            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+            await NovaUI.confirm({
+                title: t('mom.delete_title'),
+                description: t('mom.delete_desc'),
+                confirmText: t('project.delete_confirm'),
+                cancelText: t('common.cancel'),
+                variant: 'danger',
+                onConfirm: () => new Promise((resolve, reject) => {
+                    $.ajax({
+                        url: `{{ url('minutes-of-meeting') }}/${id}`,
+                        method: 'DELETE',
+                        data: { _token: "{{ csrf_token() }}" },
+                        headers: { 'Accept': 'application/json' },
+                    })
+                    .done(function(res) {
+                        mandalaToast(res.message ?? 'MoM berhasil dihapus', 'success');
+                        fetchTimeline();
+                        resolve(res);
+                    })
+                    .fail(function(xhr) {
+                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus MoM');
+                        mandalaToast(msg, 'error');
+                        const err = new Error(msg);
+                        err.handled = true;
+                        reject(err);
+                    });
+                })
             });
         });
-    });
+    };
 </script>

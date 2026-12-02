@@ -1,6 +1,16 @@
 @extends('base')
 
 @section('content')
+    @if ($errors->any())
+        <div class="alert alert-danger mb-5">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form id="formMoM" method="POST" action="{{ route('minutes-of-meeting.store') }}" enctype="multipart/form-data">
         @csrf
 
@@ -136,48 +146,71 @@
 
         <div class="text-end">
             <a href="{{ route('minutes-of-meeting.index') }}" class="btn btn-light" data-nova-cancel>Cancel</a>
-            <button type="submit" class="btn btn-primary">
-                <i class="ki-duotone ki-save"></i> Simpan MoM
+            <button type="submit" id="btnSubmitMom" class="btn btn-primary">
+                <span class="indicator-label"><i class="ki-duotone ki-save"></i> Simpan MoM</span>
+                <span class="indicator-progress d-none">Menyimpan... <span class="spinner-border spinner-border-sm ms-2"></span></span>
             </button>
         </div>
     </form>
 @endsection
 
 @push('scripts')
+<div class="d-none" data-nova-page="mom-create"></div>
+@if ($errors->any())
+    <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
+@endif
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    window.__novaPageHandlers = window.__novaPageHandlers || {};
+    window.__novaPageHandlers['mom-create'] = function() {
+        const formEl = document.getElementById('formMoM');
+        if (!formEl || formEl.dataset.novaPageInit === 'true') return;
+        formEl.dataset.novaPageInit = 'true';
+
+        const ckEditors = [];
         const guard = NovaUI.initDirtyFormGuard('#formMoM', {
             cancelSelector: '[data-nova-cancel]',
             confirmSave: true,
             saveTitle: 'Simpan Minutes of Meeting?',
             saveDescription: 'Pastikan informasi meeting dan tindak lanjut sudah benar.',
-            saveConfirmText: 'Ya, Simpan'
+            saveConfirmText: 'Ya, Simpan',
+            beforeConfirm: function() {
+                ckEditors.forEach((editor) => {
+                    try { editor.updateSourceElement(); } catch (_) {}
+                });
+            }
         });
 
-        const editors = document.querySelectorAll('.my-editor');
-        editors.forEach(el => {
-            if (!el.classList.contains('ck-initialized') && typeof ClassicEditor !== 'undefined') {
-                ClassicEditor
-                    .create(el, {
-                        toolbar: [
-                            'heading', '|', 'bold', 'italic', 'link',
-                            'bulletedList', 'numberedList', 'blockQuote', '|',
-                            'undo', 'redo'
-                        ]
-                    })
-                    .then(editor => {
-                        el.classList.add('ck-initialized');
-                        editor.editing.view.change(writer => {
-                            writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
+        NovaUI.loadCKEditor().then((ClassicEditor) => {
+            if (!document.body.contains(formEl) || typeof ClassicEditor === 'undefined') return;
+            formEl.querySelectorAll('.my-editor').forEach((el) => {
+                if (!el.classList.contains('ck-initialized')) {
+                    ClassicEditor
+                        .create(el, {
+                            toolbar: [
+                                'heading', '|', 'bold', 'italic', 'link',
+                                'bulletedList', 'numberedList', 'blockQuote', '|',
+                                'undo', 'redo'
+                            ]
+                        })
+                        .then(editor => {
+                            el.classList.add('ck-initialized');
+                            ckEditors.push(editor);
+                            NovaUI.registerCKEditor(editor);
+                            editor.editing.view.change(writer => {
+                                writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
+                            });
+                            editor.model.document.on('change:data', () => {
+                                try { editor.updateSourceElement(); } catch (_) {}
+                                guard?.markDirty();
+                            });
+                        })
+                        .catch(error => {
+                            console.error('CKEditor error on element:', el, error);
                         });
-                        editor.model.document.on('change:data', () => {
-                            guard?.markDirty();
-                        });
-                    })
-                    .catch(error => {
-                        console.error('CKEditor error on element:', el, error);
-                    });
-            }
+                }
+            });
+        }).catch((err) => {
+            console.error('Failed to load CKEditor:', err);
         });
 
         if (typeof $.fn.repeater !== 'undefined') {
@@ -204,7 +237,7 @@
                 }
             });
         }
-    });
+    };
 </script>
 
 <style>
@@ -214,6 +247,16 @@
     .ck-rounded-corners .ck.ck-editor__main>.ck-editor__editable,
     .ck.ck-editor__main>.ck-editor__editable.ck-rounded-corners {
         background-color: #ffffff;
+    }
+    [data-theme="dark"] .ck.ck-editor__main>.ck-editor__editable {
+        background-color: var(--nova-surface-muted) !important;
+        color: var(--nova-text-primary) !important;
+        border-color: var(--nova-border-subtle) !important;
+    }
+    [data-theme="dark"] .ck.ck-toolbar {
+        background-color: var(--nova-surface-white) !important;
+        border-color: var(--nova-border-subtle) !important;
+        color: var(--nova-text-primary) !important;
     }
 </style>
 @endpush

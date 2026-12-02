@@ -1,9 +1,14 @@
+<div class="d-none" data-nova-page="user-index"></div>
 <script>
-    let userTable = null;
-    let createUserGuard = null;
-    let editUserGuard = null;
+    window.__novaPageHandlers = window.__novaPageHandlers || {};
+    window.__novaPageHandlers['user-index'] = function() {
+        const tableEl = document.getElementById('tableUsers');
+        if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
+        tableEl.dataset.novaPageInit = 'true';
 
-    $(document).ready(function() {
+        let userTable = null;
+        let createUserGuard = null;
+        let editUserGuard = null;
         const state = {
             search: NovaUI.queryParams.get('search', $('#userSearch').val() || ''),
             role: NovaUI.queryParams.get('role', $('#filterUserRole').val() || ''),
@@ -24,6 +29,7 @@
 
         // INIT DATATABLE
         userTable = $('#tableUsers').DataTable({
+            bDestroy: true,
             processing: true,
             serverSide: true,
             searching: false,
@@ -45,8 +51,12 @@
                 { data: 'name' },
                 { data: 'email' },
                 { data: 'role' },
-                { data: 'action', orderable: false, searchable: false }
-            ]
+                { data: 'action', orderable: false, searchable: false, className: 'text-end' }
+            ],
+            drawCallback: function() {
+                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('tableUsers'));
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            }
         });
 
         function syncAndReload() {
@@ -123,7 +133,7 @@
                 $('[name="manager_id"]', '#userForm').val('').trigger('change');
             }
         }
-        $(document).on('change', '#roleSelect', toggleCreateManagerInput);
+        $('#userForm').on('change', '#roleSelect', toggleCreateManagerInput);
         toggleCreateManagerInput();
 
         // Create User Guard & AJAX Submit
@@ -134,83 +144,86 @@
             saveDescription: 'Apakah Anda yakin data user baru sudah sesuai?',
             saveConfirmText: 'Ya, Simpan',
             onConfirmedSubmit: function(form) {
-                let btn = $('#btnSubmit');
-                let formData = new FormData(form);
+                NovaUI.clearServerValidationErrors(form);
+                return new Promise((resolve, reject) => {
+                    let formData = new FormData(form);
 
-                btn.prop('disabled', true);
-                btn.find('.indicator-label').addClass('d-none');
-                btn.find('.indicator-progress').removeClass('d-none');
-
-                $.ajax({
-                    url: $(form).attr('action'),
-                    type: 'POST',
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function(res) {
-                        createUserGuard?.setSubmitting(true);
-                        document.getElementById('kt_modal_create_user').dataset.novaForceClose = 'true';
-                        $('#kt_modal_create_user').modal('hide');
-                        form.reset();
-                        $(form).find('select').trigger('change');
-                        userTable.ajax.reload(null, false);
-                        mandalaToast(res.message ?? 'User berhasil ditambahkan');
-                    },
-                    error: function(xhr) {
-                        createUserGuard?.setSubmitting(false);
-                        let message = 'Terjadi kesalahan sistem';
-                        if (xhr.status === 422 && xhr.responseJSON?.errors) {
-                            message = Object.values(xhr.responseJSON.errors)[0][0];
+                    $.ajax({
+                        url: $(form).attr('action'),
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        headers: { 'Accept': 'application/json' },
+                        success: function(res) {
+                            form.reset();
+                            $(form).find('select').trigger('change');
+                            NovaUI.clearServerValidationErrors(form);
+                            NovaUI.closeModalSafely('#kt_modal_create_user', createUserGuard);
+                            userTable.ajax.reload(null, false);
+                            mandalaToast(res.message ?? 'User berhasil ditambahkan', 'success');
+                            resolve(res);
+                        },
+                        error: function(xhr) {
+                            NovaUI.applyServerValidationErrors(form, xhr);
+                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menambahkan user');
+                            mandalaToast(msg, 'error');
+                            const err = new Error(msg);
+                            err.handled = true;
+                            reject(err);
                         }
-                        NovaUI.alert({
-                            title: 'Validasi Gagal',
-                            description: message,
-                            variant: 'danger'
-                        });
-                    },
-                    complete: function() {
-                        btn.prop('disabled', false);
-                        btn.find('.indicator-label').removeClass('d-none');
-                        btn.find('.indicator-progress').addClass('d-none');
-                    }
+                    });
                 });
             }
         });
-    });
 
-    // DELETE USER
-    $('#tableUsers').on('click', '.btn-delete', async function() {
-        let id = $(this).data('id');
-
-        const confirmed = await NovaUI.confirm({
-            title: 'Hapus User?',
-            description: 'User yang dihapus tidak dapat dikembalikan.',
-            confirmText: 'Ya, Hapus',
-            cancelText: 'Batal',
-            variant: 'danger'
+        document.getElementById('kt_modal_create_user')?.addEventListener('show.bs.modal', () => {
+            NovaUI.clearServerValidationErrors(document.getElementById('userForm'));
         });
 
-        if (!confirmed) return;
+        // DELETE USER
+        $('#tableUsers').on('click', '.btn-delete', async function() {
+        let id = $(this).data('id');
+        if (!id) {
+            mandalaToast('ID user tidak ditemukan', 'error');
+            return;
+        }
 
-        $.ajax({
-            url: "{{ url('user-management') }}/" + id,
-            type: 'DELETE',
-            data: { _token: "{{ csrf_token() }}" },
-            success: function(res) {
-                userTable.ajax.reload(null, false);
-                mandalaToast(res.message ?? 'User berhasil dihapus');
-            },
-            error: function(xhr) {
-                mandalaToast(xhr.responseJSON?.message ?? 'Gagal menghapus user', 'error');
-            }
+        const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+        await NovaUI.confirm({
+            title: t('users.delete_title'),
+            description: t('users.delete_desc'),
+            confirmText: t('project.delete_confirm'),
+            cancelText: t('common.cancel'),
+            variant: 'danger',
+            onConfirm: () => new Promise((resolve, reject) => {
+                $.ajax({
+                    url: "{{ url('user-management') }}/" + id,
+                    type: 'DELETE',
+                    data: { _token: "{{ csrf_token() }}" },
+                    headers: { 'Accept': 'application/json' },
+                    success: function(res) {
+                        NovaUI.reloadDataTableAfterDelete(userTable);
+                        mandalaToast(res.message ?? 'User berhasil dihapus', 'success');
+                        resolve(res);
+                    },
+                    error: function(xhr) {
+                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus user');
+                        mandalaToast(msg, 'error');
+                        const err = new Error(msg);
+                        err.handled = true;
+                        reject(err);
+                    }
+                });
+            })
         });
     });
 
-    // SHOW
-    $(document).on('click', '.btn-show', function() {
+        // SHOW
+        $('#tableUsers').on('click', '.btn-show', function() {
         let id = $(this).data('id');
 
-        $('#kt_modal_show_user').modal('show');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('kt_modal_show_user')).show();
         $('#showUserContent').html('<div class="text-center text-muted py-5">Loading...</div>');
 
         $.get("{{ url('user-management') }}/" + id)
@@ -227,11 +240,11 @@
             });
     });
 
-    // OPEN EDIT MODAL
-    $(document).on('click', '.btn-edit', function() {
+        // OPEN EDIT MODAL
+        $('#tableUsers').on('click', '.btn-edit', function() {
         let id = $(this).data('id');
 
-        $('#kt_modal_edit_user').modal('show');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('kt_modal_edit_user')).show();
         $('#editUserContent').html('<div class="text-center text-muted py-5">Loading...</div>');
 
         $.get("{{ url('user-management') }}/" + id + "/edit")
@@ -262,51 +275,69 @@
             });
     });
 
-    // SUBMIT UPDATE
-    $(document).on('submit', '#editUserForm', async function(e) {
-        e.preventDefault();
+        // SUBMIT UPDATE
+        let isEditConfirming = false;
+        $('#kt_modal_edit_user').on('submit', '#editUserForm', async function(e) {
+            e.preventDefault();
 
-        let form = this;
-        let role = $(form).find('[name="role"]').val();
+            let form = this;
+            if (editUserGuard?.isSubmitting() || isEditConfirming) return;
+            if (!NovaUI.validateFormVisibly(form)) return;
 
-        const confirmed = await NovaUI.confirm({
-            title: role === 'admin' ? 'Konfirmasi Role Admin' : 'Perbarui Data User?',
-            description: role === 'admin'
-                ? 'Mengubah role menjadi Admin memberikan akses penuh. Lanjutkan?'
-                : 'Perubahan data user akan disimpan ke sistem.',
-            confirmText: role === 'admin' ? 'Ya, Ubah' : 'Ya, Perbarui',
-            cancelText: 'Batal',
-            variant: role === 'admin' ? 'warning' : 'primary'
-        });
+            let role = $(form).find('[name="role"]').val();
 
-        if (confirmed) {
-            submitUserEditForm(form);
-        }
-    });
-
-    function submitUserEditForm(form) {
-        let formData = new FormData(form);
-
-        $.ajax({
-            url: $(form).attr('action'),
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: function(res) {
-                editUserGuard?.setSubmitting(true);
-                document.getElementById('kt_modal_edit_user').dataset.novaForceClose = 'true';
-                $('#kt_modal_edit_user').modal('hide');
-                userTable.ajax.reload(null, false);
-                mandalaToast(res.message ?? 'User berhasil diperbarui');
-            },
-            error: function(xhr) {
-                NovaUI.alert({
-                    title: 'Gagal Memperbarui User',
-                    description: xhr.responseJSON?.message ?? 'Terjadi kesalahan sistem.',
-                    variant: 'danger'
+            isEditConfirming = true;
+            try {
+                await NovaUI.confirm({
+                    title: role === 'admin' ? 'Konfirmasi Role Admin' : 'Perbarui Data User?',
+                    description: role === 'admin'
+                        ? 'Mengubah role menjadi Admin memberikan akses penuh. Lanjutkan?'
+                        : 'Perubahan data user akan disimpan ke sistem.',
+                    confirmText: role === 'admin' ? 'Ya, Ubah' : 'Ya, Perbarui',
+                    cancelText: 'Batal',
+                    variant: role === 'admin' ? 'warning' : 'primary',
+                    onConfirm: () => submitUserEditForm(form)
                 });
+            } finally {
+                isEditConfirming = false;
             }
         });
-    }
+
+        function submitUserEditForm(form) {
+            NovaUI.clearServerValidationErrors(form);
+            return new Promise((resolve, reject) => {
+                let formData = new FormData(form);
+                editUserGuard?.setSubmitting(true);
+                NovaUI.setFormSubmitLoading(form, true);
+
+                $.ajax({
+                    url: $(form).attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: { 'Accept': 'application/json' },
+                    success: function(res) {
+                        NovaUI.clearServerValidationErrors(form);
+                        NovaUI.closeModalSafely('#kt_modal_edit_user', editUserGuard);
+                        userTable.ajax.reload(null, false);
+                        mandalaToast(res.message ?? 'User berhasil diperbarui', 'success');
+                        resolve(res);
+                    },
+                    error: function(xhr) {
+                        editUserGuard?.setSubmitting(false);
+                        NovaUI.applyServerValidationErrors(form, xhr);
+                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui user.');
+                        mandalaToast(msg, 'error');
+                        const err = new Error(msg);
+                        err.handled = true;
+                        reject(err);
+                    },
+                    complete: function() {
+                        NovaUI.setFormSubmitLoading(form, false);
+                    }
+                });
+            });
+        }
+    };
 </script>

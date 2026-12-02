@@ -76,7 +76,11 @@
         </div>
 
         <div class="card-footer d-flex justify-content-end gap-2 px-0 pb-0">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            @if (!empty($cancelUrl))
+                <a href="{{ $cancelUrl }}" class="btn btn-light" data-nova-cancel data-i18n="common.cancel">Batal</a>
+            @else
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">Batal</button>
+            @endif
             <button type="submit" id="btnSubmit" class="btn btn-primary">
                 <span class="indicator-label">
                     <i class="ki-solid ki-check fs-4 me-1"></i>

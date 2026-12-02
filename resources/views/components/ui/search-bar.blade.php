@@ -3,6 +3,7 @@
     'name' => 'search',
     'value' => '',
     'placeholder' => 'Cari data...',
+    'placeholderI18n' => null,
 ])
 
 <div class="nova-search-box">
@@ -18,6 +19,7 @@
         name="{{ $name }}"
         value="{{ $value }}"
         placeholder="{{ $placeholder }}"
+        @if ($placeholderI18n) data-i18n-placeholder="{{ $placeholderI18n }}" @endif
         autocomplete="off"
         aria-label="{{ $placeholder }}"
         {{ $attributes->merge(['class' => 'form-control form-control-solid nova-search-box__input']) }}
@@ -27,6 +29,7 @@
         class="nova-search-box__clear d-none"
         data-nova-search-clear
         aria-label="Hapus pencarian"
+        data-i18n-aria="common.clear_search"
     >
         &times;
     </button>

@@ -22,7 +22,7 @@
                 <div class="card-body d-flex flex-column justify-content-between">
                     <div>
                         <div class="nova-card-head">
-                            <h2 class="nova-card-title text-white">Overall Information</h2>
+                            <h2 class="nova-card-title text-white" data-i18n="dashboard.overall_info">Informasi Keseluruhan</h2>
                             <div class="d-flex align-items-center gap-2">
                                 <a href="{{ route('project.index') }}" class="text-white opacity-75 text-decoration-none" title="Lihat semua project" aria-label="Lihat semua project">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -36,11 +36,11 @@
                         <div class="nova-big-metrics">
                             <div class="nova-big-metric">
                                 <span class="nova-big-metric__num">{{ $totalMom }}</span>
-                                <span class="nova-big-metric__label">Minutes of Meeting recorded</span>
+                                <span class="nova-big-metric__label" data-i18n="dashboard.mom_recorded">Minutes of Meeting tercatat</span>
                             </div>
                             <div class="nova-big-metric">
                                 <span class="nova-big-metric__num">{{ $overdueTasks }}</span>
-                                <span class="nova-big-metric__label">tasks are overdue</span>
+                                <span class="nova-big-metric__label" data-i18n="dashboard.tasks_overdue">tugas melewati tenggat</span>
                             </div>
                         </div>
                     </div>
@@ -52,7 +52,7 @@
                                     <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
                                 </svg>
                                 <div class="nova-stat-chip__num">{{ $totalProjects }}</div>
-                                <div class="nova-stat-chip__label">Projects</div>
+                                <div class="nova-stat-chip__label" data-i18n="dashboard.projects">Proyek</div>
                             </a>
                         </div>
                         <div class="col-4">
@@ -61,7 +61,7 @@
                                     <circle cx="12" cy="12" r="8"/>
                                 </svg>
                                 <div class="nova-stat-chip__num">{{ $pendingTasks }}</div>
-                                <div class="nova-stat-chip__label">Pending</div>
+                                <div class="nova-stat-chip__label" data-i18n="dashboard.pending">Tertunda</div>
                             </a>
                         </div>
                         <div class="col-4">
@@ -70,7 +70,7 @@
                                     <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
                                 </svg>
                                 <div class="nova-stat-chip__num">{{ $finishedCount }}</div>
-                                <div class="nova-stat-chip__label">Finished</div>
+                                <div class="nova-stat-chip__label" data-i18n="dashboard.finished">Selesai</div>
                             </a>
                         </div>
                     </div>
@@ -84,7 +84,7 @@
                 <div class="card-body d-flex flex-column justify-content-between">
                     <div>
                         <div class="nova-card-head mb-2">
-                            <h2 class="nova-card-title">Weekly progress</h2>
+                            <h2 class="nova-card-title" data-i18n="dashboard.weekly_progress">Progres Mingguan</h2>
                             <span class="text-muted" aria-hidden="true">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
@@ -129,7 +129,7 @@
                 <div class="card-body d-flex flex-column justify-content-between">
                     <div>
                         <div class="nova-card-head mb-1">
-                            <h2 class="nova-card-title">Month progress</h2>
+                            <h2 class="nova-card-title" data-i18n="dashboard.month_progress">Progres Bulan Ini</h2>
                             <span class="text-muted" aria-hidden="true">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
@@ -177,14 +177,14 @@
                         </a>
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'manager'], true))
                             <a href="{{ route('manager-report') }}" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px">
-                                <span>Manager Report</span>
+                                <span data-i18n="nav.manager_report">Manager Report</span>
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                                 </svg>
                             </a>
                         @else
                             <a href="{{ route('project.index') }}" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px">
-                                <span>Lihat Semua Project</span>
+                                <span data-i18n="dashboard.view_all_projects">Lihat Semua Project</span>
                             </a>
                         @endif
                     </div>
@@ -199,7 +199,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="nova-card-head">
-                        <h2 class="nova-card-title">Project goals:</h2>
+                        <h2 class="nova-card-title" data-i18n="dashboard.project_goals">Target Proyek:</h2>
                         <div class="d-flex align-items-center gap-2">
                             <span class="badge badge-light-primary px-3 py-2">{{ $finishedCount }}/{{ $totalStatusCount }}</span>
                             <a href="{{ route('project.index') }}" class="text-muted text-decoration-none" title="Kelola Project" aria-label="Kelola Project">
@@ -237,9 +237,9 @@
 
         <div class="nova-col-tasks d-flex flex-column">
             <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-                <h2 class="nova-card-title">MoM Bulan Ini ({{ $monthlyMom->count() }})</h2>
+                <h2 class="nova-card-title" data-i18n="dashboard.mom_this_month" data-i18n-params='@json(["count" => $monthlyMom->count()])'>MoM Bulan Ini ({{ $monthlyMom->count() }})</h2>
                 <a href="{{ route('minutes-of-meeting.index') }}" class="text-muted text-decoration-none fw-medium fs-7 d-inline-flex align-items-center gap-1">
-                    <span>Open archive</span>
+                    <span data-i18n="dashboard.open_archive">Buka arsip</span>
                     <span aria-hidden="true">&rsaquo;</span>
                 </a>
             </div>
@@ -289,7 +289,7 @@
 
                 <a href="{{ route('minutes-of-meeting.create') }}" class="nova-task-add">
                     <span class="fs-4 lh-1">+</span>
-                    <span>Add MoM</span>
+                    <span data-i18n="dashboard.add_mom">Tambah MoM</span>
                 </a>
             </div>
         </div>
@@ -298,9 +298,9 @@
     {{-- BARIS 3: Last Projects (3 Dark Cards) --}}
     <div>
         <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-            <h2 class="nova-card-title">Last Projects</h2>
+            <h2 class="nova-card-title" data-i18n="dashboard.last_projects">Proyek Terakhir</h2>
             <a href="{{ route('project.index') }}" class="text-muted text-decoration-none fw-medium fs-7 d-inline-flex align-items-center gap-1">
-                <span>View all</span>
+                <span data-i18n="dashboard.view_all">Lihat semua</span>
                 <span aria-hidden="true">&rsaquo;</span>
             </a>
         </div>

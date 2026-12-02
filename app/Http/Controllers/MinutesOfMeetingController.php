@@ -145,28 +145,48 @@ class MinutesOfMeetingController extends Controller
     /* =========================
        SHOW (VIEW DETAIL)
     ========================== */
-    public function show($id)
-{
-    $mom = MinutesOfMeeting::with('project')->findOrFail($id);
+    public function show(Request $request, $id)
+    {
+        $mom = MinutesOfMeeting::with('project.client')->findOrFail($id);
 
-    return response()->json([
-        'status' => true,
-        'data' => [
+        $rawParticipants = $mom->participants ?? $mom->getRawOriginal('participants');
+        $meetingDateIso = $mom->meeting_date
+            ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d')
+            : null;
+
+        $momData = [
             'id'                => $mom->id,
             'project_name'      => $mom->project->project_name ?? '-',
-            'meeting_date'      => $mom->meeting_date,
+            'client_name'       => $mom->project->client->client_name ?? '-',
+            'meeting_date'      => $meetingDateIso,
+            'meeting_date_iso'  => $meetingDateIso,
             'meeting_time'      => $mom->meeting_time,
             'location'          => $mom->location,
             'topic'             => $mom->topic,
-            'participants'      => $mom->participants,
+            'participants'      => $rawParticipants,
             'discussion_result' => $mom->discussion_result,
-            'client_tasks'      => $mom->client_tasks,    
-            'developer_tasks'   => $mom->developer_tasks, 
+            'client_tasks'      => $mom->client_tasks,
+            'developer_tasks'   => $mom->developer_tasks,
             'note'              => $mom->note,
             'attachments'       => $mom->attachments,
-        ]
-    ]);
-}
+            'file_base_url'     => url('/minutes-of-meeting/file'),
+            'edit_url'          => route('minutes-of-meeting.edit', $mom->id),
+        ];
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => true,
+                'data'   => $momData,
+            ]);
+        }
+
+        $breadcrumb = [
+            'main' => 'MoM',
+            'sub'  => 'Detail Minutes of Meeting',
+        ];
+
+        return view('pages.minutes-of-meeting.show', compact('mom', 'momData', 'breadcrumb'));
+    }
 
 
     /* =========================
@@ -292,25 +312,40 @@ class MinutesOfMeetingController extends Controller
                 return '<span class="badge badge-light-success">Active</span>';
             })
             ->addColumn('action', function ($row) {
-                return '
-                    <div class="d-flex justify-content-center gap-2">
-                        <button class="btn btn-icon btn-sm btn-light-info btn-show"
-                            data-id="' . $row->id . '">
-                            <i class="ki-solid ki-eye fs-5"></i>
-                        </button>
-                        <button 
-                            class="btn btn-icon btn-sm btn-danger btn-delete"
-                            data-id="'.$row->id.'"
-                            data-bs-toggle="tooltip"
-                            title="Hapus">
-                            <i class="ki-solid ki-trash fs-5"></i>
-                        </button>
-                    </div>
-                ';
+                $buttons = [
+                    [
+                        'type' => 'read',
+                        'tag' => 'a',
+                        'href' => route('mom.pdf', $row->id),
+                        'target' => '_blank',
+                        'title' => 'Buka / Unduh PDF',
+                        'i18n' => 'common.read_file',
+                    ],
+                    [
+                        'type' => 'view',
+                        'class' => 'btn-show btn-detail-mom',
+                        'id' => $row->id,
+                        'title' => 'Lihat Detail',
+                        'i18n' => 'common.view',
+                    ],
+                    [
+                        'type' => 'edit',
+                        'tag' => 'a',
+                        'href' => route('minutes-of-meeting.edit', $row->id),
+                        'title' => 'Edit',
+                        'i18n' => 'common.edit',
+                    ],
+                    [
+                        'type' => 'delete',
+                        'class' => 'btn-delete',
+                        'id' => $row->id,
+                        'title' => 'Hapus',
+                        'i18n' => 'common.delete',
+                    ],
+                ];
+
+                return $this->renderActionButtons($buttons);
             })
-            ->rawColumns(['action'])
-
-
             ->rawColumns(['status', 'action'])
             ->make(true);
     }

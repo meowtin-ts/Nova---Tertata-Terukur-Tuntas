@@ -2,18 +2,75 @@
 
 @section('action')
     @if (auth()->user()->role !== 'staff')
-        <a href="{{ route('project.create') }}" class="btn btn-flex btn-primary h-40px fs-7 fw-bold">
-            <i class="ki-duotone ki-plus fs-4 me-1"></i>
-            Add Project
+        <a href="{{ route('project.create') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+            <span data-i18n="project.add">Tambah Project</span>
         </a>
     @endif
 @endsection
 
 @section('content')
+    @php
+        $projectFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterProjectStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status',
+                'placeholderI18n' => 'project.all_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => request('status', ''),
+                'options' => [
+                    ['value' => 'planning', 'label' => 'Perencanaan', 'i18n' => 'project.status_planning'],
+                    ['value' => 'running', 'label' => 'Berjalan', 'i18n' => 'project.status_running'],
+                    ['value' => 'completed', 'label' => 'Selesai', 'i18n' => 'project.status_completed'],
+                    ['value' => 'cancelled', 'label' => 'Dibatalkan', 'i18n' => 'project.status_cancelled'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterProjectPhase',
+                'name' => 'phase',
+                'placeholder' => 'Semua Phase',
+                'placeholderI18n' => 'project.all_phase',
+                'searchPlaceholder' => 'Cari phase...',
+                'value' => request('phase', ''),
+                'options' => [
+                    ['value' => 'pra', 'label' => 'Pra Proyek', 'i18n' => 'project.phase_pra'],
+                    ['value' => 'pelaksanaan', 'label' => 'Pelaksanaan', 'i18n' => 'project.phase_pelaksanaan'],
+                    ['value' => 'pasca', 'label' => 'Pasca Proyek', 'i18n' => 'project.phase_pasca'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterProjectClient',
+                'name' => 'client_id',
+                'placeholder' => 'Semua Client',
+                'placeholderI18n' => 'project.all_client',
+                'searchPlaceholder' => 'Cari client...',
+                'value' => (string) request('client_id', ''),
+                'options' => $clients->map(fn ($c) => [
+                    'value' => (string) $c->id,
+                    'label' => $c->client_name,
+                ])->values()->all(),
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterProjectDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => request('date_range', ''),
+            ],
+        ];
+    @endphp
+
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
-                <h3 class="fw-bold">List Project</h3>
+                <h3 class="fw-bold" data-i18n="project.title">Daftar Project</h3>
             </div>
         </div>
 
@@ -22,140 +79,87 @@
                 search-id="projectSearch"
                 :search-value="request('search', '')"
                 search-placeholder="Cari nama, kode, klien, status..."
+                search-placeholder-i18n="project.search_placeholder"
                 sort-id="projectSortBtn"
                 :sort-dir="request('sort', 'asc')"
                 reset-id="projectResetBtn"
-            >
-                <x-slot:filters>
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterProjectStatus"
-                            placeholder="Semua Status"
-                            search-placeholder="Cari status..."
-                            size="sm"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="planning" @selected(request('status') === 'planning')>Perencanaan</option>
-                            <option value="running" @selected(request('status') === 'running')>Berjalan</option>
-                            <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
-                            <option value="cancelled" @selected(request('status') === 'cancelled')>Dibatalkan</option>
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterProjectPhase"
-                            placeholder="Semua Phase"
-                            search-placeholder="Cari phase..."
-                            size="sm"
-                        >
-                            <option value="">Semua Phase</option>
-                            <option value="pra" @selected(request('phase') === 'pra')>Pra Proyek</option>
-                            <option value="pelaksanaan" @selected(request('phase') === 'pelaksanaan')>Pelaksanaan</option>
-                            <option value="pasca" @selected(request('phase') === 'pasca')>Pasca Proyek</option>
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.searchable-select
-                            id="filterProjectClient"
-                            placeholder="Semua Client"
-                            search-placeholder="Cari client..."
-                            size="sm"
-                        >
-                            <option value="">Semua Client</option>
-                            @foreach ($clients as $client)
-                                <option value="{{ $client->id }}" @selected((string) request('client_id') === (string) $client->id)>
-                                    {{ $client->client_name }}
-                                </option>
-                            @endforeach
-                        </x-ui.searchable-select>
-                    </div>
-
-                    <div class="nova-filter-item">
-                        <x-ui.date-picker
-                            id="filterProjectDateRange"
-                            mode="range"
-                            size="sm"
-                            :value="request('date_range', '')"
-                            placeholder="Rentang tanggal..."
-                        />
-                    </div>
-                </x-slot:filters>
-            </x-ui.filter-bar>
+                :filters="$projectFilters"
+            />
 
             <div class="table-responsive">
                 <table class="table align-middle table-row-dashed fs-6 gy-5" id="tableProject">
                     <thead>
                         <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-                            <th class="w-10px">No</th>
-                            <th>Project Name</th>
-                            <th>Client</th>
-                            <th>Status</th>
-                            <th>Phase</th>
-                            <th>Created By</th>
-                            <th class="text-end min-w-100px">Action</th>
+                            <th class="w-10px" data-i18n="project.col_no">No</th>
+                            <th data-i18n="project.col_name">Nama Project</th>
+                            <th data-i18n="project.col_client">Client</th>
+                            <th data-i18n="project.col_status">Status</th>
+                            <th data-i18n="project.col_phase">Phase</th>
+                            <th data-i18n="project.col_created_by">Dibuat Oleh</th>
+                            <th class="text-end min-w-120px" data-i18n="project.col_action">Aksi</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
             </div>
+
+            <x-ui.floating-pagination table-id="tableProject" />
         </div>
     </div>
+@endsection
 
+@push('modals')
     {{-- MODAL SHOW PROJECT (READ-ONLY) --}}
-    <div class="modal fade" id="modalShowProject" tabindex="-1">
+    <div class="modal fade" id="modalShowProject" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
-
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail Project</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-active-light-primary" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
+                    <h5 class="modal-title" data-i18n="project.detail">Detail Project</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
                 <div class="modal-body">
                     <div class="row h-100">
-
                         <div class="col-lg-7 border-end">
                             <div class="pe-5" style="max-height: 600px; overflow-y: auto; overflow-x: hidden;">
                                 <div class="row g-5">
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Project Code</label>
+                                        <label class="fw-semibold" for="show_project_code" data-i18n="project.field_code">Kode Project</label>
                                         <input id="show_project_code" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Project Name</label>
+                                        <label class="fw-semibold" for="show_project_name" data-i18n="project.field_name">Nama Project</label>
                                         <input id="show_project_name" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Client</label>
+                                        <label class="fw-semibold" for="show_client_name" data-i18n="project.field_client">Client</label>
                                         <input id="show_client_name" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Status</label>
+                                        <label class="fw-semibold" for="show_status" data-i18n="project.field_status">Status</label>
                                         <input id="show_status" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Phase</label>
+                                        <label class="fw-semibold" for="show_phase" data-i18n="project.field_phase">Phase</label>
                                         <input id="show_phase" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="fw-semibold">Priority</label>
+                                        <label class="fw-semibold" for="show_priority" data-i18n="project.field_priority">Prioritas</label>
                                         <input id="show_priority" class="form-control form-control-solid view-field" readonly>
                                     </div>
 
                                     <div class="col-md-12">
-                                        <label class="fw-semibold">Description</label>
+                                        <label class="fw-semibold" for="show_description" data-i18n="project.field_description">Deskripsi</label>
                                         <textarea id="show_description" rows="5" class="form-control form-control-solid view-field" readonly></textarea>
                                     </div>
 
                                     <div class="col-md-12">
-                                        <label class="fw-semibold">Project Documents</label>
+                                        <label class="fw-semibold" data-i18n="project.field_documents">Dokumen Project</label>
                                         <div class="my-3" id="show_document_list"></div>
                                     </div>
                                 </div>
@@ -163,53 +167,40 @@
                         </div>
 
                         <div class="col-lg-5 ps-lg-5">
-                            <label class="fw-bold fs-5 mb-5 d-block">Project Tasks</label>
+                            <label class="fw-bold fs-5 mb-5 d-block" data-i18n="project.field_tasks">Daftar Tugas</label>
                             <div class="pe-3" style="max-height: 555px; overflow-y: auto;">
-                                <div class="accordion" id="accordionPanelsStayOpenExample" style="border: 1px solid #fff;">
+                                <div class="accordion" id="accordionPanelsStayOpenExample">
                                     <div class="accordion-item">
                                         <div id="show_task_list" class="gap-5"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
                 </div>
-
             </div>
         </div>
     </div>
-@endsection
+@endpush
 
 @push('scripts')
+    <div class="d-none" data-nova-page="project-index"></div>
+    @if (session('success'))
+        <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
+    @endif
+    @if (session('error'))
+        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
+    @endif
     <script>
-        window.mandalaToast = function(message, type = 'success') {
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: type,
-                title: message,
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true,
-                customClass: {
-                    popup: 'swal2-toast'
-                }
-            });
-        };
-
-        $(function() {
-            @if (session('success'))
-                mandalaToast("{{ session('success') }}", 'success');
-            @endif
-
-            @if (session('error'))
-                mandalaToast("{{ session('error') }}", 'error');
-            @endif
+        window.__novaPageHandlers = window.__novaPageHandlers || {};
+        window.__novaPageHandlers['project-index'] = function() {
+            const tableEl = document.getElementById('tableProject');
+            if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
+            tableEl.dataset.novaPageInit = 'true';
 
             const state = {
                 search: NovaUI.queryParams.get('search', $('#projectSearch').val() || ''),
@@ -255,7 +246,11 @@
                     { data: 'phase' },
                     { data: 'created_by' },
                     { data: 'action', orderable: false, searchable: false, className: 'text-end' }
-                ]
+                ],
+                drawCallback: function() {
+                    if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('tableProject'));
+                    $('[data-bs-toggle="tooltip"]').tooltip();
+                }
             });
 
             function syncAndReload() {
@@ -330,35 +325,51 @@
             // DELETE
             $('#tableProject').on('click', '.btn-delete', async function() {
                 let id = $(this).data('id');
+                if (!id) {
+                    mandalaToast('ID project tidak ditemukan', 'error');
+                    return;
+                }
+                const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
 
-                const confirmed = await NovaUI.confirm({
-                    title: 'Hapus Project?',
-                    description: 'Project yang dihapus tidak dapat dikembalikan.',
-                    confirmText: 'Ya, Hapus',
-                    cancelText: 'Batal',
-                    variant: 'danger'
-                });
-
-                if (!confirmed) return;
-
-                $.ajax({
-                    url: "{{ url('project') }}/" + id,
-                    type: 'DELETE',
-                    data: { _token: "{{ csrf_token() }}" },
-                    success: function(res) {
-                        table.ajax.reload(null, false);
-                        mandalaToast(res.message ?? 'Project berhasil dihapus');
-                    },
-                    error: function() {
-                        mandalaToast('Gagal menghapus project', 'error');
-                    }
+                await NovaUI.confirm({
+                    title: t('project.delete_title'),
+                    description: t('project.delete_desc'),
+                    confirmText: t('project.delete_confirm'),
+                    cancelText: t('common.cancel'),
+                    variant: 'danger',
+                    onConfirm: () => new Promise((resolve, reject) => {
+                        $.ajax({
+                            url: "{{ url('project') }}/" + id,
+                            type: 'DELETE',
+                            data: { _token: "{{ csrf_token() }}" },
+                            headers: { 'Accept': 'application/json' },
+                            success: function(res) {
+                                NovaUI.reloadDataTableAfterDelete(table);
+                                mandalaToast(res.message ?? 'Project berhasil dihapus', 'success');
+                                resolve(res);
+                            },
+                            error: function(xhr) {
+                                const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus project');
+                                mandalaToast(msg, 'error');
+                                const err = new Error(msg);
+                                err.handled = true;
+                                reject(err);
+                            }
+                        });
+                    })
                 });
             });
 
             // EDIT
             $('#tableProject').on('click', '.btn-edit', function() {
                 let id = $(this).data('id');
-                window.location.href = "{{ url('project') }}/" + id + "/edit";
+                if (!id) return;
+                const editUrl = "{{ url('project') }}/" + id + "/edit";
+                if (window.Turbo?.visit) {
+                    window.Turbo.visit(editUrl);
+                } else {
+                    window.location.href = editUrl;
+                }
             });
 
             // SHOW DETAIL
@@ -395,10 +406,10 @@
                             data.documents.forEach(function(doc) {
                                 $('#show_document_list').append(`
                                     <div class="d-flex flex-column mb-3">
-                                        <div class='d-flex'>
-                                            <i class="ki-solid ki-file-down fs-2 text-primary me-2"></i>
-                                            <a href="{{ url('project/document/download') }}/${doc.id}" class="text-primary fw-bold d-flex mb-2">
-                                                ${doc.name}
+                                        <div class="d-flex align-items-center mb-2 gap-2">
+                                            <a href="{{ url('project/document/download') }}/${doc.id}" target="_blank" data-turbo="false" class="fw-bold d-inline-flex align-items-center gap-2">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                                <span>${doc.name}</span>
                                             </a>
                                         </div>
                                         <textarea rows="3" class="form-control form-control-solid view-field" readonly>${doc.description ?? '-'}</textarea>
@@ -407,7 +418,7 @@
                             });
                         } else {
                             $('#show_document_list').append(
-                                '<div class="text-muted text-center py-3 view-text">Tidak ada document</div>'
+                                '<div class="text-muted text-center py-3 view-text">' + (window.NovaI18n ? window.NovaI18n.t('project.no_documents') : 'Tidak ada dokumen') + '</div>'
                             );
                         }
 
@@ -440,18 +451,14 @@
                                                     <div class="fw-semibold mb-2">
                                                         Ditugaskan ke: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
                                                     </div>
-
                                                     <div class="fw-semibold mb-2">Notes:</div>
                                                     <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
-
                                                     <div class="fw-semibold mb-4 text-${color}">
                                                         <strong>Status saat ini : </strong>${task.status}
                                                     </div>
-
                                                     <div class="fw-semibold mb-3 text-muted">
                                                         <small>Terakhir diupdate oleh: ${task.updater ? task.updater.name : '-'}</small>
                                                     </div>
-
                                                     <div>
                                                         <label class="form-label fw-semibold fs-7">Status Task</label>
                                                         <input type="text" class="form-control form-control-solid view-field text-capitalize" value="${task.status ?? '-'}" readonly>
@@ -465,77 +472,95 @@
                         } else {
                             $('#show_task_list').html(`
                                 <div class="text-center text-muted p-5 view-text">
-                                    <p class="fs-6 fw-semibold mb-0">Tidak ada tugas untuk anda</p>
+                                    <p class="fs-6 fw-semibold mb-0">${window.NovaI18n ? window.NovaI18n.t('project.no_tasks') : 'Tidak ada tugas'}</p>
                                 </div>
                             `);
                         }
 
-                        $('#modalShowProject').modal('show');
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowProject')).show();
                     })
                     .fail(function() {
                         mandalaToast('Gagal mengambil detail project', 'error');
                     });
             });
-        });
+            $('#tableProject').on('focus', '.update-task-status', function() {
+                $(this).data('prev', $(this).val());
+            });
 
-        $(document).on('change', '.update-task-status', async function() {
-            let selectEl = $(this);
-            let taskId = selectEl.data('id');
-            let statusValue = selectEl.val();
+            $('#tableProject').on('change', '.update-task-status', async function() {
+                let selectEl = $(this);
+                let taskId = selectEl.data('id');
+                let statusValue = selectEl.val();
+                let prevValue = selectEl.data('prev') ?? '';
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "{{ csrf_token() }}";
 
-            if (statusValue === 'completed') {
-                const confirmed = await NovaUI.confirm({
-                    title: 'Selesaikan Task?',
-                    description: 'Task yang diselesaikan tidak dapat dikembalikan.',
-                    confirmText: 'Ya, Selesaikan',
-                    cancelText: 'Batal',
-                    variant: 'warning'
+                const sendUpdate = () => new Promise((resolve, reject) => {
+                    $.ajax({
+                        url: "{{ url('project-task') }}/" + taskId,
+                        type: 'PUT',
+                        data: {
+                            _token: csrfToken,
+                            status: statusValue
+                        },
+                        headers: { 'Accept': 'application/json' },
+                        success: function(res) {
+                            selectEl.data('prev', statusValue);
+                            mandalaToast(res.message ?? 'Status task berhasil diperbarui', 'success');
+                            updateProjectProgress(taskId).always(function() {
+                                table.ajax.reload(null, false);
+                            });
+                            resolve(res);
+                        },
+                        error: function(xhr) {
+                            selectEl.val(prevValue);
+                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal update status');
+                            mandalaToast(msg, 'error');
+                            const err = new Error(msg);
+                            err.handled = true;
+                            reject(err);
+                        }
+                    });
                 });
-                if (!confirmed) return;
+
+                if (statusValue === 'completed') {
+                    const ok = await NovaUI.confirm({
+                        title: 'Selesaikan Task?',
+                        description: 'Task yang diselesaikan tidak dapat dikembalikan.',
+                        confirmText: 'Ya, Selesaikan',
+                        cancelText: 'Batal',
+                        variant: 'warning',
+                        onConfirm: sendUpdate
+                    });
+                    if (!ok) {
+                        selectEl.val(prevValue);
+                    }
+                    return;
+                }
+
+                try {
+                    await sendUpdate();
+                } catch (_) {}
+            });
+
+            function updateProjectProgress(taskId) {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "{{ csrf_token() }}";
+                return $.ajax({
+                    url: "{{ url('project-progress') }}/" + taskId,
+                    type: 'PUT',
+                    data: { _token: csrfToken },
+                    error: function() {
+                        mandalaToast('Gagal sinkronisasi progres project', 'error');
+                    }
+                });
             }
 
-            $.ajax({
-                url: "{{ url('project-task') }}/" + taskId,
-                type: 'PUT',
-                data: {
-                    _token: "{{ csrf_token() }}",
-                    status: statusValue
-                },
-                success: function(res) {
-                    mandalaToast(res.message, 'success');
-                    updateProjectProgress(taskId);
-                    $('#tableProject').DataTable().ajax.reload(null, false);
-                },
-                error: function() {
-                    mandalaToast('Gagal update status', 'error');
-                }
-            });
-        });
-
-        function updateProjectProgress(taskId) {
-            $.ajax({
-                url: "{{ url('project-progress') }}/" + taskId,
-                type: 'PUT',
-                data: { _token: "{{ csrf_token() }}" },
-                success: function() {
-                    // Progress synced
-                },
-                error: function() {
-                    mandalaToast('Gagal sinkronisasi progres project', 'error');
-                }
-            });
-        }
-    </script>
-
-    @if ($errors->any())
-        <script>
-            $(document).ready(function() {
+            @if ($errors->any())
                 NovaUI.alert({
                     title: 'Validasi Gagal',
                     description: 'Mohon periksa kembali rincian input Anda.',
                     variant: 'danger'
                 });
-            });
-        </script>
-    @endif
+            @endif
+        };
+    </script>
 @endpush

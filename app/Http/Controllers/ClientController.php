@@ -62,33 +62,30 @@ class ClientController extends Controller
                 return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
             })
             ->addColumn('action', function ($row) {
-                return '
-                    <div class="d-flex justify-content-center gap-2">
-                        <button class="btn btn-icon btn-sm btn-light-info btn-show"
-                            data-id="' . $row->id . '">
-                            <i class="ki-solid ki-eye fs-5"></i>
-                        </button>
-                        <button 
-                            class="btn btn-icon btn-sm btn-primary btn-edit"
-                            data-id="'.$row->id.'"
-                            data-bs-toggle="tooltip"
-                            title="Edit">
-                            <i class="ki-solid ki-pencil fs-5"></i>
-                        </button>
-
-                        <button 
-                            class="btn btn-icon btn-sm btn-danger btn-delete"
-                            data-id="'.$row->id.'"
-                            data-bs-toggle="tooltip"
-                            title="Hapus">
-                            <i class="ki-solid ki-trash fs-5"></i>
-                        </button>
-                    </div>
-                ';
+                return $this->renderActionButtons([
+                    [
+                        'type' => 'view',
+                        'class' => 'btn-show',
+                        'id' => $row->id,
+                        'title' => 'Lihat Detail',
+                        'i18n' => 'common.view',
+                    ],
+                    [
+                        'type' => 'edit',
+                        'class' => 'btn-edit',
+                        'id' => $row->id,
+                        'title' => 'Edit',
+                        'i18n' => 'common.edit',
+                    ],
+                    [
+                        'type' => 'delete',
+                        'class' => 'btn-delete',
+                        'id' => $row->id,
+                        'title' => 'Hapus',
+                        'i18n' => 'common.delete',
+                    ],
+                ]);
             })
-            ->rawColumns(['action'])
-
-
             ->rawColumns(['status', 'action'])
             ->make(true);
     }
@@ -112,7 +109,7 @@ class ClientController extends Controller
 
         $clientCode = 'CL-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
-        Client::create([
+        $client = Client::create([
             'client_code' => $clientCode,
             'client_name' => $request->client_name,
             'client_type' => $request->client_type,
@@ -123,7 +120,15 @@ class ClientController extends Controller
             'status'      => 'active',
         ]);
 
-        return redirect()->back();
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'message' => 'Client berhasil ditambahkan',
+                'data'    => $client,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Client berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -145,7 +150,8 @@ class ClientController extends Controller
         Client::findOrFail($id)->update($request->all());
 
         return response()->json([
-            'message' => 'Client berhasil diperbarui'
+            'status'  => true,
+            'message' => 'Client berhasil diperbarui',
         ]);
     }
 

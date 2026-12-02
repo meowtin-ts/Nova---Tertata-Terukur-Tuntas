@@ -1,6 +1,16 @@
 @extends('base')
 
 @section('content')
+    @if ($errors->any())
+        <div class="alert alert-danger mb-5">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form id="formMoM" method="POST" action="{{ route('minutes-of-meeting.update', $mom->id) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
@@ -59,7 +69,11 @@
         <div class="card mb-5">
             <div class="card-body">
                 <h3 class="mb-5">Peserta</h3>
-                <textarea name="participants" class="my-editor">{{ old('participants', $mom->participants) }}</textarea>
+                @php
+                    $rawParticipants = $mom->participants ?? $mom->getRawOriginal('participants');
+                    $participantsValue = is_array($rawParticipants) ? implode(', ', $rawParticipants) : ($rawParticipants ?? '');
+                @endphp
+                <textarea name="participants" class="my-editor">{{ old('participants', $participantsValue) }}</textarea>
             </div>
         </div>
 
@@ -92,7 +106,7 @@
                             <label class="form-label d-block text-muted">File saat ini:</label>
                             <div class="d-flex align-items-center">
                                 <i class="ki-duotone ki-file fs-2x text-primary me-3"><span class="path1"></span><span class="path2"></span></i>
-                                <a href="{{ asset('storage/minutes-of-meeting/'.$existingFile) }}" target="_blank" class="text-gray-800 text-hover-primary fw-bold">
+                                <a href="{{ route('minutes-of-meeting.file', basename($existingFile)) }}" target="_blank" rel="noopener" class="text-gray-800 text-hover-primary fw-bold">
                                     {{ $existingFile }}
                                 </a>
                             </div>
@@ -174,62 +188,90 @@
 
         <div class="text-end mb-10">
             <a href="{{ route('minutes-of-meeting.index') }}" class="btn btn-light me-3" data-nova-cancel>Cancel</a>
-            <button type="submit" class="btn btn-primary">
-                <i class="ki-duotone ki-save-2 fs-2"></i> Update MoM
+            <button type="submit" id="btnSubmitMom" class="btn btn-primary">
+                <span class="indicator-label"><i class="ki-duotone ki-save-2 fs-2"></i> Update MoM</span>
+                <span class="indicator-progress d-none">Updating... <span class="spinner-border spinner-border-sm ms-2"></span></span>
             </button>
         </div>
     </form>
 @endsection
 
 @push('scripts')
+<div class="d-none" data-nova-page="mom-edit"></div>
+@if ($errors->any())
+    <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
+@endif
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    window.__novaPageHandlers = window.__novaPageHandlers || {};
+    window.__novaPageHandlers['mom-edit'] = function() {
+        const formEl = document.getElementById('formMoM');
+        if (!formEl || formEl.dataset.novaPageInit === 'true') return;
+        formEl.dataset.novaPageInit = 'true';
+
+        const ckEditors = [];
         const guard = NovaUI.initDirtyFormGuard('#formMoM', {
             cancelSelector: '[data-nova-cancel]',
             confirmSave: true,
             saveTitle: 'Perbarui Minutes of Meeting?',
             saveDescription: 'Perubahan pada Minutes of Meeting ini akan disimpan.',
-            saveConfirmText: 'Ya, Perbarui'
-        });
-
-        const editors = document.querySelectorAll('.my-editor');
-        editors.forEach(el => {
-            if (typeof ClassicEditor !== 'undefined') {
-                ClassicEditor.create(el, {
-                    toolbar: ['heading', '|', 'bold', 'italic', 'bulletedList', 'numberedList', 'undo', 'redo']
-                }).then(editor => {
-                    editor.editing.view.change(writer => {
-                        writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
-                    });
-                    editor.model.document.on('change:data', () => {
-                        guard?.markDirty();
-                    });
+            saveConfirmText: 'Ya, Perbarui',
+            beforeConfirm: function() {
+                ckEditors.forEach((editor) => {
+                    try { editor.updateSourceElement(); } catch (_) {}
                 });
             }
         });
 
-        $('#repeater_consultant, #repeater_client').repeater({
-            initEmpty: false,
-            show: function() {
-                $(this).slideDown();
-                $(this).find('input').val('');
-                NovaUI.initAll(this);
-                NovaUI.syncRepeaterDeleteButtons($(this).closest('[data-nova-repeater]')[0]);
-            },
-            hide: async function(deleteElement) {
-                const row = $(this);
-                const ok = await NovaUI.confirm({
-                    title: 'Hapus Baris?',
-                    description: 'Apakah Anda yakin ingin menghapus baris tindak lanjut ini?',
-                    confirmText: 'Ya, Hapus',
-                    cancelText: 'Batal',
-                    variant: 'danger'
-                });
-                if (ok) {
-                    row.slideUp(deleteElement);
+        NovaUI.loadCKEditor().then((ClassicEditor) => {
+            if (!document.body.contains(formEl) || typeof ClassicEditor === 'undefined') return;
+            formEl.querySelectorAll('.my-editor').forEach((el) => {
+                if (!el.classList.contains('ck-initialized')) {
+                    ClassicEditor.create(el, {
+                        toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo']
+                    }).then(editor => {
+                        el.classList.add('ck-initialized');
+                        ckEditors.push(editor);
+                        NovaUI.registerCKEditor(editor);
+                        editor.editing.view.change(writer => {
+                            writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
+                        });
+                        editor.model.document.on('change:data', () => {
+                            try { editor.updateSourceElement(); } catch (_) {}
+                            guard?.markDirty();
+                        });
+                    }).catch(error => {
+                        console.error('CKEditor error on element:', el, error);
+                    });
                 }
-            }
+            });
+        }).catch((err) => {
+            console.error('Failed to load CKEditor:', err);
         });
-    });
+
+        if (typeof $.fn.repeater !== 'undefined') {
+            $('#repeater_consultant, #repeater_client').repeater({
+                initEmpty: false,
+                show: function() {
+                    $(this).slideDown();
+                    $(this).find('input').val('');
+                    NovaUI.initAll(this);
+                    NovaUI.syncRepeaterDeleteButtons($(this).closest('[data-nova-repeater]')[0]);
+                },
+                hide: async function(deleteElement) {
+                    const row = $(this);
+                    const ok = await NovaUI.confirm({
+                        title: 'Hapus Baris?',
+                        description: 'Apakah Anda yakin ingin menghapus baris tindak lanjut ini?',
+                        confirmText: 'Ya, Hapus',
+                        cancelText: 'Batal',
+                        variant: 'danger'
+                    });
+                    if (ok) {
+                        row.slideUp(deleteElement);
+                    }
+                }
+            });
+        }
+    };
 </script>
 @endpush

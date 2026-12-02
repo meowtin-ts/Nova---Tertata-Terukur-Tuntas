@@ -5,7 +5,7 @@
 
 @php
     $normalizedDir = $dir === 'desc' ? 'desc' : 'asc';
-    $label = $normalizedDir === 'asc' ? 'Lama -> Baru' : 'Baru -> Lama';
+    $label = $normalizedDir === 'asc' ? 'Lama → Baru' : 'Baru → Lama';
 @endphp
 
 <button
@@ -26,5 +26,5 @@
             </svg>
         @endif
     </span>
-    <span data-nova-sort-label>{{ $label }}</span>
+    <span data-nova-sort-label data-i18n="{{ $normalizedDir === 'asc' ? 'common.sort_asc' : 'common.sort_desc' }}">{{ $label }}</span>
 </button>

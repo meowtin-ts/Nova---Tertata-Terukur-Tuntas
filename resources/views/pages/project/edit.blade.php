@@ -9,6 +9,15 @@
 
 @section('content')
     <div class="card">
+        @if ($errors->any())
+            <div class="alert alert-danger m-5 mb-0">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="card-header">
             <h3 class="card-title fw-bold">Edit Project</h3>
             <div class="text-muted fs-7">
@@ -225,9 +234,9 @@
                                                     <input type="text" readonly class="form-control form-control-solid view-field" value="{{ $task->status }}">
                                                 </div>
                                                 <div class="col-md-4">
-                                                    <label class="required form-label">Assign Staff</label>
+                                                    <label class="form-label">Assign Staff</label>
                                                     <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
-                                                        class="form-select form-select-solid" required>
+                                                        class="form-select form-select-solid">
                                                         <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
                                                             <option value="{{ $staff->id }}"
@@ -271,9 +280,9 @@
                                                         class="form-control form-control-solid">
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <label class="required form-label">Assign Staff</label>
+                                                    <label class="form-label">Assign Staff</label>
                                                     <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
-                                                        class="form-select form-select-solid" required>
+                                                        class="form-select form-select-solid">
                                                         <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
                                                             <option value="{{ $staff->id }}">{{ $staff->name }}</option>
@@ -298,9 +307,9 @@
 
             <div class="card-footer d-flex justify-content-end gap-2">
                 <a href="{{ route('project.index') }}" class="btn btn-light" data-nova-cancel>Cancel</a>
-                <button type="submit" class="btn btn-primary">
-                    <i class="ki-duotone ki-save fs-4 me-1"></i>
-                    Update Project
+                <button type="submit" id="btnSubmit" class="btn btn-primary">
+                    <span class="indicator-label"><i class="ki-duotone ki-save fs-4 me-1"></i> Update Project</span>
+                    <span class="indicator-progress d-none">Updating... <span class="spinner-border spinner-border-sm ms-2"></span></span>
                 </button>
             </div>
         </form>
@@ -308,16 +317,22 @@
 @endsection
 
 @push('scripts')
+    <div class="d-none" data-nova-page="project-edit"></div>
+    @if (session('success'))
+        <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
+    @endif
+    @if (session('error'))
+        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
+    @endif
+    @if ($errors->any())
+        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
+    @endif
     <script>
-        @if (session('success'))
-            mandalaToast("{{ session('success') }}", 'success');
-        @endif
-
-        @if (session('error'))
-            mandalaToast("{{ session('error') }}", 'error');
-        @endif
-
-        $(document).ready(function() {
+        window.__novaPageHandlers = window.__novaPageHandlers || {};
+        window.__novaPageHandlers['project-edit'] = function() {
+            const formEl = document.getElementById('projectEditForm');
+            if (!formEl || formEl.dataset.novaPageInit === 'true') return;
+            formEl.dataset.novaPageInit = 'true';
             $('#repeater_task').repeater({
                 initEmpty: false,
                 show: function() {
@@ -333,27 +348,33 @@
                     const id = row.find('input[name*="[id]"]').val();
 
                     if (id) {
-                        const confirmed = await NovaUI.confirm({
+                        await NovaUI.confirm({
                             title: 'Hapus Tugas?',
                             description: 'Tugas ini akan langsung dihapus dari database.',
                             confirmText: 'Ya, Hapus',
                             cancelText: 'Batal',
-                            variant: 'danger'
+                            variant: 'danger',
+                            onConfirm: () => new Promise((resolve, reject) => {
+                                $.ajax({
+                                    url: "{{ url('/project/task/delete/') }}/" + id,
+                                    type: 'DELETE',
+                                    data: { _token: '{{ csrf_token() }}' },
+                                    headers: { 'Accept': 'application/json' },
+                                    success: function(res) {
+                                        row.slideUp(deleteElement);
+                                        mandalaToast(res.message ?? 'Tugas berhasil dihapus');
+                                        resolve(res);
+                                    },
+                                    error: function(xhr) {
+                                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus tugas');
+                                        mandalaToast(msg, 'error');
+                                        const err = new Error(msg);
+                                        err.handled = true;
+                                        reject(err);
+                                    }
+                                });
+                            })
                         });
-                        if (confirmed) {
-                            $.ajax({
-                                url: "{{ url('/project/task/delete/') }}/" + id,
-                                type: 'DELETE',
-                                data: { _token: '{{ csrf_token() }}' },
-                                success: function(res) {
-                                    row.slideUp(deleteElement);
-                                    mandalaToast(res.message ?? 'Tugas berhasil dihapus');
-                                },
-                                error: function() {
-                                    mandalaToast('Gagal menghapus tugas', 'error');
-                                }
-                            });
-                        }
                     } else {
                         const confirmed = await NovaUI.confirm({
                             title: 'Hapus Tugas?',
@@ -385,27 +406,33 @@
                     const id = row.find('input[name*="[id]"]').val();
 
                     if (id) {
-                        const confirmed = await NovaUI.confirm({
+                        await NovaUI.confirm({
                             title: 'Hapus Document?',
                             description: 'Document ini akan langsung dihapus dari database.',
                             confirmText: 'Ya, Hapus',
                             cancelText: 'Batal',
-                            variant: 'danger'
+                            variant: 'danger',
+                            onConfirm: () => new Promise((resolve, reject) => {
+                                $.ajax({
+                                    url: "{{ url('project/file/') }}/" + id,
+                                    type: 'DELETE',
+                                    data: { _token: '{{ csrf_token() }}' },
+                                    headers: { 'Accept': 'application/json' },
+                                    success: function(res) {
+                                        row.slideUp(deleteElement);
+                                        mandalaToast(res.message ?? 'Document berhasil dihapus');
+                                        resolve(res);
+                                    },
+                                    error: function(xhr) {
+                                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus document');
+                                        mandalaToast(msg, 'error');
+                                        const err = new Error(msg);
+                                        err.handled = true;
+                                        reject(err);
+                                    }
+                                });
+                            })
                         });
-                        if (confirmed) {
-                            $.ajax({
-                                url: "{{ url('project/file/') }}/" + id,
-                                type: 'DELETE',
-                                data: { _token: '{{ csrf_token() }}' },
-                                success: function(res) {
-                                    row.slideUp(deleteElement);
-                                    mandalaToast(res.message ?? 'Document berhasil dihapus');
-                                },
-                                error: function() {
-                                    mandalaToast('Gagal menghapus document', 'error');
-                                }
-                            });
-                        }
                     } else {
                         const confirmed = await NovaUI.confirm({
                             title: 'Hapus Document?',
@@ -429,6 +456,6 @@
                 saveDescription: 'Apakah Anda yakin ingin memperbarui data project ini?',
                 saveConfirmText: 'Ya, Perbarui'
             });
-        });
+        };
     </script>
 @endpush

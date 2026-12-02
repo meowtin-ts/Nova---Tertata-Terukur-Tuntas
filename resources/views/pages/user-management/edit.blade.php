@@ -72,6 +72,7 @@
         <button type="button" class="btn btn-light me-3" data-bs-dismiss="modal">Cancel</button>
         <button type="submit" class="btn btn-primary" id="btnUpdateUser">
             <span class="indicator-label">Update User</span>
+            <span class="indicator-progress d-none">Updating... <span class="spinner-border spinner-border-sm ms-2"></span></span>
         </button>
     </div>
 </form>
