@@ -130,27 +130,7 @@
                         <div class="text-muted fs-8 mb-3">
                             <div data-i18n="profile.allowed_formats">Format yang didukung: JPG, PNG, WEBP, GIF.</div>
                             <div data-i18n="profile.max_size_photo">Ukuran maksimal foto: 5 MB.</div>
-                            <div class="mt-1" id="photoDragHint" data-i18n="profile.drag_hint">Seret gambar atau gunakan tombol panah</div>
-                        </div>
-
-                        <div class="nova-media-controls mb-3" id="photoPositionControls">
-                            <label class="nova-media-controls__label" for="photoZoomRange">
-                                <span data-i18n="profile.zoom_label">Zoom</span>
-                                <span class="nova-media-controls__val" id="photoZoomReadout">1.0x</span>
-                            </label>
-                            <input
-                                type="range"
-                                id="photoZoomRange"
-                                class="nova-zoom-slider"
-                                min="1"
-                                max="3"
-                                step="0.05"
-                                value="{{ old('photo_zoom', $user->photo_zoom ?? 1) }}"
-                                aria-label="Zoom foto"
-                            />
-                            <button type="button" id="photoResetPositionBtn" class="btn btn-light btn-sm" data-i18n="profile.reset_position">
-                                Reset Posisi
-                            </button>
+                            <div class="mt-1" data-i18n="profile.circular_hint">Gunakan tombol Atur Posisi untuk zoom dan reposisi</div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
