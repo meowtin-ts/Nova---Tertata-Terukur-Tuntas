@@ -11,37 +11,84 @@ class DashboardController extends Controller
 {
     public function index()
     {
-
+        $user = auth()->user();
         $breadcrumb = [
-                    'main'  => 'Dashboard',
-                    'sub'   => 'Index'
-                ];
+            'main'  => 'Dashboard',
+            'sub'   => 'Index'
+        ];
+
+        // Role-based filtering
+        if ($user->role === 'staff') {
+            // Staff: hanya project yang dia terlibat
+            $totalProjects = Project::whereHas('project_task', function($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->count();
+
+            $projectStatuses = Project::whereHas('project_task', function($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->withMax('minutesOfMeetings', 'meeting_date')
+                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
+                ->orderBy('project_name')
+                ->get();
+
+            $monthlyMom = MinutesOfMeeting::with('project')
+                ->whereHas('project.project_task', function($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                })
+                ->whereYear('meeting_date', Carbon::now()->year)
+                ->whereMonth('meeting_date', Carbon::now()->month)
+                ->orderBy('meeting_date', 'desc')
+                ->orderBy('meeting_time', 'desc')
+                ->limit(5)
+                ->get();
+
+        } elseif ($user->role === 'manager') {
+            // Manager: project timnya
+            $teamIds = \App\Models\User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+
+            $totalProjects = Project::whereHas('project_task', function($q) use ($teamIds) {
+                $q->whereIn('user_id', $teamIds);
+            })->count();
+
+            $projectStatuses = Project::whereHas('project_task', function($q) use ($teamIds) {
+                $q->whereIn('user_id', $teamIds);
+            })->withMax('minutesOfMeetings', 'meeting_date')
+                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
+                ->orderBy('project_name')
+                ->get();
+
+            $monthlyMom = MinutesOfMeeting::with('project')
+                ->whereHas('project.project_task', function($q) use ($teamIds) {
+                    $q->whereIn('user_id', $teamIds);
+                })
+                ->whereYear('meeting_date', Carbon::now()->year)
+                ->whereMonth('meeting_date', Carbon::now()->month)
+                ->orderBy('meeting_date', 'desc')
+                ->orderBy('meeting_time', 'desc')
+                ->limit(5)
+                ->get();
+
+        } else {
+            // Admin: semua
+            $totalProjects = Project::count();
+
+            $projectStatuses = Project::withMax('minutesOfMeetings', 'meeting_date')
+                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
+                ->orderBy('project_name')
+                ->get();
+
+            $monthlyMom = MinutesOfMeeting::with('project')
+                ->whereYear('meeting_date', Carbon::now()->year)
+                ->whereMonth('meeting_date', Carbon::now()->month)
+                ->orderBy('meeting_date', 'desc')
+                ->orderBy('meeting_time', 'desc')
+                ->limit(5)
+                ->get();
+        }
                 
-        $totalProjects = Project::count();
         $totalMom = MinutesOfMeeting::count();
-
         $pendingTasks = $this->calculatePendingTasks();
-
         $overdueTasks = $this->calculateOverdueTasks();
-
-        $monthlyMom = MinutesOfMeeting::with('project')
-            ->whereYear('meeting_date', Carbon::now()->year)
-            ->whereMonth('meeting_date', Carbon::now()->month)
-            ->orderBy('meeting_date', 'desc')
-            ->orderBy('meeting_time', 'desc')
-            ->limit(5)
-            ->get();
-
-        $projectStatuses = Project::withMax('minutesOfMeetings', 'meeting_date')
-            ->orderByRaw("
-                CASE 
-                    WHEN status IN ('Active', 'On Going') THEN 1 
-                    WHEN status = 'Finished' THEN 2 
-                    ELSE 3 
-                END
-            ")
-            ->orderBy('project_name')
-            ->get();
 
         return view('pages.dashboard.index', compact(
             'totalProjects',

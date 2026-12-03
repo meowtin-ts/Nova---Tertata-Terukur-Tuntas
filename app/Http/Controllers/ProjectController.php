@@ -339,15 +339,15 @@ class ProjectController extends Controller
         if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {
             $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->get();
         } else {
-
             $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->where('status', '!=', 'completed')->get();
         }
 
-        return response()->json([
-            'status'  => true,
-            'project' => $project,
-            'tasks'   => $tasks
-        ]);
+        $breadcrumb = [
+            'main' => 'Project',
+            'sub' => 'Detail'
+        ];
+
+        return view('pages.project.show', compact('project', 'tasks', 'breadcrumb'));
     }
 
     /* =========================
