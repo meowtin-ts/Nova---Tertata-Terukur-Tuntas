@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -49,7 +50,10 @@ class AuthController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('users', 'public');
+            $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
+            if ($stored) {
+                $validated['photo'] = $stored;
+            }
         }
 
         $validated['password'] = bcrypt($validated['password']);

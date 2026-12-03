@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -128,8 +129,7 @@ class ProfileController extends Controller
             $file = $request->file('photo');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
             $filename = time() . '_photo_' . $user->id . '.' . $ext;
-            Storage::disk('public')->makeDirectory('users');
-            $stored = $file->storeAs('users', $filename, 'public');
+            $stored = MediaStorage::storeUploaded($file, 'users', $filename);
             if (!$stored) {
                 return back()->withErrors(['photo' => 'Gagal menyimpan file foto ke storage.'])->withInput();
             }
@@ -149,8 +149,7 @@ class ProfileController extends Controller
             $file = $request->file('banner');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'gif');
             $filename = time() . '_banner_' . $user->id . '.' . $ext;
-            Storage::disk('public')->makeDirectory('banners');
-            $stored = $file->storeAs('banners', $filename, 'public');
+            $stored = MediaStorage::storeUploaded($file, 'banners', $filename);
             if (!$stored) {
                 return back()->withErrors(['banner' => 'Gagal menyimpan file banner ke storage.'])->withInput();
             }
@@ -221,14 +220,6 @@ class ProfileController extends Controller
 
     private function deleteStoredMedia(?string $storedValue, string $folder): void
     {
-        if (!$storedValue) {
-            return;
-        }
-        $byFolder = $folder . '/' . basename($storedValue);
-        if (Storage::disk('public')->exists($byFolder)) {
-            Storage::disk('public')->delete($byFolder);
-        } elseif (Storage::disk('public')->exists($storedValue)) {
-            Storage::disk('public')->delete($storedValue);
-        }
+        MediaStorage::deleteStored($storedValue, $folder);
     }
 }

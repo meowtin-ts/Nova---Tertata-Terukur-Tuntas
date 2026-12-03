@@ -5,8 +5,9 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\projectTask;
+use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\UserManagementController;
+use App\Support\MediaStorage;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes (Guest)
@@ -47,20 +48,14 @@ Route::middleware('auth')->group(function () {
 
     // User Photo & Banner Routes
     Route::get('/user-photo/{filename}', function ($filename) {
-        $path = storage_path('app/public/users/' . basename($filename));
-        abort_unless(file_exists($path), 404);
-        $response = response()->file($path);
-        $response->setPublic();
-        $response->setMaxAge(86400);
+        $response = MediaStorage::serveFile(basename($filename), 'users', null, 86400);
+        abort_unless($response !== null, 404);
         return $response;
     });
 
     Route::get('/user-banner/{filename}', function ($filename) {
-        $path = storage_path('app/public/banners/' . basename($filename));
-        abort_unless(file_exists($path), 404);
-        $response = response()->file($path);
-        $response->setPublic();
-        $response->setMaxAge(86400);
+        $response = MediaStorage::serveFile(basename($filename), 'banners', null, 86400);
+        abort_unless($response !== null, 404);
         return $response;
     });
 
@@ -110,9 +105,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
             Route::get('/file/{filename}', function ($filename) {
-                $path = storage_path('app/public/minutes-of-meeting/' . basename($filename));
-                abort_unless(file_exists($path), 404);
-                return response()->file($path);
+                $response = MediaStorage::serveFile(basename($filename), 'minutes-of-meeting', null, 3600);
+                abort_unless($response !== null, 404);
+                return $response;
             })->name('minutes-of-meeting.file');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
@@ -131,8 +126,16 @@ Route::middleware('auth')->group(function () {
 
     // Project Task Routes (dengan role middleware)
     Route::middleware('role:admin,manager,staff')->group(function () {
-        Route::put('/project-task/{id}', [ProjectTask::class, 'updateStatus']);
-        Route::put('/project-progress/{id}', [ProjectTask::class, 'updateProgres']);
+        Route::put('/project-task/{id}', [ProjectTaskController::class, 'updateStatus']);
+        Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
+    });
+
+    // Notification Routes
+    Route::controller('App\Http\Controllers\NotificationController')->prefix('notifications')->group(function () {
+        Route::get('/', 'index')->name('notifications.index');
+        Route::get('/unread', 'unread')->name('notifications.unread');
+        Route::put('/{id}/read', 'markAsRead')->name('notifications.read');
+        Route::put('/read-all', 'markAllAsRead')->name('notifications.read-all');
     });
 
     // User Management Routes (dengan role middleware)

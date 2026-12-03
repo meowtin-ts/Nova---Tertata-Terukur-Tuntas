@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\User;
+use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -47,11 +48,12 @@ class UserManagementController extends Controller
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('pic_user', 'like', "%{$search}%")
-                    ->orWhere('role', 'like', "%{$search}%");
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('name', $like, "%{$search}%")
+                    ->orWhere('email', $like, "%{$search}%")
+                    ->orWhere('pic_user', $like, "%{$search}%")
+                    ->orWhere('role', $like, "%{$search}%");
             });
         }
 
@@ -103,16 +105,22 @@ class UserManagementController extends Controller
                         'title' => 'Lihat Detail',
                         'i18n' => 'common.view',
                     ],
-                    [
+                ];
+
+                $canManage = $user->role === 'admin'
+                    || ($user->role === 'manager' && $row->role === 'staff' && ($row->manager_id === $user->id || $row->manager_id === null));
+
+                if ($canManage) {
+                    $buttons[] = [
                         'type' => 'edit',
                         'class' => 'btn-edit',
                         'id' => $row->id,
                         'title' => 'Edit',
                         'i18n' => 'common.edit',
-                    ],
-                ];
+                    ];
+                }
 
-                if ($user->role === 'admin' || $row->manager_id === $user->id) {
+                if (($user->role === 'admin' && $row->id !== $user->id) || $row->manager_id === $user->id) {
                     $buttons[] = [
                         'type' => 'delete',
                         'class' => 'btn-delete',
@@ -165,8 +173,9 @@ class UserManagementController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('users', $filename, 'public');
-            $validated['photo'] = $filename;
+            if (MediaStorage::storeUploaded($file, 'users', $filename)) {
+                $validated['photo'] = $filename;
+            }
         }
 
         if ($currentUser->role === 'admin') {
@@ -243,9 +252,7 @@ class UserManagementController extends Controller
             ], 422);
         }
 
-        if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-            Storage::disk('public')->delete($user->photo);
-        }
+        MediaStorage::deleteStored($user->photo, 'users');
 
         $user->delete();
 
@@ -311,10 +318,11 @@ class UserManagementController extends Controller
         $validated = $request->validate($rules);
 
         if ($request->hasFile('photo')) {
-            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
+            MediaStorage::deleteStored($user->photo, 'users');
+            $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
+            if ($stored) {
+                $validated['photo'] = $stored;
             }
-            $validated['photo'] = $request->file('photo')->store('users', 'public');
         }
 
         if (!empty($validated['password'])) {

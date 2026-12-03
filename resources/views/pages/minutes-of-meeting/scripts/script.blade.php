@@ -128,23 +128,24 @@
                     }
                 })
                 .fail(function(xhr) {
-                    mandalaToast(NovaUI.extractErrorMessage(xhr, 'Gagal mengambil data MoM'), 'error');
+                    const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+                    mandalaToast(NovaUI.extractErrorMessage(xhr, t('mom.load_error')), 'error');
                 });
         });
 
         // DELETE MoM
         $('#momTimelineContainer').on('click', '.btn-delete', async function() {
             let id = $(this).data('id');
+            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
             if (!id) {
-                mandalaToast('ID MoM tidak ditemukan', 'error');
+                mandalaToast(t('mom.id_missing'), 'error');
                 return;
             }
 
-            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
             await NovaUI.confirm({
                 title: t('mom.delete_title'),
                 description: t('mom.delete_desc'),
-                confirmText: t('project.delete_confirm'),
+                confirmText: t('common.confirm_delete'),
                 cancelText: t('common.cancel'),
                 variant: 'danger',
                 onConfirm: () => new Promise((resolve, reject) => {
@@ -155,12 +156,12 @@
                         headers: { 'Accept': 'application/json' },
                     })
                     .done(function(res) {
-                        mandalaToast(res.message ?? 'MoM berhasil dihapus', 'success');
+                        mandalaToast(res.message ?? t('mom.deleted_toast'), 'success');
                         fetchTimeline();
                         resolve(res);
                     })
                     .fail(function(xhr) {
-                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus MoM');
+                        const msg = NovaUI.extractErrorMessage(xhr, t('mom.delete_error'));
                         mandalaToast(msg, 'error');
                         const err = new Error(msg);
                         err.handled = true;

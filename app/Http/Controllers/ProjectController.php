@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Client;
-use App\Models\project_tasks;
+use App\Models\ProjectTask;
 use App\Models\ProjectDocument;
 use App\Models\User;
+use App\Support\MediaStorage;
 use Exception;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class ProjectController extends Controller
     public function deleteTask($id)
     {
         try {
-            $task = project_tasks::findOrFail($id);
+            $task = ProjectTask::findOrFail($id);
             $task->delete();
             return response()->json(['message' => 'Tugas berhasil dihapus']);
         } catch (Exception $e) {
@@ -74,14 +75,15 @@ class ProjectController extends Controller
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('project_name', 'like', "%{$search}%")
-                    ->orWhere('project_code', 'like', "%{$search}%")
-                    ->orWhere('project_type', 'like', "%{$search}%")
-                    ->orWhere('status', 'like', "%{$search}%")
-                    ->orWhere('phase', 'like', "%{$search}%")
-                    ->orWhereHas('client', fn($cq) => $cq->where('client_name', 'like', "%{$search}%"))
-                    ->orWhereHas('creator', fn($uq) => $uq->where('name', 'like', "%{$search}%"));
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('project_name', $like, "%{$search}%")
+                    ->orWhere('project_code', $like, "%{$search}%")
+                    ->orWhere('project_type', $like, "%{$search}%")
+                    ->orWhere('status', $like, "%{$search}%")
+                    ->orWhere('phase', $like, "%{$search}%")
+                    ->orWhereHas('client', fn($cq) => $cq->where('client_name', $like, "%{$search}%"))
+                    ->orWhereHas('creator', fn($uq) => $uq->where('name', $like, "%{$search}%"));
             });
         }
 
@@ -232,7 +234,7 @@ class ProjectController extends Controller
             if ($request->has('client_tasks')) {
                 foreach ($request->client_tasks as $item) {
                     if (!empty($item['nama']) || !empty($item['note'])) {
-                        project_tasks::create([
+                        ProjectTask::create([
                             'project_id' => $project->id,
                             'note'       => $item['note'] ?: ($item['nama'] ?? '-'),
                             'deadline'   => !empty($item['deadline']) ? $item['deadline'] : now(),
@@ -256,7 +258,7 @@ class ProjectController extends Controller
                             'project_id'  => $project->id,
                             'name'        => $docName !== '' ? $docName : $file->getClientOriginalName(),
                             'description' => $item['document_description'] ?? null,
-                            'file_path'   => $file->store('documents', 'public')
+                            'file_path'   => MediaStorage::storeUploaded($file, 'documents') ?: '',
                         ]);
                     }
                 }
@@ -275,7 +277,7 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $clients = Client::active()->get();
-        $tasks = project_tasks::where('project_id', $id)->get();
+        $tasks = ProjectTask::where('project_id', $id)->get();
         $documents = ProjectDocument::where('project_id', $id)->get();
 
         $breadcrumb = [
@@ -294,12 +296,12 @@ class ProjectController extends Controller
     public function downloadDocument($id)
     {
         $document = ProjectDocument::findOrFail($id);
-        $fullPath = storage_path('app/public/' . $document->file_path);
+        $extension = pathinfo($document->file_path, PATHINFO_EXTENSION);
+        $filename = $document->name . ($extension ? '.' . $extension : '');
+        $response = MediaStorage::serveFile($document->file_path, 'documents', $filename, 0);
 
-        if (file_exists($fullPath)) {
-            $extension = pathinfo($document->file_path, PATHINFO_EXTENSION);
-            $filename = $document->name . '.' . $extension;
-            return response()->download($fullPath, $filename);
+        if ($response) {
+            return $response;
         }
 
         return redirect()->route('project.index')->with('error', 'File fisik tidak ditemukan.');
@@ -312,13 +314,7 @@ class ProjectController extends Controller
     public function deleteDocument($id)
     {
         $document = ProjectDocument::findOrFail($id);
-
-        $fullPath = storage_path('app/public/' . $document->file_path);
-
-        if (file_exists($fullPath)) {
-            unlink($fullPath);
-        }
-
+        MediaStorage::deleteStored($document->file_path, 'documents');
         $document->delete();
 
         return response()->json(['message' => 'File berhasil dihapus']);
@@ -338,10 +334,10 @@ class ProjectController extends Controller
         ])->findOrFail($id);
 
         if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {
-            $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->get();
+            $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->get();
         } else {
 
-            $tasks = project_tasks::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->where('status', '!=', 'completed')->get();
+            $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->where('status', '!=', 'completed')->get();
         }
 
         return response()->json([
@@ -389,9 +385,11 @@ class ProjectController extends Controller
 
                     if (isset($item['project_file']) && $item['project_file'] instanceof UploadedFile) {
                         $file = $item['project_file'];
-                        $path = $file->store('documents', 'public');
+                        $path = MediaStorage::storeUploaded($file, 'documents');
 
-                        $data['file_path'] = $path;
+                        if ($path) {
+                            $data['file_path'] = $path;
+                        }
                         if ($data['name'] === '') {
                             $data['name'] = $file->getClientOriginalName();
                         }
@@ -414,21 +412,24 @@ class ProjectController extends Controller
 
                     $existingTask = null;
                     if (!empty($taskItem['id'])) {
-                        $existingTask = project_tasks::find($taskItem['id']);
+                        $existingTask = ProjectTask::find($taskItem['id']);
                     }
 
-                    project_tasks::updateOrCreate(
-                        ['id' => $taskItem['id'] ?? null],
-                        [
-                            'project_id' => $project->id,
-                            'note'       => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
-                            'deadline'   => !empty($taskItem['deadline']) ? $taskItem['deadline'] : ($existingTask->deadline ?? now()),
-                            'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
-                            'nama'       => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
-                            'updated_by' => $user->id,
-                            'user_id'    => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $user->id)
-                        ]
-                    );
+                    $taskPayload = [
+                        'project_id' => $project->id,
+                        'note'       => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
+                        'deadline'   => !empty($taskItem['deadline']) ? $taskItem['deadline'] : ($existingTask->deadline ?? now()),
+                        'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
+                        'nama'       => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
+                        'updated_by' => $user->id,
+                        'user_id'    => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $user->id)
+                    ];
+
+                    if (!empty($taskItem['id'])) {
+                        ProjectTask::updateOrCreate(['id' => $taskItem['id']], $taskPayload);
+                    } else {
+                        ProjectTask::create($taskPayload);
+                    }
                 }
             }
 

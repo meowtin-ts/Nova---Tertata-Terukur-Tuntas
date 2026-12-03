@@ -166,13 +166,14 @@
         if (!formEl || formEl.dataset.novaPageInit === 'true') return;
         formEl.dataset.novaPageInit = 'true';
 
+        const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
         const ckEditors = [];
         const guard = NovaUI.initDirtyFormGuard('#formMoM', {
             cancelSelector: '[data-nova-cancel]',
             confirmSave: true,
-            saveTitle: 'Simpan Minutes of Meeting?',
-            saveDescription: 'Pastikan informasi meeting dan tindak lanjut sudah benar.',
-            saveConfirmText: 'Ya, Simpan',
+            saveTitleKey: 'mom.save_title',
+            saveDescriptionKey: 'mom.save_desc',
+            saveConfirmTextKey: 'common.confirm_save',
             beforeConfirm: function() {
                 ckEditors.forEach((editor) => {
                     try { editor.updateSourceElement(); } catch (_) {}
@@ -225,10 +226,10 @@
                 hide: async function(deleteElement) {
                     const row = $(this);
                     const ok = await NovaUI.confirm({
-                        title: 'Hapus Baris?',
-                        description: 'Baris tindak lanjut ini akan dihapus dari form.',
-                        confirmText: 'Ya, Hapus',
-                        cancelText: 'Batal',
+                        title: t('common.remove_row_title'),
+                        description: t('common.remove_row_desc'),
+                        confirmText: t('common.confirm_delete'),
+                        cancelText: t('common.cancel'),
                         variant: 'danger'
                     });
                     if (ok) {

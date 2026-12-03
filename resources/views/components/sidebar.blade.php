@@ -17,12 +17,7 @@
 
     <div class="nova-sidebar-logo">
         <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
-            <span class="nova-brand-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 17L10 7L14 14L20 5" />
-                </svg>
-            </span>
-            <span class="nova-brand-name">Nova</span>
+            <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-brand-icon" />
         </a>
 
         <button

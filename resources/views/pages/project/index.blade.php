@@ -322,14 +322,15 @@
                 table.ajax.reload();
             });
 
+            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+
             // DELETE
             $('#tableProject').on('click', '.btn-delete', async function() {
                 let id = $(this).data('id');
                 if (!id) {
-                    mandalaToast('ID project tidak ditemukan', 'error');
+                    mandalaToast(t('project.id_missing'), 'error');
                     return;
                 }
-                const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
 
                 await NovaUI.confirm({
                     title: t('project.delete_title'),
@@ -345,11 +346,11 @@
                             headers: { 'Accept': 'application/json' },
                             success: function(res) {
                                 NovaUI.reloadDataTableAfterDelete(table);
-                                mandalaToast(res.message ?? 'Project berhasil dihapus', 'success');
+                                mandalaToast(res.message ?? t('project.deleted_toast'), 'success');
                                 resolve(res);
                             },
                             error: function(xhr) {
-                                const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus project');
+                                const msg = NovaUI.extractErrorMessage(xhr, t('project.delete_error'));
                                 mandalaToast(msg, 'error');
                                 const err = new Error(msg);
                                 err.handled = true;
@@ -480,7 +481,7 @@
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowProject')).show();
                     })
                     .fail(function() {
-                        mandalaToast('Gagal mengambil detail project', 'error');
+                        mandalaToast(t('project.load_error'), 'error');
                     });
             });
             $('#tableProject').on('focus', '.update-task-status', function() {
@@ -505,7 +506,7 @@
                         headers: { 'Accept': 'application/json' },
                         success: function(res) {
                             selectEl.data('prev', statusValue);
-                            mandalaToast(res.message ?? 'Status task berhasil diperbarui', 'success');
+                            mandalaToast(res.message ?? t('project.task_status_updated'), 'success');
                             updateProjectProgress(taskId).always(function() {
                                 table.ajax.reload(null, false);
                             });
@@ -513,7 +514,7 @@
                         },
                         error: function(xhr) {
                             selectEl.val(prevValue);
-                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal update status');
+                            const msg = NovaUI.extractErrorMessage(xhr, t('project.task_status_error'));
                             mandalaToast(msg, 'error');
                             const err = new Error(msg);
                             err.handled = true;
@@ -524,10 +525,10 @@
 
                 if (statusValue === 'completed') {
                     const ok = await NovaUI.confirm({
-                        title: 'Selesaikan Task?',
-                        description: 'Task yang diselesaikan tidak dapat dikembalikan.',
-                        confirmText: 'Ya, Selesaikan',
-                        cancelText: 'Batal',
+                        title: t('project.complete_task_title'),
+                        description: t('project.complete_task_desc'),
+                        confirmText: t('project.complete_task_confirm'),
+                        cancelText: t('common.cancel'),
                         variant: 'warning',
                         onConfirm: sendUpdate
                     });
@@ -549,15 +550,15 @@
                     type: 'PUT',
                     data: { _token: csrfToken },
                     error: function() {
-                        mandalaToast('Gagal sinkronisasi progres project', 'error');
+                        mandalaToast(t('project.progress_sync_error'), 'error');
                     }
                 });
             }
 
             @if ($errors->any())
                 NovaUI.alert({
-                    title: 'Validasi Gagal',
-                    description: 'Mohon periksa kembali rincian input Anda.',
+                    title: t('common.validation_error_title'),
+                    description: t('common.validation_error_desc'),
                     variant: 'danger'
                 });
             @endif

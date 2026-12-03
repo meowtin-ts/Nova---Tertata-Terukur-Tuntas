@@ -27,14 +27,15 @@ class ClientController extends Controller
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('client_code', 'like', "%{$search}%")
-                    ->orWhere('client_name', 'like', "%{$search}%")
-                    ->orWhere('client_type', 'like', "%{$search}%")
-                    ->orWhere('pic_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%");
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('client_code', $like, "%{$search}%")
+                    ->orWhere('client_name', $like, "%{$search}%")
+                    ->orWhere('client_type', $like, "%{$search}%")
+                    ->orWhere('pic_name', $like, "%{$search}%")
+                    ->orWhere('email', $like, "%{$search}%")
+                    ->orWhere('phone', $like, "%{$search}%")
+                    ->orWhere('address', $like, "%{$search}%");
             });
         }
 
@@ -62,7 +63,10 @@ class ClientController extends Controller
                 return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
             })
             ->addColumn('action', function ($row) {
-                return $this->renderActionButtons([
+                $user = auth()->user();
+                $canManage = $user && in_array($user->role, ['admin', 'manager'], true);
+
+                $buttons = [
                     [
                         'type' => 'view',
                         'class' => 'btn-show',
@@ -70,21 +74,26 @@ class ClientController extends Controller
                         'title' => 'Lihat Detail',
                         'i18n' => 'common.view',
                     ],
-                    [
+                ];
+
+                if ($canManage) {
+                    $buttons[] = [
                         'type' => 'edit',
                         'class' => 'btn-edit',
                         'id' => $row->id,
                         'title' => 'Edit',
                         'i18n' => 'common.edit',
-                    ],
-                    [
+                    ];
+                    $buttons[] = [
                         'type' => 'delete',
                         'class' => 'btn-delete',
                         'id' => $row->id,
                         'title' => 'Hapus',
                         'i18n' => 'common.delete',
-                    ],
-                ]);
+                    ];
+                }
+
+                return $this->renderActionButtons($buttons);
             })
             ->rawColumns(['status', 'action'])
             ->make(true);

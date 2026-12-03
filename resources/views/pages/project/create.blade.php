@@ -228,6 +228,8 @@
             if (!formEl || formEl.dataset.novaPageInit === 'true') return;
             formEl.dataset.novaPageInit = 'true';
 
+            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+
             $('#repeater_task').repeater({
                 initEmpty: false,
                 show: function() {
@@ -240,10 +242,10 @@
                 hide: function(deleteElement) {
                     const row = $(this);
                     NovaUI.confirm({
-                        title: 'Hapus Tugas?',
-                        description: 'Baris tugas ini akan dihapus dari form.',
-                        confirmText: 'Ya, Hapus',
-                        cancelText: 'Batal',
+                        title: t('project.delete_task_title'),
+                        description: t('project.delete_task_row_desc'),
+                        confirmText: t('common.confirm_delete'),
+                        cancelText: t('common.cancel'),
                         variant: 'danger'
                     }).then((ok) => {
                         if (ok) {
@@ -264,10 +266,10 @@
                 hide: function(deleteElement) {
                     const row = $(this);
                     NovaUI.confirm({
-                        title: 'Hapus Dokumen?',
-                        description: 'Baris dokumen ini akan dihapus dari form.',
-                        confirmText: 'Ya, Hapus',
-                        cancelText: 'Batal',
+                        title: t('project.delete_doc_title'),
+                        description: t('project.delete_doc_row_desc'),
+                        confirmText: t('common.confirm_delete'),
+                        cancelText: t('common.cancel'),
                         variant: 'danger'
                     }).then((ok) => {
                         if (ok) {
@@ -280,9 +282,9 @@
             NovaUI.initDirtyFormGuard('#projectForm', {
                 cancelSelector: '[data-nova-cancel]',
                 confirmSave: true,
-                saveTitle: 'Simpan Project Baru?',
-                saveDescription: 'Pastikan data project, dokumen, dan daftar tugas sudah benar.',
-                saveConfirmText: 'Ya, Simpan'
+                saveTitleKey: 'project.save_title',
+                saveDescriptionKey: 'project.save_desc',
+                saveConfirmTextKey: 'common.confirm_save'
             });
         };
     </script>

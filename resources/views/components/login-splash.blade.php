@@ -19,12 +19,7 @@
 
         <div class="nova-splash__center">
             <div class="nova-splash__logo" aria-hidden="true">
-                <span class="nova-splash__mark">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 17L10 7L14 14L20 5" />
-                    </svg>
-                </span>
-                <span class="nova-splash__brand">Nova</span>
+                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-splash__icon" />
             </div>
 
             <div class="nova-splash__stage" aria-live="polite" aria-atomic="true">

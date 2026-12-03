@@ -2274,8 +2274,8 @@ function extractErrorMessage(xhr, fallback = NovaI18n.t('common.request_failed')
         if (typeof firstGroup === 'string') return firstGroup;
     }
     if (json?.message) return json.message;
-    if (xhr.status === 419) return 'Sesi kedaluwarsa (CSRF). Silakan muat ulang halaman.';
-    if (xhr.status === 403) return 'Anda tidak memiliki izin untuk melakukan aksi ini.';
+    if (xhr.status === 419) return NovaI18n.t('common.session_expired_csrf');
+    if (xhr.status === 403) return NovaI18n.t('common.forbidden_action');
     return fallback;
 }
 
@@ -2831,9 +2831,9 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
             e.preventDefault();
             const href = el.getAttribute('href');
             const ok = await confirm({
-                title: 'Keluar dari Form?',
-                description: 'Perubahan yang belum disimpan akan hilang jika Anda meninggalkan halaman ini.',
-                confirmText: 'Ya, Keluar',
+                title: NovaI18n.t('common.leave_form_title'),
+                description: NovaI18n.t('common.leave_form_desc'),
+                confirmText: NovaI18n.t('common.leave_form_confirm'),
                 cancelText: NovaI18n.t('common.cancel'),
                 variant: 'warning',
             });
@@ -2891,9 +2891,9 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
                 let ok = false;
                 try {
                     ok = await confirm({
-                        title: 'Tutup Form?',
-                        description: 'Perubahan yang belum disimpan akan hilang. Yakin ingin menutup?',
-                        confirmText: 'Ya, Tutup',
+                        title: NovaI18n.t('common.close_form_title'),
+                        description: NovaI18n.t('common.close_form_desc'),
+                        confirmText: NovaI18n.t('common.close_form_confirm'),
                         cancelText: NovaI18n.t('common.cancel'),
                         variant: 'warning',
                     });
@@ -2929,10 +2929,14 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
 
             isConfirming = true;
             try {
+                const resolvedTitle = options.saveTitleKey ? NovaI18n.t(options.saveTitleKey) : (options.saveTitle || NovaI18n.t('common.save_changes_title'));
+                const resolvedDesc = options.saveDescriptionKey ? NovaI18n.t(options.saveDescriptionKey) : (options.saveDescription || NovaI18n.t('common.save_changes_desc'));
+                const resolvedConfirm = options.saveConfirmTextKey ? NovaI18n.t(options.saveConfirmTextKey) : (options.saveConfirmText || NovaI18n.t('common.confirm_save'));
+
                 await confirm({
-                    title: options.saveTitle || 'Simpan Perubahan?',
-                    description: options.saveDescription || 'Pastikan seluruh data yang dimasukkan sudah benar.',
-                    confirmText: options.saveConfirmText || NovaI18n.t('common.save'),
+                    title: resolvedTitle,
+                    description: resolvedDesc,
+                    confirmText: resolvedConfirm,
                     cancelText: NovaI18n.t('common.cancel'),
                     variant: options.saveVariant || 'primary',
                     onConfirm: async () => {
@@ -2962,9 +2966,18 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
                                 const finishSubmit = () => {
                                     if (done) return;
                                     done = true;
+                                    document.removeEventListener('turbo:before-render', finishSubmit);
                                     document.removeEventListener('turbo:load', finishSubmit);
                                     document.removeEventListener('turbo:fetch-request-error', finishSubmit);
                                     document.removeEventListener('turbo:submit-end', handleSubmitEnd);
+                                    const dlg = document.getElementById('novaAlertDialog');
+                                    if (dlg && typeof bootstrap !== 'undefined') {
+                                        try { bootstrap.Modal.getInstance(dlg)?.hide(); } catch (_) {}
+                                    }
+                                    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+                                    document.body.classList.remove('modal-open');
+                                    document.body.style.removeProperty('overflow');
+                                    document.body.style.removeProperty('padding-right');
                                     isSubmitting = false;
                                     setFormSubmitLoading(form, false);
                                     resolve(true);
@@ -2974,6 +2987,7 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
                                         finishSubmit();
                                     }
                                 };
+                                document.addEventListener('turbo:before-render', finishSubmit, { once: true });
                                 document.addEventListener('turbo:load', finishSubmit, { once: true });
                                 document.addEventListener('turbo:fetch-request-error', finishSubmit, { once: true });
                                 document.addEventListener('turbo:submit-end', handleSubmitEnd);
@@ -3450,10 +3464,140 @@ document.addEventListener('turbo:before-visit', () => {
 
 document.addEventListener('turbo:before-cache', cleanupBeforeTurboCache);
 
+document.addEventListener('turbo:before-render', () => {
+    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+    document.body.classList.remove('modal-open');
+    document.body.style.removeProperty('overflow');
+    document.body.style.removeProperty('padding-right');
+});
+
 document.addEventListener('turbo:render', () => {
     NovaTheme.apply(NovaTheme.getTheme());
     NovaI18n.syncControls();
 });
+
+/* =========================================================
+   THEME TOGGLE & NOTIFICATIONS
+   ========================================================= */
+function initThemeToggle() {
+    const themeToggle = document.getElementById('novaThemeToggle');
+    if (!themeToggle) return;
+
+    const getTheme = () => {
+        try {
+            return localStorage.getItem('nova_theme') || 'light';
+        } catch (_) {
+            return 'light';
+        }
+    };
+
+    const setTheme = (theme) => {
+        try {
+            localStorage.setItem('nova_theme', theme);
+        } catch (_) {}
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        const lightIcon = themeToggle.querySelector('.nova-theme-icon--light');
+        const darkIcon = themeToggle.querySelector('.nova-theme-icon--dark');
+        if (theme === 'dark') {
+            lightIcon?.classList.add('d-none');
+            darkIcon?.classList.remove('d-none');
+        } else {
+            lightIcon?.classList.remove('d-none');
+            darkIcon?.classList.add('d-none');
+        }
+    };
+
+    setTheme(getTheme());
+    themeToggle.addEventListener('click', () => {
+        const current = getTheme();
+        setTheme(current === 'light' ? 'dark' : 'light');
+    });
+}
+
+let notificationCheckInterval = null;
+function initNotifications() {
+    const toggle = document.getElementById('novaNotificationToggle');
+    const listContainer = document.getElementById('novaNotificationList');
+    const badge = toggle?.querySelector('[data-notification-count]');
+    const markAllBtn = document.getElementById('novaMarkAllRead');
+    if (!toggle || !listContainer) return;
+
+    const fetchNotifications = async () => {
+        try {
+            const res = await fetch('/notifications/unread');
+            if (!res.ok) return;
+            const data = await res.json();
+            updateNotificationUI(data.notifications, data.unread_count);
+        } catch (_) {}
+    };
+
+    const updateNotificationUI = (notifications, unreadCount) => {
+        if (badge) {
+            badge.textContent = unreadCount;
+            badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+        }
+        if (notifications.length === 0) {
+            listContainer.innerHTML = `<div class="text-center py-5 text-muted">${NovaI18n.t('notifications.empty') || 'Tidak ada notifikasi'}</div>`;
+            return;
+        }
+        listContainer.innerHTML = notifications.map(n => {
+            const actorName = n.actor?.name || 'System';
+            const timeAgo = formatTimeAgo(n.created_at);
+            const unreadClass = n.read_at ? '' : 'unread';
+            return `<a href="${n.url || '#'}" class="nova-notification-item ${unreadClass}" data-notification-id="${n.id}">
+                <img src="${n.actor?.photo || '/media/avatars/blank.png'}" alt="${actorName}" class="nova-notification-item__avatar">
+                <div class="nova-notification-item__content">
+                    <div class="nova-notification-item__title">${escapeHtml(n.title)}</div>
+                    ${n.body ? `<div class="nova-notification-item__body">${escapeHtml(n.body)}</div>` : ''}
+                    <div class="nova-notification-item__time">${timeAgo}</div>
+                </div>
+            </a>`;
+        }).join('');
+        listContainer.querySelectorAll('.nova-notification-item').forEach(item => {
+            item.addEventListener('click', async () => {
+                const id = item.dataset.notificationId;
+                if (id && item.classList.contains('unread')) {
+                    try {
+                        await fetch(`/notifications/${id}/read`, { method: 'PUT', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' } });
+                        item.classList.remove('unread');
+                        const currentCount = parseInt(badge?.textContent || '0', 10);
+                        if (currentCount > 0) {
+                            const newCount = currentCount - 1;
+                            badge.textContent = newCount;
+                            badge.style.display = newCount > 0 ? 'flex' : 'none';
+                        }
+                    } catch (_) {}
+                }
+            });
+        });
+    };
+
+    const formatTimeAgo = (dateStr) => {
+        const date = new Date(dateStr);
+        const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+        if (diffSec < 60) return 'Baru saja';
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)} menit lalu`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+        return `${Math.floor(diffSec / 86400)} hari lalu`;
+    };
+
+    const escapeHtml = (str) => { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; };
+
+    if (markAllBtn) {
+        markAllBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/notifications/read-all', { method: 'PUT', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' } });
+                fetchNotifications();
+            } catch (_) {}
+        });
+    }
+
+    toggle.addEventListener('show.bs.dropdown', fetchNotifications);
+    fetchNotifications();
+    if (notificationCheckInterval) clearInterval(notificationCheckInterval);
+    notificationCheckInterval = setInterval(fetchNotifications, 60000);
+}
 
 function handleNovaPageLoad() {
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -3471,6 +3615,8 @@ function handleNovaPageLoad() {
     NovaI18n.apply(document);
     NovaMusicPlayer.init();
     NovaLoginSplash.init();
+    initThemeToggle();
+    initNotifications();
     initLegalModal();
     initPreferenceControls();
     if (activeCalendars.size > 0) {

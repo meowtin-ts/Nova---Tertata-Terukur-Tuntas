@@ -333,6 +333,8 @@
             const formEl = document.getElementById('projectEditForm');
             if (!formEl || formEl.dataset.novaPageInit === 'true') return;
             formEl.dataset.novaPageInit = 'true';
+            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+
             $('#repeater_task').repeater({
                 initEmpty: false,
                 show: function() {
@@ -349,10 +351,10 @@
 
                     if (id) {
                         await NovaUI.confirm({
-                            title: 'Hapus Tugas?',
-                            description: 'Tugas ini akan langsung dihapus dari database.',
-                            confirmText: 'Ya, Hapus',
-                            cancelText: 'Batal',
+                            title: t('project.delete_task_title'),
+                            description: t('project.delete_task_db_desc'),
+                            confirmText: t('common.confirm_delete'),
+                            cancelText: t('common.cancel'),
                             variant: 'danger',
                             onConfirm: () => new Promise((resolve, reject) => {
                                 $.ajax({
@@ -362,11 +364,11 @@
                                     headers: { 'Accept': 'application/json' },
                                     success: function(res) {
                                         row.slideUp(deleteElement);
-                                        mandalaToast(res.message ?? 'Tugas berhasil dihapus');
+                                        mandalaToast(res.message ?? t('project.task_deleted'));
                                         resolve(res);
                                     },
                                     error: function(xhr) {
-                                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus tugas');
+                                        const msg = NovaUI.extractErrorMessage(xhr, t('project.task_delete_error'));
                                         mandalaToast(msg, 'error');
                                         const err = new Error(msg);
                                         err.handled = true;
@@ -377,10 +379,10 @@
                         });
                     } else {
                         const confirmed = await NovaUI.confirm({
-                            title: 'Hapus Tugas?',
-                            description: 'Baris tugas ini akan dihapus dari form.',
-                            confirmText: 'Ya, Hapus',
-                            cancelText: 'Batal',
+                            title: t('project.delete_task_title'),
+                            description: t('project.delete_task_row_desc'),
+                            confirmText: t('common.confirm_delete'),
+                            cancelText: t('common.cancel'),
                             variant: 'danger'
                         });
                         if (confirmed) {
@@ -407,10 +409,10 @@
 
                     if (id) {
                         await NovaUI.confirm({
-                            title: 'Hapus Document?',
-                            description: 'Document ini akan langsung dihapus dari database.',
-                            confirmText: 'Ya, Hapus',
-                            cancelText: 'Batal',
+                            title: t('project.delete_doc_title'),
+                            description: t('project.delete_doc_db_desc'),
+                            confirmText: t('common.confirm_delete'),
+                            cancelText: t('common.cancel'),
                             variant: 'danger',
                             onConfirm: () => new Promise((resolve, reject) => {
                                 $.ajax({
@@ -420,11 +422,11 @@
                                     headers: { 'Accept': 'application/json' },
                                     success: function(res) {
                                         row.slideUp(deleteElement);
-                                        mandalaToast(res.message ?? 'Document berhasil dihapus');
+                                        mandalaToast(res.message ?? t('project.doc_deleted'));
                                         resolve(res);
                                     },
                                     error: function(xhr) {
-                                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus document');
+                                        const msg = NovaUI.extractErrorMessage(xhr, t('project.doc_delete_error'));
                                         mandalaToast(msg, 'error');
                                         const err = new Error(msg);
                                         err.handled = true;
@@ -435,10 +437,10 @@
                         });
                     } else {
                         const confirmed = await NovaUI.confirm({
-                            title: 'Hapus Document?',
-                            description: 'Baris dokumen ini akan dihapus dari form.',
-                            confirmText: 'Ya, Hapus',
-                            cancelText: 'Batal',
+                            title: t('project.delete_doc_title'),
+                            description: t('project.delete_doc_row_desc'),
+                            confirmText: t('common.confirm_delete'),
+                            cancelText: t('common.cancel'),
                             variant: 'danger'
                         });
                         if (confirmed) {
@@ -452,9 +454,9 @@
             NovaUI.initDirtyFormGuard('#projectEditForm', {
                 cancelSelector: '[data-nova-cancel]',
                 confirmSave: true,
-                saveTitle: 'Simpan Perubahan Project?',
-                saveDescription: 'Apakah Anda yakin ingin memperbarui data project ini?',
-                saveConfirmText: 'Ya, Perbarui'
+                saveTitleKey: 'project.update_title',
+                saveDescriptionKey: 'project.update_desc',
+                saveConfirmTextKey: 'common.confirm_update'
             });
         };
     </script>

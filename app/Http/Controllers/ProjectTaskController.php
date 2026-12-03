@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
-use App\Models\project_tasks;
+use App\Models\ProjectTask;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class projectTask extends Controller
+class ProjectTaskController extends Controller
 {
     public function show($id)
     {
@@ -22,7 +22,7 @@ class projectTask extends Controller
     public function updateStatus(Request $request, $id)
     {
         $currentUser = Auth::user();
-        $task = project_tasks::findOrFail($id);
+        $task = ProjectTask::findOrFail($id);
 
         $task->update([
             'status'     => $request->status,
@@ -38,11 +38,11 @@ class projectTask extends Controller
     public function updateProgres($id)
     {
         $currentUser = Auth::user();
-        $task = project_tasks::findOrFail($id);
+        $task = ProjectTask::findOrFail($id);
         $projectId = $task->project_id;
 
-        $totalTasks = project_tasks::where('project_id', $projectId)->count();
-        $completedTasks = project_tasks::where('project_id', $projectId)
+        $totalTasks = ProjectTask::where('project_id', $projectId)->count();
+        $completedTasks = ProjectTask::where('project_id', $projectId)
             ->where('status', 'completed')
             ->count();
 

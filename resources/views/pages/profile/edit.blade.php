@@ -393,13 +393,12 @@
         const resetPhotoBtn = document.getElementById('resetPhotoBtn');
         const photoAdjustBtn = document.getElementById('photoAdjustBtn');
 
-        const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
         const guard = NovaUI.initDirtyFormGuard('#profileEditForm', {
             cancelSelector: '[data-nova-cancel]',
             confirmSave: true,
-            saveTitle: t('profile.save_confirm_title'),
-            saveDescription: t('profile.save_confirm_desc'),
-            saveConfirmText: t('common.save')
+            saveTitleKey: 'profile.save_confirm_title',
+            saveDescriptionKey: 'profile.save_confirm_desc',
+            saveConfirmTextKey: 'common.save'
         });
 
         const bannerPositioner = NovaUI.initMediaPositioner({

@@ -408,12 +408,14 @@
                 table.ajax.reload();
             });
 
+            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+
             const addGuard = NovaUI.initDirtyFormGuard('#formAddClient', {
                 modalSelector: '#modalAddClient',
                 confirmSave: true,
-                saveTitle: 'Simpan Client Baru?',
-                saveDescription: 'Apakah Anda yakin data client yang dimasukkan sudah benar?',
-                saveConfirmText: 'Ya, Simpan',
+                saveTitleKey: 'client.save_title',
+                saveDescriptionKey: 'client.save_desc',
+                saveConfirmTextKey: 'common.confirm_save',
                 onConfirmedSubmit: function(form) {
                     NovaUI.clearServerValidationErrors(form);
                     return new Promise((resolve, reject) => {
@@ -429,12 +431,12 @@
                             NovaUI.clearServerValidationErrors(form);
                             NovaUI.closeModalSafely('#modalAddClient', addGuard);
                             table.ajax.reload(null, false);
-                            mandalaToast(res.message ?? 'Client berhasil ditambahkan', 'success');
+                            mandalaToast(res.message ?? t('client.saved_toast'), 'success');
                             resolve(res);
                         })
                         .fail(function(xhr) {
                             NovaUI.applyServerValidationErrors(form, xhr);
-                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menambahkan client');
+                            const msg = NovaUI.extractErrorMessage(xhr, t('client.save_error'));
                             mandalaToast(msg, 'error');
                             const err = new Error(msg);
                             err.handled = true;
@@ -451,15 +453,15 @@
             const editGuard = NovaUI.initDirtyFormGuard('#formEditClient', {
                 modalSelector: '#modalEditClient',
                 confirmSave: true,
-                saveTitle: 'Perbarui Data Client?',
-                saveDescription: 'Perubahan data client akan disimpan ke sistem.',
-                saveConfirmText: 'Ya, Perbarui',
+                saveTitleKey: 'client.update_title',
+                saveDescriptionKey: 'client.update_desc',
+                saveConfirmTextKey: 'common.confirm_update',
                 onConfirmedSubmit: function(form) {
                     NovaUI.clearServerValidationErrors(form);
                     return new Promise((resolve, reject) => {
                         let id = $('#edit_id').val();
                         if (!id) {
-                            const err = new Error('ID client tidak ditemukan');
+                            const err = new Error(t('client.id_missing'));
                             mandalaToast(err.message, 'error');
                             err.handled = true;
                             reject(err);
@@ -476,12 +478,12 @@
                             NovaUI.clearServerValidationErrors(form);
                             NovaUI.closeModalSafely('#modalEditClient', editGuard);
                             table.ajax.reload(null, false);
-                            mandalaToast(res.message ?? 'Client berhasil diperbarui', 'success');
+                            mandalaToast(res.message ?? t('client.updated_toast'), 'success');
                             resolve(res);
                         })
                         .fail(function(xhr) {
                             NovaUI.applyServerValidationErrors(form, xhr);
-                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui client');
+                            const msg = NovaUI.extractErrorMessage(xhr, t('client.update_error'));
                             mandalaToast(msg, 'error');
                             const err = new Error(msg);
                             err.handled = true;
@@ -495,7 +497,7 @@
             $('#clientTable').on('click', '.btn-show', function() {
                 let id = $(this).data('id');
                 if (!id) {
-                    mandalaToast('ID client tidak ditemukan', 'error');
+                    mandalaToast(t('client.id_missing'), 'error');
                     return;
                 }
 
@@ -513,7 +515,7 @@
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
                     })
                     .fail(function() {
-                        mandalaToast('Gagal mengambil data client', 'error');
+                        mandalaToast(t('client.load_error'), 'error');
                     });
             });
 
@@ -521,7 +523,7 @@
             $('#clientTable').on('click', '.btn-edit', function() {
                 let id = $(this).data('id');
                 if (!id) {
-                    mandalaToast('ID client tidak ditemukan', 'error');
+                    mandalaToast(t('client.id_missing'), 'error');
                     return;
                 }
 
@@ -542,7 +544,7 @@
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditClient')).show();
                     })
                     .fail(function() {
-                        mandalaToast('Gagal mengambil data client', 'error');
+                        mandalaToast(t('client.load_error'), 'error');
                     });
             });
 
@@ -550,15 +552,14 @@
             $('#clientTable').on('click', '.btn-delete', async function() {
                 let id = $(this).data('id');
                 if (!id) {
-                    mandalaToast('ID client tidak ditemukan', 'error');
+                    mandalaToast(t('client.id_missing'), 'error');
                     return;
                 }
-                const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
 
                 await NovaUI.confirm({
                     title: t('client.delete_title'),
                     description: t('client.delete_desc'),
-                    confirmText: t('project.delete_confirm'),
+                    confirmText: t('common.confirm_delete'),
                     cancelText: t('common.cancel'),
                     variant: 'danger',
                     onConfirm: () => new Promise((resolve, reject) => {
@@ -569,11 +570,11 @@
                         })
                         .done(function(res) {
                             NovaUI.reloadDataTableAfterDelete(table);
-                            mandalaToast(res.message ?? 'Client berhasil dihapus', 'success');
+                            mandalaToast(res.message ?? t('client.deleted_toast'), 'success');
                             resolve(res);
                         })
                         .fail(function(xhr) {
-                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus client');
+                            const msg = NovaUI.extractErrorMessage(xhr, t('client.delete_error'));
                             mandalaToast(msg, 'error');
                             const err = new Error(msg);
                             err.handled = true;

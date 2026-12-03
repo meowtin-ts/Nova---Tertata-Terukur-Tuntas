@@ -101,6 +101,31 @@
 
         <button
             type="button"
+            id="novaThemeToggle"
+            class="nova-icon-circle"
+            data-turbo-permanent
+            aria-label="Ganti tema"
+            title="Ganti Tema"
+            data-i18n-aria="header.toggle_theme"
+        >
+            <svg class="nova-theme-icon--light" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="nova-theme-icon--dark d-none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
+
+        <button
+            type="button"
             id="novaMusicToggle"
             class="nova-icon-circle nova-music-btn"
             data-turbo-permanent
@@ -108,14 +133,13 @@
             aria-label="Putar musik latar"
             aria-pressed="false"
             title="Musik Latar"
+            data-i18n-aria="header.toggle_music"
         >
-            {{-- Speaker OFF icon --}}
             <svg class="nova-music-icon--off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <line x1="22" y1="9" x2="16" y2="15"></line>
                 <line x1="16" y1="9" x2="22" y2="15"></line>
             </svg>
-            {{-- Speaker ON icon --}}
             <svg class="nova-music-icon--on d-none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -126,19 +150,34 @@
             </span>
         </button>
 
-        <a
-            href="{{ route('minutes-of-meeting.index') }}"
-            class="nova-icon-circle text-decoration-none"
-            title="Minutes of Meeting"
-            aria-label="Minutes of Meeting"
-            data-i18n-aria="header.mom_shortcut"
-        >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            <span class="nova-icon-circle__dot" aria-hidden="true"></span>
-        </a>
+        <div class="dropdown" data-turbo-permanent>
+            <button
+                type="button"
+                id="novaNotificationToggle"
+                class="nova-icon-circle"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+                aria-expanded="false"
+                aria-label="Notifikasi"
+                title="Notifikasi"
+                data-i18n-aria="header.notifications"
+            >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="nova-icon-circle__badge" data-notification-count="0" style="display: none;"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown shadow-sm border-0 rounded-4 p-0" style="width: 360px; max-height: 500px;">
+                <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+                    <h6 class="mb-0 fw-semibold" data-i18n="notifications.title">Notifikasi</h6>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="novaMarkAllRead" data-i18n="notifications.mark_all_read">Tandai semua dibaca</button>
+                </div>
+                <div id="novaNotificationList" class="overflow-auto" style="max-height: 400px;">
+                    <div class="text-center py-5 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
+                </div>
+            </div>
+        </div>
 
         <a
             href="{{ route('profile.index') }}"

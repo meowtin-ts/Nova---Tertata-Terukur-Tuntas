@@ -18,6 +18,7 @@ class MinutesOfMeeting extends Model
         'client_tasks',
         'attachments',
         'note',
+        'created_by',
     ];
 
     protected $casts = [

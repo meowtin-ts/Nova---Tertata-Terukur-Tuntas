@@ -49,59 +49,43 @@
 
                                     <hr>
 
-                                    {{-- UNIFORM ACTION BUTTONS --}}
-                                    <div class="d-flex flex-column gap-2">
+                                    {{-- UNIFORM KEBAB ACTION DROPDOWN --}}
+                                    <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                         <a href="{{ route('mom.pdf', $mom->id) }}"
                                             target="_blank"
                                             rel="noopener"
                                             data-turbo="false"
-                                            class="btn btn-sm nova-mom-btn nova-mom-btn--read d-flex align-items-center gap-2">
+                                            class="btn btn-sm nova-mom-btn nova-mom-btn--read d-inline-flex align-items-center gap-2 flex-grow-1 justify-content-center">
                                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
                                             </svg>
                                             <span data-i18n="mom.download_pdf">Surat Konfirmasi.pdf</span>
                                         </a>
 
-                                        <div class="nova-table-actions justify-content-between pt-1">
-                                            <button
-                                                type="button"
-                                                class="nova-action-btn nova-action-btn--view btn-show flex-grow-1 justify-content-center gap-2 px-3 w-auto"
-                                                data-id="{{ $mom->id }}"
-                                                data-bs-toggle="tooltip"
-                                                title="Lihat Detail"
-                                                data-i18n-title="common.view"
-                                            >
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-                                                </svg>
-                                                <span class="fs-8 fw-semibold" data-i18n="mom.detail_btn">Detail</span>
+                                        <div class="dropdown nova-kebab-dropdown">
+                                            <button type="button" class="btn btn-icon btn-sm nova-kebab-btn" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Aksi" data-i18n-aria="common.actions">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
                                             </button>
-
-                                            <a href="{{ route('minutes-of-meeting.edit', $mom->id) }}"
-                                                class="nova-action-btn nova-action-btn--edit flex-grow-1 justify-content-center gap-2 px-3 w-auto"
-                                                data-bs-toggle="tooltip"
-                                                title="Edit"
-                                                data-i18n-title="common.edit"
-                                            >
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                                                </svg>
-                                                <span class="fs-8 fw-semibold" data-i18n="common.edit">Edit</span>
-                                            </a>
-
-                                            <button
-                                                type="button"
-                                                class="nova-action-btn nova-action-btn--delete btn-delete"
-                                                data-id="{{ $mom->id }}"
-                                                data-bs-toggle="tooltip"
-                                                title="Hapus"
-                                                data-i18n-title="common.delete"
-                                                aria-label="Hapus"
-                                            >
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                                </svg>
-                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end nova-kebab-menu">
+                                                <li>
+                                                    <button type="button" class="dropdown-item nova-kebab-item nova-kebab-item--view btn-show" data-id="{{ $mom->id }}" role="menuitem">
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                        <span data-i18n="common.view">Lihat Detail</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ route('minutes-of-meeting.edit', $mom->id) }}" class="dropdown-item nova-kebab-item nova-kebab-item--edit" role="menuitem">
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                                        <span data-i18n="common.edit">Edit</span>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="dropdown-item nova-kebab-item nova-kebab-item--danger btn-delete" data-id="{{ $mom->id }}" role="menuitem">
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                                        <span data-i18n="common.delete">Hapus</span>
+                                                    </button>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>

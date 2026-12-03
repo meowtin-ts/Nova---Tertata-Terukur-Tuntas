@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
+use App\Support\MediaStorage;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -25,12 +26,13 @@ class MinutesOfMeetingController extends Controller
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('topic', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%")
-                    ->orWhere('participants', 'like', "%{$search}%")
-                    ->orWhere('discussion_result', 'like', "%{$search}%")
-                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', 'like', "%{$search}%"));
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhere('participants', $like, "%{$search}%")
+                    ->orWhere('discussion_result', $like, "%{$search}%")
+                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', $like, "%{$search}%"));
             });
         }
 
@@ -116,8 +118,9 @@ class MinutesOfMeetingController extends Controller
         if ($request->hasFile('attachments')) {
             foreach ($request->file('attachments') as $file) {
                 $filename = time() . '_' . $file->getClientOriginalName();
-                $file->storeAs('minutes-of-meeting', $filename, 'public');
-                $attachmentFiles[] = $filename;
+                if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+                    $attachmentFiles[] = $filename;
+                }
             }
         }
 
@@ -231,12 +234,11 @@ class MinutesOfMeetingController extends Controller
 
         $attachmentFilename = $mom->attachments;
         if ($request->hasFile('attachment')) {
-
             $file = $request->file('attachment');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('minutes-of-meeting', $filename, 'public');
-            
-            $attachmentFilename = json_encode([$filename]);
+            if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+                $attachmentFilename = json_encode([$filename]);
+            }
         }
 
         $mom->update([
@@ -277,12 +279,13 @@ class MinutesOfMeetingController extends Controller
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('topic', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%")
-                    ->orWhere('participants', 'like', "%{$search}%")
-                    ->orWhere('discussion_result', 'like', "%{$search}%")
-                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', 'like', "%{$search}%"));
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhere('participants', $like, "%{$search}%")
+                    ->orWhere('discussion_result', $like, "%{$search}%")
+                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', $like, "%{$search}%"));
             });
         }
 
@@ -312,6 +315,12 @@ class MinutesOfMeetingController extends Controller
                 return '<span class="badge badge-light-success">Active</span>';
             })
             ->addColumn('action', function ($row) {
+                $user = auth()->user();
+                $canManage = $user && (
+                    in_array($user->role, ['admin', 'manager'], true)
+                    || ($row->created_by && (int) $row->created_by === (int) $user->id)
+                );
+
                 $buttons = [
                     [
                         'type' => 'read',
@@ -328,21 +337,24 @@ class MinutesOfMeetingController extends Controller
                         'title' => 'Lihat Detail',
                         'i18n' => 'common.view',
                     ],
-                    [
+                ];
+
+                if ($canManage) {
+                    $buttons[] = [
                         'type' => 'edit',
                         'tag' => 'a',
                         'href' => route('minutes-of-meeting.edit', $row->id),
                         'title' => 'Edit',
                         'i18n' => 'common.edit',
-                    ],
-                    [
+                    ];
+                    $buttons[] = [
                         'type' => 'delete',
                         'class' => 'btn-delete',
                         'id' => $row->id,
                         'title' => 'Hapus',
                         'i18n' => 'common.delete',
-                    ],
-                ];
+                    ];
+                }
 
                 return $this->renderActionButtons($buttons);
             })

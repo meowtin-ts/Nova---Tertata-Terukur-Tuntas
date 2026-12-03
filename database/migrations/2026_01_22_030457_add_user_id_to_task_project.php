@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('project_task', function (Blueprint $table) {
+        Schema::table('project_tasks', function (Blueprint $table) {
             //
         });
     }

@@ -137,12 +137,14 @@
         toggleCreateManagerInput();
 
         // Create User Guard & AJAX Submit
+        const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+
         createUserGuard = NovaUI.initDirtyFormGuard('#userForm', {
             modalSelector: '#kt_modal_create_user',
             confirmSave: true,
-            saveTitle: 'Simpan User Baru?',
-            saveDescription: 'Apakah Anda yakin data user baru sudah sesuai?',
-            saveConfirmText: 'Ya, Simpan',
+            saveTitleKey: 'users.save_title',
+            saveDescriptionKey: 'users.save_desc',
+            saveConfirmTextKey: 'common.confirm_save',
             onConfirmedSubmit: function(form) {
                 NovaUI.clearServerValidationErrors(form);
                 return new Promise((resolve, reject) => {
@@ -161,12 +163,12 @@
                             NovaUI.clearServerValidationErrors(form);
                             NovaUI.closeModalSafely('#kt_modal_create_user', createUserGuard);
                             userTable.ajax.reload(null, false);
-                            mandalaToast(res.message ?? 'User berhasil ditambahkan', 'success');
+                            mandalaToast(res.message ?? t('users.saved_toast'), 'success');
                             resolve(res);
                         },
                         error: function(xhr) {
                             NovaUI.applyServerValidationErrors(form, xhr);
-                            const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menambahkan user');
+                            const msg = NovaUI.extractErrorMessage(xhr, t('users.save_error'));
                             mandalaToast(msg, 'error');
                             const err = new Error(msg);
                             err.handled = true;
@@ -185,15 +187,14 @@
         $('#tableUsers').on('click', '.btn-delete', async function() {
         let id = $(this).data('id');
         if (!id) {
-            mandalaToast('ID user tidak ditemukan', 'error');
+            mandalaToast(t('users.id_missing'), 'error');
             return;
         }
 
-        const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
         await NovaUI.confirm({
             title: t('users.delete_title'),
             description: t('users.delete_desc'),
-            confirmText: t('project.delete_confirm'),
+            confirmText: t('common.confirm_delete'),
             cancelText: t('common.cancel'),
             variant: 'danger',
             onConfirm: () => new Promise((resolve, reject) => {
@@ -204,11 +205,11 @@
                     headers: { 'Accept': 'application/json' },
                     success: function(res) {
                         NovaUI.reloadDataTableAfterDelete(userTable);
-                        mandalaToast(res.message ?? 'User berhasil dihapus', 'success');
+                        mandalaToast(res.message ?? t('users.deleted_toast'), 'success');
                         resolve(res);
                     },
                     error: function(xhr) {
-                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus user');
+                        const msg = NovaUI.extractErrorMessage(xhr, t('users.delete_error'));
                         mandalaToast(msg, 'error');
                         const err = new Error(msg);
                         err.handled = true;
@@ -224,17 +225,18 @@
         let id = $(this).data('id');
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('kt_modal_show_user')).show();
-        $('#showUserContent').html('<div class="text-center text-muted py-5">Loading...</div>');
+        $('#showUserContent').html(`<div class="text-center text-muted py-5">${t('common.loading')}</div>`);
 
         $.get("{{ url('user-management') }}/" + id)
             .done(function(res) {
                 $('#showUserContent').html(res);
+                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('showUserContent'));
             })
             .fail(function() {
                 $('#showUserContent').html(`
                     <div class="text-center text-danger py-10">
                         <i class="ki-duotone ki-cross-circle fs-3x mb-3"></i>
-                        <div>Gagal memuat data user</div>
+                        <div>${t('users.load_error')}</div>
                     </div>
                 `);
             });
@@ -245,12 +247,13 @@
         let id = $(this).data('id');
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('kt_modal_edit_user')).show();
-        $('#editUserContent').html('<div class="text-center text-muted py-5">Loading...</div>');
+        $('#editUserContent').html(`<div class="text-center text-muted py-5">${t('common.loading')}</div>`);
 
         $.get("{{ url('user-management') }}/" + id + "/edit")
             .done(function(res) {
                 $('#editUserContent').html(res);
                 NovaUI.initAll(document.getElementById('editUserContent'));
+                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('editUserContent'));
 
                 const toggleEditManager = () => {
                     const roleEdit = document.getElementById('roleSelectEdit');
@@ -271,7 +274,7 @@
                 });
             })
             .fail(function() {
-                $('#editUserContent').html('<div class="text-danger">Gagal memuat data</div>');
+                $('#editUserContent').html(`<div class="text-danger">${t('common.load_failed')}</div>`);
             });
     });
 
@@ -289,12 +292,12 @@
             isEditConfirming = true;
             try {
                 await NovaUI.confirm({
-                    title: role === 'admin' ? 'Konfirmasi Role Admin' : 'Perbarui Data User?',
+                    title: role === 'admin' ? t('users.admin_role_title') : t('users.update_title'),
                     description: role === 'admin'
-                        ? 'Mengubah role menjadi Admin memberikan akses penuh. Lanjutkan?'
-                        : 'Perubahan data user akan disimpan ke sistem.',
-                    confirmText: role === 'admin' ? 'Ya, Ubah' : 'Ya, Perbarui',
-                    cancelText: 'Batal',
+                        ? t('users.admin_role_desc')
+                        : t('users.update_desc'),
+                    confirmText: role === 'admin' ? t('users.admin_role_confirm') : t('common.confirm_update'),
+                    cancelText: t('common.cancel'),
                     variant: role === 'admin' ? 'warning' : 'primary',
                     onConfirm: () => submitUserEditForm(form)
                 });
@@ -321,13 +324,13 @@
                         NovaUI.clearServerValidationErrors(form);
                         NovaUI.closeModalSafely('#kt_modal_edit_user', editUserGuard);
                         userTable.ajax.reload(null, false);
-                        mandalaToast(res.message ?? 'User berhasil diperbarui', 'success');
+                        mandalaToast(res.message ?? t('users.updated_toast'), 'success');
                         resolve(res);
                     },
                     error: function(xhr) {
                         editUserGuard?.setSubmitting(false);
                         NovaUI.applyServerValidationErrors(form, xhr);
-                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui user.');
+                        const msg = NovaUI.extractErrorMessage(xhr, t('users.update_error'));
                         mandalaToast(msg, 'error');
                         const err = new Error(msg);
                         err.handled = true;
