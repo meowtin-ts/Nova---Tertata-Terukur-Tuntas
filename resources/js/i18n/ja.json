@@ -312,8 +312,16 @@
     "drag_hint": "ドラッグまたは矢印キーで位置を調整",
     "zoom_label": "ズーム",
     "reset_position": "位置をリセット",
-    "position_aria_banner": "プロフィールバナーの位置とズームを調整（ドラッグまたは矢印キー・+/-）",
-    "position_aria_photo": "プロフィール画像の位置とズームを調整（ドラッグまたは矢印キー・+/-）"
+    "reset_short": "リセット",
+    "adjust_position": "位置とズームを調整",
+    "cropper_title_photo": "プロフィール画像の位置調整",
+    "cropper_title_banner": "プロフィールバナーの位置調整",
+    "cropper_hint": "ドラッグまたはスクロールで移動 • Shift+スクロールで横移動 • Ctrl+スクロール／ピンチでズーム • 矢印キー・+/-",
+    "cropper_preview_label": "仕上がりプレビュー",
+    "cropper_aria_photo": "円形プロフィール画像クロッパー",
+    "cropper_aria_banner": "プロフィールバナー位置調整エリア",
+    "position_aria_banner": "プロフィールバナーの位置とズームを調整（ドラッグ、スクロール、矢印キー・+/-）",
+    "position_aria_photo": "プロフィール画像の位置とズームを調整（ドラッグ、スクロール、矢印キー・+/-）"
   },
   "auth": {
     "login_title": "おかえりなさい！",

@@ -312,8 +312,16 @@
     "drag_hint": "Seret gambar atau gunakan tombol panah",
     "zoom_label": "Zoom",
     "reset_position": "Reset Posisi",
-    "position_aria_banner": "Atur posisi dan zoom banner profil (seret atau gunakan tombol panah dan +/-)",
-    "position_aria_photo": "Atur posisi dan zoom foto profil (seret atau gunakan tombol panah dan +/-)"
+    "reset_short": "Reset",
+    "adjust_position": "Atur Posisi & Zoom",
+    "cropper_title_photo": "Atur Posisi Foto Profil",
+    "cropper_title_banner": "Atur Posisi Banner Profil",
+    "cropper_hint": "Seret atau scroll untuk menggeser • Shift+scroll geser horizontal • Ctrl+scroll / cubit untuk zoom • Panah & +/-",
+    "cropper_preview_label": "Pratinjau Hasil",
+    "cropper_aria_photo": "Area cropper foto profil berbentuk lingkaran",
+    "cropper_aria_banner": "Area cropper banner profil",
+    "position_aria_banner": "Atur posisi dan zoom banner profil (seret, scroll, atau tombol panah dan +/-)",
+    "position_aria_photo": "Atur posisi dan zoom foto profil (seret, scroll, atau tombol panah dan +/-)"
   },
   "auth": {
     "login_title": "Welcome Back!",

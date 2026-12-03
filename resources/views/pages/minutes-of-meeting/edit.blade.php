@@ -106,7 +106,7 @@
                             <label class="form-label d-block text-muted">File saat ini:</label>
                             <div class="d-flex align-items-center">
                                 <i class="ki-duotone ki-file fs-2x text-primary me-3"><span class="path1"></span><span class="path2"></span></i>
-                                <a href="{{ route('minutes-of-meeting.file', basename($existingFile)) }}" target="_blank" rel="noopener" class="text-gray-800 text-hover-primary fw-bold">
+                                <a href="{{ route('minutes-of-meeting.file', basename($existingFile)) }}" target="_blank" rel="noopener" data-turbo="false" class="text-gray-800 text-hover-primary fw-bold">
                                     {{ $existingFile }}
                                 </a>
                             </div>

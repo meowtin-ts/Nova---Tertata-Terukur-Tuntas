@@ -88,6 +88,9 @@
                             <span data-i18n="profile.banner_upload">Pilih Banner</span>
                             <input type="file" name="banner" id="bannerInput" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" class="d-none" />
                         </label>
+                        <button type="button" id="bannerAdjustBtn" class="btn btn-light btn-sm" data-i18n="profile.adjust_position" @if (!$bannerUrl) disabled @endif>
+                            Atur Posisi &amp; Zoom
+                        </button>
                         <button type="button" id="resetBannerBtn" class="btn btn-light btn-sm" data-i18n="profile.banner_reset">
                             Reset ke Default
                         </button>
@@ -155,6 +158,9 @@
                                 <span data-i18n="profile.photo_upload">Pilih Foto / GIF</span>
                                 <input type="file" name="photo" id="photoInput" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" class="d-none" />
                             </label>
+                            <button type="button" id="photoAdjustBtn" class="btn btn-light btn-sm" data-i18n="profile.adjust_position">
+                                Atur Posisi &amp; Zoom
+                            </button>
                             <button type="button" id="resetPhotoBtn" class="btn btn-light btn-sm" data-i18n="profile.photo_reset">
                                 Reset Foto Default
                             </button>
@@ -271,6 +277,72 @@
     </form>
 @endsection
 
+@push('modals')
+    <div class="modal fade" id="novaMediaCropperModal" tabindex="-1" aria-labelledby="novaCropperModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered nova-cropper-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold mb-0" id="novaCropperModalTitle" data-i18n="profile.cropper_title_photo">Atur Posisi Foto Profil</h5>
+                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
+                </div>
+
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div
+                        id="novaCropperStage"
+                        class="nova-cropper-stage"
+                        tabindex="0"
+                        role="application"
+                        aria-label="Area cropper foto profil berbentuk lingkaran"
+                    >
+                        <div id="novaCropperViewport" class="nova-cropper-viewport nova-cropper-viewport--circle">
+                            <img id="novaCropperImg" src="" alt="" class="nova-cropper-img" draggable="false" />
+                            <div class="nova-cropper-mask" aria-hidden="true"></div>
+                        </div>
+                    </div>
+
+                    <div class="text-muted fs-8" data-i18n="profile.cropper_hint">
+                        Seret atau scroll untuk menggeser • Shift+scroll geser horizontal • Ctrl+scroll / cubit untuk zoom • Panah &amp; +/-
+                    </div>
+
+                    <div class="nova-cropper-live-row">
+                        <div class="nova-cropper-live-preview">
+                            <div id="novaCropperLiveThumb" class="nova-cropper-live-thumb nova-cropper-live-thumb--circle">
+                                <img id="novaCropperLiveImg" src="" alt="Live preview" draggable="false" />
+                            </div>
+                            <span class="fs-8 fw-semibold text-muted" data-i18n="profile.cropper_preview_label">Pratinjau Hasil</span>
+                        </div>
+                    </div>
+
+                    <div class="nova-media-controls">
+                        <label class="nova-media-controls__label" for="novaCropperZoomRange">
+                            <span data-i18n="profile.zoom_label">Zoom</span>
+                            <span class="nova-media-controls__val" id="novaCropperZoomReadout">1.0x</span>
+                        </label>
+                        <input
+                            type="range"
+                            id="novaCropperZoomRange"
+                            class="nova-zoom-slider"
+                            min="1"
+                            max="3"
+                            step="0.05"
+                            value="1"
+                            aria-label="Zoom"
+                        />
+                        <button type="button" id="novaCropperResetBtn" class="btn btn-light btn-sm" data-i18n="profile.reset_short">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="novaCropperCancelBtn" class="btn btn-light" data-i18n="common.cancel">Batal</button>
+                    <button type="button" id="novaCropperSaveBtn" class="btn btn-primary" data-i18n="common.save">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endpush
+
 @push('scripts')
 <div class="d-none" data-nova-page="profile-edit"></div>
 @if ($errors->any())
@@ -306,17 +378,20 @@
         }
 
         const bannerInput = document.getElementById('bannerInput');
+        const bannerPreviewBox = document.getElementById('bannerPreviewBox');
         const bannerPreviewImg = document.getElementById('bannerPreviewImg');
         const bannerDefaultPattern = document.getElementById('bannerDefaultPattern');
         const bannerErrorMsg = document.getElementById('bannerErrorMsg');
         const removeBannerInput = document.getElementById('removeBannerInput');
         const resetBannerBtn = document.getElementById('resetBannerBtn');
+        const bannerAdjustBtn = document.getElementById('bannerAdjustBtn');
 
         const photoInput = document.getElementById('photoInput');
         const photoPreviewImg = document.getElementById('photoPreviewImg');
         const photoErrorMsg = document.getElementById('photoErrorMsg');
         const removePhotoInput = document.getElementById('removePhotoInput');
         const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+        const photoAdjustBtn = document.getElementById('photoAdjustBtn');
 
         const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
         const guard = NovaUI.initDirtyFormGuard('#profileEditForm', {
@@ -355,6 +430,19 @@
             onChange: () => guard?.markDirty(),
         });
 
+        const getBannerAspectRatio = () => {
+            const rect = bannerPreviewBox?.getBoundingClientRect();
+            if (rect && rect.width > 120 && rect.height > 40) {
+                return Number((rect.width / rect.height).toFixed(2));
+            }
+            return 4.4;
+        };
+
+        const savedBannerSrc = bannerPreviewImg?.getAttribute('src') || '';
+        const savedPhotoSrc = photoPreviewImg?.getAttribute('src') || '';
+        let pendingBannerUrl = null;
+        let pendingPhotoUrl = null;
+
         bannerInput?.addEventListener('change', function() {
             const file = this.files && this.files[0];
             if (!file) return;
@@ -362,20 +450,71 @@
                 this.value = '';
                 return;
             }
-            removeBannerInput.value = '0';
+
             const objectUrl = URL.createObjectURL(file);
-            bannerPreviewImg.src = objectUrl;
-            bannerPreviewImg.classList.remove('d-none');
-            bannerDefaultPattern?.classList.add('d-none');
-            bannerPositioner?.resetToCenter({ dirty: true });
+            NovaUI.openMediaCropper({
+                mode: 'banner',
+                src: objectUrl,
+                initialState: { x: 50, y: 50, zoom: 1 },
+                aspectRatio: getBannerAspectRatio(),
+                onApply: (nextState) => {
+                    if (pendingBannerUrl) URL.revokeObjectURL(pendingBannerUrl);
+                    pendingBannerUrl = objectUrl;
+                    removeBannerInput.value = '0';
+                    bannerPreviewImg.src = objectUrl;
+                    bannerPreviewImg.classList.remove('d-none');
+                    bannerDefaultPattern?.classList.add('d-none');
+                    if (bannerAdjustBtn) bannerAdjustBtn.disabled = false;
+                    bannerPositioner?.setState(nextState, { dirty: true });
+                },
+                onCancel: () => {
+                    bannerInput.value = '';
+                    URL.revokeObjectURL(objectUrl);
+                    if (pendingBannerUrl) {
+                        URL.revokeObjectURL(pendingBannerUrl);
+                        pendingBannerUrl = null;
+                        if (savedBannerSrc) {
+                            bannerPreviewImg.src = savedBannerSrc;
+                            bannerPreviewImg.classList.remove('d-none');
+                            bannerDefaultPattern?.classList.add('d-none');
+                            if (bannerAdjustBtn) bannerAdjustBtn.disabled = false;
+                        } else {
+                            bannerPreviewImg.removeAttribute('src');
+                            bannerPreviewImg.classList.add('d-none');
+                            bannerDefaultPattern?.classList.remove('d-none');
+                            if (bannerAdjustBtn) bannerAdjustBtn.disabled = true;
+                        }
+                        bannerPositioner?.resetToCenter({ dirty: false });
+                    }
+                },
+            });
+        });
+
+        bannerAdjustBtn?.addEventListener('click', function() {
+            const src = bannerPreviewImg?.getAttribute('src');
+            if (!src || bannerPreviewImg.classList.contains('d-none')) return;
+            NovaUI.openMediaCropper({
+                mode: 'banner',
+                src,
+                initialState: bannerPositioner?.getState(),
+                aspectRatio: getBannerAspectRatio(),
+                onApply: (nextState) => {
+                    bannerPositioner?.setState(nextState, { dirty: true });
+                },
+            });
         });
 
         resetBannerBtn?.addEventListener('click', function() {
             if (bannerInput) bannerInput.value = '';
+            if (pendingBannerUrl) {
+                URL.revokeObjectURL(pendingBannerUrl);
+                pendingBannerUrl = null;
+            }
             removeBannerInput.value = '1';
             bannerErrorMsg?.classList.add('d-none');
             bannerPreviewImg.removeAttribute('src');
             bannerPreviewImg.classList.add('d-none');
+            if (bannerAdjustBtn) bannerAdjustBtn.disabled = true;
             if (bannerDefaultPattern) {
                 bannerDefaultPattern.classList.remove('d-none');
             } else {
@@ -383,7 +522,7 @@
                 pat.id = 'bannerDefaultPattern';
                 pat.className = 'nova-profile-banner__pattern';
                 pat.setAttribute('aria-hidden', 'true');
-                document.getElementById('bannerPreviewBox')?.appendChild(pat);
+                bannerPreviewBox?.appendChild(pat);
             }
             bannerPositioner?.resetToCenter({ dirty: true });
         });
@@ -395,13 +534,51 @@
                 this.value = '';
                 return;
             }
-            removePhotoInput.value = '0';
-            photoPreviewImg.src = URL.createObjectURL(file);
-            photoPositioner?.resetToCenter({ dirty: true });
+
+            const objectUrl = URL.createObjectURL(file);
+            NovaUI.openMediaCropper({
+                mode: 'circle',
+                src: objectUrl,
+                initialState: { x: 50, y: 50, zoom: 1 },
+                onApply: (nextState) => {
+                    if (pendingPhotoUrl) URL.revokeObjectURL(pendingPhotoUrl);
+                    pendingPhotoUrl = objectUrl;
+                    removePhotoInput.value = '0';
+                    photoPreviewImg.src = objectUrl;
+                    photoPositioner?.setState(nextState, { dirty: true });
+                },
+                onCancel: () => {
+                    photoInput.value = '';
+                    URL.revokeObjectURL(objectUrl);
+                    if (pendingPhotoUrl) {
+                        URL.revokeObjectURL(pendingPhotoUrl);
+                        pendingPhotoUrl = null;
+                        photoPreviewImg.src = savedPhotoSrc || photoPreviewImg.dataset.defaultSrc;
+                        photoPositioner?.resetToCenter({ dirty: false });
+                    }
+                },
+            });
+        });
+
+        photoAdjustBtn?.addEventListener('click', function() {
+            const src = photoPreviewImg?.getAttribute('src');
+            if (!src) return;
+            NovaUI.openMediaCropper({
+                mode: 'circle',
+                src,
+                initialState: photoPositioner?.getState(),
+                onApply: (nextState) => {
+                    photoPositioner?.setState(nextState, { dirty: true });
+                },
+            });
         });
 
         resetPhotoBtn?.addEventListener('click', function() {
             if (photoInput) photoInput.value = '';
+            if (pendingPhotoUrl) {
+                URL.revokeObjectURL(pendingPhotoUrl);
+                pendingPhotoUrl = null;
+            }
             removePhotoInput.value = '1';
             photoErrorMsg?.classList.add('d-none');
             photoPreviewImg.src = photoPreviewImg.dataset.defaultSrc;

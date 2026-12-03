@@ -33,6 +33,7 @@ const selectInstances = new WeakMap();
 const activeSelectElements = new Set();
 const paginationBindings = new Map();
 const activeCKEditors = new Set();
+const initialDocumentBody = document.body;
 
 /* =========================================================
    0. I18N (id / ja) & THEME MANAGER (light / dark)
@@ -393,6 +394,22 @@ const NovaSidebar = {
         this.apply(this.isCollapsed());
         this.syncActiveLinks();
         this.syncProfileSnapshot();
+
+        // KTDrawer binds delegated listeners onto the initial document.body;
+        // re-bind mobile toggle after Turbo replaces <body>.
+        if (document.body !== initialDocumentBody) {
+            const mobileToggle = document.getElementById('kt_app_sidebar_mobile_toggle');
+            if (mobileToggle && mobileToggle.dataset.novaDrawerBound !== 'true') {
+                mobileToggle.dataset.novaDrawerBound = 'true';
+                mobileToggle.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (window.KTDrawer) {
+                        const inst = window.KTDrawer.getInstance(sidebar) || new window.KTDrawer(sidebar);
+                        inst?.toggle();
+                    }
+                });
+            }
+        }
 
         if (this.initialized) return;
         this.initialized = true;
@@ -882,6 +899,9 @@ const NovaMusicPlayer = {
                     this.syncUI();
                 })
                 .catch(() => {
+                    if (this.enabled && this.audio?.paused) {
+                        this.armFirstInteractionResume();
+                    }
                     this.syncUI();
                 });
         };
@@ -2428,19 +2448,22 @@ function closeModalSafely(modalOrSelector, guardApi = null) {
 
 function initMediaPositioner({
     stageEl,
+    viewportEl = null,
     imgEl,
-    posXInput,
-    posYInput,
-    zoomInput,
-    zoomRangeEl,
-    zoomReadoutEl,
-    resetBtnEl,
-    controlsEl,
-    hintEl,
-    onChange,
+    livePreviewImgEl = null,
+    posXInput = null,
+    posYInput = null,
+    zoomInput = null,
+    zoomRangeEl = null,
+    zoomReadoutEl = null,
+    resetBtnEl = null,
+    controlsEl = null,
+    hintEl = null,
+    onChange = null,
 }) {
     if (!stageEl || !imgEl) return null;
 
+    const frameEl = viewportEl || stageEl;
     const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
     const parseNum = (val, fallback) => {
         const n = parseFloat(val);
@@ -2455,6 +2478,40 @@ function initMediaPositioner({
 
     const hasImage = () => Boolean(imgEl.getAttribute('src')) && !imgEl.classList.contains('d-none');
 
+    const getOverflowPixels = (zoom = state.zoom) => {
+        const rect = frameEl.getBoundingClientRect();
+        const W = Math.max(rect.width, 40);
+        const H = Math.max(rect.height, 40);
+        const natW = imgEl.naturalWidth || W;
+        const natH = imgEl.naturalHeight || H;
+        const imgRatio = natW / Math.max(1, natH);
+        const boxRatio = W / H;
+
+        let wc = W;
+        let hc = H;
+        if (imgRatio > boxRatio) {
+            hc = H;
+            wc = H * imgRatio;
+        } else {
+            wc = W;
+            hc = W / Math.max(0.0001, imgRatio);
+        }
+
+        return {
+            overflowX: Math.max(0, wc * zoom - W),
+            overflowY: Math.max(0, hc * zoom - H),
+            W,
+            H,
+        };
+    };
+
+    const applyTransformStyle = (targetImg) => {
+        if (!targetImg) return;
+        targetImg.style.objectPosition = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
+        targetImg.style.transform = `scale(${state.zoom.toFixed(2)})`;
+        targetImg.style.transformOrigin = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
+    };
+
     const render = () => {
         const active = hasImage();
         stageEl.classList.toggle('is-draggable', active);
@@ -2463,9 +2520,8 @@ function initMediaPositioner({
         if (zoomRangeEl) zoomRangeEl.disabled = !active;
         if (resetBtnEl) resetBtnEl.disabled = !active;
 
-        imgEl.style.objectPosition = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
-        imgEl.style.transform = `scale(${state.zoom.toFixed(2)})`;
-        imgEl.style.transformOrigin = `${state.x.toFixed(2)}% ${state.y.toFixed(2)}%`;
+        applyTransformStyle(imgEl);
+        applyTransformStyle(livePreviewImgEl);
 
         if (posXInput) posXInput.value = state.x.toFixed(2);
         if (posYInput) posYInput.value = state.y.toFixed(2);
@@ -2485,51 +2541,99 @@ function initMediaPositioner({
             zoom: clamp(Number(zoom), 1, 3),
         };
         render();
-        if (dirty && typeof onChange === 'function') onChange(state);
+        if (dirty && typeof onChange === 'function') onChange({ ...state });
     };
 
-    let dragging = false;
-    let startClientX = 0;
-    let startClientY = 0;
-    let startPosX = 50;
-    let startPosY = 50;
+    const panByPixels = (dxPx, dyPx, baseState = state) => {
+        const { overflowX, overflowY } = getOverflowPixels(baseState.zoom);
+        const nextX = overflowX > 0.5 ? baseState.x - (dxPx / overflowX) * 100 : baseState.x;
+        const nextY = overflowY > 0.5 ? baseState.y - (dyPx / overflowY) * 100 : baseState.y;
+        setValues({ x: nextX, y: nextY, zoom: baseState.zoom }, { dirty: true });
+    };
+
+    const activePointers = new Map();
+    let dragAnchor = null;
+    let pinchAnchor = null;
+
+    const getPinchDistance = () => {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    };
 
     stageEl.addEventListener('pointerdown', (e) => {
         if (!hasImage() || (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse')) return;
-        dragging = true;
-        startClientX = e.clientX;
-        startClientY = e.clientY;
-        startPosX = state.x;
-        startPosY = state.y;
-        stageEl.classList.add('is-dragging');
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try {
             stageEl.setPointerCapture(e.pointerId);
         } catch (_) {}
+
+        if (activePointers.size === 1) {
+            dragAnchor = { clientX: e.clientX, clientY: e.clientY, x: state.x, y: state.y, zoom: state.zoom };
+            pinchAnchor = null;
+            stageEl.classList.add('is-dragging');
+        } else if (activePointers.size === 2) {
+            dragAnchor = null;
+            pinchAnchor = { dist: Math.max(10, getPinchDistance()), zoom: state.zoom };
+        }
         e.preventDefault();
     });
 
     stageEl.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const rect = stageEl.getBoundingClientRect();
-        const w = Math.max(rect.width, 60);
-        const h = Math.max(rect.height, 60);
-        const factor = 100 / Math.max(1, state.zoom * 0.85);
-        const dx = ((e.clientX - startClientX) / w) * factor;
-        const dy = ((e.clientY - startClientY) / h) * factor;
-        setValues({ x: startPosX - dx, y: startPosY - dy }, { dirty: true });
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && pinchAnchor) {
+            const dist = getPinchDistance();
+            if (dist > 0) {
+                setValues({ zoom: pinchAnchor.zoom * (dist / pinchAnchor.dist) }, { dirty: true });
+            }
+            return;
+        }
+
+        if (activePointers.size === 1 && dragAnchor) {
+            const dxPx = e.clientX - dragAnchor.clientX;
+            const dyPx = e.clientY - dragAnchor.clientY;
+            panByPixels(dxPx, dyPx, dragAnchor);
+        }
     });
 
-    const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        stageEl.classList.remove('is-dragging');
+    const endPointer = (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.delete(e.pointerId);
         try {
-            if (e?.pointerId !== undefined) stageEl.releasePointerCapture(e.pointerId);
+            stageEl.releasePointerCapture(e.pointerId);
         } catch (_) {}
+
+        if (activePointers.size === 1) {
+            const [remaining] = activePointers.values();
+            dragAnchor = { clientX: remaining.x, clientY: remaining.y, x: state.x, y: state.y, zoom: state.zoom };
+            pinchAnchor = null;
+        } else if (activePointers.size === 0) {
+            dragAnchor = null;
+            pinchAnchor = null;
+            stageEl.classList.remove('is-dragging');
+        }
     };
 
-    stageEl.addEventListener('pointerup', endDrag);
-    stageEl.addEventListener('pointercancel', endDrag);
+    stageEl.addEventListener('pointerup', endPointer);
+    stageEl.addEventListener('pointercancel', endPointer);
+
+    stageEl.addEventListener('wheel', (e) => {
+        if (!hasImage()) return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+            const zoomDelta = -e.deltaY * 0.0025;
+            setValues({ zoom: state.zoom + zoomDelta }, { dirty: true });
+            return;
+        }
+        if (e.shiftKey) {
+            const deltaX = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.65;
+            panByPixels(-deltaX, 0);
+            return;
+        }
+        panByPixels(-e.deltaX * 0.65, -e.deltaY * 0.65);
+    }, { passive: false });
 
     stageEl.addEventListener('keydown', (e) => {
         if (!hasImage()) return;
@@ -2563,13 +2667,110 @@ function initMediaPositioner({
         setValues({ x: 50, y: 50, zoom: 1 }, { dirty: true });
     });
 
+    imgEl.addEventListener('load', render);
     render();
 
     return {
         refresh: render,
+        setState: (next, opts = { dirty: false }) => setValues(next || {}, opts),
         resetToCenter: ({ dirty = false } = {}) => setValues({ x: 50, y: 50, zoom: 1 }, { dirty }),
         getState: () => ({ ...state }),
     };
+}
+
+function openMediaCropper({
+    mode = 'circle',
+    src,
+    initialState = { x: 50, y: 50, zoom: 1 },
+    aspectRatio = null,
+    onApply = null,
+    onCancel = null,
+} = {}) {
+    const modalEl = document.getElementById('novaMediaCropperModal');
+    if (!modalEl || !src || typeof bootstrap === 'undefined') return;
+
+    const titleEl = document.getElementById('novaCropperModalTitle');
+    const stageEl = document.getElementById('novaCropperStage');
+    const viewportEl = document.getElementById('novaCropperViewport');
+    const imgEl = document.getElementById('novaCropperImg');
+    const liveThumbEl = document.getElementById('novaCropperLiveThumb');
+    const liveImgEl = document.getElementById('novaCropperLiveImg');
+    const zoomRangeEl = document.getElementById('novaCropperZoomRange');
+    const zoomReadoutEl = document.getElementById('novaCropperZoomReadout');
+    const resetBtnEl = document.getElementById('novaCropperResetBtn');
+    const saveBtnEl = document.getElementById('novaCropperSaveBtn');
+    const cancelBtnEl = document.getElementById('novaCropperCancelBtn');
+
+    if (!stageEl || !viewportEl || !imgEl) return;
+
+    const isCircle = mode === 'circle';
+    if (titleEl) {
+        titleEl.textContent = NovaI18n.t(isCircle ? 'profile.cropper_title_photo' : 'profile.cropper_title_banner');
+    }
+    stageEl.setAttribute('aria-label', NovaI18n.t(isCircle ? 'profile.cropper_aria_photo' : 'profile.cropper_aria_banner'));
+
+    viewportEl.classList.toggle('nova-cropper-viewport--circle', isCircle);
+    viewportEl.classList.toggle('nova-cropper-viewport--banner', !isCircle);
+    viewportEl.style.aspectRatio = !isCircle && aspectRatio ? String(aspectRatio) : '';
+
+    if (liveThumbEl) {
+        liveThumbEl.classList.toggle('nova-cropper-live-thumb--circle', isCircle);
+        liveThumbEl.classList.toggle('nova-cropper-live-thumb--banner', !isCircle);
+    }
+
+    imgEl.src = src;
+    if (liveImgEl) liveImgEl.src = src;
+
+    if (!modalEl._novaCropperPositioner) {
+        modalEl._novaCropperPositioner = initMediaPositioner({
+            stageEl,
+            viewportEl,
+            imgEl,
+            livePreviewImgEl: liveImgEl,
+            zoomRangeEl,
+            zoomReadoutEl,
+            resetBtnEl,
+        });
+    }
+
+    modalEl._novaCropperPositioner.setState({
+        x: initialState?.x ?? 50,
+        y: initialState?.y ?? 50,
+        zoom: initialState?.zoom ?? 1,
+    }, { dirty: false });
+
+    let settled = false;
+    modalEl._novaCropperHandlers = {
+        apply: () => {
+            if (settled) return;
+            settled = true;
+            const nextState = modalEl._novaCropperPositioner.getState();
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            if (typeof onApply === 'function') onApply(nextState);
+        },
+        cancel: () => {
+            if (settled) return;
+            settled = true;
+            if (typeof onCancel === 'function') onCancel();
+        },
+    };
+
+    if (modalEl.dataset.novaCropperBound !== 'true') {
+        modalEl.dataset.novaCropperBound = 'true';
+        saveBtnEl?.addEventListener('click', () => modalEl._novaCropperHandlers?.apply());
+        cancelBtnEl?.addEventListener('click', () => {
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        });
+        modalEl.addEventListener('shown.bs.modal', () => {
+            modalEl._novaCropperPositioner?.refresh();
+            stageEl.focus();
+        });
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            modalEl._novaCropperHandlers?.cancel();
+        });
+    }
+
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
 
 function setFormSubmitLoading(form, loading) {
@@ -2763,12 +2964,19 @@ function initDirtyFormGuard(formOrSelector, options = {}) {
                                     done = true;
                                     document.removeEventListener('turbo:load', finishSubmit);
                                     document.removeEventListener('turbo:fetch-request-error', finishSubmit);
+                                    document.removeEventListener('turbo:submit-end', handleSubmitEnd);
                                     isSubmitting = false;
                                     setFormSubmitLoading(form, false);
                                     resolve(true);
                                 };
+                                const handleSubmitEnd = (evt) => {
+                                    if (evt.detail && evt.detail.success === false) {
+                                        finishSubmit();
+                                    }
+                                };
                                 document.addEventListener('turbo:load', finishSubmit, { once: true });
                                 document.addEventListener('turbo:fetch-request-error', finishSubmit, { once: true });
+                                document.addEventListener('turbo:submit-end', handleSubmitEnd);
                                 setTimeout(finishSubmit, 15000);
                             });
                         }
@@ -3140,8 +3348,8 @@ const cleanupObserver = new MutationObserver(() => {
 });
 
 function ensureCalendarCleanupObserver() {
-    if (cleanupObserverActive || !document.body) return;
-    cleanupObserver.observe(document.body, { childList: true, subtree: true });
+    if (cleanupObserverActive || !document.documentElement) return;
+    cleanupObserver.observe(document.documentElement, { childList: true, subtree: true });
     cleanupObserverActive = true;
 }
 
@@ -3188,8 +3396,15 @@ function cleanupBeforeTurboCache() {
     });
     document.querySelectorAll('.tooltip').forEach((t) => t.remove());
 
-    // Destroy active CKEditor instances
+    // Destroy active CKEditor instances and synchronously clear editor DOM before Turbo snapshot
     destroyCKEditors();
+    document.querySelectorAll('.ck.ck-editor').forEach((el) => el.remove());
+    document.querySelectorAll('.my-editor').forEach((el) => {
+        el.classList.remove('ck-initialized');
+        if (el.style.display === 'none') {
+            el.style.display = '';
+        }
+    });
 
     // Destroy DataTables cleanly before caching so Back/Forward restores raw table markup
     if (window.jQuery && window.jQuery.fn?.DataTable) {
@@ -3340,6 +3555,7 @@ window.NovaUI = {
     applyServerValidationErrors,
     closeModalSafely,
     initMediaPositioner,
+    openMediaCropper,
     setFormSubmitLoading,
     renderMomDetail,
     initDirtyFormGuard,
