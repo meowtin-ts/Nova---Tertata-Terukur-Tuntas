@@ -11,11 +11,6 @@
 
 <body class="nova-login-body">
     <main class="nova-login-page">
-        <div class="nova-login-domain-chip" aria-hidden="true">
-            <img src="{{ asset('media/icon.png') }}" alt="" class="nova-login-domain-chip__icon" />
-            <span>nova.workspace</span>
-        </div>
-
         <section
             class="nova-auth-card"
             id="novaAuthCard"
@@ -58,7 +53,7 @@
                     <div class="nova-auth-view nova-auth-view--login" @if($mode !== 'login') aria-hidden="true" inert @endif>
                         <div class="nova-login-form-inner">
                             <div class="nova-login-brand">
-                                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-login-brand__icon" />
+                                <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-login-brand__logo" />
                             </div>
 
                             <h1 class="nova-login-title" data-i18n="auth.login_title">Welcome Back!</h1>
@@ -166,7 +161,7 @@
                     <div class="nova-auth-view nova-auth-view--register" @if($mode !== 'register') aria-hidden="true" inert @endif>
                         <div class="nova-login-form-inner">
                             <div class="nova-login-brand mb-4">
-                                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-login-brand__icon" />
+                                <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-login-brand__logo" />
                             </div>
 
                             <h1 class="nova-login-title" data-i18n="auth.register_title">Buat Akun Baru</h1>

@@ -385,6 +385,35 @@ body.nova-app-body {
     gap: 0.65rem;
     text-decoration: none;
     color: var(--nova-text-primary);
+    position: relative;
+}
+
+.nova-brand-logo-full {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    transition: opacity 0.2s ease;
+}
+
+.nova-brand-icon-collapsed {
+    height: 32px;
+    width: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+html[data-sidebar-collapsed="true"] .nova-brand-logo-full {
+    display: none;
+}
+
+html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
+    display: block !important;
+}
+
+[data-theme="dark"] .nova-brand-logo-full,
+[data-theme="dark"] .nova-brand-icon-collapsed {
+    filter: brightness(1.2) contrast(0.95);
 }
 
 .nova-brand-icon {
@@ -394,6 +423,28 @@ body.nova-app-body {
     object-fit: contain;
     display: block;
     flex-shrink: 0;
+}
+
+.nova-login-brand__logo {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+[data-theme="dark"] .nova-login-brand__logo {
+    filter: brightness(1.1);
+}
+
+.nova-splash__logo {
+    height: 72px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 1.5rem;
+}
+
+[data-theme="dark"] .nova-splash__logo {
+    filter: brightness(1.1);
 }
 
 .nova-login-brand__icon {

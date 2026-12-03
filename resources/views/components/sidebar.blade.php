@@ -17,7 +17,8 @@
 
     <div class="nova-sidebar-logo">
         <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
-            <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-brand-icon" />
+            <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-brand-logo-full" />
+            <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-brand-icon-collapsed d-none" />
         </a>
 
         <button

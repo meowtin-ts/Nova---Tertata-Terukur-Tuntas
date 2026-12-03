@@ -19,7 +19,7 @@
 
         <div class="nova-splash__center">
             <div class="nova-splash__logo" aria-hidden="true">
-                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-splash__icon" />
+                <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-splash__logo-img" />
             </div>
 
             <div class="nova-splash__stage" aria-live="polite" aria-atomic="true">
