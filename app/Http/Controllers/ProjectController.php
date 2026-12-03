@@ -8,6 +8,7 @@ use App\Models\ProjectTask;
 use App\Models\ProjectDocument;
 use App\Models\User;
 use App\Support\MediaStorage;
+use App\Services\NotificationService;
 use Exception;
 use Illuminate\Console\View\Components\Alert;
 use Illuminate\Http\Request;
@@ -264,6 +265,8 @@ class ProjectController extends Controller
                 }
             }
 
+
+            NotificationService::notifyProjectCreated($project, $user->id);
 
             return redirect()->route('project.index')->with('success', 'Project dan Dokumen berhasil disimpan!');
         });

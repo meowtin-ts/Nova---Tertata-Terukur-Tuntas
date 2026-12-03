@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\ProjectTask;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -28,6 +29,8 @@ class ProjectTaskController extends Controller
             'status'     => $request->status,
             'updated_by' => $currentUser->id
         ]);
+
+        NotificationService::notifyTaskStatusChanged($task, $currentUser->id);
 
         return response()->json([
             'status' => true,

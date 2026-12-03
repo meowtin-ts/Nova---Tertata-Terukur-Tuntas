@@ -229,7 +229,7 @@ body.nova-app-body {
 .nova-sidebar-toggle {
     width: 32px;
     height: 32px;
-    border-radius: 10px;
+    border-radius: var(--nova-radius-pill);
     border: 1px solid var(--nova-border-subtle);
     background: var(--nova-surface-muted);
     color: var(--nova-text-secondary);
@@ -323,7 +323,7 @@ body.nova-app-body {
     pointer-events: none;
     background: var(--nova-surface-dark);
     color: var(--nova-text-on-dark);
-    border-radius: 10px;
+    border-radius: var(--nova-radius-pill);
     padding: 0.42rem 0.8rem;
     font-size: 0.8rem;
     font-weight: 600;
@@ -424,7 +424,7 @@ body.nova-app-body {
 .nova-brand-mark {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--nova-radius-pill);
     background: var(--nova-surface-dark);
     color: var(--nova-text-on-dark);
     display: inline-flex;
@@ -953,7 +953,7 @@ body.nova-app-body .btn-icon {
     align-items: center;
     gap: 0.55rem;
     padding: 0.5rem 0.7rem;
-    border-radius: 8px;
+    border-radius: var(--nova-radius-pill);
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--nova-text-primary);
@@ -1771,7 +1771,7 @@ select.view-field:focus {
     gap: 0.5rem;
     height: 44px;
     padding: 0 1rem;
-    border-radius: 14px;
+    border-radius: var(--nova-radius-control);
     border: 1px solid var(--nova-border-subtle);
     background-color: var(--nova-surface-white);
     color: var(--nova-text-primary);
@@ -1968,7 +1968,7 @@ select.view-field:focus {
     padding: 0.35rem 0.75rem;
     font-size: 0.875rem;
     border: 1px solid var(--nova-border-subtle);
-    border-radius: 10px;
+    border-radius: var(--nova-radius-pill);
     background-color: var(--nova-surface-muted);
     color: var(--nova-text-primary);
     outline: none;
@@ -1992,7 +1992,7 @@ select.view-field:focus {
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--nova-radius-pill);
     font-size: 0.88rem;
     color: var(--nova-text-primary);
     cursor: pointer;
@@ -2120,7 +2120,7 @@ select.view-field:focus {
 .nova-alert-dialog__icon {
     width: 48px;
     height: 48px;
-    border-radius: 14px;
+    border-radius: var(--nova-radius-control);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2871,7 +2871,7 @@ body.nova-login-body {
 }
 
 .nova-cropper-viewport--banner .nova-cropper-mask {
-    border-radius: 12px;
+    border-radius: var(--nova-radius-control);
 }
 
 .nova-cropper-live-row {
@@ -2904,7 +2904,7 @@ body.nova-login-body {
 .nova-cropper-live-thumb--banner {
     width: 132px;
     height: 30px;
-    border-radius: 8px;
+    border-radius: var(--nova-radius-pill);
 }
 
 .nova-cropper-live-thumb img {
@@ -3162,7 +3162,7 @@ body.nova-login-body {
 
 .nova-auth-notice {
     text-align: left;
-    border-radius: 12px;
+    border-radius: var(--nova-radius-control);
     padding: 0.6rem 0.85rem;
     margin-bottom: 1rem;
     font-size: 0.78rem;
@@ -3313,7 +3313,7 @@ body.nova-login-body {
 .nova-detail-rich {
     background: var(--nova-surface-white);
     border: 1px solid var(--nova-border-subtle);
-    border-radius: 12px;
+    border-radius: var(--nova-radius-control);
     padding: 0.85rem 1rem;
     font-size: 0.9rem;
     line-height: 1.6;
@@ -3357,7 +3357,7 @@ body.nova-login-body {
     gap: 0.5rem 1rem;
     background: var(--nova-surface-white);
     border: 1px solid var(--nova-border-subtle);
-    border-radius: 12px;
+    border-radius: var(--nova-radius-control);
     padding: 0.65rem 0.9rem;
     font-size: 0.88rem;
     color: var(--nova-text-primary);
@@ -3383,7 +3383,7 @@ body.nova-login-body {
     align-items: center;
     gap: 0.65rem;
     padding: 0.65rem 0.9rem;
-    border-radius: 12px;
+    border-radius: var(--nova-radius-control);
     background: var(--nova-surface-white);
     border: 1px solid var(--nova-border-subtle);
     color: var(--nova-text-primary);

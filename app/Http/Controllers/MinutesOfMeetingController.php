@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
 use App\Support\MediaStorage;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -124,7 +125,7 @@ class MinutesOfMeetingController extends Controller
             }
         }
 
-        MinutesOfMeeting::create([
+        $mom = MinutesOfMeeting::create([
             'project_id'        => $request->project_id,
             'meeting_date'      => $meetingDate,
             'meeting_time'      => $meetingTime,
@@ -138,6 +139,8 @@ class MinutesOfMeetingController extends Controller
             'note'              => $note,
             'created_by'        => auth()->id(),
         ]);
+
+        NotificationService::notifyMomCreated($mom, auth()->id());
     });
 
     return redirect()
