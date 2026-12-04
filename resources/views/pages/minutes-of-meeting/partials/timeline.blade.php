@@ -1,7 +1,7 @@
-<div class="d-flex gap-6" style="min-width: max-content">
+<div class="row g-6">
     @forelse ($items as $month => $moms)
         {{-- COLUMN PER BULAN --}}
-        <div class="w-350px">
+        <div class="col-12 col-md-6 col-xl-4">
             <h4 class="text-gray-700 mb-5 text-center">
                 {{ \Carbon\Carbon::parse($month . '-01')->translatedFormat('F Y') }}
             </h4>
@@ -32,7 +32,7 @@
                                         {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }}
                                     </div>
 
-                                    <span class="badge badge-light mb-3 view-text">
+                                    <span class="badge badge-light mb-3 view-text text-truncate d-block" style="max-width: 100%;" title="{{ $mom->project->project_name ?? '-' }}">
                                         {{ $mom->project->project_name ?? '-' }}
                                     </span>
 
@@ -43,7 +43,7 @@
                                         </span>
                                     </div>
 
-                                    <div class="text-muted fs-7 mb-3 view-text">
+                                    <div class="text-muted fs-7 mb-3 view-text text-truncate" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="{{ $mom->topic }}">
                                         {{ $mom->topic }}
                                     </div>
 

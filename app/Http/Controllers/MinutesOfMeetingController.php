@@ -155,7 +155,6 @@ class MinutesOfMeetingController extends Controller
     {
         $mom = MinutesOfMeeting::with('project.client')->findOrFail($id);
 
-        $rawParticipants = $mom->participants ?? $mom->getRawOriginal('participants');
         $meetingDateIso = $mom->meeting_date
             ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d')
             : null;
@@ -169,12 +168,12 @@ class MinutesOfMeetingController extends Controller
             'meeting_time'      => $mom->meeting_time,
             'location'          => $mom->location,
             'topic'             => $mom->topic,
-            'participants'      => $rawParticipants,
+            'participants'      => $mom->participants ?? [],
             'discussion_result' => $mom->discussion_result,
-            'client_tasks'      => $mom->client_tasks,
-            'developer_tasks'   => $mom->developer_tasks,
+            'client_tasks'      => $mom->client_tasks ?? [],
+            'developer_tasks'   => $mom->developer_tasks ?? [],
             'note'              => $mom->note,
-            'attachments'       => $mom->attachments,
+            'attachments'       => $mom->attachments ?? [],
             'file_base_url'     => url('/minutes-of-meeting/file'),
             'edit_url'          => route('minutes-of-meeting.edit', $mom->id),
         ];
