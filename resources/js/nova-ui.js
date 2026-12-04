@@ -3626,6 +3626,32 @@ function handleNovaPageLoad() {
     if (!globalHooksBound) {
         globalHooksBound = true;
 
+        // Global 419 CSRF handler: refresh token and retry
+        if (window.jQuery) {
+            window.jQuery(document).ajaxError(function(event, xhr, settings, thrownError) {
+                if (xhr.status === 419 && !settings._csrfRetried) {
+                    fetch('/refresh-csrf')
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.token) {
+                                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                                if (csrfMeta) csrfMeta.setAttribute('content', data.token);
+                                window.jQuery.ajaxSetup({
+                                    headers: { 'X-CSRF-TOKEN': data.token }
+                                });
+                                settings._csrfRetried = true;
+                                window.jQuery.ajax(settings);
+                            }
+                        })
+                        .catch(() => {
+                            if (typeof window.mandalaToast === 'function') {
+                                window.mandalaToast(NovaI18n.t('common.session_expired_csrf'), 'error');
+                            }
+                        });
+                }
+            });
+        }
+
         window.addEventListener('nova:lang-change', () => {
             document.querySelectorAll('[data-nova-mom-detail]').forEach((el) => {
                 if (el._novaMomData) renderMomDetail(el, el._novaMomData);

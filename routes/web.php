@@ -16,6 +16,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/refresh-csrf', function () {
+    return response()->json(['token' => csrf_token()]);
+})->middleware('web');
 Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
 Route::get('/media-audio/{filename}', function ($filename) {
     $safeName = basename($filename);

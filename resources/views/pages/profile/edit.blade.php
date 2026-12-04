@@ -55,27 +55,6 @@
                         <div class="nova-profile-banner__pattern" id="bannerDefaultPattern" aria-hidden="true"></div>
                         <img src="" alt="Banner preview" id="bannerPreviewImg" class="nova-profile-banner__img d-none" draggable="false" />
                     @endif
-                    <span class="nova-media-hint {{ $bannerUrl ? '' : 'd-none' }}" id="bannerDragHint" data-i18n="profile.drag_hint">Seret gambar atau gunakan tombol panah</span>
-                </div>
-
-                <div class="nova-media-controls mb-4" id="bannerPositionControls">
-                    <label class="nova-media-controls__label" for="bannerZoomRange">
-                        <span data-i18n="profile.zoom_label">Zoom</span>
-                        <span class="nova-media-controls__val" id="bannerZoomReadout">1.0x</span>
-                    </label>
-                    <input
-                        type="range"
-                        id="bannerZoomRange"
-                        class="nova-zoom-slider"
-                        min="1"
-                        max="3"
-                        step="0.05"
-                        value="{{ old('banner_zoom', $user->banner_zoom ?? 1) }}"
-                        aria-label="Zoom banner"
-                    />
-                    <button type="button" id="bannerResetPositionBtn" class="btn btn-light btn-sm" data-i18n="profile.reset_position">
-                        Reset Posisi
-                    </button>
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -387,11 +366,6 @@
             posXInput: document.getElementById('bannerPosX'),
             posYInput: document.getElementById('bannerPosY'),
             zoomInput: document.getElementById('bannerZoom'),
-            zoomRangeEl: document.getElementById('bannerZoomRange'),
-            zoomReadoutEl: document.getElementById('bannerZoomReadout'),
-            resetBtnEl: document.getElementById('bannerResetPositionBtn'),
-            controlsEl: document.getElementById('bannerPositionControls'),
-            hintEl: document.getElementById('bannerDragHint'),
             onChange: () => guard?.markDirty(),
         });
 
@@ -401,11 +375,6 @@
             posXInput: document.getElementById('photoPosX'),
             posYInput: document.getElementById('photoPosY'),
             zoomInput: document.getElementById('photoZoom'),
-            zoomRangeEl: document.getElementById('photoZoomRange'),
-            zoomReadoutEl: document.getElementById('photoZoomReadout'),
-            resetBtnEl: document.getElementById('photoResetPositionBtn'),
-            controlsEl: document.getElementById('photoPositionControls'),
-            hintEl: document.getElementById('photoDragHint'),
             onChange: () => guard?.markDirty(),
         });
 
