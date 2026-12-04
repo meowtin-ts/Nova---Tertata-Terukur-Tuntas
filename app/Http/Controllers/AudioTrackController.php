@@ -11,16 +11,15 @@ class AudioTrackController extends Controller
 {
     public function index()
     {
-        $tracks = Auth::user()->audioTracks()->orderBy('order')->get();
+        $tracks = Auth::user()->audioTracks()->orderBy('sort_order')->get();
         
         return response()->json([
             'status' => true,
             'tracks' => $tracks->map(fn($t) => [
                 'id' => $t->id,
                 'title' => $t->title,
-                'artist' => $t->artist,
-                'duration' => $t->duration,
-                'order' => $t->order,
+                'filename' => $t->filename,
+                'sort_order' => $t->sort_order,
                 'url' => url('/audio/' . $t->filename),
             ])
         ]);
@@ -31,7 +30,6 @@ class AudioTrackController extends Controller
         $validated = $request->validate([
             'audio' => 'required|file|mimes:mp3,wav,ogg,m4a|max:10240', // 10MB
             'title' => 'nullable|string|max:255',
-            'artist' => 'nullable|string|max:255',
         ]);
 
         $file = $request->file('audio');
@@ -41,13 +39,15 @@ class AudioTrackController extends Controller
             return response()->json(['message' => 'Upload gagal'], 500);
         }
 
-        $maxOrder = Auth::user()->audioTracks()->max('order') ?? 0;
+        $maxOrder = Auth::user()->audioTracks()->max('sort_order') ?? 0;
         
         $track = Auth::user()->audioTracks()->create([
             'title' => $validated['title'] ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
-            'artist' => $validated['artist'],
             'filename' => $filename,
-            'order' => $maxOrder + 1,
+            'path' => 'audio/' . $filename,
+            'disk' => 'public',
+            'sort_order' => $maxOrder + 1,
+            'is_active' => true,
         ]);
 
         return response()->json([
@@ -55,9 +55,8 @@ class AudioTrackController extends Controller
             'track' => [
                 'id' => $track->id,
                 'title' => $track->title,
-                'artist' => $track->artist,
-                'duration' => $track->duration,
-                'order' => $track->order,
+                'filename' => $track->filename,
+                'sort_order' => $track->sort_order,
                 'url' => url('/audio/' . $track->filename),
             ]
         ]);
@@ -73,8 +72,8 @@ class AudioTrackController extends Controller
 
         foreach ($validated['tracks'] as $item) {
             AudioTrack::where('id', $item['id'])
-                ->where('user_id', Auth::id())
-                ->update(['order' => $item['order']]);
+                ->where('uploaded_by', Auth::id())
+                ->update(['sort_order' => $item['order']]);
         }
 
         return response()->json(['status' => true, 'message' => 'Urutan diperbarui']);

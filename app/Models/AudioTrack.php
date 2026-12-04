@@ -10,21 +10,22 @@ class AudioTrack extends Model
     use HasFactory;
     
     protected $fillable = [
-        'user_id',
         'title',
-        'artist',
         'filename',
-        'duration',
-        'order',
+        'path',
+        'disk',
+        'sort_order',
+        'is_active',
+        'uploaded_by',
     ];
     
     protected $casts = [
-        'duration' => 'integer',
-        'order' => 'integer',
+        'sort_order' => 'integer',
+        'is_active' => 'boolean',
     ];
     
-    public function user()
+    public function uploader()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'uploaded_by');
     }
 }
