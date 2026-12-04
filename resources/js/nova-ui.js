@@ -3098,7 +3098,7 @@ function parseJsonArraySafe(raw) {
     if (Array.isArray(raw)) return raw;
     if (typeof raw !== 'string') return [];
     let current = raw.trim();
-    if (!current) return [];
+    if (!current || current === '[]') return [];
     for (let i = 0; i < 2; i++) {
         try {
             const parsed = JSON.parse(current);
@@ -3119,7 +3119,8 @@ function renderRichOrLinesHtml(raw) {
     if (!raw || String(raw).trim() === '') {
         return '<span class="text-muted">-</span>';
     }
-    const text = String(raw).trim();
+    let text = String(raw).trim();
+    text = text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
     if (/<[a-z][\s\S]*>/i.test(text)) {
         const safe = sanitizeRichHtml(text);
         return safe || '<span class="text-muted">-</span>';
@@ -3139,12 +3140,13 @@ function renderParticipantsHtml(raw) {
         if (items.length === 0) return '<span class="text-muted">-</span>';
         return `<ul class="nova-detail-list">${items.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
     }
-    const text = String(raw).trim();
+    let text = String(raw).trim();
+    text = text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
     if (/<(ul|ol|li|p)\b/i.test(text)) {
         const safe = sanitizeRichHtml(text);
         return safe || '<span class="text-muted">-</span>';
     }
-    const items = text.split(/[\r\n,;]+/).map((s) => s.trim()).filter(Boolean);
+    const items = text.split(/[\r\n]+/).map((s) => s.trim()).filter(Boolean);
     if (items.length === 0) return '<span class="text-muted">-</span>';
     return `<ul class="nova-detail-list">${items.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
 }
