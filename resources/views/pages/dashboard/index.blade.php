@@ -280,7 +280,7 @@
 
                         <div class="d-flex align-items-center justify-content-between pt-2">
                             <span class="text-muted fs-8 fw-medium">
-                                {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }} &bull; {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }}
+                                {{ format_localized_date($mom->meeting_date) }} &bull; {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }}
                             </span>
                             <a href="{{ route('minutes-of-meeting.show', $mom->id) }}"
                                class="d-inline-flex align-items-center justify-content-center rounded-3 text-decoration-none"
@@ -350,7 +350,7 @@
                             <div class="fs-8" style="color: var(--nova-text-on-dark-muted);">
                                 @if ($project->minutes_of_meetings_max_meeting_date)
                                     <strong class="text-white fw-medium">Meeting terakhir:</strong>
-                                    {{ \Carbon\Carbon::parse($project->minutes_of_meetings_max_meeting_date)->format('d M Y') }}
+                                    {{ format_localized_date($project->minutes_of_meetings_max_meeting_date) }}
                                 @else
                                     Belum ada meeting terjadwal
                                 @endif

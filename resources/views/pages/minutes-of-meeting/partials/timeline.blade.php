@@ -29,7 +29,7 @@
                             <div class="card shadow-sm">
                                 <div class="card-body">
                                     <div class="fw-bold fs-6 view-text">
-                                        {{ \Carbon\Carbon::parse($mom->meeting_date)->format('d M Y') }}
+                                        {{ format_localized_date($mom->meeting_date) }}
                                     </div>
 
                                     <span class="badge badge-light mb-3 view-text text-truncate d-block" style="max-width: 100%;" title="{{ $mom->project->project_name ?? '-' }}">

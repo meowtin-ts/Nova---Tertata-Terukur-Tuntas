@@ -69,7 +69,7 @@
                 <div class="col-md-4">
                     <div class="nova-detail-field">
                         <span class="nova-detail-field__label" data-i18n="user.field_created">Tanggal Dibuat</span>
-                        <span class="nova-detail-field__value">{{ $user->created_at?->format('d M Y') ?? '-' }}</span>
+                        <span class="nova-detail-field__value">{{ format_localized_date($user->created_at) }}</span>
                     </div>
                 </div>
             </div>
@@ -150,7 +150,7 @@
                                 -
                                 @endif
                             </td>
-                            <td>{{ $task->deadline ? $task->deadline->format('d M Y') : '-' }}</td>
+                            <td>{{ format_localized_date($task->deadline) }}</td>
                             <td>
                                 <span class="badge {{ ['planning' => 'badge-light-primary', 'running' => 'badge-light-info', 'completed' => 'badge-light-success'][$task->status] ?? 'badge-light-dark' }}">
                                     <span data-i18n="task.status_{{ $task->status }}">{{ ucfirst($task->status) }}</span>

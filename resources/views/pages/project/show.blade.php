@@ -48,13 +48,13 @@
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
                     <div class="fw-semibold text-muted mb-1">Start Date</div>
-                    <div class="fw-bold fs-6">{{ $project->start_date ? $project->start_date->format('d M Y') : '-' }}</div>
+                    <div class="fw-bold fs-6">{{ format_localized_date($project->start_date) }}</div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="border rounded p-4 h-100">
                     <div class="fw-semibold text-muted mb-1">End Date</div>
-                    <div class="fw-bold fs-6">{{ $project->end_date ? $project->end_date->format('d M Y') : '-' }}</div>
+                    <div class="fw-bold fs-6">{{ format_localized_date($project->end_date) }}</div>
                 </div>
             </div>
             <div class="col-12">
@@ -85,7 +85,7 @@
                             <tr>
                                 <td>{{ $task->nama }}</td>
                                 <td>{{ $task->user->name ?? '-' }}</td>
-                                <td>{{ $task->deadline ? $task->deadline->format('d M Y') : '-' }}</td>
+                                <td>{{ format_localized_date($task->deadline) }}</td>
                                 <td><span class="badge badge-light-{{ $task->status === 'completed' ? 'success' : 'primary' }}">{{ ucfirst($task->status) }}</span></td>
                             </tr>
                             @endforeach
