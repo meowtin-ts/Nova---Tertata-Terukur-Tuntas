@@ -312,7 +312,10 @@
     "col_date": "Tanggal",
     "col_time": "Waktu",
     "col_location": "Lokasi",
-    "col_action": "Aksi"
+    "col_action": "Aksi",
+    "phase_pra": "Pra Proyek",
+    "phase_pelaksanaan": "Pelaksanaan",
+    "phase_pasca": "Pasca Proyek"
   },
   "users": {
     "title": "Manajemen User",

@@ -107,25 +107,4 @@ class Project extends Model
     /* =========================
        ACCESSORS
     ========================== */
-
-    public function getStatusLabelAttribute()
-    {
-        return match ($this->status) {
-            'planning'  => 'Perencanaan',
-            'running'   => 'Berjalan',
-            'completed' => 'Selesai',
-            'cancelled' => 'Dibatalkan',
-            default     => '-',
-        };
-    }
-
-    public function getPhaseLabelAttribute()
-    {
-        return match ($this->phase) {
-            'pra'          => 'Pra Proyek',
-            'pelaksanaan'  => 'Pelaksanaan',
-            'pasca'        => 'Pasca Proyek',
-            default        => '-',
-        };
-    }
 }

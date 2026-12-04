@@ -327,15 +327,15 @@
                     orderable: false,
                     searchable: false,
                     render: function(data, type, row) {
-                        const raw = data || row.status || '';
-                        if (String(raw).includes('<span')) return raw;
+                        const raw = data || row.status || 'planning';
                         const color = {
                             'planning': 'primary',
                             'running': 'info',
                             'completed': 'success',
                             'cancelled': 'danger'
                         }[raw] || 'secondary';
-                        return `<span class="badge badge-light-${color} text-capitalize">${raw || '-'}</span>`;
+                        const label = window.NovaI18n ? window.NovaI18n.t('report.' + raw) : raw;
+                        return `<span class="badge badge-light-${color}">${label}</span>`;
                     }
                 },
                 {

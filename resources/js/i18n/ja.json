@@ -312,7 +312,10 @@
     "col_date": "日付",
     "col_time": "時刻",
     "col_location": "場所",
-    "col_action": "操作"
+    "col_action": "操作",
+    "phase_pra": "プロジェクト前",
+    "phase_pelaksanaan": "実施中",
+    "phase_pasca": "プロジェクト後"
   },
   "users": {
     "title": "ユーザー管理",

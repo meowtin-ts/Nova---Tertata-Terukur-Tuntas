@@ -115,12 +115,10 @@ class ProjectController extends Controller
             ->addColumn('pic', fn($row) => $row->pic_internal ?? '-')
             // Kolom created_by sekarang akan mengambil nama dari relasi creator
 
-            ->addColumn('status', function ($row) {
-                return '<span class="badge badge-light-primary">' . $row->status_label . '</span>';
-            })
+            ->addColumn('status', fn($row) => $row->status ?? 'planning')
             ->addColumn('status_raw', fn($row) => $row->status)
             ->addColumn('created_by', fn($row) => $row->creator->name ?? '-')
-            ->addColumn('phase', fn($row) => $row->phase_label)
+            ->addColumn('phase', fn($row) => $row->phase ?? 'pra')
             ->addColumn('period', function ($row) {
                 if (!$row->start_date) return '-';
                 $start = $row->start_date ? $row->start_date->format('d M Y') : '-';
