@@ -413,7 +413,9 @@
     "cropper_aria_photo": "Area cropper foto profil berbentuk lingkaran",
     "cropper_aria_banner": "Area cropper banner profil",
     "position_aria_banner": "Atur posisi dan zoom banner profil (seret, scroll, atau tombol panah dan +/-)",
-    "position_aria_photo": "Atur posisi dan zoom foto profil (seret, scroll, atau tombol panah dan +/-)"
+    "position_aria_photo": "Atur posisi dan zoom foto profil (seret, scroll, atau tombol panah dan +/-)",
+    "banner_hint": "Geser gambar untuk mengatur posisi",
+    "save_position": "Simpan Posisi"
   },
   "auth": {
     "login_title": "Welcome Back!",

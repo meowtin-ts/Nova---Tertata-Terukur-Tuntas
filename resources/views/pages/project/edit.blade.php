@@ -107,7 +107,7 @@
                     </div>
 
                     <div class="col-12 mt-5">
-                        <label class="form-label fw-bold">Document (DPF/Docs)</label>
+                        <label class="form-label fw-bold">Document (PDF/Docs)</label>
                         <div id="repeater_document" data-nova-repeater>
                             <div data-repeater-list="client_document">
                                 @foreach ($documents as $doc)

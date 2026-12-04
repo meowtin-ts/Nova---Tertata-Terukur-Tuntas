@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="col-12 mb-10">
-                        <label class="form-label">Document (DPF/Docs)</label>
+                        <label class="form-label">Document (PDF/Docs)</label>
                         <div id="repeater_document" data-nova-repeater class="mb-5">
                             <div data-repeater-list="client_documents">
                                 <div data-repeater-item class="card border border-secondary shadow-sm mb-5">

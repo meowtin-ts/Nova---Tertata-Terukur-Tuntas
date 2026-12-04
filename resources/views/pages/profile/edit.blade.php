@@ -61,14 +61,15 @@
                     <div class="text-muted fs-8">
                         <span data-i18n="profile.allowed_formats">Format yang didukung: JPG, PNG, WEBP, GIF.</span>
                         <span class="ms-1" data-i18n="profile.max_size_banner">Ukuran maksimal banner: 8 MB.</span>
+                        <div class="mt-1" data-i18n="profile.banner_hint">Geser gambar untuk mengatur posisi</div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <label class="btn btn-primary btn-sm mb-0 cursor-pointer" for="bannerInput">
                             <span data-i18n="profile.banner_upload">Pilih Banner</span>
                             <input type="file" name="banner" id="bannerInput" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" class="d-none" />
                         </label>
-                        <button type="button" id="bannerAdjustBtn" class="btn btn-light btn-sm" data-i18n="profile.adjust_position" @if (!$bannerUrl) disabled @endif>
-                            Atur Posisi &amp; Zoom
+                        <button type="button" id="saveBannerPositionBtn" class="btn btn-success btn-sm" data-i18n="profile.save_position" @if (!$bannerUrl) disabled @endif>
+                            Simpan Posisi
                         </button>
                         <button type="button" id="resetBannerBtn" class="btn btn-light btn-sm" data-i18n="profile.banner_reset">
                             Reset ke Default
