@@ -59,6 +59,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/photo', 'deletePhoto')->name('profile.photo.delete');
         Route::delete('/banner', 'deleteBanner')->name('profile.banner.delete');
     });
+    
+    // Audio Tracks (Playlist)
+    Route::controller(AudioTrackController::class)->prefix('audio-tracks')->group(function () {
+        Route::get('/', 'index')->name('audio-tracks.index');
+        Route::post('/', 'store')->name('audio-tracks.store');
+        Route::put('/order', 'updateOrder')->name('audio-tracks.update-order');
+        Route::delete('/{id}', 'destroy')->name('audio-tracks.destroy');
+    });
 
     // User Photo & Banner Routes
     Route::get('/user-photo/{filename}', function ($filename) {

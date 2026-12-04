@@ -419,7 +419,17 @@
     "position_aria_photo": "プロフィール画像の位置とズームを調整（ドラッグ、スクロール、矢印キー・+/-）",
     "banner_hint": "画像をドラッグして位置を調整",
     "save_position": "位置を保存",
-    "position_saved": "位置を保存しました"
+    "position_saved": "位置を保存しました",
+    "playlist_title": "音楽プレイリスト",
+    "playlist_sub": "ダッシュボードで再生する音楽を設定",
+    "upload_audio": "MP3アップロード",
+    "max_size_audio": "最大10 MB/ファイル",
+    "playlist_empty": "まだ曲がありません。MP3ファイルをアップロードして開始。",
+    "playlist_delete_confirm": "この曲をプレイリストから削除しますか？",
+    "playlist_uploading": "アップロード中...",
+    "playlist_upload_error": "アップロード失敗。再試行してください。",
+    "playlist_delete_error": "曲の削除に失敗しました。",
+    "playlist_order_saved": "プレイリストの順序が保存されました。"
   },
   "user": {
     "info_section": "ユーザー情報",

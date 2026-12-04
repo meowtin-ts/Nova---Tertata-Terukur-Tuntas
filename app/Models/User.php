@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(Project::class, 'created_by');
     }
     
+    public function audioTracks()
+    {
+        return $this->hasMany(AudioTrack::class);
+    }
+    
     // Relasi untuk mendapatkan siapa Manager-nya si Staff
     public function manager()
     {

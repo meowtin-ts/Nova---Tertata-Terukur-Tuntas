@@ -419,7 +419,17 @@
     "position_aria_photo": "Atur posisi dan zoom foto profil (seret, scroll, atau tombol panah dan +/-)",
     "banner_hint": "Geser gambar untuk mengatur posisi",
     "save_position": "Simpan Posisi",
-    "position_saved": "Posisi disimpan"
+    "position_saved": "Posisi disimpan",
+    "playlist_title": "Playlist Musik",
+    "playlist_sub": "Atur musik latar yang diputar di dashboard",
+    "upload_audio": "Upload MP3",
+    "max_size_audio": "Maksimal 10 MB per file",
+    "playlist_empty": "Belum ada lagu. Upload file MP3 untuk memulai.",
+    "playlist_delete_confirm": "Hapus lagu ini dari playlist?",
+    "playlist_uploading": "Mengupload...",
+    "playlist_upload_error": "Upload gagal. Coba lagi.",
+    "playlist_delete_error": "Gagal menghapus lagu.",
+    "playlist_order_saved": "Urutan playlist disimpan."
   },
   "user": {
     "info_section": "Informasi User",

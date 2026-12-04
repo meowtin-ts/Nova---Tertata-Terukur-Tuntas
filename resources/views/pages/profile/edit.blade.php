@@ -221,6 +221,33 @@
             </div>
         </div>
 
+        {{-- PLAYLIST MUSIK --}}
+        <div class="card">
+            <div class="card-header border-0 pt-6">
+                <div>
+                    <h3 class="nova-card-title mb-1" data-i18n="profile.playlist_title">Playlist Musik</h3>
+                    <p class="text-muted fs-8 mb-0" data-i18n="profile.playlist_sub">Atur musik latar yang diputar di dashboard</p>
+                </div>
+            </div>
+            <div class="card-body pt-2">
+                <div class="mb-4">
+                    <label class="btn btn-primary btn-sm mb-0 cursor-pointer" for="audioInput">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span data-i18n="profile.upload_audio">Upload MP3</span>
+                        <input type="file" id="audioInput" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4" class="d-none" />
+                    </label>
+                    <span class="text-muted fs-8 ms-3" data-i18n="profile.max_size_audio">Maksimal 10 MB per file</span>
+                </div>
+                
+                <div id="playlistContainer" class="nova-playlist">
+                    <div class="text-muted text-center py-5" id="playlistEmpty" data-i18n="profile.playlist_empty">Belum ada lagu. Upload file MP3 untuk memulai.</div>
+                    <ul id="playlistItems" class="list-unstyled mb-0 d-none"></ul>
+                </div>
+            </div>
+        </div>
+
         {{-- ACTION BUTTONS --}}
         <div class="card">
             <div class="card-body d-flex justify-content-between align-items-center">
@@ -543,6 +570,160 @@
             photoPreviewImg.src = photoPreviewImg.dataset.defaultSrc;
             photoPositioner?.resetToCenter({ dirty: true });
         });
+        
+        // Playlist logic
+        const audioInput = document.getElementById('audioInput');
+        const playlistEmpty = document.getElementById('playlistEmpty');
+        const playlistItems = document.getElementById('playlistItems');
+        let tracks = [];
+        
+        function loadPlaylist() {
+            fetch('{{ route("audio-tracks.index") }}')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status && data.tracks.length > 0) {
+                        tracks = data.tracks;
+                        renderPlaylist();
+                    }
+                });
+        }
+        
+        function renderPlaylist() {
+            if (tracks.length === 0) {
+                playlistEmpty.classList.remove('d-none');
+                playlistItems.classList.add('d-none');
+                return;
+            }
+            playlistEmpty.classList.add('d-none');
+            playlistItems.classList.remove('d-none');
+            playlistItems.innerHTML = tracks.map((t, idx) => `
+                <li class="nova-playlist-item" draggable="true" data-id="${t.id}" data-order="${idx}">
+                    <span class="nova-playlist-drag">⋮⋮</span>
+                    <span class="nova-playlist-title">${t.title || 'Untitled'}</span>
+                    ${t.artist ? `<span class="nova-playlist-artist">${t.artist}</span>` : ''}
+                    <button type="button" class="nova-playlist-delete" data-id="${t.id}">×</button>
+                </li>
+            `).join('');
+            
+            initDragDrop();
+        }
+        
+        function initDragDrop() {
+            let draggedEl = null;
+            playlistItems.querySelectorAll('.nova-playlist-item').forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    draggedEl = item;
+                    item.classList.add('dragging');
+                });
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    draggedEl = null;
+                });
+                item.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!draggedEl || draggedEl === item) return;
+                    const rect = item.getBoundingClientRect();
+                    const midY = rect.top + rect.height / 2;
+                    if (e.clientY < midY) {
+                        item.parentNode.insertBefore(draggedEl, item);
+                    } else {
+                        item.parentNode.insertBefore(draggedEl, item.nextSibling);
+                    }
+                });
+                item.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    saveOrder();
+                });
+                
+                item.querySelector('.nova-playlist-delete')?.addEventListener('click', () => {
+                    if (confirm(NovaI18n.t('profile.playlist_delete_confirm'))) {
+                        deleteTrack(item.dataset.id);
+                    }
+                });
+            });
+        }
+        
+        function saveOrder() {
+            const ordered = Array.from(playlistItems.querySelectorAll('.nova-playlist-item')).map((el, idx) => ({
+                id: parseInt(el.dataset.id),
+                order: idx
+            }));
+            
+            fetch('{{ route("audio-tracks.update-order") }}', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ tracks: ordered })
+            }).then(r => r.json()).then(data => {
+                if (data.status) {
+                    tracks = ordered.map(o => tracks.find(t => t.id === o.id));
+                    if (typeof window.mandalaToast === 'function') {
+                        window.mandalaToast(NovaI18n.t('profile.playlist_order_saved'), 'success');
+                    }
+                }
+            });
+        }
+        
+        function deleteTrack(id) {
+            fetch(`/audio-tracks/${id}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+            }).then(r => r.json()).then(data => {
+                if (data.status) {
+                    tracks = tracks.filter(t => t.id != id);
+                    renderPlaylist();
+                } else if (typeof window.mandalaToast === 'function') {
+                    window.mandalaToast(NovaI18n.t('profile.playlist_delete_error'), 'error');
+                }
+            });
+        }
+        
+        audioInput?.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            
+            if (file.size > 10 * 1024 * 1024) {
+                if (typeof window.mandalaToast === 'function') {
+                    window.mandalaToast('File terlalu besar (max 10MB)', 'error');
+                }
+                this.value = '';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('audio', file);
+            formData.append('title', file.name.replace(/\.[^.]+$/, ''));
+            
+            if (typeof window.mandalaToast === 'function') {
+                window.mandalaToast(NovaI18n.t('profile.playlist_uploading'), 'info');
+            }
+            
+            fetch('{{ route("audio-tracks.store") }}', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: formData
+            }).then(r => r.json()).then(data => {
+                if (data.status && data.track) {
+                    tracks.push(data.track);
+                    renderPlaylist();
+                    if (typeof window.mandalaToast === 'function') {
+                        window.mandalaToast('Lagu berhasil ditambahkan', 'success');
+                    }
+                } else if (typeof window.mandalaToast === 'function') {
+                    window.mandalaToast(NovaI18n.t('profile.playlist_upload_error'), 'error');
+                }
+                audioInput.value = '';
+            }).catch(() => {
+                if (typeof window.mandalaToast === 'function') {
+                    window.mandalaToast(NovaI18n.t('profile.playlist_upload_error'), 'error');
+                }
+                audioInput.value = '';
+            });
+        });
+        
+        loadPlaylist();
     };
 </script>
 @endpush
