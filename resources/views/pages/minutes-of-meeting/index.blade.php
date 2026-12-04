@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
     <a href="{{ route('minutes-of-meeting.create') }}"
@@ -51,14 +51,15 @@
                 class="mb-4"
             />
 
-            {{-- LEGEND --}}
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            {{-- CATEGORY CHIPS --}}
+            <div class="d-flex flex-wrap align-items-center gap-2" id="momCategoryChips">
                 <span class="text-muted fs-8 fw-semibold me-1" data-i18n="mom.category">Kategori:</span>
-                <span class="badge badge-light-primary px-3 py-2" data-i18n="mom.cat_minutes">Notulensi Rapat</span>
-                <span class="badge badge-light px-3 py-2" data-i18n="mom.cat_ba">Berita Acara</span>
-                <span class="badge badge-light px-3 py-2" data-i18n="mom.cat_letter">Surat</span>
-                <span class="badge badge-light px-3 py-2" data-i18n="mom.cat_other">Dokumen Lain</span>
-                <span class="badge badge-light-dark px-3 py-2" data-i18n="mom.cat_all">Semua</span>
+                @php $activeCat = request('category', 'all'); @endphp
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'notulensi' ? 'badge-light-dark' : 'badge-light-primary' }}" data-mom-category="notulensi" data-i18n="mom.cat_minutes">Notulensi Rapat</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'berita_acara' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="berita_acara" data-i18n="mom.cat_ba">Berita Acara</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'surat' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="surat" data-i18n="mom.cat_letter">Surat</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'lainnya' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="lainnya" data-i18n="mom.cat_other">Dokumen Lain</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'all' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="all" data-i18n="mom.cat_all">Semua</button>
             </div>
         </div>
     </div>

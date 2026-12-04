@@ -8,20 +8,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('audio_tracks', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('title');
-            $table->string('artist')->nullable();
-            $table->string('filename');
-            $table->integer('duration')->nullable(); // seconds
-            $table->integer('order')->default(0);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('audio_tracks')) {
+            Schema::create('audio_tracks', function (Blueprint $table) {
+                $table->id();
+                $table->string('title');
+                $table->string('filename');
+                $table->string('path');
+                $table->string('disk', 32)->default('public');
+                $table->unsignedInteger('sort_order')->default(0);
+                $table->boolean('is_active')->default(true);
+                $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('audio_tracks');
+        // Managed by 2026_12_03_000003_add_postgres_and_nova_feature_tables
     }
 };

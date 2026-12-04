@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AudioTrackController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTaskController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserManagementController;
 use App\Support\MediaStorage;
 use Illuminate\Support\Facades\Route;
@@ -65,7 +67,31 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('audio-tracks.index');
         Route::post('/', 'store')->name('audio-tracks.store');
         Route::put('/order', 'updateOrder')->name('audio-tracks.update-order');
+        Route::put('/{id}', 'update')->name('audio-tracks.update');
         Route::delete('/{id}', 'destroy')->name('audio-tracks.destroy');
+    });
+
+    Route::get('/audio/{filename}', function ($filename) {
+        $response = MediaStorage::serveFile(basename($filename), 'audio', null, 86400);
+        abort_unless($response !== null, 404);
+        return $response;
+    })->name('audio.file');
+
+    // Settings (Pengaturan) Routes
+    Route::controller(SettingController::class)->prefix('settings')->group(function () {
+        Route::get('/', 'index')->name('settings.index');
+        Route::get('/preferences', 'preferences')->name('settings.preferences.show');
+        Route::put('/preferences', 'updatePreferences')->name('settings.preferences.update');
+        Route::delete('/preferences', 'resetPreferences')->name('settings.preferences.reset');
+        Route::get('/supabase-status', 'testSupabaseConnection')->name('settings.supabase.status');
+
+        Route::middleware('role:admin,manager')->group(function () {
+            Route::get('/datatable', 'datatable')->name('settings.datatable');
+            Route::post('/app', 'storeAppSetting')->name('settings.app.store');
+            Route::get('/app/{id}', 'showAppSetting')->name('settings.app.show');
+            Route::put('/app/{id}', 'updateAppSetting')->name('settings.app.update');
+            Route::delete('/app/{id}', 'destroyAppSetting')->name('settings.app.destroy');
+        });
     });
 
     // User Photo & Banner Routes
@@ -81,28 +107,25 @@ Route::middleware('auth')->group(function () {
         return $response;
     });
 
-    Route::middleware('role:admin,manager,staff')->group(function () {
-        // Project Routes
+    Route::middleware('role:admin,manager')->group(function () {
+        // Project Write Routes (admin, manager only)
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
-            // List
-            Route::get('/', 'index')->name('project.index');
-            Route::get('/datatable', 'datatable')->name('project.datatable');
-
-            // Create
             Route::get('/create', 'create')->name('project.create');
             Route::post('/', 'store')->name('project.store');
-
-            // Detail
-            Route::get('/{id}', 'show')->name('project.show');
-
-            // Edit & Update
             Route::get('/{id}/edit', 'edit')->name('project.edit');
             Route::put('/{id}', 'update')->name('project.update');
-
-            // Delete
             Route::delete('/task/delete/{id}', 'deleteTask')->name('project.task.delete');
             Route::delete('/{id}', 'destroy')->name('project.destroy');
             Route::delete('/file/{id}', 'deleteDocument')->name('project.document.delete');
+        });
+    });
+
+    Route::middleware('role:admin,manager,staff')->group(function () {
+        // Project Read Routes (all roles)
+        Route::controller(ProjectController::class)->prefix('project')->group(function () {
+            Route::get('/', 'index')->name('project.index');
+            Route::get('/datatable', 'datatable')->name('project.datatable');
+            Route::get('/{id}', 'show')->name('project.show');
         });
     });
 

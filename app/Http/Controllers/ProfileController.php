@@ -27,7 +27,12 @@ class ProfileController extends Controller
         if ($user->role === 'manager') {
             $projectQuery->where('created_by', $user->id);
         } elseif ($user->role !== 'admin') {
-            $projectQuery->where('created_by', $user->manager_id);
+            $projectQuery->where(function ($q) use ($user) {
+                $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                if ($user->manager_id) {
+                    $q->orWhere('created_by', $user->manager_id);
+                }
+            });
         }
 
         $projectCount = (clone $projectQuery)->count();

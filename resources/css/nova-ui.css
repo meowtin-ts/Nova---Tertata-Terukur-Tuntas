@@ -40,41 +40,41 @@ textarea {
 }
 
 :root {
-    /* Canvas & Surfaces (Sky Cyan-Blue Family derived from #60C1E5) */
-    --nova-bg-canvas-start: #d9eef6;
-    --nova-bg-canvas-mid: #ebf6fa;
-    --nova-bg-canvas-end: #f5fbfd;
-    --nova-surface-glass: rgba(255, 255, 255, 0.45);
-    --nova-surface-glass-strong: rgba(255, 255, 255, 0.72);
+    /* Canvas & Surfaces (Cobalt & Royal Blue Family derived from #1C4D8D / #4988C4) */
+    --nova-bg-canvas-start: #dce8f5;
+    --nova-bg-canvas-mid: #edf4fb;
+    --nova-bg-canvas-end: #f6f9fd;
+    --nova-surface-glass: rgba(255, 255, 255, 0.52);
+    --nova-surface-glass-strong: rgba(255, 255, 255, 0.78);
     --nova-surface-white: #ffffff;
-    --nova-surface-dark: #134e6f;
-    --nova-surface-dark-hover: #1a628a;
-    --nova-surface-gray: #d5ecf5;
-    --nova-surface-muted: #f0f7fa;
-    --nova-surface-subtle: #e3f2f8;
+    --nova-surface-dark: #0f2854;
+    --nova-surface-dark-hover: #1c4d8d;
+    --nova-surface-gray: #d4e3f3;
+    --nova-surface-muted: #f1f6fc;
+    --nova-surface-subtle: #e3eef9;
 
     /* Borders & Glass */
-    --nova-border-glass: rgba(96, 193, 229, 0.35);
-    --nova-border-subtle: #d5e8f0;
-    --nova-border-strong: #b5d9e8;
+    --nova-border-glass: rgba(28, 77, 141, 0.24);
+    --nova-border-subtle: #d5e2f0;
+    --nova-border-strong: #b3c9e3;
 
     /* Typography & Text */
     --nova-font-sans: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --nova-text-primary: #0b2536;
-    --nova-text-secondary: #2e5368;
-    --nova-text-muted: #5a7e91;
-    --nova-text-subtle: #82a3b4;
+    --nova-text-primary: #0b1f3a;
+    --nova-text-secondary: #2b4a70;
+    --nova-text-muted: #546f91;
+    --nova-text-subtle: #6d85a4;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #b6e3f4;
-    --nova-text-on-primary: #0b2536;
+    --nova-text-on-dark-muted: #b8d4f2;
+    --nova-text-on-primary: #ffffff;
 
     /* Accents & Semantic */
-    --nova-accent-dark: #134e6f;
-    --nova-primary: #60C1E5;
-    --nova-primary-hover: #A0E0EF;
-    --nova-primary-active: #3eaad4;
-    --nova-primary-soft: #e8f7fc;
-    --nova-primary-light: #e8f7fc;
+    --nova-accent-dark: #0f2854;
+    --nova-primary: #1C4D8D;
+    --nova-primary-hover: #4988C4;
+    --nova-primary-active: #163d70;
+    --nova-primary-soft: #edf3fa;
+    --nova-primary-light: #e3eef9;
     --nova-danger: #e5484d;
     --nova-warning: #e5a000;
     --nova-success: #1f8b4c;
@@ -90,25 +90,25 @@ textarea {
 
     /* Shadows & Blur */
     --nova-blur-glass: blur(20px);
-    --nova-shadow-frame: 0 24px 64px rgba(19, 78, 111, 0.12);
-    --nova-shadow-card: 0 8px 30px rgba(19, 78, 111, 0.07);
-    --nova-shadow-hover: 0 12px 32px rgba(19, 78, 111, 0.12);
-    --nova-shadow-dropdown: 0 16px 40px rgba(19, 78, 111, 0.16);
+    --nova-shadow-frame: 0 24px 64px rgba(15, 40, 84, 0.12);
+    --nova-shadow-card: 0 8px 30px rgba(15, 40, 84, 0.07);
+    --nova-shadow-hover: 0 12px 32px rgba(28, 77, 141, 0.14);
+    --nova-shadow-dropdown: 0 16px 40px rgba(15, 40, 84, 0.18);
 
     /* Login Page Tokens */
-    --nova-login-bg: #e2f2f8;
+    --nova-login-bg: #e1ecf7;
     --nova-login-card-bg: #ffffff;
-    --nova-login-art-bg: #d5ecf5;
-    --nova-login-btn-primary: #60C1E5;
-    --nova-login-btn-primary-hover: #A0E0EF;
-    --nova-login-btn-secondary: #edf7fb;
-    --nova-login-btn-secondary-hover: #ddf0f7;
-    --nova-login-text: #0b2536;
-    --nova-login-muted: #5a7e91;
-    --nova-login-line: #9ac8da;
+    --nova-login-art-bg: #d4e3f3;
+    --nova-login-btn-primary: #1C4D8D;
+    --nova-login-btn-primary-hover: #4988C4;
+    --nova-login-btn-secondary: #edf3fa;
+    --nova-login-btn-secondary-hover: #dce8f6;
+    --nova-login-text: #0b1f3a;
+    --nova-login-muted: #546f91;
+    --nova-login-line: #9cb8db;
     --nova-login-accent-yellow: #f2c230;
-    --nova-login-accent-violet: #60C1E5;
-    --nova-login-accent-blue: #1a628a;
+    --nova-login-accent-violet: #4988C4;
+    --nova-login-accent-blue: #1C4D8D;
     --nova-login-radius-card: 48px;
     --nova-login-radius-art: 32px;
 }
@@ -117,52 +117,52 @@ textarea {
    DARK THEME TOKENS ([data-theme="dark"])
    ========================================================= */
 [data-theme="dark"] {
-    --nova-bg-canvas-start: #0a151d;
-    --nova-bg-canvas-mid: #0e1d27;
-    --nova-bg-canvas-end: #132532;
-    --nova-surface-glass: rgba(15, 31, 42, 0.76);
-    --nova-surface-glass-strong: rgba(19, 39, 53, 0.86);
-    --nova-surface-white: #13232e;
-    --nova-surface-dark: #16394e;
-    --nova-surface-dark-hover: #1e4c67;
-    --nova-surface-gray: #1e3747;
-    --nova-surface-muted: #182c39;
-    --nova-surface-subtle: #20394a;
+    --nova-bg-canvas-start: #081224;
+    --nova-bg-canvas-mid: #0c1a32;
+    --nova-bg-canvas-end: #102240;
+    --nova-surface-glass: rgba(12, 25, 48, 0.78);
+    --nova-surface-glass-strong: rgba(16, 33, 62, 0.88);
+    --nova-surface-white: #10203b;
+    --nova-surface-dark: #0b1830;
+    --nova-surface-dark-hover: #142b52;
+    --nova-surface-gray: #193054;
+    --nova-surface-muted: #152847;
+    --nova-surface-subtle: #1d355c;
 
-    --nova-border-glass: rgba(96, 193, 229, 0.22);
-    --nova-border-subtle: #213c4d;
-    --nova-border-strong: #2e5268;
+    --nova-border-glass: rgba(73, 136, 196, 0.26);
+    --nova-border-subtle: #1f3860;
+    --nova-border-strong: #2e4e82;
 
-    --nova-text-primary: #edf7fc;
-    --nova-text-secondary: #c4dfec;
-    --nova-text-muted: #8eb2c4;
-    --nova-text-subtle: #668b9e;
+    --nova-text-primary: #edf4fc;
+    --nova-text-secondary: #c2d7f0;
+    --nova-text-muted: #8faed2;
+    --nova-text-subtle: #6d8db4;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #9ccce0;
-    --nova-text-on-primary: #071a26;
+    --nova-text-on-dark-muted: #a6c8eb;
+    --nova-text-on-primary: #ffffff;
 
-    --nova-accent-dark: #60C1E5;
-    --nova-primary: #60C1E5;
-    --nova-primary-hover: #A0E0EF;
-    --nova-primary-active: #47b4dd;
-    --nova-primary-soft: rgba(96, 193, 229, 0.15);
-    --nova-primary-light: #182c39;
+    --nova-accent-dark: #4988C4;
+    --nova-primary: #1C4D8D;
+    --nova-primary-hover: #4988C4;
+    --nova-primary-active: #163d70;
+    --nova-primary-soft: rgba(73, 136, 196, 0.18);
+    --nova-primary-light: #152847;
 
     --nova-shadow-frame: 0 24px 64px rgba(0, 0, 0, 0.5);
     --nova-shadow-card: 0 8px 30px rgba(0, 0, 0, 0.32);
     --nova-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.44);
     --nova-shadow-dropdown: 0 16px 40px rgba(0, 0, 0, 0.58);
 
-    --nova-login-bg: #0b1720;
-    --nova-login-card-bg: #12222d;
-    --nova-login-art-bg: #182d3b;
-    --nova-login-btn-primary: #60C1E5;
-    --nova-login-btn-primary-hover: #A0E0EF;
-    --nova-login-btn-secondary: #1b3140;
-    --nova-login-btn-secondary-hover: #234052;
-    --nova-login-text: #edf7fc;
-    --nova-login-muted: #8eb2c4;
-    --nova-login-line: #2e5268;
+    --nova-login-bg: #081224;
+    --nova-login-card-bg: #10203b;
+    --nova-login-art-bg: #152847;
+    --nova-login-btn-primary: #1C4D8D;
+    --nova-login-btn-primary-hover: #4988C4;
+    --nova-login-btn-secondary: #193054;
+    --nova-login-btn-secondary-hover: #213e6b;
+    --nova-login-text: #edf4fc;
+    --nova-login-muted: #8faed2;
+    --nova-login-line: #2e4e82;
 }
 
 /* Accessible keyboard focus ring */
@@ -556,15 +556,20 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-nav-link:hover {
-    background-color: var(--nova-surface-muted);
-    color: var(--nova-text-primary);
+    background-color: rgba(73, 136, 196, 0.14);
+    color: var(--nova-primary);
 }
 
 .nova-nav-link.is-active {
     background-color: var(--nova-primary);
     color: var(--nova-text-on-primary);
     font-weight: 600;
-    box-shadow: 0 6px 16px rgba(96, 193, 229, 0.28);
+    box-shadow: 0 6px 16px rgba(28, 77, 141, 0.28);
+}
+
+.nova-nav-link.is-active:hover {
+    background-color: var(--nova-primary-hover);
+    color: var(--nova-text-on-primary);
 }
 
 .nova-nav-link i,
@@ -680,7 +685,9 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-icon-circle:hover {
-    background: var(--nova-surface-muted);
+    background: var(--nova-primary-hover);
+    border-color: var(--nova-primary-hover);
+    color: var(--nova-text-on-primary);
     transform: translateY(-1px);
 }
 
@@ -1325,14 +1332,18 @@ body.nova-app-body .btn-icon {
 }
 
 .nova-page-btn:hover:not(:disabled):not(.is-active) {
-    background: var(--nova-surface-muted);
-    color: var(--nova-text-primary);
+    background: rgba(73, 136, 196, 0.16);
+    color: var(--nova-primary);
 }
 
 .nova-page-btn.is-active {
     background: var(--nova-primary);
     color: var(--nova-text-on-primary);
-    box-shadow: 0 4px 12px rgba(96, 193, 229, 0.28);
+    box-shadow: 0 4px 12px rgba(28, 77, 141, 0.28);
+}
+
+.nova-page-btn.is-active:hover {
+    background: var(--nova-primary-hover);
 }
 
 .nova-page-btn:disabled {
@@ -1523,6 +1534,11 @@ body.nova-app-body .btn-icon {
 }
 
 .nova-week-axis__day.is-today {
+    background: var(--nova-text-primary);
+    color: #ffffff;
+}
+
+[data-theme="dark"] .nova-week-axis__day.is-today {
     background: var(--nova-primary);
     color: var(--nova-text-on-primary);
 }
@@ -2750,11 +2766,11 @@ body.nova-login-body {
     height: 210px;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #134e6f 0%, #60C1E5 55%, #1a628a 100%);
+    background: linear-gradient(135deg, #0f2854 0%, #1C4D8D 55%, #4988C4 100%);
 }
 
 [data-theme="dark"] .nova-profile-banner {
-    background: linear-gradient(135deg, #0b1d28 0%, #16394e 55%, #1e4c67 100%);
+    background: linear-gradient(135deg, #081224 0%, #0f2854 55%, #1C4D8D 100%);
 }
 
 .nova-profile-banner__img {
@@ -2778,7 +2794,7 @@ body.nova-login-body {
     border-radius: var(--nova-radius-inner);
     overflow: hidden;
     border: 1px solid var(--nova-border-subtle);
-    background: linear-gradient(135deg, #134e6f 0%, #60C1E5 55%, #1a628a 100%);
+    background: linear-gradient(135deg, #0f2854 0%, #1C4D8D 55%, #4988C4 100%);
 }
 
 .nova-profile-hero__body {

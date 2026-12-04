@@ -99,13 +99,22 @@
 
         <div class="nova-sidebar-section mt-2" data-i18n="common.account">Akun</div>
         <nav class="nova-nav-list" aria-label="Account navigation">
+            <a href="{{ route('settings.index') }}"
+                class="nova-nav-link {{ Request::routeIs('settings.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.settings"
+                aria-label="Pengaturan"
+                @if (Request::routeIs('settings.*')) aria-current="page" @endif>
+                <i class="ki-outline ki-setting-2" aria-hidden="true"></i>
+                <span data-i18n="nav.settings">Pengaturan</span>
+            </a>
+
             <a href="{{ route('profile.index') }}"
                 class="nova-nav-link {{ Request::routeIs('profile.*') ? 'is-active' : '' }}"
-                data-nova-sidebar-i18n="nav.settings_profile"
-                aria-label="Pengaturan &amp; Profil"
+                data-nova-sidebar-i18n="nav.profile"
+                aria-label="Profil"
                 @if (Request::routeIs('profile.*')) aria-current="page" @endif>
-                <i class="ki-outline ki-setting-2" aria-hidden="true"></i>
-                <span data-i18n="nav.settings_profile">Pengaturan &amp; Profil</span>
+                <i class="ki-outline ki-user" aria-hidden="true"></i>
+                <span data-i18n="nav.profile">Profil</span>
             </a>
 
             <a href="{{ route('logout') }}"

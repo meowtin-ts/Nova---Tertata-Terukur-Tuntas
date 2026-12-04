@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('content')
     @if ($errors->any())
@@ -58,6 +58,16 @@
                         @error('project_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" data-i18n="mom.category">Kategori</label>
+                        <select name="category" data-nova-select data-allow-clear="false" class="form-select form-select-solid">
+                            <option value="notulensi" {{ old('category', 'notulensi') === 'notulensi' ? 'selected' : '' }}>Notulensi Rapat</option>
+                            <option value="berita_acara" {{ old('category') === 'berita_acara' ? 'selected' : '' }}>Berita Acara</option>
+                            <option value="surat" {{ old('category') === 'surat' ? 'selected' : '' }}>Surat</option>
+                            <option value="lainnya" {{ old('category') === 'lainnya' ? 'selected' : '' }}>Dokumen Lain</option>
+                        </select>
                     </div>
                 </div>
             </div>

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
 use App\Models\MinutesOfMeeting;
-use Illuminate\Http\Request;
+use App\Models\Project;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class DashboardController extends Controller
 {
@@ -13,107 +14,82 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         $breadcrumb = [
-            'main'  => 'Dashboard',
-            'sub'   => 'Index'
+            'main' => 'Dashboard',
+            'sub'  => 'Index',
         ];
 
-        // Role-based filtering
-        if ($user->role === 'staff') {
-            // Staff: hanya project yang dia terlibat
-            $totalProjects = Project::whereHas('project_task', function($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })->count();
+        $projectQuery = $this->scopedProjectQuery($user);
+        $momQuery = $this->scopedMomQuery($user);
 
-            $projectStatuses = Project::whereHas('project_task', function($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })->withMax('minutesOfMeetings', 'meeting_date')
-                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
-                ->orderBy('project_name')
-                ->get();
+        $totalProjects = (clone $projectQuery)->count();
 
-            $monthlyMom = MinutesOfMeeting::with('project')
-                ->whereHas('project.project_task', function($q) use ($user) {
-                    $q->where('user_id', $user->id);
-                })
-                ->whereYear('meeting_date', Carbon::now()->year)
-                ->whereMonth('meeting_date', Carbon::now()->month)
-                ->orderBy('meeting_date', 'desc')
-                ->orderBy('meeting_time', 'desc')
-                ->limit(5)
-                ->get();
+        $projectStatuses = (clone $projectQuery)
+            ->with(['minutesOfMeetings' => function ($q) {
+                $q->select('id', 'project_id', 'meeting_date')->latest('meeting_date')->limit(1);
+            }])
+            ->withMax('minutesOfMeetings', 'meeting_date')
+            ->orderByRaw("CASE WHEN status = 'running' THEN 1 WHEN status = 'planning' THEN 2 WHEN status = 'completed' THEN 3 ELSE 4 END")
+            ->orderByDesc('updated_at')
+            ->orderBy('project_name')
+            ->get();
 
-        } elseif ($user->role === 'manager') {
-            // Manager: project timnya
-            $teamIds = \App\Models\User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+        $monthlyMom = (clone $momQuery)
+            ->with('project')
+            ->whereYear('meeting_date', Carbon::now()->year)
+            ->whereMonth('meeting_date', Carbon::now()->month)
+            ->orderBy('meeting_date', 'desc')
+            ->orderBy('meeting_time', 'desc')
+            ->limit(5)
+            ->get();
 
-            $totalProjects = Project::whereHas('project_task', function($q) use ($teamIds) {
-                $q->whereIn('user_id', $teamIds);
-            })->count();
+        $monthlyMomCount = (clone $momQuery)
+            ->whereYear('meeting_date', Carbon::now()->year)
+            ->whereMonth('meeting_date', Carbon::now()->month)
+            ->count();
 
-            $projectStatuses = Project::whereHas('project_task', function($q) use ($teamIds) {
-                $q->whereIn('user_id', $teamIds);
-            })->withMax('minutesOfMeetings', 'meeting_date')
-                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
-                ->orderBy('project_name')
-                ->get();
+        $totalMom = (clone $momQuery)->count();
 
-            $monthlyMom = MinutesOfMeeting::with('project')
-                ->whereHas('project.project_task', function($q) use ($teamIds) {
-                    $q->whereIn('user_id', $teamIds);
-                })
-                ->whereYear('meeting_date', Carbon::now()->year)
-                ->whereMonth('meeting_date', Carbon::now()->month)
-                ->orderBy('meeting_date', 'desc')
-                ->orderBy('meeting_time', 'desc')
-                ->limit(5)
-                ->get();
+        $allScopedMoms = (clone $momQuery)->select('id', 'client_tasks', 'developer_tasks', 'meeting_date')->get();
+        $pendingTasks = $this->calculatePendingTasks($allScopedMoms);
+        $overdueTasks = $this->calculateOverdueTasks($allScopedMoms);
 
-        } else {
-            // Admin: semua
-            $totalProjects = Project::count();
-
-            $projectStatuses = Project::with(['minutesOfMeetings' => function($q) {
-                    $q->select('project_id', 'meeting_date')->latest('meeting_date')->limit(1);
-                }])
-                ->withMax('minutesOfMeetings', 'meeting_date')
-                ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
-                ->orderBy('project_name')
-                ->get();
-
-            $monthlyMom = MinutesOfMeeting::with('project')
-                ->whereYear('meeting_date', Carbon::now()->year)
-                ->whereMonth('meeting_date', Carbon::now()->month)
-                ->orderBy('meeting_date', 'desc')
-                ->orderBy('meeting_time', 'desc')
-                ->limit(5)
-                ->get();
-        }
-                
-        $totalMom = MinutesOfMeeting::count();
-        $pendingTasks = $this->calculatePendingTasks();
-        $overdueTasks = $this->calculateOverdueTasks();
-
-        // Weekly chart data (last 7 days) - optimized
+        // Weekly chart data (Monday .. Sunday of current week)
         $weekStart = Carbon::now()->startOfWeek();
-        $weekEnd = $weekStart->copy()->addDays(6);
+        $weekEnd = $weekStart->copy()->addDays(6)->endOfDay();
 
-        $projectsByDate = Project::whereBetween('created_at', [$weekStart, $weekEnd])
-            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
-            ->groupBy('date')
-            ->pluck('count', 'date');
+        $projectsInWeek = (clone $projectQuery)
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
+            ->get(['id', 'created_at']);
 
-        $momsByDate = MinutesOfMeeting::whereBetween('meeting_date', [$weekStart, $weekEnd])
-            ->selectRaw('meeting_date as date, COUNT(*) as count')
-            ->groupBy('date')
-            ->pluck('count', 'date');
+        $projectsByDate = [];
+        foreach ($projectsInWeek as $proj) {
+            if ($proj->created_at) {
+                $d = Carbon::parse($proj->created_at)->format('Y-m-d');
+                $projectsByDate[$d] = ($projectsByDate[$d] ?? 0) + 1;
+            }
+        }
+
+        $momsInWeek = (clone $momQuery)
+            ->whereBetween('meeting_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->get(['id', 'meeting_date']);
+
+        $momsByDate = [];
+        foreach ($momsInWeek as $mom) {
+            if ($mom->meeting_date) {
+                $d = Carbon::parse($mom->meeting_date)->format('Y-m-d');
+                $momsByDate[$d] = ($momsByDate[$d] ?? 0) + 1;
+            }
+        }
 
         $weeklyData = [];
         for ($i = 0; $i < 7; $i++) {
-            $date = $weekStart->copy()->addDays($i)->format('Y-m-d');
+            $dayCarbon = $weekStart->copy()->addDays($i);
+            $date = $dayCarbon->format('Y-m-d');
             $weeklyData[] = [
-                'date' => $date,
+                'date'     => $date,
+                'label'    => $dayCarbon->translatedFormat('D, d M'),
                 'projects' => $projectsByDate[$date] ?? 0,
-                'moms' => $momsByDate[$date] ?? 0,
+                'moms'     => $momsByDate[$date] ?? 0,
             ];
         }
 
@@ -123,34 +99,79 @@ class DashboardController extends Controller
             'pendingTasks',
             'overdueTasks',
             'monthlyMom',
+            'monthlyMomCount',
             'projectStatuses',
             'breadcrumb',
             'weeklyData'
         ));
     }
 
-    /**
-     * Hitung total task pending (client + developer)
-     */
-    private function calculatePendingTasks()
+    private function scopedProjectQuery($user): Builder
     {
-        $moms = MinutesOfMeeting::all();
+        $query = Project::query();
+
+        if ($user->role === 'staff') {
+            $query->where(function ($q) use ($user) {
+                $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                if ($user->manager_id) {
+                    $q->orWhere('created_by', $user->manager_id);
+                }
+            });
+        } elseif ($user->role === 'manager') {
+            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $query->where(function ($q) use ($user, $teamIds) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+            });
+        }
+
+        return $query;
+    }
+
+    private function scopedMomQuery($user): Builder
+    {
+        $query = MinutesOfMeeting::query();
+
+        if ($user->role === 'staff') {
+            $query->where(function ($q) use ($user) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project.project_task', fn ($tq) => $tq->where('user_id', $user->id));
+            });
+        } elseif ($user->role === 'manager') {
+            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $query->where(function ($q) use ($user, $teamIds) {
+                $q->whereIn('created_by', $teamIds)
+                    ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id))
+                    ->orWhereHas('project.project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+            });
+        }
+
+        return $query;
+    }
+
+    private function normalizeTasks($raw): array
+    {
+        if (is_array($raw)) {
+            return $raw;
+        }
+        if (is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_string($decoded)) {
+                $decoded = json_decode($decoded, true);
+            }
+            return is_array($decoded) ? $decoded : [];
+        }
+        return [];
+    }
+
+    private function calculatePendingTasks($moms): int
+    {
         $pendingCount = 0;
 
         foreach ($moms as $mom) {
-            // Client tasks (already cast to array)
-            if ($mom->client_tasks && is_array($mom->client_tasks)) {
-                foreach ($mom->client_tasks as $task) {
-                    if (isset($task['status']) && $task['status'] === 'pending') {
-                        $pendingCount++;
-                    }
-                }
-            }
-
-            // Developer tasks (already cast to array)
-            if ($mom->developer_tasks && is_array($mom->developer_tasks)) {
-                foreach ($mom->developer_tasks as $task) {
-                    if (isset($task['status']) && $task['status'] === 'pending') {
+            foreach ([$this->normalizeTasks($mom->client_tasks), $this->normalizeTasks($mom->developer_tasks)] as $tasks) {
+                foreach ($tasks as $task) {
+                    if (is_array($task) && !empty($task['task']) && (($task['status'] ?? 'pending') === 'pending')) {
                         $pendingCount++;
                     }
                 }
@@ -160,32 +181,21 @@ class DashboardController extends Controller
         return $pendingCount;
     }
 
-    private function calculateOverdueTasks()
+    private function calculateOverdueTasks($moms): int
     {
-        $moms = MinutesOfMeeting::all();
         $overdueCount = 0;
         $today = Carbon::today();
 
         foreach ($moms as $mom) {
-            // Client tasks (already cast to array)
-            if ($mom->client_tasks && is_array($mom->client_tasks)) {
-                foreach ($mom->client_tasks as $task) {
-                    if (isset($task['deadline']) && isset($task['status'])) {
-                        $deadline = Carbon::parse($task['deadline']);
-                        if ($deadline->lt($today) && $task['status'] !== 'done') {
-                            $overdueCount++;
-                        }
-                    }
-                }
-            }
-
-            // Developer tasks (already cast to array)
-            if ($mom->developer_tasks && is_array($mom->developer_tasks)) {
-                foreach ($mom->developer_tasks as $task) {
-                    if (isset($task['deadline']) && isset($task['status'])) {
-                        $deadline = Carbon::parse($task['deadline']);
-                        if ($deadline->lt($today) && $task['status'] !== 'done') {
-                            $overdueCount++;
+            foreach ([$this->normalizeTasks($mom->client_tasks), $this->normalizeTasks($mom->developer_tasks)] as $tasks) {
+                foreach ($tasks as $task) {
+                    if (is_array($task) && !empty($task['deadline']) && (($task['status'] ?? 'pending') !== 'done')) {
+                        try {
+                            if (Carbon::parse($task['deadline'])->lt($today)) {
+                                $overdueCount++;
+                            }
+                        } catch (\Throwable $e) {
+                            // Ignore malformed dates
                         }
                     }
                 }

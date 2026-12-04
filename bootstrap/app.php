@@ -19,22 +19,32 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Handle session expired (419 CSRF token mismatch)
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) {
+        $handleTokenMismatch = function (Request $request) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Sesi berakhir. Silakan muat ulang halaman.',
-                    'session_expired' => true
+                    'session_expired' => true,
                 ], 419);
             }
-            
-            // Save intended URL for redirect after login
-            if (!$request->is('login') && !$request->is('refresh-csrf')) {
-                session()->put('url.intended', $request->fullUrl());
+
+            if (!$request->is('login') && !$request->is('refresh-csrf') && $request->hasSession()) {
+                $request->session()->put('url.intended', $request->fullUrl());
             }
-            
+
             return redirect()->route('login')
                 ->with('warning', 'Sesi Anda telah berakhir. Silakan masuk lagi.');
+        };
+
+        // Handle session expired (419 CSRF token mismatch - both raw and prepared HttpException)
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) use ($handleTokenMismatch) {
+            return $handleTokenMismatch($request);
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, Request $request) use ($handleTokenMismatch) {
+            if ($e->getStatusCode() === 419) {
+                return $handleTokenMismatch($request);
+            }
+            return null;
         });
         
         $exceptions->render(function (PostTooLargeException $e, Request $request) {

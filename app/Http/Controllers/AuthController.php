@@ -25,12 +25,15 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $request->session()->flash('nova_show_login_splash', true);
             
-            // Redirect to intended URL if exists
+            // Redirect to intended URL if exists (support both relative internal paths and full same-origin URLs)
             $intended = $request->input('intended') ?: session()->pull('url.intended');
-            if ($intended && filter_var($intended, FILTER_VALIDATE_URL)) {
+            if ($intended && (
+                filter_var($intended, FILTER_VALIDATE_URL) ||
+                (str_starts_with($intended, '/') && !str_starts_with($intended, '//'))
+            )) {
                 return redirect()->to($intended);
             }
-            
+
             return redirect()->intended('/');
         }
 

@@ -101,32 +101,37 @@ class ClientController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
+            'client_code' => 'nullable|string|max:50|unique:clients,client_code',
             'client_name' => 'required|string|max:255',
+            'client_type' => 'nullable|string|max:100',
+            'pic_name'    => 'nullable|string|max:255',
+            'email'       => 'nullable|email|max:255',
+            'phone'       => 'nullable|string|max:50',
+            'address'     => 'nullable|string|max:1000',
+            'status'      => 'nullable|in:active,inactive',
         ]);
 
-        // Ambil client_code terakhir
-        $lastClient = Client::orderBy('id', 'desc')->first();
-
-        if ($lastClient && $lastClient->client_code) {
-            // Ambil angka dari CL-XXX
-            $lastNumber = (int) str_replace('CL-', '', $lastClient->client_code);
-            $nextNumber = $lastNumber + 1;
+        if (!empty($validated['client_code'])) {
+            $clientCode = $validated['client_code'];
         } else {
-            $nextNumber = 1;
+            $lastClient = Client::orderBy('id', 'desc')->first();
+            $lastNumber = $lastClient && preg_match('/(\d+)$/', (string) $lastClient->client_code, $m)
+                ? (int) $m[1]
+                : 0;
+            $nextNumber = $lastNumber + 1;
+            $clientCode = 'CL-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
         }
-
-        $clientCode = 'CL-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
         $client = Client::create([
             'client_code' => $clientCode,
-            'client_name' => $request->client_name,
-            'client_type' => $request->client_type,
-            'pic_name'    => $request->pic_name,
-            'email'       => $request->email,
-            'phone'       => $request->phone,
-            'address'     => $request->address,
-            'status'      => 'active',
+            'client_name' => $validated['client_name'],
+            'client_type' => $validated['client_type'] ?? null,
+            'pic_name'    => $validated['pic_name'] ?? null,
+            'email'       => $validated['email'] ?? null,
+            'phone'       => $validated['phone'] ?? null,
+            'address'     => $validated['address'] ?? null,
+            'status'      => $validated['status'] ?? 'active',
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -152,16 +157,36 @@ class ClientController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'client_name' => 'required'
+        $validated = $request->validate([
+            'client_name' => 'required|string|max:255',
+            'client_type' => 'nullable|string|max:100',
+            'pic_name'    => 'nullable|string|max:255',
+            'email'       => 'nullable|email|max:255',
+            'phone'       => 'nullable|string|max:50',
+            'address'     => 'nullable|string|max:1000',
+            'status'      => 'nullable|in:active,inactive',
         ]);
 
-        Client::findOrFail($id)->update($request->all());
-
-        return response()->json([
-            'status'  => true,
-            'message' => 'Client berhasil diperbarui',
+        $client = Client::findOrFail($id);
+        $client->update([
+            'client_name' => $validated['client_name'],
+            'client_type' => $validated['client_type'] ?? null,
+            'pic_name'    => $validated['pic_name'] ?? null,
+            'email'       => $validated['email'] ?? null,
+            'phone'       => $validated['phone'] ?? null,
+            'address'     => $validated['address'] ?? null,
+            'status'      => $validated['status'] ?? $client->status,
         ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'message' => 'Client berhasil diperbarui',
+                'data'    => $client->fresh(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Client berhasil diperbarui');
     }
 
     public function show($id) {
@@ -173,14 +198,18 @@ class ClientController extends Controller
         ]);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $client = Client::findOrFail($id);
         $client->delete();
 
-        return response()->json([
-            'status'  => true,
-            'message' => 'Client berhasil dihapus'
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'message' => 'Client berhasil dihapus'
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Client berhasil dihapus');
     }
 }

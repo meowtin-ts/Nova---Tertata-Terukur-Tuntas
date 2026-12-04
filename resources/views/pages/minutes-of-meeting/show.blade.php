@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
     <div class="d-flex align-items-center gap-2">

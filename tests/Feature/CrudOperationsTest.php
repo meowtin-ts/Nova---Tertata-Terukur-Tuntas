@@ -299,4 +299,100 @@ class CrudOperationsTest extends TestCase
         $response->assertForbidden();
         $this->assertDatabaseHas('projects', ['id' => $this->project->id]);
     }
+
+    /** @test */
+    public function admin_can_view_details_across_modules()
+    {
+        $mom = MinutesOfMeeting::factory()->create([
+            'project_id' => $this->project->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('dashboard'))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('project.show', $this->project->id))->assertStatus(200);
+        $this->actingAs($this->admin)->getJson(route('client.show', $this->client->id))->assertStatus(200)->assertJsonPath('status', true);
+        $this->actingAs($this->admin)->get(route('minutes-of-meeting.show', $mom->id))->assertStatus(200);
+        $this->actingAs($this->admin)->getJson(route('minutes-of-meeting.show', $mom->id))->assertStatus(200)->assertJsonPath('status', true);
+        $this->actingAs($this->admin)->get(route('manager-report'))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('user-management.show', $this->staff->id))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('settings.index'))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('profile.index'))->assertStatus(200);
+    }
+
+    /** @test */
+    public function admin_can_delete_user()
+    {
+        $target = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
+
+        $response = $this->actingAs($this->admin)->deleteJson(route('user-management.destroy', $target->id));
+
+        $response->assertStatus(200)->assertJsonPath('status', 'success');
+        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+    }
+
+    /** @test */
+    public function user_can_crud_preferences_and_profile()
+    {
+        $this->actingAs($this->admin)->putJson(route('settings.preferences.update'), [
+            'theme' => 'dark',
+            'language' => 'ja',
+            'items_per_page' => 25,
+            'notifications_enabled' => true,
+            'email_notifications' => false,
+        ])->assertStatus(200)->assertJsonPath('data.theme', 'dark');
+
+        $this->assertDatabaseHas('user_settings', [
+            'user_id' => $this->admin->id,
+            'theme' => 'dark',
+            'language' => 'ja',
+            'items_per_page' => 25,
+        ]);
+
+        $this->actingAs($this->admin)->deleteJson(route('settings.preferences.reset'))
+            ->assertStatus(200)
+            ->assertJsonPath('data.theme', 'light');
+
+        $this->actingAs($this->admin)->put(route('profile.update'), [
+            'name' => 'Updated Admin Profile',
+            'email' => $this->admin->email,
+            'pic_user' => 'ADM',
+        ])->assertRedirect(route('profile.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->admin->id,
+            'name' => 'Updated Admin Profile',
+            'pic_user' => 'ADM',
+        ]);
+    }
+
+    /** @test */
+    public function admin_can_crud_app_settings()
+    {
+        $createRes = $this->actingAs($this->admin)->postJson(route('settings.app.store'), [
+            'setting_key' => 'custom_test_key',
+            'setting_label' => 'Custom Test Setting',
+            'setting_value' => 'value-1',
+            'setting_group' => 'general',
+            'description' => 'Test setting description',
+        ]);
+
+        $createRes->assertStatus(200)->assertJsonPath('status', true);
+        $settingId = $createRes->json('data.id');
+
+        $this->actingAs($this->admin)->getJson(route('settings.app.show', $settingId))
+            ->assertStatus(200)
+            ->assertJsonPath('data.setting_key', 'custom_test_key');
+
+        $this->actingAs($this->admin)->putJson(route('settings.app.update', $settingId), [
+            'setting_label' => 'Updated Test Setting',
+            'setting_value' => 'value-2',
+            'setting_group' => 'project',
+            'description' => 'Updated description',
+        ])->assertStatus(200)->assertJsonPath('data.setting_value', 'value-2');
+
+        $this->actingAs($this->admin)->deleteJson(route('settings.app.destroy', $settingId))
+            ->assertStatus(200);
+
+        $this->assertDatabaseMissing('app_settings', ['id' => $settingId]);
+    }
 }

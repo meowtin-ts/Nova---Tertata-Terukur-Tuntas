@@ -33,19 +33,21 @@ class AudioTrackController extends Controller
         ]);
 
         $file = $request->file('audio');
-        $filename = time() . '_' . $file->getClientOriginalName();
-        
-        if (!MediaStorage::storeUploaded($file, 'audio', $filename)) {
+        $safeBase = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+        $filename = time() . '_' . $safeBase;
+
+        $stored = MediaStorage::storeUploaded($file, 'audio', $filename);
+        if (!$stored) {
             return response()->json(['message' => 'Upload gagal'], 500);
         }
 
         $maxOrder = Auth::user()->audioTracks()->max('sort_order') ?? 0;
-        
+
         $track = Auth::user()->audioTracks()->create([
             'title' => $validated['title'] ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
             'filename' => $filename,
-            'path' => 'audio/' . $filename,
-            'disk' => 'public',
+            'path' => $stored,
+            'disk' => MediaStorage::diskName(),
             'sort_order' => $maxOrder + 1,
             'is_active' => true,
         ]);
@@ -79,11 +81,35 @@ class AudioTrackController extends Controller
         return response()->json(['status' => true, 'message' => 'Urutan diperbarui']);
     }
 
+    public function update(Request $request, $id)
+    {
+        $track = Auth::user()->audioTracks()->findOrFail($id);
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'is_active' => 'sometimes|boolean',
+        ]);
+
+        $track->update($validated);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Lagu diperbarui',
+            'track' => [
+                'id' => $track->id,
+                'title' => $track->title,
+                'filename' => $track->filename,
+                'sort_order' => $track->sort_order,
+                'is_active' => $track->is_active,
+                'url' => url('/audio/' . basename($track->filename)),
+            ],
+        ]);
+    }
+
     public function destroy($id)
     {
         $track = Auth::user()->audioTracks()->findOrFail($id);
-        
-        MediaStorage::delete($track->filename, 'audio');
+
+        MediaStorage::deleteStored($track->path ?: $track->filename, 'audio', $track->disk);
         $track->delete();
 
         return response()->json(['status' => true, 'message' => 'Lagu dihapus']);

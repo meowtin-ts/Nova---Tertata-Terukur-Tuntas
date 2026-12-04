@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
     <a href="{{ route('project.index') }}" class="btn btn-light-primary h-40px fs-7 fw-bold" data-nova-cancel>
@@ -99,6 +99,16 @@
                     <div class="col-md-4">
                         <label class="form-label">End Date</label>
                         <x-ui.date-picker name="end_date" :value="old('end_date', optional($project->end_date)->format('Y-m-d'))" placeholder="Pilih tanggal selesai..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="edit_project_progress">Progress (%)</label>
+                        <input type="number" id="edit_project_progress" name="progress" min="0" max="100"
+                            class="form-control form-control-solid @error('progress') is-invalid @enderror"
+                            value="{{ old('progress', $project->progress ?? 0) }}">
+                        @error('progress')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="col-12">

@@ -2,28 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
-use App\Support\MediaStorage;
 use App\Services\NotificationService;
+use App\Support\MediaStorage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class MinutesOfMeetingController extends Controller
 {
-    /* =========================
-    INDEX
-    ========================== */
     public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Minutes of Meeting'
+            'sub'  => 'Minutes of Meeting',
         ];
 
-        $query = MinutesOfMeeting::with('project');
+        $query = MinutesOfMeeting::with(['project', 'creator']);
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
@@ -33,12 +30,16 @@ class MinutesOfMeetingController extends Controller
                     ->orWhere('location', $like, "%{$search}%")
                     ->orWhere('participants', $like, "%{$search}%")
                     ->orWhere('discussion_result', $like, "%{$search}%")
-                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', $like, "%{$search}%"));
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
             });
         }
 
         if ($request->filled('project_id')) {
             $query->where('project_id', $request->project_id);
+        }
+
+        if ($request->filled('category') && $request->input('category') !== 'all') {
+            $query->where('category', $request->input('category'));
         }
 
         $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
@@ -68,89 +69,97 @@ class MinutesOfMeetingController extends Controller
         ));
     }
 
-
-
-
-    /* =========================
-       CREATE
-    ========================== */
     public function create()
     {
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Minutes of Meeting'
+            'sub'  => 'Create Minutes of Meeting',
         ];
 
         $projects = Project::orderBy('project_name')->get();
-        
 
         return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects'));
     }
 
-    /* =========================
-       STORE
-    ========================== */
     public function store(Request $request)
-{
-    $request->validate([
-        'meeting_datetime' => 'required|date',
-        'project_id'       => 'required|exists:projects,id',
-        'topic'            => 'required|string|max:255',
-    ]);
+    {
+        $rules = [
+            'project_id' => 'required|exists:projects,id',
+            'topic'      => 'required|string|max:255',
+            'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
+        ];
 
-    DB::transaction(function () use ($request) {
-        $datetime = $request->meeting_datetime;
-        $meetingDate = date('Y-m-d', strtotime($datetime));
-        $meetingTime = date('H:i:s', strtotime($datetime));
+        if ($request->filled('meeting_datetime')) {
+            $rules['meeting_datetime'] = 'required|date';
+        } else {
+            $rules['meeting_date'] = 'required|date';
+            $rules['meeting_time'] = 'nullable|string';
+        }
 
-        $participants = trim(strip_tags(str_replace('</li>', ', ', $request->participants)), ', ');
-        $discussion   = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], $request->discussion_result)));
-        $note         = trim(strip_tags($request->attachments_note));
+        $request->validate($rules);
 
-        $cleanDevTasks = collect($request->developer_tasks ?? [])->map(function($task) {
-            return array_map(fn($v) => is_string($v) ? strip_tags($v) : $v, $task);
-        })->toArray();
+        DB::transaction(function () use ($request) {
+            if ($request->filled('meeting_datetime')) {
+                $ts = strtotime((string) $request->meeting_datetime);
+                $meetingDate = date('Y-m-d', $ts);
+                $meetingTime = date('H:i:s', $ts);
+            } else {
+                $meetingDate = date('Y-m-d', strtotime((string) $request->meeting_date));
+                $meetingTime = $request->filled('meeting_time')
+                    ? date('H:i:s', strtotime((string) $request->meeting_time))
+                    : '09:00:00';
+            }
 
-        $cleanClientTasks = collect($request->client_tasks ?? [])->map(function($task) {
-            return array_map(fn($v) => is_string($v) ? strip_tags($v) : $v, $task);
-        })->toArray();
+            $participants = $this->normalizeParticipantsInput($request->input('participants'));
+            $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
+            $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
 
-        $attachmentFiles = [];
-        if ($request->hasFile('attachments')) {
-            foreach ($request->file('attachments') as $file) {
-                $filename = time() . '_' . $file->getClientOriginalName();
+            $cleanDevTasks = $this->cleanTasks($request->input('developer_tasks', []));
+            $cleanClientTasks = $this->cleanTasks($request->input('client_tasks', []));
+
+            $attachmentFiles = [];
+            if ($request->hasFile('attachments')) {
+                $files = $request->file('attachments');
+                $files = is_array($files) ? $files : [$files];
+                foreach ($files as $file) {
+                    if (!$file) continue;
+                    $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                    if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+                        $attachmentFiles[] = $filename;
+                    }
+                }
+            } elseif ($request->hasFile('attachment')) {
+                $file = $request->file('attachment');
+                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
                 if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
                     $attachmentFiles[] = $filename;
                 }
             }
-        }
 
-        $mom = MinutesOfMeeting::create([
-            'project_id'        => $request->project_id,
-            'meeting_date'      => $meetingDate,
-            'meeting_time'      => $meetingTime,
-            'location'          => $request->location,
-            'topic'             => $request->topic,
-            'participants'      => $participants,
-            'discussion_result' => $discussion,
-            'developer_tasks'   => json_encode($cleanDevTasks),
-            'client_tasks'      => json_encode($cleanClientTasks),
-            'attachments'       => json_encode($attachmentFiles),
-            'note'              => $note,
-            'created_by'        => auth()->id(),
-        ]);
+            $mom = MinutesOfMeeting::create([
+                'project_id'        => $request->project_id,
+                'meeting_date'      => $meetingDate,
+                'meeting_time'      => $meetingTime,
+                'location'          => $request->location,
+                'topic'             => $request->topic,
+                'category'          => $request->input('category', 'notulensi'),
+                'participants'      => $participants,
+                'discussion_result' => $discussion,
+                'developer_tasks'   => $cleanDevTasks,
+                'client_tasks'      => $cleanClientTasks,
+                'attachments'       => $attachmentFiles,
+                'note'              => $note,
+                'created_by'        => auth()->id(),
+            ]);
 
-        NotificationService::notifyMomCreated($mom, auth()->id());
-    });
+            NotificationService::notifyMomCreated($mom, auth()->id());
+        });
 
-    return redirect()
-        ->route('minutes-of-meeting.index')
-        ->with('success', 'Minutes of Meeting berhasil disimpan');
-}
+        return redirect()
+            ->route('minutes-of-meeting.index')
+            ->with('success', 'Minutes of Meeting berhasil disimpan');
+    }
 
-    /* =========================
-       SHOW (VIEW DETAIL)
-    ========================== */
     public function show(Request $request, $id)
     {
         $mom = MinutesOfMeeting::with('project.client')->findOrFail($id);
@@ -168,7 +177,8 @@ class MinutesOfMeetingController extends Controller
             'meeting_time'      => $mom->meeting_time,
             'location'          => $mom->location,
             'topic'             => $mom->topic,
-            'participants'      => $mom->participants ?? [],
+            'category'          => $mom->category ?? 'notulensi',
+            'participants'      => $mom->participants ?? '',
             'discussion_result' => $mom->discussion_result,
             'client_tasks'      => $mom->client_tasks ?? [],
             'developer_tasks'   => $mom->developer_tasks ?? [],
@@ -193,86 +203,117 @@ class MinutesOfMeetingController extends Controller
         return view('pages.minutes-of-meeting.show', compact('mom', 'momData', 'breadcrumb'));
     }
 
-
-    /* =========================
-       EDIT
-    ========================== */
     public function edit($id)
     {
         $mom = MinutesOfMeeting::findOrFail($id);
-        $projects = Project::all();
+        $projects = Project::orderBy('project_name')->get();
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Edit Minutes of Meeting'
+            'sub'  => 'Edit Minutes of Meeting',
         ];
 
         return view('pages.minutes-of-meeting.edit', compact('mom', 'projects', 'breadcrumb'));
     }
 
-
-
-
-    /* =========================
-       UPDATE
-    ========================== */
     public function update(Request $request, $id)
-{
-    $request->validate([
-        'meeting_datetime' => 'required|date',
-        'project_id'       => 'required|exists:projects,id',
-        'topic'            => 'required|string|max:255',
-        'attachment'       => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx|max:2048',
-    ]);
+    {
+        $rules = [
+            'project_id' => 'required|exists:projects,id',
+            'topic'      => 'required|string|max:255',
+            'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx|max:10240',
+        ];
 
-    $mom = MinutesOfMeeting::findOrFail($id);
-
-    DB::transaction(function () use ($request, $mom) {
-        $datetime = $request->meeting_datetime;
-        $meetingDate = date('Y-m-d', strtotime($datetime));
-        $meetingTime = date('H:i:s', strtotime($datetime));
-
-        $participants = trim(strip_tags(str_replace('</li>', ', ', $request->participants)), ', ');
-        $discussion   = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], $request->discussion_result)));
-
-        $attachmentFilename = $mom->attachments;
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-                $attachmentFilename = json_encode([$filename]);
-            }
+        if ($request->filled('meeting_datetime')) {
+            $rules['meeting_datetime'] = 'required|date';
+        } else {
+            $rules['meeting_date'] = 'required|date';
+            $rules['meeting_time'] = 'nullable|string';
         }
 
-        $mom->update([
-            'project_id'        => $request->project_id,
-            'meeting_date'      => $meetingDate,
-            'meeting_time'      => $meetingTime,
-            'location'          => $request->location,
-            'topic'             => $request->topic,
-            'participants'      => $participants,
-            'discussion_result' => $discussion,
-            'developer_tasks'   => json_encode($request->developer_tasks ?? []),
-            'client_tasks'      => json_encode($request->client_tasks ?? []),
-            'attachments'       => $attachmentFilename,
-            'note'              => strip_tags($request->attachments_note),
-        ]);
-    });
+        $request->validate($rules);
 
-    return redirect()->route('minutes-of-meeting.index')->with('success', 'MoM berhasil diperbarui');
-}
+        $mom = MinutesOfMeeting::findOrFail($id);
 
-    /* =========================
-       DELETE
-    ========================== */
-    public function destroy($id)
+        DB::transaction(function () use ($request, $mom) {
+            if ($request->filled('meeting_datetime')) {
+                $ts = strtotime((string) $request->meeting_datetime);
+                $meetingDate = date('Y-m-d', $ts);
+                $meetingTime = date('H:i:s', $ts);
+            } else {
+                $meetingDate = date('Y-m-d', strtotime((string) $request->meeting_date));
+                $meetingTime = $request->filled('meeting_time')
+                    ? date('H:i:s', strtotime((string) $request->meeting_time))
+                    : ($mom->meeting_time ?? '09:00:00');
+            }
+
+            $participants = $this->normalizeParticipantsInput($request->input('participants'));
+            $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
+            $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
+
+            $cleanDevTasks = $this->cleanTasks($request->input('developer_tasks', []));
+            $cleanClientTasks = $this->cleanTasks($request->input('client_tasks', []));
+
+            $attachmentFiles = $mom->attachments;
+            if ($request->hasFile('attachments')) {
+                $uploaded = [];
+                $files = $request->file('attachments');
+                $files = is_array($files) ? $files : [$files];
+                foreach ($files as $file) {
+                    if (!$file) continue;
+                    $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                    if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+                        $uploaded[] = $filename;
+                    }
+                }
+                if (!empty($uploaded)) {
+                    $attachmentFiles = $uploaded;
+                }
+            } elseif ($request->hasFile('attachment')) {
+                $file = $request->file('attachment');
+                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+                    $attachmentFiles = [$filename];
+                }
+            }
+
+            $mom->update([
+                'project_id'        => $request->project_id,
+                'meeting_date'      => $meetingDate,
+                'meeting_time'      => $meetingTime,
+                'location'          => $request->location,
+                'topic'             => $request->topic,
+                'category'          => $request->input('category', $mom->category ?? 'notulensi'),
+                'participants'      => $participants,
+                'discussion_result' => $discussion,
+                'developer_tasks'   => $cleanDevTasks,
+                'client_tasks'      => $cleanClientTasks,
+                'attachments'       => $attachmentFiles,
+                'note'              => $note,
+            ]);
+        });
+
+        return redirect()->route('minutes-of-meeting.index')->with('success', 'MoM berhasil diperbarui');
+    }
+
+    public function destroy(Request $request, $id)
     {
         $mom = MinutesOfMeeting::findOrFail($id);
+        foreach ($mom->attachments as $filename) {
+            if (is_string($filename) && $filename !== '') {
+                MediaStorage::deleteStored($filename, 'minutes-of-meeting');
+            }
+        }
         $mom->delete();
 
-        return response()->json([
-            'status'  => true,
-            'message' => 'Minutes of Meeting berhasil dihapus'
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'message' => 'Minutes of Meeting berhasil dihapus',
+            ]);
+        }
+
+        return redirect()->route('minutes-of-meeting.index')->with('success', 'Minutes of Meeting berhasil dihapus');
     }
 
     public function datatable(Request $request)
@@ -287,7 +328,7 @@ class MinutesOfMeetingController extends Controller
                     ->orWhere('location', $like, "%{$search}%")
                     ->orWhere('participants', $like, "%{$search}%")
                     ->orWhere('discussion_result', $like, "%{$search}%")
-                    ->orWhereHas('project', fn($pq) => $pq->where('project_name', $like, "%{$search}%"));
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
             });
         }
 
@@ -296,7 +337,11 @@ class MinutesOfMeetingController extends Controller
         }
 
         if ($request->filled('client_id')) {
-            $query->whereHas('project', fn($pq) => $pq->where('client_id', $request->input('client_id')));
+            $query->whereHas('project', fn ($pq) => $pq->where('client_id', $request->input('client_id')));
+        }
+
+        if ($request->filled('category') && $request->input('category') !== 'all') {
+            $query->where('category', $request->input('category'));
         }
 
         $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
@@ -304,18 +349,14 @@ class MinutesOfMeetingController extends Controller
         $sortDir = $this->resolveSortDir($request);
         if (empty($request->input('order'))) {
             $query->orderBy('meeting_date', $sortDir)
-                  ->orderBy('meeting_time', $sortDir)
-                  ->orderBy('id', $sortDir);
+                ->orderBy('meeting_time', $sortDir)
+                ->orderBy('id', $sortDir);
         }
 
         return DataTables::of($query)
             ->addIndexColumn()
-            ->addColumn('project_name', function ($row) {
-                return $row->project ? $row->project->project_name : '-';
-            })
-            ->editColumn('status', function ($row) {
-                return '<span class="badge badge-light-success">Active</span>';
-            })
+            ->addColumn('project_name', fn ($row) => $row->project ? $row->project->project_name : '-')
+            ->editColumn('status', fn () => '<span class="badge badge-light-success">Active</span>')
             ->addColumn('action', function ($row) {
                 $user = auth()->user();
                 $canManage = $user && (
@@ -371,8 +412,56 @@ class MinutesOfMeetingController extends Controller
         $pdf = Pdf::loadView(
             'pages.minutes-of-meeting.pdf.minutes-of-meeting',
             compact('mom')
-            )->setPaper('A4', 'portrait');
-        return $pdf->download('Surat_Konfirmasi_MoM_'.$mom->id.'.pdf');
+        )->setPaper('A4', 'portrait');
+
+        return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
     }
 
+    private function sanitizeRichHtml(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+        $clean = trim($html);
+        if ($clean === '') {
+            return '';
+        }
+        // Decode entities once if double-escaped from editor, while removing dangerous tags/attrs
+        $clean = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
+        $clean = preg_replace('/<iframe\b[^>]*>[\s\S]*?<\/iframe>/i', '', $clean);
+        $clean = preg_replace('/\son\w+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean);
+        $clean = preg_replace('/href\s*=\s*(["\'])\s*javascript:[\s\S]*?\1/i', 'href="#"', $clean);
+        return strip_tags($clean, '<p><br><ul><ol><li><strong><b><em><i><u><s><blockquote><h1><h2><h3><h4><a>');
+    }
+
+    private function normalizeParticipantsInput($raw): string
+    {
+        if (is_array($raw)) {
+            $items = array_values(array_filter(array_map(fn ($v) => trim(strip_tags((string) $v)), $raw)));
+            if (empty($items)) {
+                return '';
+            }
+            return '<ul>' . implode('', array_map(fn ($item) => '<li>' . e($item) . '</li>', $items)) . '</ul>';
+        }
+        return (string) ($this->sanitizeRichHtml(is_string($raw) ? $raw : '') ?? '');
+    }
+
+    private function cleanTasks($rawTasks): array
+    {
+        if (!is_array($rawTasks)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($rawTasks as $task) {
+            if (!is_array($task)) {
+                continue;
+            }
+            $cleaned = array_map(fn ($v) => is_string($v) ? trim(strip_tags($v)) : $v, $task);
+            if (!empty($cleaned['task']) || !empty($cleaned['deadline']) || !empty($cleaned['case_code'])) {
+                $result[] = $cleaned;
+            }
+        }
+        return $result;
+    }
 }

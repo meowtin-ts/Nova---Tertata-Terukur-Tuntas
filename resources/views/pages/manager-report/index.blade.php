@@ -1,4 +1,4 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
     <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" onclick="window.print()">
@@ -300,6 +300,7 @@
                 data: function(d) {
                     d.search_query = state.search;
                     d.status = state.status;
+                    d.project_id = state.project_id;
                     d.client_id = state.client_id;
                     d.date_range = state.date_range;
                     d.sort_dir = state.sort;

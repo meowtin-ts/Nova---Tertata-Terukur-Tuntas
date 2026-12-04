@@ -115,18 +115,29 @@
         </table>
     </div>
 
+    @php
+        $participantsText = is_array($mom->participants)
+            ? implode(', ', $mom->participants)
+            : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n");
+        $discussionText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->discussion_result ?? ''))));
+        $noteText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->note ?? ''))));
+        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
+        $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+        $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
+    @endphp
+
     <div class="content-section">
         <div class="section-title">HASIL DISKUSI</div>
         <div class="text-content">
-            {{ $mom->discussion_result }}
+            {{ $discussionText !== '' ? $discussionText : '-' }}
         </div>
     </div>
 
         <div class="content-section">
             <div class="section-title">PESERTA & NOTED</div>
             <div class="text-content">
-                <strong>Peserta:</strong> {{ $mom->participants }} <br>
-                <strong>Catatan:</strong> {{ $mom->note }}
+                <strong>Peserta:</strong> {{ $participantsText !== '' ? $participantsText : '-' }} <br>
+                <strong>Catatan:</strong> {{ $noteText !== '' ? $noteText : '-' }}
             </div>
         </div>
 
@@ -134,8 +145,6 @@
         <div class="task-box client">
             <div style="font-weight: bold; color: #e74c3c; margin-bottom: 5px;">CLIENT TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                @php $clientTasks = json_decode($mom->client_tasks, true); @endphp
-                
                 @if(is_array($clientTasks) && count($clientTasks) > 0 && !empty($clientTasks[0]['task']))
                     <ul style="padding-left: 15px; margin: 0;">
                         @foreach($clientTasks as $task)
@@ -158,8 +167,6 @@
         <div class="task-box dev">
             <div style="font-weight: bold; color: #2ecc71; margin-bottom: 5px;">DEVELOPER TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                @php $devTasks = json_decode($mom->developer_tasks, true); @endphp
-                
                 @if(is_array($devTasks) && count($devTasks) > 0 && !empty($devTasks[0]['task']))
                     <ul style="padding-left: 15px; margin: 0;">
                         @foreach($devTasks as $task)
@@ -182,7 +189,11 @@
     <div class="content-section" style="margin-top: 20px;">
         <div class="section-title">LAMPIRAN</div>
         <div class="text-content">
-            {{ $mom->attachments }}
+            @if(is_array($attachmentList) && count($attachmentList) > 0)
+                {{ implode(', ', $attachmentList) }}
+            @else
+                Tidak ada lampiran.
+            @endif
         </div>
     </div>
 

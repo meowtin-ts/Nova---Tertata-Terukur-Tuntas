@@ -13,18 +13,21 @@ class SessionExpiredRedirectTest extends TestCase
     public function test_csrf_token_mismatch_redirects_to_login_with_intended_url()
     {
         $user = User::factory()->create();
-        
-        $response = $this->actingAs($user)
-            ->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class)
-            ->post('/profile/update', [
-                '_token' => 'invalid-token'
-            ]);
-        
-        // Should redirect to login
+
+        \Illuminate\Support\Facades\Route::post('/_test/csrf-mismatch', function () {
+            throw new \Illuminate\Session\TokenMismatchException('CSRF token mismatch.');
+        })->middleware('web');
+
+        $response = $this->actingAs($user)->post('/_test/csrf-mismatch', [
+            '_token' => 'invalid-token',
+        ]);
+
+        // Should redirect to login and store intended URL
         $this->assertTrue(
             $response->isRedirect(route('login')),
             'Expected redirect to login route'
         );
+        $this->assertStringContainsString('/_test/csrf-mismatch', (string) session('url.intended'));
     }
 
     public function test_login_redirects_to_intended_url_after_session_expiry()

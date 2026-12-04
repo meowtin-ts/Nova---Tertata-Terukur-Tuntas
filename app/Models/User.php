@@ -54,6 +54,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(AudioTrack::class, 'uploaded_by');
     }
+
+    public function setting()
+    {
+        return $this->hasOne(UserSetting::class);
+    }
     
     // Relasi untuk mendapatkan siapa Manager-nya si Staff
     public function manager()

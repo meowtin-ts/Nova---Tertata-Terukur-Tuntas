@@ -17,8 +17,19 @@
             search: NovaUI.queryParams.get('search', $('#momSearch').val() || ''),
             project_id: NovaUI.queryParams.get('project_id', $('#momProjectFilter').val() || ''),
             date_range: NovaUI.queryParams.get('date_range', $('#momDateRangePicker').val() || ''),
+            category: NovaUI.queryParams.get('category', 'all'),
             sort: NovaUI.queryParams.get('sort', defaultSort) === 'desc' ? 'desc' : 'asc',
         };
+
+        function syncCategoryChips() {
+            document.querySelectorAll('#momCategoryChips [data-mom-category]').forEach((btn) => {
+                const isSelected = btn.dataset.momCategory === state.category;
+                btn.classList.toggle('badge-light-dark', isSelected);
+                btn.classList.toggle('badge-light', !isSelected && btn.dataset.momCategory !== 'notulensi');
+                btn.classList.toggle('badge-light-primary', !isSelected && btn.dataset.momCategory === 'notulensi');
+            });
+        }
+        syncCategoryChips();
 
         $('#momSearch').val(state.search);
         $('#momProjectFilter').val(state.project_id).trigger('change');
@@ -35,6 +46,7 @@
                 search: state.search,
                 project_id: state.project_id,
                 date_range: state.date_range,
+                category: state.category === 'all' ? '' : state.category,
                 sort: state.sort === 'asc' ? '' : state.sort,
             });
 
@@ -43,6 +55,7 @@
                 search: state.search,
                 project_id: state.project_id,
                 date_range: state.date_range,
+                category: state.category,
                 sort: state.sort,
             })
             .done(function(html) {
@@ -78,15 +91,23 @@
             fetchTimeline();
         });
 
+        $('#momCategoryChips').on('click', '[data-mom-category]', function() {
+            state.category = this.dataset.momCategory || 'all';
+            syncCategoryChips();
+            fetchTimeline();
+        });
+
         $('#momResetBtn').on('click', function() {
             state.search = '';
             state.project_id = '';
             state.date_range = '';
+            state.category = 'all';
             state.sort = 'asc';
 
             $('#momSearch').val('');
             document.querySelector('.nova-search-box__clear')?.classList.add('d-none');
             $('#momProjectFilter').val('').trigger('change');
+            syncCategoryChips();
 
             const dateEl = document.getElementById('momDateRangePicker');
             if (dateEl) {
@@ -95,7 +116,7 @@
             }
 
             sortCtrl?.setDir('asc');
-            NovaUI.queryParams.clear(['search', 'project_id', 'date_range', 'sort']);
+            NovaUI.queryParams.clear(['search', 'project_id', 'date_range', 'category', 'sort']);
             fetchTimeline();
         });
 

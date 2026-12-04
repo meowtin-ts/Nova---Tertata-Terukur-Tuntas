@@ -12,13 +12,23 @@
                         <div class="timeline-line"></div>
 
                         {{-- ICON --}}
+                        @php
+                            $creatorPhoto = $mom->creator && $mom->creator->photo
+                                ? url('/user-photo/' . basename($mom->creator->photo))
+                                : (auth()->user()->photo ? url('/user-photo/' . basename(auth()->user()->photo)) : asset('media/avatars/blank.png'));
+                            $catLabels = [
+                                'notulensi' => ['Notulensi Rapat', 'mom.cat_minutes'],
+                                'berita_acara' => ['Berita Acara', 'mom.cat_ba'],
+                                'surat' => ['Surat', 'mom.cat_letter'],
+                                'lainnya' => ['Dokumen Lain', 'mom.cat_other'],
+                            ];
+                            $catInfo = $catLabels[$mom->category ?? 'notulensi'] ?? $catLabels['notulensi'];
+                        @endphp
                         <div class="timeline-icon symbol symbol-circle symbol-35px">
                             <div class="symbol-label p-0 overflow-hidden">
                                 <img
-                                    src="{{ auth()->user()->photo
-                                        ? url('/user-photo/' . basename(auth()->user()->photo))
-                                        : asset('media/avatars/blank.png') }}"
-                                    alt="Avatar"
+                                    src="{{ $creatorPhoto }}"
+                                    alt="{{ $mom->creator->name ?? 'Avatar' }}"
                                     class="w-100 h-100 object-fit-cover"
                                 >
                             </div>
@@ -28,8 +38,11 @@
                         <div class="timeline-content mb-6 mt-n1">
                             <div class="card shadow-sm">
                                 <div class="card-body">
-                                    <div class="fw-bold fs-6 view-text">
-                                        {{ format_localized_date($mom->meeting_date) }}
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                        <div class="fw-bold fs-6 view-text">
+                                            {{ format_localized_date($mom->meeting_date) }}
+                                        </div>
+                                        <span class="badge badge-light-primary fs-8" data-i18n="{{ $catInfo[1] }}">{{ $catInfo[0] }}</span>
                                     </div>
 
                                     <span class="badge badge-light mb-3 view-text text-truncate d-block" style="max-width: 100%;" title="{{ $mom->project->project_name ?? '-' }}">
@@ -37,13 +50,13 @@
                                     </span>
 
                                     <div class="d-flex justify-content-between fs-7 mb-2 view-text">
-                                        <span>{{ $mom->project->status ?? 'Active' }}</span>
+                                        <span class="text-capitalize">{{ $mom->project->status ?? 'planning' }}</span>
                                         <span class="fw-semibold">
-                                            {{ \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') }} WIB
+                                            {{ $mom->meeting_time ? \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') . ' WIB' : '-' }}
                                         </span>
                                     </div>
 
-                                    <div class="text-muted fs-7 mb-3 view-text text-truncate" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="{{ $mom->topic }}">
+                                    <div class="text-muted fs-7 mb-3 view-text" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;" title="{{ $mom->topic }}">
                                         {{ $mom->topic }}
                                     </div>
 

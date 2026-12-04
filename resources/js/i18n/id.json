@@ -73,6 +73,8 @@
     "mom": "Minutes of Meeting",
     "manager_report": "Manager Report",
     "user_management": "User Management",
+    "settings": "Pengaturan",
+    "profile": "Profil",
     "settings_profile": "Pengaturan & Profil",
     "logout": "Keluar",
     "collapse_sidebar": "Ciutkan sidebar",
@@ -483,5 +485,29 @@
   "splash": {
     "skip": "Lewati",
     "welcome_user": "Selamat datang, {name}"
+  },
+  "settings": {
+    "add": "Tambah Pengaturan",
+    "edit": "Edit Pengaturan",
+    "detail": "Detail Pengaturan",
+    "preferences_title": "Preferensi Pengguna",
+    "preferences_sub": "Tersimpan langsung ke tabel user_settings di Supabase",
+    "reset_defaults": "Reset Default",
+    "timezone": "Zona Waktu",
+    "items_per_page": "Baris per Halaman",
+    "notifications_enabled": "Notifikasi Dalam Aplikasi",
+    "email_notifications": "Ringkasan Email",
+    "save_preferences": "Simpan Preferensi",
+    "supabase_title": "Koneksi Supabase",
+    "supabase_sub": "Status database PostgreSQL pooler & endpoint API Supabase",
+    "test_connection": "Uji Koneksi Supabase",
+    "workspace_config": "Konfigurasi Workspace",
+    "all_groups": "Semua Grup",
+    "search_placeholder": "Cari key, label, nilai, grup...",
+    "col_key": "Key",
+    "col_label": "Label",
+    "col_value": "Nilai",
+    "col_group": "Grup",
+    "col_updated_by": "Diperbarui Oleh"
   }
 }

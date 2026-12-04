@@ -9,7 +9,7 @@
     if (auth()->check()) {
         $tracks = auth()->user()->audioTracks()->orderBy('sort_order')->get(['filename']);
         foreach ($tracks as $track) {
-            $audioPlaylist[] = url('/audio/' . $track->filename);
+            $audioPlaylist[] = url('/audio/' . basename($track->filename));
         }
     }
 @endphp

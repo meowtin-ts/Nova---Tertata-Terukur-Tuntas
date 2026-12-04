@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class MinutesOfMeeting extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'project_id',
         'meeting_date',
         'meeting_time',
         'location',
         'topic',
+        'category',
         'participants',
         'discussion_result',
         'developer_tasks',
@@ -24,15 +26,78 @@ class MinutesOfMeeting extends Model
     ];
 
     protected $casts = [
-        'meeting_date' => 'date',
-        'participants' => 'array',
+        'meeting_date'    => 'date',
         'developer_tasks' => 'array',
-        'client_tasks' => 'array',
-        'attachments' => 'array',
+        'client_tasks'    => 'array',
+        'attachments'     => 'array',
     ];
 
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Safely decode possibly double-encoded JSON arrays (legacy records).
+     */
+    public function getDeveloperTasksAttribute($value): array
+    {
+        return $this->decodeJsonArray($value);
+    }
+
+    public function getClientTasksAttribute($value): array
+    {
+        return $this->decodeJsonArray($value);
+    }
+
+    public function getAttachmentsAttribute($value): array
+    {
+        return $this->decodeJsonArray($value);
+    }
+
+    public function setParticipantsAttribute($value): void
+    {
+        $this->attributes['participants'] = is_array($value)
+            ? json_encode(array_values($value), JSON_UNESCAPED_UNICODE)
+            : $value;
+    }
+
+    public function getParticipantsAttribute($value): mixed
+    {
+        if (is_string($value)) {
+            $trimmed = trim($value);
+            if ($trimmed !== '' && ($trimmed[0] === '[' || $trimmed[0] === '"')) {
+                $decoded = json_decode($trimmed, true);
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    if (is_string($decoded)) {
+                        return $decoded;
+                    }
+                    if (is_array($decoded)) {
+                        return $decoded;
+                    }
+                }
+            }
+        }
+        return $value;
+    }
+
+    private function decodeJsonArray($value): array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+        if (!is_string($value) || trim($value) === '') {
+            return [];
+        }
+        $decoded = json_decode($value, true);
+        if (is_string($decoded)) {
+            $decoded = json_decode($decoded, true);
+        }
+        return is_array($decoded) ? $decoded : [];
     }
 }

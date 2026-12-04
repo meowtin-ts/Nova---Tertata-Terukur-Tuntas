@@ -73,6 +73,8 @@
     "mom": "議事録 (MoM)",
     "manager_report": "マネージャーレポート",
     "user_management": "ユーザー管理",
+    "settings": "設定",
+    "profile": "プロフィール",
     "settings_profile": "設定とプロフィール",
     "logout": "ログアウト",
     "collapse_sidebar": "サイドバーを折りたたむ",
@@ -483,5 +485,29 @@
   "splash": {
     "skip": "スキップ",
     "welcome_user": "ようこそ、{name}さん"
+  },
+  "settings": {
+    "add": "設定を追加",
+    "edit": "設定を編集",
+    "detail": "設定詳細",
+    "preferences_title": "ユーザー設定",
+    "preferences_sub": "Supabaseのuser_settingsテーブルに直接保存されます",
+    "reset_defaults": "デフォルトに戻す",
+    "timezone": "タイムゾーン",
+    "items_per_page": "1ページあたりの表示件数",
+    "notifications_enabled": "アプリ内通知",
+    "email_notifications": "メール通知サマリー",
+    "save_preferences": "設定を保存",
+    "supabase_title": "Supabase接続",
+    "supabase_sub": "PostgreSQLプーラーとSupabase APIの接続状態",
+    "test_connection": "Supabase接続テスト",
+    "workspace_config": "ワークスペース設定",
+    "all_groups": "すべてのグループ",
+    "search_placeholder": "キー、ラベル、値、グループで検索...",
+    "col_key": "キー",
+    "col_label": "ラベル",
+    "col_value": "値",
+    "col_group": "グループ",
+    "col_updated_by": "更新者"
   }
 }

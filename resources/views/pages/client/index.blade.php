@@ -1,13 +1,15 @@
-@extends('base')
+@extends('layouts.app')
 
 @section('action')
-    <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
-        data-bs-target="#modalAddClient">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 5v14"/><path d="M5 12h14"/>
-        </svg>
-        <span data-i18n="client.add">Tambah Client</span>
-    </button>
+    @if (auth()->user()->role !== 'staff')
+        <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
+            data-bs-target="#modalAddClient">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+            <span data-i18n="client.add">Tambah Client</span>
+        </button>
+    @endif
 @endsection
 
 @section('content')
@@ -210,6 +212,14 @@
                             <label class="fw-semibold" for="edit_email" data-i18n="client.field_email">Email</label>
                             <input id="edit_email" name="email" class="form-control form-control-solid">
                         </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold" for="edit_status" data-i18n="client.col_status">Status</label>
+                            <select id="edit_status" name="status" data-nova-select data-allow-clear="false" class="form-select form-select-solid">
+                                <option value="active" data-i18n="common.active">Aktif</option>
+                                <option value="inactive" data-i18n="common.inactive">Nonaktif</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -268,6 +278,11 @@
                         <div class="col-md-6">
                             <label class="fw-semibold" for="show_email" data-i18n="client.field_email">Email</label>
                             <input id="show_email" name="email" class="form-control form-control-solid view-field" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fw-semibold" for="show_status" data-i18n="client.col_status">Status</label>
+                            <input id="show_status" name="status" class="form-control form-control-solid view-field text-capitalize" readonly>
                         </div>
                     </div>
                 </div>
@@ -511,6 +526,7 @@
                         $('#show_email').val(data.email || '-');
                         $('#show_phone').val(data.phone || '-');
                         $('#show_address').val(data.address || '-');
+                        $('#show_status').val(data.status || 'active');
 
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
                     })
@@ -539,6 +555,7 @@
                         $('#edit_email').val(data.email);
                         $('#edit_phone').val(data.phone);
                         $('#edit_address').val(data.address);
+                        $('#edit_status').val(data.status || 'active').trigger('change');
 
                         editGuard?.resetDirty();
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditClient')).show();

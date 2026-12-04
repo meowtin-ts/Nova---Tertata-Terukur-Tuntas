@@ -10,15 +10,11 @@ use App\Models\User;
 use App\Support\MediaStorage;
 use App\Services\NotificationService;
 use Exception;
-use Illuminate\Console\View\Components\Alert;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use PDO;
-
-use function Symfony\Component\Clock\now;
 
 class ProjectController extends Controller
 {
@@ -69,9 +65,18 @@ class ProjectController extends Controller
         $query = Project::with(['client', 'creator', 'documents']);
 
         if ($user->role === 'manager') {
-            $query->where('created_by', $user->id);
+            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $query->where(function ($q) use ($user, $teamIds) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+            });
         } elseif ($user->role === 'staff') {
-            $query->where('created_by', $user->manager_id);
+            $query->where(function ($q) use ($user) {
+                $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                if ($user->manager_id) {
+                    $q->orWhere('created_by', $user->manager_id);
+                }
+            });
         }
 
         $search = $this->resolveSearchQuery($request);
@@ -98,6 +103,10 @@ class ProjectController extends Controller
 
         if ($request->filled('client_id')) {
             $query->where('client_id', $request->input('client_id'));
+        }
+
+        if ($request->filled('project_id')) {
+            $query->where('projects.id', $request->input('project_id'));
         }
 
         $this->applyDateRangeFilter($query, 'projects.created_at', $request->input('date_range'));
@@ -209,8 +218,11 @@ class ProjectController extends Controller
                 ->orderBy('id', 'desc')
                 ->first();
 
-            $next = $last ? ((int) substr($last->project_code, -3)) + 1 : 1;
-            $projectCode = 'PRJ-' . $year . '-' . str_pad($next, 3, '0', STR_PAD_LEFT);
+            $lastNum = $last && preg_match('/(\d+)$/', (string) $last->project_code, $m) ? (int) $m[1] : 0;
+            $next = $lastNum + 1;
+            $projectCode = $request->filled('project_code')
+                ? (string) $request->input('project_code')
+                : ('PRJ-' . $year . '-' . str_pad($next, 3, '0', STR_PAD_LEFT));
 
             $client = Client::findOrFail($request->client_id);
             $user = User::findOrFail(Auth::id());
@@ -224,8 +236,9 @@ class ProjectController extends Controller
                 'end_date'     => $request->end_date,
                 'project_type' => $request->project_type,
                 'priority'     => $request->priority ?? 'medium',
-                'status'       => 'planning',
-                'phase'        => 'pra',
+                'status'       => $request->input('status', 'planning'),
+                'phase'        => $request->input('phase', 'pra'),
+                'progress'     => (int) $request->input('progress', 0),
                 'created_by'   => $user->id,
                 'pic_client'   => $client->pic_name,
                 'pic_internal' => $user->pic_user,
@@ -327,7 +340,7 @@ class ProjectController extends Controller
     /* =========================
         DETAIL
     ========================== */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $currentUser = Auth::user();
         $project = Project::with([
@@ -340,7 +353,15 @@ class ProjectController extends Controller
         if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {
             $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->get();
         } else {
-            $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->where('status', '!=', 'completed')->get();
+            $tasks = ProjectTask::with(['user', 'updater'])->where('project_id', $id)->where('user_id', $currentUser->id)->get();
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'project' => $project,
+                'tasks'   => $tasks,
+            ]);
         }
 
         $breadcrumb = [
@@ -359,6 +380,7 @@ class ProjectController extends Controller
         $request->validate([
             'project_name' => 'required|string|max:255',
             'client_id'    => 'required|exists:clients,id',
+            'progress'     => 'nullable|integer|min:0|max:100',
             'client_document.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
         ]);
 
@@ -366,17 +388,24 @@ class ProjectController extends Controller
             $project = Project::findOrFail($id);
             $user = User::findOrFail(Auth::id());
 
-            $project->update($request->only([
+            $updateData = $request->only([
                 'project_name',
                 'client_id',
                 'project_type',
                 'priority',
                 'status',
                 'phase',
+                'progress',
                 'start_date',
                 'end_date',
                 'description'
-            ]));
+            ]);
+            if (array_key_exists('progress', $updateData) && ($updateData['progress'] === null || $updateData['progress'] === '')) {
+                unset($updateData['progress']);
+            }
+            $updateData['updated_by'] = $user->id;
+
+            $project->update($updateData);
 
             if ($request->has('client_document')) {
                 foreach ($request->client_document as $item) {
@@ -436,14 +465,16 @@ class ProjectController extends Controller
                         
                         // Notify if assignee changed
                         if ($task->user_id && $task->user_id != $oldUserId) {
-                            NotificationService::notifyTaskAssigned($task, $currentUser->id);
+                            NotificationService::notifyTaskAssigned($task, $user->id);
                         }
                     } else {
                         $task = ProjectTask::create($taskPayload);
-                        NotificationService::notifyTaskAssigned($task, $currentUser->id);
+                        NotificationService::notifyTaskAssigned($task, $user->id);
                     }
                 }
             }
+
+            NotificationService::notifyProjectUpdated($project, $user->id);
 
             return redirect()->route('project.index')->with('success', 'Project berhasil diperbarui!');
         });
@@ -452,13 +483,17 @@ class ProjectController extends Controller
     /* =========================
         DELETE
     ========================== */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         Project::findOrFail($id)->delete();
 
-        return response()->json([
-            'status'  => true,
-            'message' => 'Project berhasil dihapus'
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => true,
+                'message' => 'Project berhasil dihapus'
+            ]);
+        }
+
+        return redirect()->route('project.index')->with('success', 'Project berhasil dihapus');
     }
 }

@@ -63,6 +63,11 @@
         @endif
 
         <div class="col-md-6 mb-3">
+            <label class="form-label">Password Baru (Opsional)</label>
+            <input type="password" name="password" class="form-control form-control-solid" placeholder="Kosongkan jika tidak diubah">
+        </div>
+
+        <div class="col-md-6 mb-3">
             <label class="form-label">Photo (Biarkan kosong jika tidak diganti)</label>
             <input type="file" name="photo" class="form-control form-control-solid">
         </div>

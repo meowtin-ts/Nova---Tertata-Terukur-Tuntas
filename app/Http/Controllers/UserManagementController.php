@@ -7,15 +7,14 @@ use App\Models\User;
 use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class UserManagementController extends Controller
 {
     public function index()
     {
         $breadcrumb = [
-            'main'  => 'User Management',
-            'sub'   => 'Index'
+            'main' => 'User Management',
+            'sub'  => 'Index',
         ];
         $auth = Auth::user();
         $managers = [];
@@ -23,7 +22,6 @@ class UserManagementController extends Controller
         if ($auth->role === 'admin') {
             $managers = User::where('role', 'manager')->get();
         }
-
 
         return view('pages.user-management.index', compact('breadcrumb', 'managers'));
     }
@@ -78,13 +76,13 @@ class UserManagementController extends Controller
         }
 
         return datatables()
-            ->of($query) 
+            ->of($query)
             ->addIndexColumn()
             ->addColumn('role', function ($row) {
                 $class = [
                     'admin'   => 'badge-light-warning',
                     'manager' => 'badge-light-success',
-                    'staff'   => 'badge-light-primary'
+                    'staff'   => 'badge-light-primary',
                 ][$row->role] ?? 'badge-light-dark';
 
                 return '<span class="badge ' . $class . '">' . strtoupper($row->role) . '</span>';
@@ -120,7 +118,7 @@ class UserManagementController extends Controller
                     ];
                 }
 
-                if (($user->role === 'admin' && $row->id !== $user->id) || $row->manager_id === $user->id) {
+                if (($user->role === 'admin' && $row->id !== $user->id) || ($user->role === 'manager' && $row->manager_id === $user->id)) {
                     $buttons[] = [
                         'type' => 'delete',
                         'class' => 'btn-delete',
@@ -139,8 +137,8 @@ class UserManagementController extends Controller
     public function create()
     {
         $breadcrumb = [
-            'main'  => 'User Management',
-            'sub'   => 'Create User'
+            'main' => 'User Management',
+            'sub'  => 'Create User',
         ];
 
         $auth = Auth::user();
@@ -157,22 +155,21 @@ class UserManagementController extends Controller
         $rules = [
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'photo'    => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'pic_user' => 'required'
+            'password' => $request->has('password_confirmation') ? 'required|min:8|confirmed' : 'required|min:8',
+            'photo'    => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'pic_user' => 'nullable|string|max:255',
         ];
 
         if ($currentUser->role === 'admin') {
             $rules['role'] = 'required|in:admin,manager,staff';
+            $rules['manager_id'] = 'nullable|exists:users,id';
         }
-
-
 
         $validated = $request->validate($rules);
 
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
             if (MediaStorage::storeUploaded($file, 'users', $filename)) {
                 $validated['photo'] = $filename;
             }
@@ -180,43 +177,34 @@ class UserManagementController extends Controller
 
         if ($currentUser->role === 'admin') {
             $validated['role'] = $request->role;
-            $validated['manager_id'] = $request->manager_id;
+            $validated['manager_id'] = $validated['role'] === 'staff' ? $request->manager_id : null;
         } elseif ($currentUser->role === 'manager') {
             $validated['role'] = 'staff';
             $validated['manager_id'] = $currentUser->id;
-            if ($currentUser->role === 'manager') {
-                $validated['role'] = 'staff';
-
-                // Opsi A: Langsung jadi miliknya
-                // $validated['manager_id'] = $currentUser->id;
-
-                // Opsi B: Jika ingin buat staff "Yatim" (tanpa manager), set null:
-                $validated['manager_id'] = null;
-            }
         }
 
         $validated['password'] = bcrypt($validated['password']);
+        $validated['pic_user'] = $validated['pic_user'] ?? strtoupper(substr(preg_replace('/\s+/', '', $validated['name']), 0, 6));
 
-        User::create($validated);
+        $newUser = User::create($validated);
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status' => 'success',
-                'title'  => 'Berhasil',
-                'message' => 'User ' . $validated['name'] . ' berhasil ditambahkan ke sistem.'
+                'status'  => 'success',
+                'title'   => 'Berhasil',
+                'message' => 'User ' . $newUser->name . ' berhasil ditambahkan ke sistem.',
+                'data'    => $newUser,
             ]);
         }
 
         return redirect()->route('user-management')
-            ->with('success', 'User ' . $validated['name'] . ' berhasil ditambahkan ke sistem.');
+            ->with('success', 'User ' . $newUser->name . ' berhasil ditambahkan ke sistem.');
     }
-
 
     public function releaseStaff($id)
     {
         $user = User::findOrFail($id);
 
-        // Pastikan hanya managernya sendiri yang bisa melepas
         if (Auth::user()->id !== $user->manager_id && Auth::user()->role !== 'admin') {
             return response()->json(['message' => 'Tidak diizinkan'], 403);
         }
@@ -226,7 +214,7 @@ class UserManagementController extends Controller
         return response()->json(['message' => 'Staff berhasil dilepaskan dari tim Anda']);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $user = User::findOrFail($id);
         $currentUser = Auth::user();
@@ -234,21 +222,21 @@ class UserManagementController extends Controller
         if ($currentUser->role === 'manager') {
             if ($user->manager_id !== $currentUser->id) {
                 return response()->json([
-                    'status' => 'error',
-                    'message' => 'Anda tidak memiliki akses untuk menghapus user di luar team Anda.'
+                    'status'  => 'error',
+                    'message' => 'Anda tidak memiliki akses untuk menghapus user di luar team Anda.',
                 ], 403);
             }
         } elseif ($currentUser->role === 'staff') {
             return response()->json([
-                'status' => 'error',
-                'message' => 'Akses ditolak.'
+                'status'  => 'error',
+                'message' => 'Akses ditolak.',
             ], 403);
         }
 
         if ($user->id === $currentUser->id) {
             return response()->json([
-                'status' => 'error',
-                'message' => 'Anda tidak bisa menghapus akun Anda sendiri.'
+                'status'  => 'error',
+                'message' => 'Anda tidak bisa menghapus akun Anda sendiri.',
             ], 422);
         }
 
@@ -256,26 +244,37 @@ class UserManagementController extends Controller
 
         $user->delete();
 
-        return response()->json([
-            'status' => 'success',
-            'title' => 'Berhasil',
-            'message' => 'User ' . $user->name . ' telah dihapus dari sistem.'
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => 'success',
+                'title'   => 'Berhasil',
+                'message' => 'User ' . $user->name . ' telah dihapus dari sistem.',
+            ]);
+        }
+
+        return redirect()->route('user-management')
+            ->with('success', 'User ' . $user->name . ' telah dihapus dari sistem.');
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $user = User::with(['assignedTasks.project', 'createdProjects'])->findOrFail($id);
-        
+        $user = User::with(['manager', 'assignedTasks.project', 'createdProjects'])->findOrFail($id);
+
+        if ($request->ajax()) {
+            return view('pages.user-management.partials.detail-content', compact('user'));
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => true, 'data' => $user]);
+        }
+
         $breadcrumb = [
             'main' => 'User Management',
-            'sub' => 'Detail'
+            'sub'  => 'Detail',
         ];
-        
+
         return view('pages.user-management.show', compact('user', 'breadcrumb'));
     }
-
-
 
     public function edit($id)
     {
@@ -302,18 +301,18 @@ class UserManagementController extends Controller
 
             if (!$isOwner && !$isAvailable) {
                 return response()->json([
-                    'status' => 'error',
-                    'message' => 'User ini milik tim lain.'
+                    'status'  => 'error',
+                    'message' => 'User ini milik tim lain.',
                 ], 403);
             }
         }
 
         $rules = [
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|min:8',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'pic_user' => 'required',
+            'photo'    => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'pic_user' => 'nullable|string|max:255',
         ];
 
         if ($currentUser->role === 'admin') {
@@ -327,7 +326,7 @@ class UserManagementController extends Controller
             MediaStorage::deleteStored($user->photo, 'users');
             $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
             if ($stored) {
-                $validated['photo'] = $stored;
+                $validated['photo'] = basename($stored);
             }
         }
 
@@ -340,7 +339,7 @@ class UserManagementController extends Controller
         if ($currentUser->role === 'manager') {
             $validated['role'] = 'staff';
             $validated['manager_id'] = $currentUser->id;
-        } else if ($currentUser->role === 'admin') {
+        } elseif ($currentUser->role === 'admin') {
             if ($validated['role'] !== 'staff') {
                 $validated['manager_id'] = null;
             }
@@ -348,9 +347,15 @@ class UserManagementController extends Controller
 
         $user->update($validated);
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'User ' . $user->name . ' berhasil diperbarui',
-        ]);
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'User ' . $user->name . ' berhasil diperbarui',
+                'data'    => $user->fresh(),
+            ]);
+        }
+
+        return redirect()->route('user-management')
+            ->with('success', 'User ' . $user->name . ' berhasil diperbarui');
     }
 }
