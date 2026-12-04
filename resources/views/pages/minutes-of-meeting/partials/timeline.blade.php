@@ -1,4 +1,4 @@
-<div class="row g-6">
+<div class="row g-6" style="overflow-x: hidden;">
     @forelse ($items as $month => $moms)
         {{-- COLUMN PER BULAN --}}
         <div class="col-12 col-md-6 col-xl-4">

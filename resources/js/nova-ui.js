@@ -3730,6 +3730,7 @@ function handleNovaPageLoad() {
 }
 
 document.addEventListener('turbo:load', handleNovaPageLoad);
+document.addEventListener('DOMContentLoaded', handleNovaPageLoad, { once: true });
 
 window.NovaI18n = NovaI18n;
 window.NovaTheme = NovaTheme;
