@@ -112,6 +112,7 @@ class ProjectController extends Controller
             ->of($query)
             ->addIndexColumn()
             ->addColumn('client', fn($row) => $row->client->client_name ?? '-')
+            ->addColumn('pic', fn($row) => $row->pic_internal ?? '-')
             // Kolom created_by sekarang akan mengambil nama dari relasi creator
 
             ->addColumn('status', function ($row) {

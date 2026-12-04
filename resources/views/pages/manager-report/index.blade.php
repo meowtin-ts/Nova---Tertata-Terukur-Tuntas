@@ -352,7 +352,7 @@
                         });
                     }
                 },
-                { data: 'client', name: 'pic_name', defaultContent: '-' }
+                { data: 'pic', name: 'pic_internal', defaultContent: '-' }
             ]
         });
 
