@@ -1163,7 +1163,7 @@ body.nova-app-body .btn-icon {
 .nova-shell-main .form-control.form-control-solid,
 .nova-shell-main .form-select.form-select-solid {
     background-color: var(--nova-surface-muted);
-    border: 1px solid transparent;
+    border: 1px solid var(--nova-border-subtle);
     border-radius: var(--nova-radius-control);
     color: var(--nova-text-primary);
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;

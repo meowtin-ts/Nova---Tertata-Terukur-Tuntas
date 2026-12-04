@@ -65,7 +65,7 @@
 
                     <div class="col-md-4">
                         <label class="form-label">Priority</label>
-                        <select name="priority" data-nova-select data-placeholder="Pilih priority..." data-search-placeholder="Cari priority..." class="form-select form-select-solid">
+                        <select name="priority" data-nova-select data-allow-clear="false" data-placeholder="Pilih priority..." data-search-placeholder="Cari priority..." class="form-select form-select-solid">
                             <option value="low" {{ old('priority', $project->priority) == 'low' ? 'selected' : '' }}>Low</option>
                             <option value="medium" {{ old('priority', $project->priority) == 'medium' ? 'selected' : '' }}>Medium</option>
                             <option value="high" {{ old('priority', $project->priority) == 'high' ? 'selected' : '' }}>High</option>
