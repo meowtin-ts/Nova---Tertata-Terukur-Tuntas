@@ -1028,7 +1028,7 @@ const NovaLoginSplash = {
 
         const baseGreetings = lang === 'ja'
             ? ['ようこそ', 'Selamat datang', 'Welcome', '환영합니다', '欢迎']
-            : ['Selamat datang', 'ようこそ', 'Welcome', '환영합니다', '欢迎'];
+            : ['Welcome', 'Selamat datang', 'ようこそ', '환영합니다', '欢迎'];
 
         const personalGreeting = NovaI18n.t('splash.welcome_user', { name: userName });
         if (personalEl) {
