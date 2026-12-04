@@ -453,6 +453,16 @@
             });
         });
 
+        const saveBannerPositionBtn = document.getElementById('saveBannerPositionBtn');
+        saveBannerPositionBtn?.addEventListener('click', function() {
+            // Position already saved to hidden inputs via initMediaPositioner
+            // Just mark form dirty and show feedback
+            guard?.markDirty();
+            if (typeof window.mandalaToast === 'function') {
+                window.mandalaToast(NovaI18n.t('profile.position_saved') || 'Posisi disimpan', 'success');
+            }
+        });
+
         resetBannerBtn?.addEventListener('click', function() {
             if (bannerInput) bannerInput.value = '';
             if (pendingBannerUrl) {
@@ -463,7 +473,7 @@
             bannerErrorMsg?.classList.add('d-none');
             bannerPreviewImg.removeAttribute('src');
             bannerPreviewImg.classList.add('d-none');
-            if (bannerAdjustBtn) bannerAdjustBtn.disabled = true;
+            if (saveBannerPositionBtn) saveBannerPositionBtn.disabled = true;
             if (bannerDefaultPattern) {
                 bannerDefaultPattern.classList.remove('d-none');
             } else {

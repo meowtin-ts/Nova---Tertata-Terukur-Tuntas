@@ -415,7 +415,8 @@
     "position_aria_banner": "Atur posisi dan zoom banner profil (seret, scroll, atau tombol panah dan +/-)",
     "position_aria_photo": "Atur posisi dan zoom foto profil (seret, scroll, atau tombol panah dan +/-)",
     "banner_hint": "Geser gambar untuk mengatur posisi",
-    "save_position": "Simpan Posisi"
+    "save_position": "Simpan Posisi",
+    "position_saved": "Posisi disimpan"
   },
   "auth": {
     "login_title": "Welcome Back!",

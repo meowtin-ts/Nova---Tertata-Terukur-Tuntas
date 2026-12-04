@@ -415,7 +415,8 @@
     "position_aria_banner": "プロフィールバナーの位置とズームを調整（ドラッグ、スクロール、矢印キー・+/-）",
     "position_aria_photo": "プロフィール画像の位置とズームを調整（ドラッグ、スクロール、矢印キー・+/-）",
     "banner_hint": "画像をドラッグして位置を調整",
-    "save_position": "位置を保存"
+    "save_position": "位置を保存",
+    "position_saved": "位置を保存しました"
   },
   "auth": {
     "login_title": "おかえりなさい！",
