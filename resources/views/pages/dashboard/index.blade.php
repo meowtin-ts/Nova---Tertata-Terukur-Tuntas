@@ -104,22 +104,45 @@
                         </span>
                         @php
                             $maxVal = max(array_merge(array_column($weeklyData, 'projects'), array_column($weeklyData, 'moms'))) ?: 1;
-                            $projectPath = 'M';
-                            $momPath = 'M';
+                            
+                            // Generate smooth curves using cubic bezier
+                            $projectPoints = [];
+                            $momPoints = [];
                             foreach ($weeklyData as $i => $day) {
                                 $x = 6 + ($i * 44);
                                 $yProject = 88 - (($day['projects'] / $maxVal) * 60);
                                 $yMom = 88 - (($day['moms'] / $maxVal) * 60);
-                                $projectPath .= ($i === 0 ? '' : ' L') . $x . ' ' . round($yProject, 1);
-                                $momPath .= ($i === 0 ? '' : ' L') . $x . ' ' . round($yMom, 1);
+                                $projectPoints[] = ['x' => $x, 'y' => $yProject];
+                                $momPoints[] = ['x' => $x, 'y' => $yMom];
+                            }
+                            
+                            // Build smooth bezier paths
+                            $projectPath = 'M' . $projectPoints[0]['x'] . ' ' . round($projectPoints[0]['y'], 1);
+                            $momPath = 'M' . $momPoints[0]['x'] . ' ' . round($momPoints[0]['y'], 1);
+                            
+                            for ($i = 1; $i < count($projectPoints); $i++) {
+                                $prev = $projectPoints[$i - 1];
+                                $curr = $projectPoints[$i];
+                                $cp1x = $prev['x'] + ($curr['x'] - $prev['x']) / 3;
+                                $cp1y = $prev['y'];
+                                $cp2x = $curr['x'] - ($curr['x'] - $prev['x']) / 3;
+                                $cp2y = $curr['y'];
+                                $projectPath .= " C{$cp1x} {$cp1y}, {$cp2x} {$cp2y}, {$curr['x']} " . round($curr['y'], 1);
+                            }
+                            
+                            for ($i = 1; $i < count($momPoints); $i++) {
+                                $prev = $momPoints[$i - 1];
+                                $curr = $momPoints[$i];
+                                $cp1x = $prev['x'] + ($curr['x'] - $prev['x']) / 3;
+                                $cp1y = $prev['y'];
+                                $cp2x = $curr['x'] - ($curr['x'] - $prev['x']) / 3;
+                                $cp2y = $curr['y'];
+                                $momPath .= " C{$cp1x} {$cp1y}, {$cp2x} {$cp2y}, {$curr['x']} " . round($curr['y'], 1);
                             }
                         @endphp
                         <svg viewBox="0 0 320 115" class="w-100" style="height: 112px;" role="img" aria-label="Grafik ringkas aktivitas mingguan">
-                            <line x1="0" y1="28" x2="320" y2="28" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
-                            <line x1="0" y1="58" x2="320" y2="58" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
-                            <line x1="0" y1="88" x2="320" y2="88" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
-                            <path d="{{ $momPath }}" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round"/>
-                            <path d="{{ $projectPath }}" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="{{ $momPath }}" fill="none" stroke="#b0b0b0" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="{{ $projectPath }}" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/>
                         </svg>
                     </div>
 
