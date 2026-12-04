@@ -409,6 +409,7 @@
     "reset_position": "位置をリセット",
     "reset_short": "リセット",
     "adjust_position": "位置とズームを調整",
+    "circular_hint": "位置調整ボタンでズームと位置を変更",
     "cropper_title_photo": "プロフィール画像の位置調整",
     "cropper_title_banner": "プロフィールバナーの位置調整",
     "cropper_hint": "ドラッグまたはスクロールで移動 • Shift+スクロールで横移動 • Ctrl+スクロール／ピンチでズーム • 矢印キー・+/-",

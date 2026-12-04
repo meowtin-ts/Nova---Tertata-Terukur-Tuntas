@@ -31,12 +31,12 @@ input[type="number"],
 input[type="date"],
 input[type="time"],
 textarea {
-    border-width: 1.5px !important;
+    border-width: 2px !important;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-width: 2px !important;
+    border-width: 2.5px !important;
 }
 
 :root {
