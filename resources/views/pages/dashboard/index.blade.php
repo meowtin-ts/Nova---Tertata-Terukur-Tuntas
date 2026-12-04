@@ -102,13 +102,24 @@
                         <span class="badge badge-light-dark position-absolute" style="top: 6px; right: 20%; font-size: 0.7rem; padding: 0.3rem 0.6rem;">
                             {{ $activePct }}% active
                         </span>
+                        @php
+                            $maxVal = max(array_merge(array_column($weeklyData, 'projects'), array_column($weeklyData, 'moms'))) ?: 1;
+                            $projectPath = 'M';
+                            $momPath = 'M';
+                            foreach ($weeklyData as $i => $day) {
+                                $x = 6 + ($i * 44);
+                                $yProject = 88 - (($day['projects'] / $maxVal) * 60);
+                                $yMom = 88 - (($day['moms'] / $maxVal) * 60);
+                                $projectPath .= ($i === 0 ? '' : ' L') . $x . ' ' . round($yProject, 1);
+                                $momPath .= ($i === 0 ? '' : ' L') . $x . ' ' . round($yMom, 1);
+                            }
+                        @endphp
                         <svg viewBox="0 0 320 115" class="w-100" style="height: 112px;" role="img" aria-label="Grafik ringkas aktivitas mingguan">
                             <line x1="0" y1="28" x2="320" y2="28" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
                             <line x1="0" y1="58" x2="320" y2="58" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
                             <line x1="0" y1="88" x2="320" y2="88" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
-                            <path d="M6 72 C 42 54, 72 86, 108 62 C 142 38, 174 72, 212 52 C 248 34, 282 48, 314 64" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M6 48 C 36 92, 68 84, 108 64 C 148 44, 182 88, 224 38 C 254 8, 286 58, 314 68" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
-                            <circle cx="242" cy="27" r="4" fill="#1a1a1a" stroke="#ffffff" stroke-width="2"/>
+                            <path d="{{ $momPath }}" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round"/>
+                            <path d="{{ $projectPath }}" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
                         </svg>
                     </div>
 

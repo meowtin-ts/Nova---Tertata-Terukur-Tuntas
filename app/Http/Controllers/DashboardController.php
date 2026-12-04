@@ -90,6 +90,20 @@ class DashboardController extends Controller
         $pendingTasks = $this->calculatePendingTasks();
         $overdueTasks = $this->calculateOverdueTasks();
 
+        // Weekly chart data (last 7 days)
+        $weekStart = Carbon::now()->startOfWeek();
+        $weeklyData = [];
+        for ($i = 0; $i < 7; $i++) {
+            $date = $weekStart->copy()->addDays($i);
+            $projectCount = Project::whereDate('created_at', $date)->count();
+            $momCount = MinutesOfMeeting::whereDate('meeting_date', $date)->count();
+            $weeklyData[] = [
+                'date' => $date->format('Y-m-d'),
+                'projects' => $projectCount,
+                'moms' => $momCount,
+            ];
+        }
+
         return view('pages.dashboard.index', compact(
             'totalProjects',
             'totalMom',
@@ -97,7 +111,8 @@ class DashboardController extends Controller
             'overdueTasks',
             'monthlyMom',
             'projectStatuses',
-            'breadcrumb'
+            'breadcrumb',
+            'weeklyData'
         ));
     }
 
