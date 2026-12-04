@@ -125,26 +125,20 @@ class DashboardController extends Controller
         $pendingCount = 0;
 
         foreach ($moms as $mom) {
-            // Client tasks
-            if ($mom->client_tasks) {
-                $clientTasks = json_decode($mom->client_tasks, true);
-                if (is_array($clientTasks)) {
-                    foreach ($clientTasks as $task) {
-                        if (isset($task['status']) && $task['status'] === 'pending') {
-                            $pendingCount++;
-                        }
+            // Client tasks (already cast to array)
+            if ($mom->client_tasks && is_array($mom->client_tasks)) {
+                foreach ($mom->client_tasks as $task) {
+                    if (isset($task['status']) && $task['status'] === 'pending') {
+                        $pendingCount++;
                     }
                 }
             }
 
-            // Developer tasks
-            if ($mom->developer_tasks) {
-                $developerTasks = json_decode($mom->developer_tasks, true);
-                if (is_array($developerTasks)) {
-                    foreach ($developerTasks as $task) {
-                        if (isset($task['status']) && $task['status'] === 'pending') {
-                            $pendingCount++;
-                        }
+            // Developer tasks (already cast to array)
+            if ($mom->developer_tasks && is_array($mom->developer_tasks)) {
+                foreach ($mom->developer_tasks as $task) {
+                    if (isset($task['status']) && $task['status'] === 'pending') {
+                        $pendingCount++;
                     }
                 }
             }
@@ -160,31 +154,25 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         foreach ($moms as $mom) {
-            // Client tasks
-            if ($mom->client_tasks) {
-                $clientTasks = json_decode($mom->client_tasks, true);
-                if (is_array($clientTasks)) {
-                    foreach ($clientTasks as $task) {
-                        if (isset($task['deadline']) && isset($task['status'])) {
-                            $deadline = Carbon::parse($task['deadline']);
-                            if ($deadline->lt($today) && $task['status'] !== 'done') {
-                                $overdueCount++;
-                            }
+            // Client tasks (already cast to array)
+            if ($mom->client_tasks && is_array($mom->client_tasks)) {
+                foreach ($mom->client_tasks as $task) {
+                    if (isset($task['deadline']) && isset($task['status'])) {
+                        $deadline = Carbon::parse($task['deadline']);
+                        if ($deadline->lt($today) && $task['status'] !== 'done') {
+                            $overdueCount++;
                         }
                     }
                 }
             }
 
-            // Developer tasks
-            if ($mom->developer_tasks) {
-                $developerTasks = json_decode($mom->developer_tasks, true);
-                if (is_array($developerTasks)) {
-                    foreach ($developerTasks as $task) {
-                        if (isset($task['deadline']) && isset($task['status'])) {
-                            $deadline = Carbon::parse($task['deadline']);
-                            if ($deadline->lt($today) && $task['status'] !== 'done') {
-                                $overdueCount++;
-                            }
+            // Developer tasks (already cast to array)
+            if ($mom->developer_tasks && is_array($mom->developer_tasks)) {
+                foreach ($mom->developer_tasks as $task) {
+                    if (isset($task['deadline']) && isset($task['status'])) {
+                        $deadline = Carbon::parse($task['deadline']);
+                        if ($deadline->lt($today) && $task['status'] !== 'done') {
+                            $overdueCount++;
                         }
                     }
                 }

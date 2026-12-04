@@ -88,12 +88,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin,manager')->group(function () {
-        // Client Routes
+        // Client Write Routes (admin, manager only)
         Route::controller(ClientController::class)->prefix('client')->group(function () {
-            Route::get('/', 'index')->name('client');
-            Route::get('/datatable', 'datatable')->name('client.datatable');
             Route::post('/store', 'store')->name('client.store');
-            Route::get('/{id}', 'show')->name('client.show');
             Route::get('/{id}/edit', 'edit')->name('client.edit');
             Route::put('/{id}', 'update')->name('client.update');
             Route::delete('/{id}', 'destroy')->name('client.destroy');
@@ -101,6 +98,13 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin,manager,staff')->group(function () {
+        // Client Routes (read-only for staff)
+        Route::controller(ClientController::class)->prefix('client')->group(function () {
+            Route::get('/', 'index')->name('client');
+            Route::get('/datatable', 'datatable')->name('client.datatable');
+            Route::get('/{id}', 'show')->name('client.show');
+        });
+
         // Minutes of Meeting Routes
         Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
             Route::get('/', 'index')->name('minutes-of-meeting.index');

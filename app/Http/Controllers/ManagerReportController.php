@@ -22,15 +22,13 @@ class ManagerReportController extends Controller
     $moms = MinutesOfMeeting::select('developer_tasks', 'client_tasks')->get();
 
     foreach ($moms as $mom) {
-        
-        $devTasks = json_decode($mom->developer_tasks, true);
-        if (is_array($devTasks)) {
-            $developerTaskTotal += count($devTasks);
+        // Cast already applied, no json_decode needed
+        if ($mom->developer_tasks && is_array($mom->developer_tasks)) {
+            $developerTaskTotal += count($mom->developer_tasks);
         }
         
-        $clientTasks = json_decode($mom->client_tasks, true);
-        if (is_array($clientTasks)) {
-            $clientTaskTotal += count($clientTasks);
+        if ($mom->client_tasks && is_array($mom->client_tasks)) {
+            $clientTaskTotal += count($mom->client_tasks);
         }
     }
 
