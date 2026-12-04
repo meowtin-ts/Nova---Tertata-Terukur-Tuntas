@@ -17,7 +17,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Informasi Meeting</h3>
+                <h3 class="mb-5" data-i18n="mom.info_section">Informasi Meeting</h3>
                 <div class="row g-5">
                     <div class="col-md-4">
                         <label class="required form-label">Hari / Tanggal</label>
@@ -68,7 +68,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Peserta</h3>
+                <h3 class="mb-5" data-i18n="mom.field_participants">Peserta</h3>
                 @php
                     $rawParticipants = $mom->participants ?? $mom->getRawOriginal('participants');
                     $participantsValue = is_array($rawParticipants) ? implode(', ', $rawParticipants) : ($rawParticipants ?? '');
@@ -79,14 +79,14 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hasil Pembahasan dan Kesepakatan</h3>
+                <h3 class="mb-5" data-i18n="mom.field_result">Hasil Pembahasan dan Kesepakatan</h3>
                 <textarea name="discussion_result" class="my-editor">{{ old('discussion_result', $mom->discussion_result) }}</textarea>
             </div>
         </div>
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Lampiran Meeting</h3>
+                <h3 class="mb-5" data-i18n="mom.attachments_section">Lampiran Meeting</h3>
                 <label class="form-label">Catatan Lampiran</label>
                 <textarea name="attachments_note" class="my-editor">{{ old('attachments_note', $mom->note) }}</textarea>
 
@@ -120,7 +120,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hal yang Harus Ditindaklanjuti Klien</h3>
+                <h3 class="mb-5" data-i18n="mom.field_client_tasks">Hal yang Harus Ditindaklanjuti Klien</h3>
                 <div id="repeater_client" data-nova-repeater>
                     <div data-repeater-list="client_tasks">
                         @php $cTasks = is_array($mom->client_tasks) ? $mom->client_tasks : json_decode($mom->client_tasks, true) ?? []; @endphp
@@ -152,7 +152,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
+                <h3 class="mb-5" data-i18n="mom.field_dev_tasks">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
                 <div id="repeater_consultant" data-nova-repeater>
                     <div data-repeater-list="developer_tasks">
                         @php $dTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : json_decode($mom->developer_tasks, true) ?? []; @endphp

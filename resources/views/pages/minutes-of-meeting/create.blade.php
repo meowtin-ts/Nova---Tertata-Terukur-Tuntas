@@ -16,7 +16,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Informasi Meeting</h3>
+                <h3 class="mb-5" data-i18n="mom.info_section">Informasi Meeting</h3>
 
                 <div class="row g-5">
                     <div class="col-md-4">
@@ -65,21 +65,21 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Peserta</h3>
+                <h3 class="mb-5" data-i18n="mom.field_participants">Peserta</h3>
                 <textarea name="participants" id="participants" class="my-editor">{{ old('participants') }}</textarea>
             </div>
         </div>
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hasil Pembahasan</h3>
+                <h3 class="mb-5" data-i18n="mom.field_result">Hasil Pembahasan</h3>
                 <textarea name="discussion_result" id="discussion_result" class="my-editor">{{ old('discussion_result') }}</textarea>
             </div>
         </div>
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Lampiran Meeting</h3>
+                <h3 class="mb-5" data-i18n="mom.attachments_section">Lampiran Meeting</h3>
                 <textarea name="attachments_note" class="my-editor">{{ old('attachments_note') }}</textarea>
                 <input type="file" name="attachments[]" multiple class="form-control form-control-solid mt-3">
             </div>
@@ -87,7 +87,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hal yang Harus Ditindaklanjuti Klien</h3>
+                <h3 class="mb-5" data-i18n="mom.field_client_tasks">Hal yang Harus Ditindaklanjuti Klien</h3>
 
                 <div id="repeater_client" data-nova-repeater>
                     <div data-repeater-list="client_tasks">
@@ -115,7 +115,7 @@
 
         <div class="card mb-5">
             <div class="card-body">
-                <h3 class="mb-5">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
+                <h3 class="mb-5" data-i18n="mom.field_dev_tasks">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
 
                 <div id="repeater_consultant" data-nova-repeater>
                     <div data-repeater-list="developer_tasks">
