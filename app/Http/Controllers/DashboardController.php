@@ -72,7 +72,10 @@ class DashboardController extends Controller
             // Admin: semua
             $totalProjects = Project::count();
 
-            $projectStatuses = Project::withMax('minutesOfMeetings', 'meeting_date')
+            $projectStatuses = Project::with(['minutesOfMeetings' => function($q) {
+                    $q->select('project_id', 'meeting_date')->latest('meeting_date')->limit(1);
+                }])
+                ->withMax('minutesOfMeetings', 'meeting_date')
                 ->orderByRaw("CASE WHEN status IN ('Active', 'On Going') THEN 1 WHEN status = 'Finished' THEN 2 ELSE 3 END")
                 ->orderBy('project_name')
                 ->get();
@@ -90,17 +93,27 @@ class DashboardController extends Controller
         $pendingTasks = $this->calculatePendingTasks();
         $overdueTasks = $this->calculateOverdueTasks();
 
-        // Weekly chart data (last 7 days)
+        // Weekly chart data (last 7 days) - optimized
         $weekStart = Carbon::now()->startOfWeek();
+        $weekEnd = $weekStart->copy()->addDays(6);
+
+        $projectsByDate = Project::whereBetween('created_at', [$weekStart, $weekEnd])
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
+        $momsByDate = MinutesOfMeeting::whereBetween('meeting_date', [$weekStart, $weekEnd])
+            ->selectRaw('meeting_date as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
         $weeklyData = [];
         for ($i = 0; $i < 7; $i++) {
-            $date = $weekStart->copy()->addDays($i);
-            $projectCount = Project::whereDate('created_at', $date)->count();
-            $momCount = MinutesOfMeeting::whereDate('meeting_date', $date)->count();
+            $date = $weekStart->copy()->addDays($i)->format('Y-m-d');
             $weeklyData[] = [
-                'date' => $date->format('Y-m-d'),
-                'projects' => $projectCount,
-                'moms' => $momCount,
+                'date' => $date,
+                'projects' => $projectsByDate[$date] ?? 0,
+                'moms' => $momsByDate[$date] ?? 0,
             ];
         }
 
