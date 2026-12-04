@@ -3633,21 +3633,52 @@ function handleNovaPageLoad() {
                     fetch('/refresh-csrf')
                         .then(res => res.json())
                         .then(data => {
-                            if (data.token) {
+                            if (data.session_expired) {
+                                // Session truly expired, redirect to login
+                                const intended = window.location.href;
+                                window.location.href = data.redirect_url + '?intended=' + encodeURIComponent(intended);
+                            } else if (data.csrf_token) {
+                                // Just CSRF token refresh
                                 const csrfMeta = document.querySelector('meta[name="csrf-token"]');
-                                if (csrfMeta) csrfMeta.setAttribute('content', data.token);
+                                if (csrfMeta) csrfMeta.setAttribute('content', data.csrf_token);
                                 window.jQuery.ajaxSetup({
-                                    headers: { 'X-CSRF-TOKEN': data.token }
+                                    headers: { 'X-CSRF-TOKEN': data.csrf_token }
                                 });
                                 settings._csrfRetried = true;
                                 window.jQuery.ajax(settings);
                             }
                         })
                         .catch(() => {
-                            if (typeof window.mandalaToast === 'function') {
-                                window.mandalaToast(NovaI18n.t('common.session_expired_csrf'), 'error');
-                            }
+                            // Network error or session truly expired
+                            window.location.href = '/login?intended=' + encodeURIComponent(window.location.href);
                         });
+                }
+            });
+        }
+        
+        // Multi-tab session warning
+        const SESSION_KEY = 'nova_active_user_id';
+        const currentUserId = document.querySelector('meta[name="user-id"]')?.content;
+        
+        if (currentUserId) {
+            // Check if different user in another tab
+            const storedUserId = localStorage.getItem(SESSION_KEY);
+            if (storedUserId && storedUserId !== currentUserId) {
+                if (typeof window.mandalaToast === 'function') {
+                    window.mandalaToast('Peringatan: Akun berbeda terdeteksi di tab lain. Logout untuk menghindari konflik sesi.', 'warning');
+                }
+            }
+            
+            // Update storage
+            localStorage.setItem(SESSION_KEY, currentUserId);
+            
+            // Listen for storage changes (other tabs)
+            window.addEventListener('storage', (e) => {
+                if (e.key === SESSION_KEY && e.newValue && e.newValue !== currentUserId) {
+                    if (typeof window.mandalaToast === 'function') {
+                        window.mandalaToast('Akun berbeda login di tab lain. Halaman akan dimuat ulang.', 'warning');
+                    }
+                    setTimeout(() => window.location.reload(), 2000);
                 }
             });
         }

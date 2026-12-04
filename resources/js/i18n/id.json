@@ -421,6 +421,20 @@
     "save_position": "Simpan Posisi",
     "position_saved": "Posisi disimpan"
   },
+  "user": {
+    "info_section": "Informasi User",
+    "field_pic": "PIC User",
+    "field_manager": "Manager",
+    "field_created": "Tanggal Dibuat",
+    "projects_section": "Project Terkait",
+    "tasks_section": "Tugas yang Ditugaskan",
+    "no_projects": "Belum ada project terkait.",
+    "no_tasks": "Belum ada tugas yang ditugaskan.",
+    "role_admin": "Admin",
+    "role_manager": "Manager",
+    "role_staff": "Staff",
+    "status_active": "Aktif"
+  },
   "auth": {
     "login_title": "Welcome Back!",
     "login_subtitle": "Masukkan detail akun Anda di bawah ini",

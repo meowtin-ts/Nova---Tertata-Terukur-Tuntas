@@ -234,7 +234,7 @@ class ProjectController extends Controller
             if ($request->has('client_tasks')) {
                 foreach ($request->client_tasks as $item) {
                     if (!empty($item['nama']) || !empty($item['note'])) {
-                        ProjectTask::create([
+                        $task = ProjectTask::create([
                             'project_id' => $project->id,
                             'note'       => $item['note'] ?: ($item['nama'] ?? '-'),
                             'deadline'   => !empty($item['deadline']) ? $item['deadline'] : now(),
@@ -243,6 +243,8 @@ class ProjectController extends Controller
                             'updated_by' => $user->id,
                             'user_id'    => !empty($item['user_id']) ? $item['user_id'] : $user->id
                         ]);
+                        
+                        NotificationService::notifyTaskAssigned($task, $user->id);
                     }
                 }
             }
@@ -428,9 +430,17 @@ class ProjectController extends Controller
                     ];
 
                     if (!empty($taskItem['id'])) {
-                        ProjectTask::updateOrCreate(['id' => $taskItem['id']], $taskPayload);
+                        $existingTask = ProjectTask::find($taskItem['id']);
+                        $oldUserId = $existingTask?->user_id;
+                        $task = ProjectTask::updateOrCreate(['id' => $taskItem['id']], $taskPayload);
+                        
+                        // Notify if assignee changed
+                        if ($task->user_id && $task->user_id != $oldUserId) {
+                            NotificationService::notifyTaskAssigned($task, $currentUser->id);
+                        }
                     } else {
-                        ProjectTask::create($taskPayload);
+                        $task = ProjectTask::create($taskPayload);
+                        NotificationService::notifyTaskAssigned($task, $currentUser->id);
                     }
                 }
             }

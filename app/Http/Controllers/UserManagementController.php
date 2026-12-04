@@ -265,8 +265,14 @@ class UserManagementController extends Controller
 
     public function show($id)
     {
-        $user = User::findOrFail($id);
-        return view('pages.user-management.show', compact('user'));
+        $user = User::with(['assignedTasks.project', 'createdProjects'])->findOrFail($id);
+        
+        $breadcrumb = [
+            'main' => 'User Management',
+            'sub' => 'Detail'
+        ];
+        
+        return view('pages.user-management.show', compact('user', 'breadcrumb'));
     }
 
 

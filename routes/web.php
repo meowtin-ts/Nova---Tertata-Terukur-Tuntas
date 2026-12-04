@@ -17,7 +17,18 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/refresh-csrf', function () {
-    return response()->json(['token' => csrf_token()]);
+    if (!auth()->check()) {
+        return response()->json([
+            'message' => 'Sesi berakhir. Silakan login kembali.',
+            'session_expired' => true,
+            'redirect_url' => route('login')
+        ], 419);
+    }
+    
+    return response()->json([
+        'csrf_token' => csrf_token(),
+        'user_id' => auth()->id(),
+    ]);
 })->middleware('web');
 Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
 Route::get('/media-audio/{filename}', function ($filename) {

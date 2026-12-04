@@ -37,8 +37,19 @@ class User extends Authenticatable
 
     public function tasks()
     {
-        return $this->hasMany(project_tasks::class, 'user_id');
+        return $this->hasMany(ProjectTask::class, 'user_id');
     }
+    
+    public function assignedTasks()
+    {
+        return $this->hasMany(ProjectTask::class, 'user_id');
+    }
+    
+    public function createdProjects()
+    {
+        return $this->hasMany(Project::class, 'created_by');
+    }
+    
     // Relasi untuk mendapatkan siapa Manager-nya si Staff
     public function manager()
     {

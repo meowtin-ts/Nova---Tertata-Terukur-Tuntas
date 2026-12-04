@@ -421,6 +421,20 @@
     "save_position": "位置を保存",
     "position_saved": "位置を保存しました"
   },
+  "user": {
+    "info_section": "ユーザー情報",
+    "field_pic": "PICユーザー",
+    "field_manager": "マネージャー",
+    "field_created": "作成日",
+    "projects_section": "関連プロジェクト",
+    "tasks_section": "割り当てられたタスク",
+    "no_projects": "関連プロジェクトはありません。",
+    "no_tasks": "割り当てられたタスクはありません。",
+    "role_admin": "管理者",
+    "role_manager": "マネージャー",
+    "role_staff": "スタッフ",
+    "status_active": "アクティブ"
+  },
   "auth": {
     "login_title": "おかえりなさい！",
     "login_subtitle": "以下にアカウント情報を入力してください",

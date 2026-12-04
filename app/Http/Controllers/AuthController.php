@@ -24,7 +24,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
             $request->session()->flash('nova_show_login_splash', true);
-            return redirect('/');
+            
+            // Redirect to intended URL if exists
+            $intended = $request->input('intended') ?: session()->pull('url.intended');
+            if ($intended && filter_var($intended, FILTER_VALIDATE_URL)) {
+                return redirect()->to($intended);
+            }
+            
+            return redirect()->intended('/');
         }
 
         return back()
