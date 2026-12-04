@@ -4,13 +4,12 @@
         : asset('media/avatars/blank.png');
     $isDashboard = Request::routeIs('dashboard', 'dashboard.*');
 
-    $audioDir = public_path('media/audio');
+    // Load user's audio playlist from database
     $audioPlaylist = [];
-    if (is_dir($audioDir)) {
-        $files = glob($audioDir . '/*.{mp3,MP3,ogg,OGG,wav,WAV,m4a,M4A,webm,WEBM}', GLOB_BRACE) ?: [];
-        natsort($files);
-        foreach ($files as $filePath) {
-            $audioPlaylist[] = route('media.audio', ['filename' => basename($filePath)], false);
+    if (auth()->check()) {
+        $tracks = auth()->user()->audioTracks()->orderBy('order')->get(['filename']);
+        foreach ($tracks as $track) {
+            $audioPlaylist[] = url('/audio/' . $track->filename);
         }
     }
 @endphp
