@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Http\Controllers\projectTask;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     /**
      * Mass assignable fields
@@ -71,7 +71,7 @@ class Project extends Model
      */
     public function project_task()
     {
-        return $this->hasMany(project_tasks::class);
+        return $this->hasMany(ProjectTask::class);
     }
 
     /**
