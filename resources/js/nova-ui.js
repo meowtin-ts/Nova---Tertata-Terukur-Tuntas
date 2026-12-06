@@ -1699,13 +1699,10 @@ function initSearchableSelect(selectEl) {
 
     const selectValue = (value) => {
         if (selectEl.multiple) {
-            // Multi-select: toggle value in array
-            const values = Array.from(selectEl.selectedOptions).map(o => o.value);
-            if (values.includes(value)) {
-                selectEl.value = values.filter(v => v !== value);
-            } else {
-                values.push(value);
-                selectEl.value = values;
+            // Multi-select: toggle selected property directly
+            const option = Array.from(selectEl.options).find(o => o.value === value);
+            if (option) {
+                option.selected = !option.selected;
             }
             renderOptions(searchInput.value);
             searchInput.focus();
