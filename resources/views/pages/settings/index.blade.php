@@ -20,8 +20,8 @@
             <div class="card h-100">
                 <div class="card-header border-0 pt-6 d-flex align-items-center justify-content-between">
                     <div>
-                        <h3 class="nova-card-title mb-1" data-i18n="settings.preferences_title">Preferensi Pengguna</h3>
-                        <p class="text-muted fs-8 mb-0" data-i18n="settings.preferences_sub">Tersimpan langsung ke tabel user_settings di Supabase</p>
+                        <h3 class="nova-card-title mb-1" data-i18n="settings.preferences_title">Preferensi Tampilan &amp; Bahasa</h3>
+                        <p class="text-muted fs-8 mb-0" data-i18n="settings.preferences_sub">Sesuaikan tema tampilan, bahasa antarmuka, zona waktu, preferensi notifikasi, dan daftar putar musik latar akun Anda dalam satu menu terpadu.</p>
                     </div>
                     <button type="button" id="btnResetPreferences" class="btn btn-light btn-sm" data-i18n="settings.reset_defaults">
                         Reset Default
@@ -106,6 +106,11 @@
                             </div>
                         </div>
                     </form>
+
+                    <hr class="my-5" style="border-color: var(--nova-glass-border);">
+
+                    {{-- DND PLAYLIST MUSIK (TERINTEGRASI DALAM PREFERENSI) --}}
+                    <x-music-dnd-panel :tracks="$tracks" prefix="settings" />
                 </div>
             </div>
         </div>
@@ -221,39 +226,6 @@
             </div>
         </div>
     @endif
-
-    {{-- ROW 3: AUDIO PLAYLIST MANAGER --}}
-    <div class="card">
-        <div class="card-header border-0 pt-6 d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div>
-                <h3 class="nova-card-title mb-1" data-i18n="profile.playlist_title">Playlist Musik</h3>
-                <p class="text-muted fs-8 mb-0" data-i18n="profile.playlist_sub">Atur musik latar yang diputar di dashboard</p>
-            </div>
-            <div>
-                <label class="btn btn-primary btn-sm mb-0 cursor-pointer" for="settingsAudioInput">
-                    <span data-i18n="profile.upload_audio">Upload MP3</span>
-                    <input type="file" id="settingsAudioInput" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4" class="d-none" />
-                </label>
-            </div>
-        </div>
-        <div class="card-body pt-2">
-            <div id="settingsPlaylistContainer" class="nova-playlist">
-                <div class="text-muted text-center py-4 {{ $tracks->isNotEmpty() ? 'd-none' : '' }}" id="settingsPlaylistEmpty" data-i18n="profile.playlist_empty">
-                    Belum ada lagu. Upload file MP3 untuk memulai.
-                </div>
-                <ul id="settingsPlaylistItems" class="list-unstyled mb-0 {{ $tracks->isEmpty() ? 'd-none' : '' }}">
-                    @foreach ($tracks as $idx => $t)
-                        <li class="nova-playlist-item" draggable="true" data-id="{{ $t->id }}" data-order="{{ $idx }}">
-                            <span class="nova-playlist-drag">⋮⋮</span>
-                            <span class="nova-playlist-title">{{ $t->title }}</span>
-                            <button type="button" class="btn btn-sm btn-light me-2 btn-rename-track" data-id="{{ $t->id }}" data-title="{{ $t->title }}" data-i18n="common.edit">Edit</button>
-                            <button type="button" class="nova-playlist-delete" data-id="{{ $t->id }}">×</button>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </div>
 </div>
 @endsection
 
@@ -354,38 +326,54 @@
 
     {{-- MODAL SHOW APP SETTING --}}
     <div class="modal fade" id="modalShowSetting" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" data-i18n="settings.detail">Detail Pengaturan</h5>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-3 fw-bold" data-i18n="settings.detail">Detail Pengaturan</h5>
                     <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
                 </div>
-                <div class="modal-body">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="fw-semibold" data-i18n="settings.col_key">Key</label>
-                            <input id="show_setting_key" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-semibold" data-i18n="settings.col_group">Grup</label>
-                            <input id="show_setting_group" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-semibold" data-i18n="settings.col_label">Label</label>
-                            <input id="show_setting_label" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-semibold" data-i18n="settings.col_value">Nilai</label>
-                            <input id="show_setting_value" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-semibold" data-i18n="project.field_description">Deskripsi</label>
-                            <textarea id="show_setting_desc" rows="3" class="form-control form-control-solid view-field" readonly></textarea>
-                        </div>
+                <div class="modal-body py-6">
+                    <div class="nova-detail-stack">
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="settings.info_section">Informasi Pengaturan</h6>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="settings.col_key">Key</span>
+                                        <span class="nova-detail-field__value font-monospace" id="show_setting_key">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="settings.col_group">Grup</span>
+                                        <div><span class="badge badge-light-primary text-capitalize" id="show_setting_group">-</span></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="settings.col_label">Label</span>
+                                        <span class="nova-detail-field__value" id="show_setting_label">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="settings.col_value">Nilai</span>
+                                        <span class="nova-detail-field__value" id="show_setting_value">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="project.field_description">Deskripsi</h6>
+                            <div class="nova-detail-rich" id="show_setting_desc">
+                                <span class="text-muted">-</span>
+                            </div>
+                        </section>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
+                <div class="modal-footer border-0 d-flex justify-content-end">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
                 </div>
             </div>
         </div>
@@ -578,11 +566,11 @@ window.__novaPageHandlers['settings-index'] = function() {
             const id = $(this).data('id');
             $.get(`{{ url('settings/app') }}/${id}`).done((res) => {
                 const d = res.data || {};
-                $('#show_setting_key').val(d.setting_key || '-');
-                $('#show_setting_group').val(d.setting_group || '-');
-                $('#show_setting_label').val(d.setting_label || '-');
-                $('#show_setting_value').val(d.setting_value || '-');
-                $('#show_setting_desc').val(d.description || '-');
+                $('#show_setting_key').text(d.setting_key || '-');
+                $('#show_setting_group').text(d.setting_group || '-');
+                $('#show_setting_label').text(d.setting_label || '-');
+                $('#show_setting_value').text(d.setting_value || '-');
+                $('#show_setting_desc').text(d.description || '-');
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowSetting')).show();
             });
         });
@@ -647,92 +635,6 @@ window.__novaPageHandlers['settings-index'] = function() {
             });
         });
     }
-
-    // Audio playlist upload, rename, delete
-    const audioInput = document.getElementById('settingsAudioInput');
-    const playlistList = document.getElementById('settingsPlaylistItems');
-    const playlistEmpty = document.getElementById('settingsPlaylistEmpty');
-
-    function refreshAudioPlaylist() {
-        fetch('{{ route("audio-tracks.index") }}')
-            .then(r => r.json())
-            .then(res => {
-                const tracks = res.tracks || [];
-                if (tracks.length === 0) {
-                    playlistEmpty?.classList.remove('d-none');
-                    playlistList?.classList.add('d-none');
-                    if (playlistList) playlistList.innerHTML = '';
-                    return;
-                }
-                playlistEmpty?.classList.add('d-none');
-                playlistList?.classList.remove('d-none');
-                if (playlistList) {
-                    playlistList.innerHTML = tracks.map((t, idx) => `
-                        <li class="nova-playlist-item" draggable="true" data-id="${t.id}" data-order="${idx}">
-                            <span class="nova-playlist-drag">⋮⋮</span>
-                            <span class="nova-playlist-title">${NovaUI.escapeHtml(t.title || 'Untitled')}</span>
-                            <button type="button" class="btn btn-sm btn-light me-2 btn-rename-track" data-id="${t.id}" data-title="${NovaUI.escapeHtml(t.title || '')}">Edit</button>
-                            <button type="button" class="nova-playlist-delete" data-id="${t.id}">×</button>
-                        </li>
-                    `).join('');
-                }
-            });
-    }
-
-    audioInput?.addEventListener('change', function() {
-        const file = this.files?.[0];
-        if (!file) return;
-        const fd = new FormData();
-        fd.append('audio', file);
-        fd.append('title', file.name.replace(/\.[^.]+$/, ''));
-        fetch('{{ route("audio-tracks.store") }}', {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            body: fd
-        }).then(r => r.json()).then(res => {
-            if (res.status) {
-                mandalaToast('Lagu ditambahkan', 'success');
-                refreshAudioPlaylist();
-            } else {
-                mandalaToast('Gagal mengupload lagu', 'error');
-            }
-            audioInput.value = '';
-        }).catch(() => { audioInput.value = ''; });
-    });
-
-    playlistList?.addEventListener('click', async function(e) {
-        const delBtn = e.target.closest('.nova-playlist-delete');
-        if (delBtn) {
-            const id = delBtn.dataset.id;
-            fetch(`{{ url('audio-tracks') }}/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
-            }).then(r => r.json()).then(res => {
-                if (res.status) {
-                    mandalaToast('Lagu dihapus', 'success');
-                    refreshAudioPlaylist();
-                }
-            });
-            return;
-        }
-        const editBtn = e.target.closest('.btn-rename-track');
-        if (editBtn) {
-            const id = editBtn.dataset.id;
-            const currentTitle = editBtn.dataset.title || '';
-            const nextTitle = window.prompt('Judul Lagu:', currentTitle);
-            if (!nextTitle || nextTitle.trim() === '') return;
-            fetch(`{{ url('audio-tracks') }}/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                body: JSON.stringify({ title: nextTitle.trim() })
-            }).then(r => r.json()).then(res => {
-                if (res.status) {
-                    mandalaToast('Judul lagu diperbarui', 'success');
-                    refreshAudioPlaylist();
-                }
-            });
-        }
-    });
 };
 </script>
 @endpush

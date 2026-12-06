@@ -239,56 +239,82 @@
 
     {{-- MODAL SHOW CLIENT (READ-ONLY) --}}
     <div class="modal fade" id="modalShowClient" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div id="formShowClient" class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" data-i18n="client.detail">Detail Client</h5>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-3 fw-bold" data-i18n="client.detail">Detail Client</h5>
                     <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
-                <div class="modal-body">
+                <div class="modal-body py-6">
                     <input type="hidden" id="show_id" name="id">
 
-                    <div class="row g-5">
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_client_name" data-i18n="client.field_name">Nama Client</label>
-                            <input id="show_client_name" name="client_name" class="form-control form-control-solid view-field" readonly>
-                        </div>
+                    <div class="nova-detail-stack">
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="client.info_section">Informasi Client</h6>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.col_code">Kode</span>
+                                        <span class="nova-detail-field__value" id="show_client_code">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.field_name">Nama Client</span>
+                                        <span class="nova-detail-field__value" id="show_client_name">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.field_type">Tipe Client</span>
+                                        <span class="nova-detail-field__value text-capitalize" id="show_client_type">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.col_status">Status</span>
+                                        <div><span class="badge badge-light-primary text-capitalize" id="show_status">-</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_client_type" data-i18n="client.field_type">Tipe Client</label>
-                            <input id="show_client_type" name="client_type" class="form-control form-control-solid view-field" readonly>
-                        </div>
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="client.contact_section">Kontak & PIC</h6>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.field_pic">Nama PIC</span>
+                                        <span class="nova-detail-field__value" id="show_pic_name">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.field_email">Email</span>
+                                        <span class="nova-detail-field__value" id="show_email">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="client.field_phone">Telepon</span>
+                                        <span class="nova-detail-field__value" id="show_phone">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_pic_name" data-i18n="client.field_pic">Nama PIC</label>
-                            <input id="show_pic_name" name="pic_name" class="form-control form-control-solid view-field" readonly>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_phone" data-i18n="client.field_phone">Telepon</label>
-                            <input id="show_phone" name="phone" class="form-control form-control-solid view-field" readonly>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_address" data-i18n="client.field_address">Alamat</label>
-                            <textarea id="show_address" name="address" class="form-control form-control-solid view-field" rows="3" readonly></textarea>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_email" data-i18n="client.field_email">Email</label>
-                            <input id="show_email" name="email" class="form-control form-control-solid view-field" readonly>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="show_status" data-i18n="client.col_status">Status</label>
-                            <input id="show_status" name="status" class="form-control form-control-solid view-field text-capitalize" readonly>
-                        </div>
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="client.field_address">Alamat</h6>
+                            <div class="nova-detail-rich" id="show_address">
+                                <span class="text-muted">-</span>
+                            </div>
+                        </section>
                     </div>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
+                <div class="modal-footer border-0 d-flex justify-content-end">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
                 </div>
             </div>
         </div>
@@ -518,15 +544,19 @@
 
                 $.get(`{{ url('client') }}/${id}`)
                     .done(function(res) {
-                        let data = res.data;
+                        const data = res.data || {};
+                        const isActive = (data.status || 'active') === 'active';
                         $('#show_id').val(data.id);
-                        $('#show_client_name').val(data.client_name || '-');
-                        $('#show_client_type').val(data.client_type || '-');
-                        $('#show_pic_name').val(data.pic_name || '-');
-                        $('#show_email').val(data.email || '-');
-                        $('#show_phone').val(data.phone || '-');
-                        $('#show_address').val(data.address || '-');
-                        $('#show_status').val(data.status || 'active');
+                        $('#show_client_code').text(data.client_code || '-');
+                        $('#show_client_name').text(data.client_name || '-');
+                        $('#show_client_type').text(data.client_type || '-');
+                        $('#show_pic_name').text(data.pic_name || '-');
+                        $('#show_email').text(data.email || '-');
+                        $('#show_phone').text(data.phone || '-');
+                        $('#show_status')
+                            .attr('class', `badge text-capitalize ${isActive ? 'badge-light-success' : 'badge-light-danger'}`)
+                            .text(data.status || 'active');
+                        $('#show_address').text(data.address || '-');
 
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
                     })

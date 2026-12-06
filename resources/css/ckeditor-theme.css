@@ -1,0 +1,173 @@
+/* =========================================================
+   CKEDITOR5 WYSIWYG EDITOR — DAY/NIGHT THEME SUPPORT
+   ========================================================= */
+
+/* Light Mode (Default) */
+.ck.ck-editor__main > .ck-editor__editable {
+    background-color: #ffffff !important;
+    color: #1a1a1a !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    border-radius: 0.375rem;
+}
+
+.ck.ck-editor__main > .ck-editor__editable:not(.ck-focused) {
+    border-color: var(--nova-border-subtle) !important;
+}
+
+.ck.ck-editor__main > .ck-editor__editable.ck-focused {
+    border-color: var(--nova-primary) !important;
+    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.15) !important;
+}
+
+.ck-toolbar {
+    background-color: #f5f5f5 !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    border-bottom: none !important;
+    border-radius: 0.375rem 0.375rem 0 0 !important;
+}
+
+.ck-toolbar__separator {
+    background-color: var(--nova-border-subtle) !important;
+}
+
+.ck-toolbar button,
+.ck-toolbar a {
+    color: #1a1a1a !important;
+}
+
+.ck-toolbar button:hover,
+.ck-toolbar a:hover {
+    background-color: #e8e8e8 !important;
+    color: #1a1a1a !important;
+}
+
+.ck-toolbar button.ck-on {
+    background-color: #d9d9d9 !important;
+    color: #1a1a1a !important;
+}
+
+.ck-editor__editable h1,
+.ck-editor__editable h2,
+.ck-editor__editable h3,
+.ck-editor__editable h4,
+.ck-editor__editable h5,
+.ck-editor__editable h6 {
+    color: #1a1a1a !important;
+}
+
+.ck-editor__editable p,
+.ck-editor__editable li,
+.ck-editor__editable a {
+    color: #1a1a1a !important;
+}
+
+.ck-editor__editable a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Dark Mode */
+[data-theme="dark"] .ck.ck-editor__main > .ck-editor__editable {
+    background-color: var(--nova-surface-dark, #2a2d31) !important;
+    color: var(--nova-text-on-dark, #ffffff) !important;
+    border-color: var(--nova-border-subtle, #454a52) !important;
+}
+
+[data-theme="dark"] .ck.ck-editor__main > .ck-editor__editable:not(.ck-focused) {
+    border-color: var(--nova-border-subtle, #454a52) !important;
+}
+
+[data-theme="dark"] .ck.ck-editor__main > .ck-editor__editable.ck-focused {
+    border-color: var(--nova-primary, #4988c4) !important;
+    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.25) !important;
+}
+
+[data-theme="dark"] .ck-toolbar {
+    background-color: var(--nova-surface-muted, #3a3d42) !important;
+    border-color: var(--nova-border-subtle, #454a52) !important;
+}
+
+[data-theme="dark"] .ck-toolbar__separator {
+    background-color: var(--nova-border-subtle, #454a52) !important;
+}
+
+[data-theme="dark"] .ck-toolbar button,
+[data-theme="dark"] .ck-toolbar a {
+    color: var(--nova-text-on-dark, #ffffff) !important;
+}
+
+[data-theme="dark"] .ck-toolbar button:hover,
+[data-theme="dark"] .ck-toolbar a:hover {
+    background-color: var(--nova-surface-dark, #2a2d31) !important;
+    color: var(--nova-text-on-dark, #ffffff) !important;
+}
+
+[data-theme="dark"] .ck-toolbar button.ck-on {
+    background-color: var(--nova-primary, #4988c4) !important;
+    color: var(--nova-text-on-primary, #ffffff) !important;
+}
+
+[data-theme="dark"] .ck-editor__editable h1,
+[data-theme="dark"] .ck-editor__editable h2,
+[data-theme="dark"] .ck-editor__editable h3,
+[data-theme="dark"] .ck-editor__editable h4,
+[data-theme="dark"] .ck-editor__editable h5,
+[data-theme="dark"] .ck-editor__editable h6 {
+    color: var(--nova-text-on-dark, #ffffff) !important;
+}
+
+[data-theme="dark"] .ck-editor__editable p,
+[data-theme="dark"] .ck-editor__editable li {
+    color: var(--nova-text-on-dark, #ffffff) !important;
+}
+
+[data-theme="dark"] .ck-editor__editable a {
+    color: #64b5f6 !important;
+    text-decoration: underline !important;
+}
+
+/* CKEditor Dropdown & Menus */
+.ck.ck-dropdown > button {
+    color: #1a1a1a !important;
+}
+
+[data-theme="dark"] .ck.ck-dropdown > button {
+    color: var(--nova-text-on-dark, #ffffff) !important;
+}
+
+.ck-panel {
+    background-color: #ffffff !important;
+    border-color: var(--nova-border-subtle) !important;
+}
+
+[data-theme="dark"] .ck-panel {
+    background-color: var(--nova-surface-dark, #2a2d31) !important;
+    border-color: var(--nova-border-subtle, #454a52) !important;
+}
+
+.ck-panel button:hover,
+.ck-panel a:hover {
+    background-color: #f0f0f0 !important;
+}
+
+[data-theme="dark"] .ck-panel button:hover,
+[data-theme="dark"] .ck-panel a:hover {
+    background-color: var(--nova-surface-muted, #3a3d42) !important;
+}
+
+/* Focus outline consistency */
+.ck .ck-button:focus,
+.ck .ck-button:active {
+    outline: 2px solid var(--nova-primary) !important;
+    outline-offset: -2px !important;
+}
+
+[data-theme="dark"] .ck .ck-button:focus,
+[data-theme="dark"] .ck .ck-button:active {
+    outline-color: var(--nova-primary) !important;
+}
+
+/* Min height for editor */
+.ck-editor__editable {
+    min-height: 200px !important;
+}

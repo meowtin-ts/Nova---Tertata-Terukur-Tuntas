@@ -47,15 +47,6 @@
                 <span data-i18n="nav.dashboard">Dashboard</span>
             </a>
 
-            <a href="{{ route('project.index') }}"
-                class="nova-nav-link {{ Request::routeIs('project', 'project.*') ? 'is-active' : '' }}"
-                data-nova-sidebar-i18n="nav.project"
-                aria-label="Project"
-                @if (Request::routeIs('project', 'project.*')) aria-current="page" @endif>
-                <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
-                <span data-i18n="nav.project">Project</span>
-            </a>
-
             @if ($authUser && ($authUser->role == 'manager' || $authUser->role == 'admin'))
                 <a href="{{ route('client') }}"
                     class="nova-nav-link {{ Request::routeIs('client', 'client.*') ? 'is-active' : '' }}"
@@ -66,6 +57,15 @@
                     <span data-i18n="nav.client">Client</span>
                 </a>
             @endif
+
+            <a href="{{ route('project.index') }}"
+                class="nova-nav-link {{ Request::routeIs('project', 'project.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.project"
+                aria-label="Project"
+                @if (Request::routeIs('project', 'project.*')) aria-current="page" @endif>
+                <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
+                <span data-i18n="nav.project">Project</span>
+            </a>
 
             <a href="{{ route('minutes-of-meeting.index') }}"
                 class="nova-nav-link {{ Request::routeIs('minutes-of-meeting', 'minutes-of-meeting.*') ? 'is-active' : '' }}"
@@ -97,11 +97,20 @@
             @endif
         </nav>
 
-        <div class="nova-sidebar-section mt-2" data-i18n="common.account">Akun</div>
-        <nav class="nova-nav-list" aria-label="Account navigation">
+        <div class="nova-sidebar-section mt-2" data-i18n="common.support">Support</div>
+        <nav class="nova-nav-list" aria-label="Support and account navigation">
+            <a href="{{ route('chatbot.index') }}"
+                class="nova-nav-link {{ Request::routeIs('chatbot.*') ? 'is-active' : '' }}"
+                data-nova-sidebar-i18n="nav.chatbot"
+                aria-label="Chatbot"
+                @if (Request::routeIs('chatbot.*')) aria-current="page" @endif>
+                <i class="ki-outline ki-message-text-2" aria-hidden="true"></i>
+                <span data-i18n="nav.chatbot">Chatbot</span>
+            </a>
+
             <a href="{{ route('profile.index') }}"
                 class="nova-nav-link {{ Request::routeIs('profile.*') ? 'is-active' : '' }}"
-                data-nova-sidebar-i18n="nav.profile"
+                data-nova-sidebar-i18n="nav.settings_profile"
                 aria-label="Pengaturan & Profil"
                 @if (Request::routeIs('profile.*')) aria-current="page" @endif>
                 <i class="ki-outline ki-user" aria-hidden="true"></i>

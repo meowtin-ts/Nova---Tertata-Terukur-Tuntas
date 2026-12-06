@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AudioTrackController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\MinutesOfMeetingController;
 use App\Http\Controllers\ProfileController;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 // Public Routes (Guest)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -51,6 +54,7 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::controller('App\Http\Controllers\DashboardController')->group(function () {
         Route::get('/', 'index')->name('dashboard');
+        Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
 
     // Profile Routes (DIPERBAIKI - tidak ada nested middleware auth)
@@ -60,6 +64,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->name('profile.update');
         Route::delete('/photo', 'deletePhoto')->name('profile.photo.delete');
         Route::delete('/banner', 'deleteBanner')->name('profile.banner.delete');
+    });
+
+    // Support Chatbot Routes
+    Route::controller(ChatbotController::class)->prefix('support/chatbot')->group(function () {
+        Route::get('/', 'index')->name('chatbot.index');
+        Route::post('/ask', 'ask')->name('chatbot.ask');
+        Route::get('/history', 'history')->name('chatbot.history');
+        Route::post('/conversations', 'createConversation')->name('chatbot.conversations.store');
+        Route::get('/conversations/{id}', 'showConversation')->name('chatbot.conversations.show');
+        Route::delete('/conversations/{id}', 'destroyConversation')->name('chatbot.conversations.destroy');
+        Route::delete('/history', 'clearHistory')->name('chatbot.history.clear');
     });
     
     // Audio Tracks (Playlist)
@@ -170,6 +185,7 @@ Route::middleware('auth')->group(function () {
         // Manager Report Routes
         Route::controller('App\Http\Controllers\ManagerReportController')->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
+            Route::post('/send', 'sendToAdmin')->name('manager-report.send');
         });
     });
 
@@ -179,9 +195,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
     });
 
-    // Notification Routes
+    // Notification Routes (Modal & Bell Dropdown for all roles)
     Route::controller('App\Http\Controllers\NotificationController')->prefix('notifications')->group(function () {
-        Route::get('/', 'index')->name('notifications.index');
         Route::get('/unread', 'unread')->name('notifications.unread');
         Route::put('/{id}/read', 'markAsRead')->name('notifications.read');
         Route::put('/read-all', 'markAllAsRead')->name('notifications.read-all');

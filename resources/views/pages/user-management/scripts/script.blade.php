@@ -12,16 +12,12 @@
         const state = {
             search: NovaUI.queryParams.get('search', $('#userSearch').val() || ''),
             role: NovaUI.queryParams.get('role', $('#filterUserRole').val() || ''),
-            manager_id: NovaUI.queryParams.get('manager_id', $('#filterUserManager').val() || ''),
             date_range: NovaUI.queryParams.get('date_range', $('#filterUserDateRange').val() || ''),
             sort: NovaUI.queryParams.get('sort', 'asc') === 'desc' ? 'desc' : 'asc',
         };
 
         $('#userSearch').val(state.search);
         $('#filterUserRole').val(state.role).trigger('change');
-        if ($('#filterUserManager').length) {
-            $('#filterUserManager').val(state.manager_id).trigger('change');
-        }
         if (state.date_range) {
             $('#filterUserDateRange').val(state.date_range);
             NovaUI.initDatePicker(document.getElementById('filterUserDateRange'));
@@ -40,7 +36,6 @@
                 data: function(d) {
                     d.search_query = state.search;
                     d.role = state.role;
-                    d.manager_id = state.manager_id;
                     d.date_range = state.date_range;
                     d.sort_dir = state.sort;
                 }
@@ -63,7 +58,6 @@
             NovaUI.queryParams.set({
                 search: state.search,
                 role: state.role,
-                manager_id: state.manager_id,
                 date_range: state.date_range,
                 sort: state.sort === 'asc' ? '' : state.sort,
             });
@@ -86,11 +80,6 @@
             syncAndReload();
         });
 
-        $('#filterUserManager').on('change', function() {
-            state.manager_id = $(this).val();
-            syncAndReload();
-        });
-
         $('#filterUserDateRange').on('change', function() {
             state.date_range = $(this).val();
             syncAndReload();
@@ -99,16 +88,12 @@
         $('#userResetBtn').on('click', function() {
             state.search = '';
             state.role = '';
-            state.manager_id = '';
             state.date_range = '';
             state.sort = 'asc';
 
             $('#userSearch').val('');
             document.querySelector('.nova-search-box__clear')?.classList.add('d-none');
             $('#filterUserRole').val('').trigger('change');
-            if ($('#filterUserManager').length) {
-                $('#filterUserManager').val('').trigger('change');
-            }
 
             const dateEl = document.getElementById('filterUserDateRange');
             if (dateEl) {
@@ -118,7 +103,7 @@
 
             sortCtrl?.setDir('asc');
             userTable.order([]);
-            NovaUI.queryParams.clear(['search', 'role', 'manager_id', 'date_range', 'sort']);
+            NovaUI.queryParams.clear(['search', 'role', 'date_range', 'sort']);
             userTable.ajax.reload();
         });
 

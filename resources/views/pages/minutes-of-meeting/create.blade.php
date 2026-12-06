@@ -76,7 +76,13 @@
         <div class="card mb-5">
             <div class="card-body">
                 <h3 class="mb-5" data-i18n="mom.field_participants">Peserta</h3>
-                <textarea name="participants" id="participants" class="my-editor">{{ old('participants') }}</textarea>
+                <x-ui.participant-tagger 
+                    name="participant_ids"
+                    id="participants"
+                    placeholder="-- Pilih Peserta --"
+                    :users="$users"
+                    :selectedIds="old('participant_ids', [])"
+                />
             </div>
         </div>
 
@@ -250,24 +256,4 @@
         }
     };
 </script>
-
-<style>
-    .ck-editor__editable {
-        min-height: 200px !important;
-    }
-    .ck-rounded-corners .ck.ck-editor__main>.ck-editor__editable,
-    .ck.ck-editor__main>.ck-editor__editable.ck-rounded-corners {
-        background-color: #ffffff;
-    }
-    [data-theme="dark"] .ck.ck-editor__main>.ck-editor__editable {
-        background-color: var(--nova-surface-muted) !important;
-        color: var(--nova-text-primary) !important;
-        border-color: var(--nova-border-subtle) !important;
-    }
-    [data-theme="dark"] .ck.ck-toolbar {
-        background-color: var(--nova-surface-white) !important;
-        border-color: var(--nova-border-subtle) !important;
-        color: var(--nova-text-primary) !important;
-    }
-</style>
 @endpush

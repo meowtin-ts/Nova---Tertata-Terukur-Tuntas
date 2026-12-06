@@ -226,6 +226,20 @@
                 </div>
             </div>
         </div>
+
+        {{-- DRAG & DROP MUSIK --}}
+        <div class="card">
+            <div class="card-body">
+                <x-music-dnd-panel
+                    :tracks="$tracks ?? collect()"
+                    prefix="profile"
+                    title-i18n="profile.playlist_title"
+                    title-text="Playlist Musik"
+                    sub-i18n="settings.playlist_dnd_sub"
+                    sub-text="Seret &amp; lepas file musik atau seret urutan lagu untuk mengatur playlist musik latar akun Anda (maksimal 10 MB per file)"
+                />
+            </div>
+        </div>
     </div>
 @endsection
 

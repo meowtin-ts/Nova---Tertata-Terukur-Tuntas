@@ -20,6 +20,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
         'password',
         'role',
         'manager_id',
@@ -58,6 +59,16 @@ class User extends Authenticatable
     public function setting()
     {
         return $this->hasOne(UserSetting::class);
+    }
+
+    public function chatbotConversations()
+    {
+        return $this->hasMany(ChatbotConversation::class, 'user_id');
+    }
+
+    public function chatbotMessages()
+    {
+        return $this->hasMany(ChatbotMessage::class, 'user_id');
     }
     
     // Relasi untuk mendapatkan siapa Manager-nya si Staff

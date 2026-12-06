@@ -92,7 +92,7 @@
                         <label class="form-label">Document (PDF/Docs)</label>
                         <div id="repeater_document" data-nova-repeater class="mb-5">
                             <div data-repeater-list="client_documents">
-                                <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                <div data-repeater-item class="card nova-repeater-card mb-5">
                                     <div class="card-header min-h-50px">
                                         <div class="card-title"><span class="badge badge-light-primary">Document Baru</span></div>
                                         <div class="card-toolbar">
@@ -144,7 +144,7 @@
 
                     <div id="repeater_task" data-nova-repeater>
                         <div data-repeater-list="client_tasks">
-                            <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                            <div data-repeater-item class="card nova-repeater-card mb-5">
                                 <div class="card-header min-h-50px">
                                     <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
                                     <div class="card-toolbar">

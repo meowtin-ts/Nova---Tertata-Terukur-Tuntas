@@ -1,59 +1,120 @@
-/* Playlist styles */
+/* Playlist & Music Drag-and-Drop styles */
+.nova-music-dropzone {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 2px dashed var(--nova-border-strong);
+    border-radius: var(--nova-radius-control);
+    background: var(--nova-surface-muted);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    outline: none;
+}
+
+.nova-music-dropzone:hover,
+.nova-music-dropzone:focus-visible {
+    border-color: var(--nova-primary);
+    background: var(--nova-primary-soft);
+}
+
+.nova-music-dropzone.is-dragover {
+    border-color: var(--nova-primary);
+    background: var(--nova-primary-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(28, 77, 141, 0.12);
+}
+
+.nova-music-dropzone.is-uploading {
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+.nova-music-dropzone__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--nova-primary-light);
+    color: var(--nova-primary);
+}
+
+.nova-music-dropzone__text {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
 .nova-playlist {
-    max-height: 400px;
+    max-height: 360px;
     overflow-y: auto;
+}
+
+.nova-playlist.is-file-dragover {
+    outline: 2px dashed var(--nova-primary);
+    outline-offset: -2px;
+    border-radius: var(--nova-radius-control);
+    background: var(--nova-primary-soft);
 }
 
 .nova-playlist-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 16px;
-    background: var(--nova-card-bg);
-    border: 1px solid var(--nova-border-color);
+    padding: 11px 14px;
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
     border-radius: var(--nova-radius-control);
     margin-bottom: 8px;
-    cursor: move;
-    transition: all 0.2s;
+    cursor: grab;
+    transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
 }
 
 .nova-playlist-item:hover {
-    background: var(--nova-hover-bg);
+    background: var(--nova-primary-soft);
     border-color: var(--nova-primary);
 }
 
 .nova-playlist-item.dragging {
     opacity: 0.5;
+    cursor: grabbing;
 }
 
 .nova-playlist-drag {
     color: var(--nova-text-muted);
-    font-size: 18px;
+    font-size: 16px;
     cursor: grab;
+    user-select: none;
+    flex-shrink: 0;
 }
 
 .nova-playlist-title {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: 600;
     color: var(--nova-text-primary);
 }
 
 .nova-playlist-artist {
     color: var(--nova-text-muted);
-    font-size: 14px;
+    font-size: 13px;
+    flex-shrink: 0;
 }
 
 .nova-playlist-delete {
     background: none;
     border: none;
     color: var(--nova-danger);
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1;
     cursor: pointer;
-    padding: 0 8px;
-    transition: transform 0.2s;
+    padding: 0 6px;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
 }
 
 .nova-playlist-delete:hover {
-    transform: scale(1.2);
+    transform: scale(1.18);
 }

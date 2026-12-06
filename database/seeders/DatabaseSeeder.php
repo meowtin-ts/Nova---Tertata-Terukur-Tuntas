@@ -22,37 +22,37 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $defaultPassword = Hash::make('waqqir2101');
+        $defaultPassword = Hash::make('12341234');
 
-        $admin = User::firstOrCreate(
-            ['email' => 'waqqirhumaid1@gmail.com'],
+        $admin = User::updateOrCreate(
+            ['email' => 'savioradmin@gmail.com'],
             [
-                'name' => 'Waqqir humaid al qais',
+                'name' => 'Savior Admin',
                 'password' => $defaultPassword,
                 'role' => 'admin',
-                'pic_user' => 'WQWQWQ',
+                'pic_user' => 'SVR-ADM',
                 'manager_id' => null,
             ]
         );
 
-        $manager = User::firstOrCreate(
-            ['email' => 'radit@gmail.com'],
+        $manager = User::updateOrCreate(
+            ['email' => 'saviormanager@gmail.com'],
             [
-                'name' => 'Radit Hidayat',
+                'name' => 'Savior Manager',
                 'password' => $defaultPassword,
                 'role' => 'manager',
-                'pic_user' => 'RADITT',
+                'pic_user' => 'SVR-MGR',
                 'manager_id' => null,
             ]
         );
 
-        $staff = User::firstOrCreate(
-            ['email' => 'agung@gmail.com'],
+        $staff = User::updateOrCreate(
+            ['email' => 'saviorstaff@gmail.com'],
             [
-                'name' => 'Agung Arya',
+                'name' => 'Savior Staff',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'GUGUGAGA',
+                'pic_user' => 'SVR-STF',
                 'manager_id' => $manager->id,
             ]
         );
@@ -215,7 +215,7 @@ class DatabaseSeeder extends Seeder
                         'location' => 'Online / Ruang Rapat Utama',
                         'topic' => 'Kickoff & Review Arsitektur Database Supabase',
                         'category' => 'notulensi',
-                        'participants' => '<ul><li>Waqqir humaid al qais</li><li>Radit Hidayat</li><li>Agung Arya</li><li>Budi Santoso</li></ul>',
+                        'participants' => '<ul><li>Savior Admin</li><li>Savior Manager</li><li>Savior Staff</li><li>Budi Santoso</li></ul>',
                         'discussion_result' => '<p>Menyetujui skema relasi tabel Supabase serta jadwal implementasi modul CRUD dan pelaporan.</p>',
                         'developer_tasks' => [
                             ['task' => 'Setup & verifikasi seluruh endpoint CRUD', 'deadline' => now()->addDays(5)->toDateString(), 'case_code' => 'DEV-01', 'status' => 'pending'],

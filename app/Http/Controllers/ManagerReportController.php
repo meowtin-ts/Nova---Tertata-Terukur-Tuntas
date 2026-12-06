@@ -6,6 +6,8 @@ use App\Models\Client;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\NotificationService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ManagerReportController extends Controller
@@ -18,6 +20,53 @@ class ManagerReportController extends Controller
         ];
 
         $user = Auth::user();
+        ['stats' => $stats, 'projectQuery' => $projectQuery] = $this->buildReportSummary($user);
+
+        $clients = Client::orderBy('client_name')->get();
+        $projects = (clone $projectQuery)->orderBy('project_name')->get();
+        $admins = User::where('role', 'admin')->orderBy('name')->get(['id', 'name', 'email']);
+
+        return view('pages.manager-report.index', compact('stats', 'breadcrumb', 'clients', 'projects', 'admins'));
+    }
+
+    public function sendToAdmin(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !in_array($user->role, ['manager', 'admin'], true)) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'admin_id' => ['required', 'string'],
+            'note'     => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($validated['admin_id'] === 'all') {
+            $adminIds = User::where('role', 'admin')->pluck('id')->all();
+        } else {
+            $targetAdmin = User::where('role', 'admin')->findOrFail((int) $validated['admin_id']);
+            $adminIds = [$targetAdmin->id];
+        }
+
+        ['stats' => $stats] = $this->buildReportSummary($user);
+        $sentCount = NotificationService::notifyManagerReportSent(
+            $user,
+            $adminIds,
+            $stats,
+            $validated['note'] ?? null
+        );
+
+        return response()->json([
+            'status'     => true,
+            'sent_count' => $sentCount,
+            'message'    => $sentCount > 0
+                ? "Report berhasil dikirim ke {$sentCount} Admin."
+                : 'Tidak ada Admin tujuan lain yang menerima notifikasi.',
+        ]);
+    }
+
+    private function buildReportSummary(?User $user): array
+    {
         $projectQuery = Project::query();
         $momQuery = MinutesOfMeeting::query();
 
@@ -60,10 +109,7 @@ class ManagerReportController extends Controller
             'total_task' => $totalTask,
         ];
 
-        $clients = Client::orderBy('client_name')->get();
-        $projects = (clone $projectQuery)->orderBy('project_name')->get();
-
-        return view('pages.manager-report.index', compact('stats', 'breadcrumb', 'clients', 'projects'));
+        return compact('stats', 'projectQuery', 'momQuery');
     }
 
     private function normalizeTasks($raw): array

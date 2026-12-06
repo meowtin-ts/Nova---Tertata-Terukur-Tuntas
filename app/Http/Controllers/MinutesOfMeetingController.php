@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
+use App\Models\User;
 use App\Services\NotificationService;
 use App\Support\MediaStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -77,8 +78,9 @@ class MinutesOfMeetingController extends Controller
         ];
 
         $projects = Project::orderBy('project_name')->get();
+        $users = User::orderBy('name')->get();
 
-        return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects'));
+        return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users'));
     }
 
     public function store(Request $request)
@@ -87,6 +89,8 @@ class MinutesOfMeetingController extends Controller
             'project_id' => 'required|exists:projects,id',
             'topic'      => 'required|string|max:255',
             'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
+            'participant_ids' => 'nullable|array',
+            'participant_ids.*' => 'integer|exists:users,id',
         ];
 
         if ($request->filled('meeting_datetime')) {
@@ -110,7 +114,7 @@ class MinutesOfMeetingController extends Controller
                     : '09:00:00';
             }
 
-            $participants = $this->normalizeParticipantsInput($request->input('participants'));
+            $participantIds = array_filter(array_map('intval', $request->input('participant_ids', [])));
             $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
             $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
 
@@ -143,7 +147,7 @@ class MinutesOfMeetingController extends Controller
                 'location'          => $request->location,
                 'topic'             => $request->topic,
                 'category'          => $request->input('category', 'notulensi'),
-                'participants'      => $participants,
+                'participants'      => json_encode($participantIds),
                 'discussion_result' => $discussion,
                 'developer_tasks'   => $cleanDevTasks,
                 'client_tasks'      => $cleanClientTasks,
@@ -152,7 +156,10 @@ class MinutesOfMeetingController extends Controller
                 'created_by'        => auth()->id(),
             ]);
 
-            NotificationService::notifyMomCreated($mom, auth()->id());
+            NotificationService::notifyMomCreated($mom, auth()->id(), $participantIds);
+            if (!empty($participantIds)) {
+                NotificationService::notifyMomParticipantsTagged($mom, auth()->id(), $participantIds);
+            }
         });
 
         return redirect()
@@ -168,6 +175,23 @@ class MinutesOfMeetingController extends Controller
             ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d')
             : null;
 
+        // Parse participant IDs and fetch user names
+        $participantIds = [];
+        $participantNames = [];
+        if (is_array($mom->participants)) {
+            $participantIds = array_filter(array_map('intval', $mom->participants));
+        } elseif (is_string($mom->participants)) {
+            $decoded = json_decode($mom->participants, true);
+            if (is_array($decoded)) {
+                $participantIds = array_filter(array_map('intval', $decoded));
+            }
+        }
+        
+        if (!empty($participantIds)) {
+            $participantUsers = User::whereIn('id', $participantIds)->pluck('name')->all();
+            $participantNames = implode(', ', $participantUsers);
+        }
+
         $momData = [
             'id'                => $mom->id,
             'project_name'      => $mom->project->project_name ?? '-',
@@ -178,7 +202,7 @@ class MinutesOfMeetingController extends Controller
             'location'          => $mom->location,
             'topic'             => $mom->topic,
             'category'          => $mom->category ?? 'notulensi',
-            'participants'      => $mom->participants ?? '',
+            'participants'      => $participantNames ?: '-',
             'discussion_result' => $mom->discussion_result,
             'client_tasks'      => $mom->client_tasks ?? [],
             'developer_tasks'   => $mom->developer_tasks ?? [],
@@ -207,12 +231,25 @@ class MinutesOfMeetingController extends Controller
     {
         $mom = MinutesOfMeeting::findOrFail($id);
         $projects = Project::orderBy('project_name')->get();
+        $users = User::orderBy('name')->get();
+        
+        // Parse participant IDs from JSON if they exist
+        $participantIds = [];
+        if (is_array($mom->participants)) {
+            $participantIds = array_filter(array_map('intval', $mom->participants));
+        } elseif (is_string($mom->participants)) {
+            $decoded = json_decode($mom->participants, true);
+            if (is_array($decoded)) {
+                $participantIds = array_filter(array_map('intval', $decoded));
+            }
+        }
+        
         $breadcrumb = [
             'main' => 'MoM',
             'sub'  => 'Edit Minutes of Meeting',
         ];
 
-        return view('pages.minutes-of-meeting.edit', compact('mom', 'projects', 'breadcrumb'));
+        return view('pages.minutes-of-meeting.edit', compact('mom', 'projects', 'users', 'participantIds', 'breadcrumb'));
     }
 
     public function update(Request $request, $id)
@@ -222,6 +259,8 @@ class MinutesOfMeetingController extends Controller
             'topic'      => 'required|string|max:255',
             'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx|max:10240',
+            'participant_ids' => 'nullable|array',
+            'participant_ids.*' => 'integer|exists:users,id',
         ];
 
         if ($request->filled('meeting_datetime')) {
@@ -247,7 +286,7 @@ class MinutesOfMeetingController extends Controller
                     : ($mom->meeting_time ?? '09:00:00');
             }
 
-            $participants = $this->normalizeParticipantsInput($request->input('participants'));
+            $newParticipantIds = array_filter(array_map('intval', $request->input('participant_ids', [])));
             $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
             $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
 
@@ -284,13 +323,17 @@ class MinutesOfMeetingController extends Controller
                 'location'          => $request->location,
                 'topic'             => $request->topic,
                 'category'          => $request->input('category', $mom->category ?? 'notulensi'),
-                'participants'      => $participants,
+                'participants'      => json_encode($newParticipantIds),
                 'discussion_result' => $discussion,
                 'developer_tasks'   => $cleanDevTasks,
                 'client_tasks'      => $cleanClientTasks,
                 'attachments'       => $attachmentFiles,
                 'note'              => $note,
             ]);
+
+            if (!empty($newParticipantIds)) {
+                NotificationService::notifyMomParticipantsTagged($mom, auth()->id(), $newParticipantIds, true);
+            }
         });
 
         return redirect()->route('minutes-of-meeting.index')->with('success', 'MoM berhasil diperbarui');

@@ -111,76 +111,112 @@
 @push('modals')
     {{-- MODAL SHOW PROJECT (READ-ONLY) --}}
     <div class="modal fade" id="modalShowProject" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" data-i18n="project.detail">Detail Project</h5>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-3 fw-bold" data-i18n="project.detail">Detail Project</h5>
                     <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="row h-100">
-                        <div class="col-lg-7 border-end">
-                            <div class="pe-5" style="max-height: 600px; overflow-y: auto; overflow-x: hidden;">
-                                <div class="row g-5">
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_project_code" data-i18n="project.field_code">Kode Project</label>
-                                        <input id="show_project_code" class="form-control form-control-solid view-field" readonly>
+                <div class="modal-body py-6">
+                    <div class="nova-detail-stack">
+                        {{-- 1. INFORMASI PROJECT --}}
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="project.info_section">Informasi Project</h6>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_code">Kode Project</span>
+                                        <span class="nova-detail-field__value" id="show_project_code">-</span>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_project_name" data-i18n="project.field_name">Nama Project</label>
-                                        <input id="show_project_name" class="form-control form-control-solid view-field" readonly>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_name">Nama Project</span>
+                                        <span class="nova-detail-field__value" id="show_project_name">-</span>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_client_name" data-i18n="project.field_client">Client</label>
-                                        <input id="show_client_name" class="form-control form-control-solid view-field" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_client">Client</span>
+                                        <span class="nova-detail-field__value" id="show_client_name">-</span>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_status" data-i18n="project.field_status">Status</label>
-                                        <input id="show_status" class="form-control form-control-solid view-field" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_status">Status</span>
+                                        <div><span class="badge badge-light-primary" id="show_status">-</span></div>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_phase" data-i18n="project.field_phase">Phase</label>
-                                        <input id="show_phase" class="form-control form-control-solid view-field" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_phase">Phase</span>
+                                        <div><span class="badge badge-light-dark" id="show_phase">-</span></div>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label class="fw-semibold" for="show_priority" data-i18n="project.field_priority">Prioritas</label>
-                                        <input id="show_priority" class="form-control form-control-solid view-field" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.field_priority">Prioritas</span>
+                                        <span class="nova-detail-field__value text-capitalize" id="show_priority">-</span>
                                     </div>
-
-                                    <div class="col-md-12">
-                                        <label class="fw-semibold" for="show_description" data-i18n="project.field_description">Deskripsi</label>
-                                        <textarea id="show_description" rows="5" class="form-control form-control-solid view-field" readonly></textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.start_date">Tanggal Mulai</span>
+                                        <span class="nova-detail-field__value" id="show_start_date">-</span>
                                     </div>
-
-                                    <div class="col-md-12">
-                                        <label class="fw-semibold" data-i18n="project.field_documents">Dokumen Project</label>
-                                        <div class="my-3" id="show_document_list"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="nova-detail-field">
+                                        <span class="nova-detail-field__label" data-i18n="project.end_date">Tanggal Selesai</span>
+                                        <span class="nova-detail-field__value" id="show_end_date">-</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="nova-detail-field">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <span class="nova-detail-field__label" data-i18n="report.col_progress">Progres</span>
+                                            <span class="fs-8 fw-bold text-primary" id="show_progress_text">0%</span>
+                                        </div>
+                                        <div class="progress h-10px mt-1">
+                                            <div id="show_progress_bar" class="progress-bar bg-primary" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        <div class="col-lg-5 ps-lg-5">
-                            <label class="fw-bold fs-5 mb-5 d-block" data-i18n="project.field_tasks">Daftar Tugas</label>
-                            <div class="pe-3" style="max-height: 555px; overflow-y: auto;">
-                                <div class="accordion" id="accordionPanelsStayOpenExample">
-                                    <div class="accordion-item">
-                                        <div id="show_task_list" class="gap-5"></div>
-                                    </div>
-                                </div>
+                        {{-- 2. DESKRIPSI --}}
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="project.field_description">Deskripsi</h6>
+                            <div class="nova-detail-rich" id="show_description">
+                                <span class="text-muted">-</span>
                             </div>
-                        </div>
+                        </section>
+
+                        {{-- 3. DOKUMEN PROJECT --}}
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="project.field_documents">Dokumen Project</h6>
+                            <div id="show_document_list">
+                                <span class="text-muted">-</span>
+                            </div>
+                        </section>
+
+                        {{-- 4. DAFTAR TUGAS --}}
+                        <section class="nova-detail-section">
+                            <h6 class="nova-detail-section__title" data-i18n="project.field_tasks">Daftar Tugas</h6>
+                            <div id="show_task_list">
+                                <span class="text-muted">-</span>
+                            </div>
+                        </section>
                     </div>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
+                <div class="modal-footer border-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
+                    <a href="#" id="showProjectPageLink" class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2">
+                        <span data-i18n="project.open_workspace">Buka Detail & Kanban</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -375,113 +411,106 @@
 
             // SHOW DETAIL
             $('#tableProject').on('click', '.btn-show', function() {
-                let id = $(this).data('id');
+                const id = $(this).data('id');
+                const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+                const escapeHtml = (str) => String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
 
                 if (!id) {
-                    mandalaToast('ID project tidak ditemukan', 'error');
+                    mandalaToast(t('project.id_missing') || 'ID project tidak ditemukan', 'error');
                     return;
                 }
 
                 $.get(`{{ url('project') }}/${id}`)
                     .done(function(res) {
-                        let data = res.project;
-                        let tasks = res.tasks;
+                        const data = res.project || {};
+                        const tasks = res.tasks || [];
 
                         const statusMap = {
-                            planning: 'Perencanaan',
-                            running: 'Berjalan',
-                            completed: 'Selesai',
-                            cancelled: 'Dibatalkan'
+                            planning: { label: t('project.status_planning') || 'Perencanaan', cls: 'badge-light-primary' },
+                            running: { label: t('project.status_running') || 'Berjalan', cls: 'badge-light-info' },
+                            completed: { label: t('project.status_completed') || 'Selesai', cls: 'badge-light-success' },
+                            cancelled: { label: t('project.status_cancelled') || 'Dibatalkan', cls: 'badge-light-danger' },
                         };
+                        const phaseMap = {
+                            pra: t('project.phase_pra') || 'Pra Proyek',
+                            pelaksanaan: t('project.phase_pelaksanaan') || 'Pelaksanaan',
+                            pasca: t('project.phase_pasca') || 'Pasca Proyek',
+                        };
+                        const statusMeta = statusMap[data.status] || { label: data.status || '-', cls: 'badge-light' };
 
-                        $('#show_project_code').val(data.project_code);
-                        $('#show_project_name').val(data.project_name);
-                        $('#show_client_name').val(data.client?.client_name ?? '-');
-                        $('#show_status').val(statusMap[data.status] ?? data.status);
-                        $('#show_phase').val(data.phase);
-                        $('#show_priority').val(data.priority);
-                        $('#show_description').val(data.description ?? '-');
-                        $('#show_document_list').empty();
+                        $('#show_project_code').text(data.project_code || '-');
+                        $('#show_project_name').text(data.project_name || '-');
+                        $('#show_client_name').text(data.client?.client_name ?? '-');
+                        $('#show_status').attr('class', `badge ${statusMeta.cls}`).text(statusMeta.label);
+                        $('#show_phase').text(phaseMap[data.phase] || data.phase || '-');
+                        $('#show_priority').text(data.priority || 'medium');
+                        $('#show_start_date').text(data.start_date ? moment(data.start_date).format('DD MMM YYYY') : '-');
+                        $('#show_end_date').text(data.end_date ? moment(data.end_date).format('DD MMM YYYY') : '-');
 
+                        const pct = Math.max(0, Math.min(100, parseInt(data.progress ?? 0, 10) || 0));
+                        $('#show_progress_text').text(`${pct}%`);
+                        $('#show_progress_bar').css('width', `${pct}%`).attr('aria-valuenow', pct);
+
+                        const descText = String(data.description || '').trim();
+                        $('#show_description').html(
+                            descText ? escapeHtml(descText).replace(/\r?\n/g, '<br>') : '<span class="text-muted">-</span>'
+                        );
+
+                        const showUrl = `{{ url('project') }}/${data.id}`;
+                        $('#showProjectPageLink').attr('href', showUrl);
+
+                        const docList = document.getElementById('show_document_list');
                         if (data.documents && data.documents.length > 0) {
-                            data.documents.forEach(function(doc) {
-                                $('#show_document_list').append(`
-                                    <div class="d-flex flex-column mb-3">
-                                        <div class="d-flex align-items-center mb-2 gap-2">
-                                            <a href="{{ url('project/document/download') }}/${doc.id}" target="_blank" data-turbo="false" class="fw-bold d-inline-flex align-items-center gap-2">
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                                <span>${doc.name}</span>
-                                            </a>
-                                        </div>
-                                        <textarea rows="3" class="form-control form-control-solid view-field" readonly>${doc.description ?? '-'}</textarea>
+                            docList.innerHTML = `<div class="d-flex flex-column gap-2">${data.documents.map((doc) => {
+                                const docDesc = String(doc.description || '').trim();
+                                return `
+                                    <div>
+                                        <a href="{{ url('project/document/download') }}/${doc.id}" target="_blank" rel="noopener noreferrer" data-turbo="false" class="nova-detail-file-link">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                            <span class="text-truncate flex-grow-1">${escapeHtml(doc.name || 'Dokumen')}</span>
+                                            <span class="badge badge-light">${escapeHtml(t('mom.open_download') || 'Unduh')}</span>
+                                        </a>
+                                        ${docDesc ? `<div class="nova-detail-file-meta px-1">${escapeHtml(docDesc)}</div>` : ''}
                                     </div>
-                                `);
-                            });
+                                `;
+                            }).join('')}</div>`;
                         } else {
-                            $('#show_document_list').append(
-                                '<div class="text-muted text-center py-3 view-text">' + (window.NovaI18n ? window.NovaI18n.t('project.no_documents') : 'Tidak ada dokumen') + '</div>'
-                            );
+                            docList.innerHTML = `<span class="text-muted">${escapeHtml(t('project.no_documents') || 'Tidak ada dokumen')}</span>`;
                         }
 
-                        $('#show_task_list').empty();
-
+                        const taskList = document.getElementById('show_task_list');
                         if (tasks && tasks.length > 0) {
-                            tasks.forEach(function(task, index) {
-                                let collapseId = 'collapse-task-' + index;
-                                let color = 'primary';
-                                if (task.status === 'completed') color = 'success';
-                                else if (task.status === 'running') color = 'warning';
-                                else if (task.status === 'planning') color = 'info';
-                                else if (task.status === 'cancelled' || task.status === 'canceled') color = 'danger';
-
-                                const formattedDeadline = task.deadline ? moment(task.deadline).format('DD MMMM YYYY') : '-';
-
-                                $('#show_task_list').append(`
-                                    <div class="accordion accordion-icon-toggle mb-3">
-                                        <div class="accordion-item">
-                                            <h2 class="accordion-header" id="${collapseId}_header">
-                                                <button class="accordion-button fs-6 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
-                                                    <div class="d-flex justify-content-between w-100 me-3">
-                                                        <span class="fw-bold">${task.nama ?? 'No Name'}</span>
-                                                        <span class="badge badge-light-${color}">${formattedDeadline}</span>
-                                                    </div>
-                                                </button>
-                                            </h2>
-                                            <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${collapseId}_header">
-                                                <div class="accordion-body text-gray-600 view-text">
-                                                    <div class="fw-semibold mb-2">
-                                                        Ditugaskan ke: <span class="badge badge-light-primary">${task.user ? task.user.name : '-'}</span>
-                                                    </div>
-                                                    <div class="fw-semibold mb-2">Notes:</div>
-                                                    <div class="mb-4">${task.note ?? '<i class="text-muted">No description available</i>'}</div>
-                                                    <div class="fw-semibold mb-4 text-${color}">
-                                                        <strong>Status saat ini : </strong>${task.status}
-                                                    </div>
-                                                    <div class="fw-semibold mb-3 text-muted">
-                                                        <small>Terakhir diupdate oleh: ${task.updater ? task.updater.name : '-'}</small>
-                                                    </div>
-                                                    <div>
-                                                        <label class="form-label fw-semibold fs-7">Status Task</label>
-                                                        <input type="text" class="form-control form-control-solid view-field text-capitalize" value="${task.status ?? '-'}" readonly>
-                                                    </div>
-                                                </div>
-                                            </div>
+                            taskList.innerHTML = `<ul class="nova-detail-task-list">${tasks.map((task) => {
+                                const taskMeta = statusMap[task.status] || { label: task.status || '-', cls: 'badge-light' };
+                                const formattedDeadline = task.deadline ? moment(task.deadline).format('DD MMM YYYY') : '-';
+                                const picName = task.user ? task.user.name : '-';
+                                const updaterName = task.updater ? ` • Update: ${task.updater.name}` : '';
+                                const noteHtml = task.note ? `<div class="fs-8 text-muted w-100">${escapeHtml(task.note)}</div>` : '';
+                                return `
+                                    <li class="nova-detail-task-item">
+                                        <div class="nova-detail-task-item__main">
+                                            <span class="badge ${taskMeta.cls}">${escapeHtml(taskMeta.label)}</span>
+                                            <span class="fw-semibold">${escapeHtml(task.nama || '-')}</span>
+                                            <span class="badge badge-light-primary">${escapeHtml(picName)}</span>
+                                            ${noteHtml}
                                         </div>
-                                    </div>
-                                `);
-                            });
+                                        <div class="nova-detail-task-item__meta">${escapeHtml(formattedDeadline)}${escapeHtml(updaterName)}</div>
+                                    </li>
+                                `;
+                            }).join('')}</ul>`;
                         } else {
-                            $('#show_task_list').html(`
-                                <div class="text-center text-muted p-5 view-text">
-                                    <p class="fs-6 fw-semibold mb-0">${window.NovaI18n ? window.NovaI18n.t('project.no_tasks') : 'Tidak ada tugas'}</p>
-                                </div>
-                            `);
+                            taskList.innerHTML = `<span class="text-muted">${escapeHtml(t('project.no_tasks') || 'Tidak ada tugas')}</span>`;
                         }
 
                         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowProject')).show();
                     })
                     .fail(function() {
-                        mandalaToast(t('project.load_error'), 'error');
+                        mandalaToast(t('project.load_error') || 'Gagal mengambil detail project', 'error');
                     });
             });
             $('#tableProject').on('focus', '.update-task-status', function() {

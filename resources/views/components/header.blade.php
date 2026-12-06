@@ -86,7 +86,7 @@
                             <span data-i18n="header.new_mom">Minutes of Meeting</span>
                         </a>
                     </li>
-                    @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'manager'], true))
+                    @if (auth()->check() && auth()->user()->role === 'admin')
                         <li>
                             <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('user-management.create') }}">
                                 <i class="ki-outline ki-user-square me-2" aria-hidden="true"></i>
@@ -149,7 +149,7 @@
             </span>
         </button>
 
-        <div class="dropdown" data-turbo-permanent>
+        <div class="dropdown" id="novaNotificationDropdownWrap">
             <button
                 type="button"
                 id="novaNotificationToggle"
@@ -167,13 +167,18 @@
                 </svg>
                 <span class="nova-icon-circle__badge" data-notification-count="0" style="display: none;"></span>
             </button>
-            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown shadow-sm border-0 rounded-4 p-0" style="width: 360px; max-height: 500px;">
+            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown shadow-sm border-0 rounded-4 p-0" style="width: 360px; max-width: calc(100vw - 24px); max-height: 500px;">
                 <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
                     <h6 class="mb-0 fw-semibold" data-i18n="notifications.title">Notifikasi</h6>
                     <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="novaMarkAllRead" data-i18n="notifications.mark_all_read">Tandai semua dibaca</button>
                 </div>
-                <div id="novaNotificationList" class="overflow-auto" style="max-height: 400px;">
+                <div id="novaNotificationList" class="overflow-auto" style="max-height: 360px;">
                     <div class="text-center py-5 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
+                </div>
+                <div class="border-top text-center">
+                    <button type="button" class="btn btn-link btn-sm w-100 text-decoration-none py-2 fs-8 fw-semibold" id="novaOpenNotificationModal" data-i18n="notifications.view_all">
+                        Lihat Semua Notifikasi
+                    </button>
                 </div>
             </div>
         </div>

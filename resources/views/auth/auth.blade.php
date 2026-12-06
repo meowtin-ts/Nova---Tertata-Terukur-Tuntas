@@ -1,6 +1,9 @@
 @php
     $mode = ($initialMode ?? 'login') === 'register' ? 'register' : 'login';
     $pageTitle = $mode === 'register' ? 'Sign Up — Nova' : 'Log in — Nova';
+    $loginErrorMessage = $mode === 'login'
+        ? (session('error') ?: ($errors->any() ? $errors->first() : null))
+        : null;
 @endphp
 <!DOCTYPE html>
 <html lang="id" data-theme="light" data-bs-theme="light">
@@ -11,6 +14,14 @@
 
 <body class="nova-login-body">
     <main class="nova-login-page">
+        {{-- Interactive Live Wallpaper Background --}}
+        <div class="nova-login-wallpaper" aria-hidden="true">
+            <span class="nova-wallpaper-orb nova-wallpaper-orb--1"></span>
+            <span class="nova-wallpaper-orb nova-wallpaper-orb--2"></span>
+            <span class="nova-wallpaper-orb nova-wallpaper-orb--3"></span>
+            <canvas id="novaLoginCanvas" class="nova-login-canvas"></canvas>
+        </div>
+
         <section
             class="nova-auth-card"
             id="novaAuthCard"
@@ -60,12 +71,13 @@
                             <p class="nova-login-subtitle" data-i18n="auth.login_subtitle">Masukkan detail akun Anda di bawah ini</p>
 
                             @if (session('success'))
-                                <div class="alert alert-light-success text-start fs-8 py-2 px-3 mb-3 rounded-3" role="status">
-                                    {{ session('success') }}
+                                <div class="nova-auth-alert nova-auth-alert--success mb-3" role="status">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                    <span>{{ session('success') }}</span>
                                 </div>
                             @endif
 
-                            <form method="POST" action="{{ route('login') }}" id="novaLoginForm" data-turbo="false" novalidate>
+                            <form method="POST" action="{{ route('login') }}" id="novaLoginForm" data-turbo="false" data-has-old="{{ old('email') !== null ? '1' : '0' }}" novalidate>
                                 @csrf
 
                                 <div class="nova-login-field">
@@ -80,12 +92,6 @@
                                         required
                                         value="{{ $mode === 'login' ? old('email') : '' }}"
                                     />
-                                    @if ($mode === 'login')
-                                        @error('email')
-                                            <div class="nova-auth-error" role="alert">{{ $message }}</div>
-                                        @enderror
-                                    @endif
-                                    <div class="nova-auth-error d-none" data-client-error="login_email" role="alert"></div>
                                 </div>
 
                                 <div class="nova-login-field">
@@ -94,7 +100,7 @@
                                         type="password"
                                         id="login_password"
                                         name="password"
-                                        class="nova-login-input @if($mode === 'login' && $errors->has('password')) is-invalid @endif"
+                                        class="nova-login-input @if($mode === 'login' && ($errors->has('password') || $errors->has('email'))) is-invalid @endif"
                                         placeholder="••••••••"
                                         autocomplete="current-password"
                                         required
@@ -117,30 +123,23 @@
                                             <line x1="2" x2="22" y1="2" y2="22"/>
                                         </svg>
                                     </button>
-                                    @if ($mode === 'login')
-                                        @error('password')
-                                            <div class="nova-auth-error" role="alert">{{ $message }}</div>
-                                        @enderror
-                                    @endif
-                                    <div class="nova-auth-error d-none" data-client-error="login_password" role="alert"></div>
                                 </div>
 
                                 <div class="nova-login-row">
                                     <label class="nova-login-check" for="login_remember">
-                                        <input type="checkbox" id="login_remember" name="remember" {{ old('remember') ? 'checked' : '' }} />
+                                        <input type="checkbox" id="login_remember" name="remember" value="1" {{ old('remember') ? 'checked' : '' }} />
                                         <span data-i18n="auth.remember_me">Ingat saya</span>
                                     </label>
                                     <a href="#forgot-info" class="nova-login-muted-link" id="novaForgotLink" data-i18n="auth.forgot_password">Lupa password?</a>
                                 </div>
 
-                                <div id="novaLoginNotice" class="nova-auth-notice d-none" role="status"></div>
+                                <div id="novaLoginNotice" class="nova-auth-notice @if(!session('warning')) d-none @endif" role="status">{{ session('warning') }}</div>
 
                                 <button type="submit" class="nova-login-btn nova-login-btn--primary" id="novaLoginSubmit" data-i18n="auth.login_btn">
                                     Log in
                                 </button>
 
-                                {{-- Google login button hidden (backend not configured)
-                                <button type="button" class="nova-login-btn nova-login-btn--google" data-google-auth>
+                                <a href="{{ route('auth.google') }}" class="nova-login-btn nova-login-btn--google text-decoration-none" data-turbo="false">
                                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                                         <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12Z"/>
                                         <path fill="#34A853" d="M3.5 7.4l3.2 2.3C7.6 7.9 9.6 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.5 4.9Z"/>
@@ -148,8 +147,7 @@
                                         <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.5-2.1 3.2l3 2.4c1.8-1.6 2.8-4.1 2.8-7.9Z"/>
                                     </svg>
                                     <span data-i18n="auth.google_login">Log in with Google</span>
-                                </button>
-                                --}}
+                                </a>
                             </form>
 
                             <p class="nova-login-footer">
@@ -168,6 +166,16 @@
 
                             <h1 class="nova-login-title" data-i18n="auth.register_title">Buat Akun Baru</h1>
                             <p class="nova-login-subtitle mb-4" data-i18n="auth.register_subtitle">Lengkapi data diri Anda untuk bergabung dengan Nova</p>
+
+                            @if ($mode === 'register' && $errors->any())
+                                <div class="nova-auth-alert nova-auth-alert--danger mb-3" role="alert">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <div>
+                                        <div class="fw-bold" data-i18n="common.validation_error_title">Validasi Gagal</div>
+                                        <div>{{ $errors->first() }}</div>
+                                    </div>
+                                </div>
+                            @endif
 
                             <form method="POST" action="{{ route('register') }}" id="novaRegisterForm" data-turbo="false" novalidate>
                                 @csrf
@@ -305,8 +313,7 @@
                                     Sign Up
                                 </button>
 
-                                {{-- Google signup button hidden (backend not configured)
-                                <button type="button" class="nova-login-btn nova-login-btn--google" data-google-auth>
+                                <a href="{{ route('auth.google') }}" class="nova-login-btn nova-login-btn--google text-decoration-none" data-turbo="false">
                                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                                         <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12Z"/>
                                         <path fill="#34A853" d="M3.5 7.4l3.2 2.3C7.6 7.9 9.6 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.5 4.9Z"/>
@@ -314,8 +321,7 @@
                                         <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.5-2.1 3.2l3 2.4c1.8-1.6 2.8-4.1 2.8-7.9Z"/>
                                     </svg>
                                     <span data-i18n="auth.google_signup">Sign up with Google</span>
-                                </button>
-                                --}}
+                                </a>
                             </form>
 
                             <p class="nova-login-footer mt-4">
@@ -329,8 +335,164 @@
         </section>
     </main>
 
+    {{-- Glassmorphism Login Error Popup Modal (Zero Layout Shift) --}}
+    <div
+        id="novaAuthErrorModal"
+        class="nova-auth-modal {{ $loginErrorMessage ? 'is-open' : '' }}"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="novaAuthErrorTitle"
+        aria-describedby="novaAuthErrorMessage"
+        aria-hidden="{{ $loginErrorMessage ? 'false' : 'true' }}"
+    >
+        <div class="nova-auth-modal__backdrop" data-auth-modal-close></div>
+        <div class="nova-auth-modal__dialog" role="document">
+            <button
+                type="button"
+                class="nova-auth-modal__close"
+                data-auth-modal-close
+                data-i18n-aria="auth.close_modal"
+                aria-label="Tutup dialog"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="nova-auth-modal__icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+
+            <h2 id="novaAuthErrorTitle" class="nova-auth-modal__title" data-i18n="auth.login_failed_title">Login Gagal</h2>
+            <p id="novaAuthErrorMessage" class="nova-auth-modal__desc">{{ $loginErrorMessage ?? '' }}</p>
+
+            <button
+                type="button"
+                id="novaAuthErrorAck"
+                class="nova-auth-modal__btn"
+                data-auth-modal-close
+                data-i18n="auth.try_again"
+            >
+                Coba Lagi
+            </button>
+        </div>
+    </div>
+
     <script>
         (function () {
+            // Interactive Live Wallpaper Canvas (Nova Sky & Deep Navy Glass Theme)
+            const canvas = document.getElementById('novaLoginCanvas');
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (canvas && !reducedMotion) {
+                const ctx = canvas.getContext('2d');
+                let width = 0;
+                let height = 0;
+                let pointerX = 0.5;
+                let pointerY = 0.5;
+                const nodes = [];
+                const nodeCount = 34;
+
+                const resize = () => {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = width * dpr;
+                    canvas.height = height * dpr;
+                    canvas.style.width = width + 'px';
+                    canvas.style.height = height + 'px';
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                };
+
+                resize();
+                window.addEventListener('resize', resize);
+                window.addEventListener('pointermove', (e) => {
+                    pointerX = e.clientX / Math.max(1, width);
+                    pointerY = e.clientY / Math.max(1, height);
+                }, { passive: true });
+
+                for (let i = 0; i < nodeCount; i++) {
+                    nodes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: (Math.random() - 0.5) * 0.45,
+                        r: 2 + Math.random() * 4.5,
+                        alpha: 0.18 + Math.random() * 0.38,
+                    });
+                }
+
+                let tick = 0;
+                const render = () => {
+                    tick += 0.008;
+                    ctx.clearRect(0, 0, width, height);
+
+                    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+                    // Soft animated wave ribbons
+                    for (let w = 0; w < 2; w++) {
+                        ctx.beginPath();
+                        const baseY = height * (w === 0 ? 0.34 : 0.68) + (pointerY - 0.5) * 24;
+                        ctx.moveTo(0, baseY);
+                        for (let x = 0; x <= width; x += 28) {
+                            const wave = Math.sin(x * 0.004 + tick * (w === 0 ? 1.4 : -1.1) + w) * 32;
+                            ctx.lineTo(x, baseY + wave);
+                        }
+                        ctx.lineTo(width, height);
+                        ctx.lineTo(0, height);
+                        ctx.closePath();
+                        ctx.fillStyle = isDark
+                            ? (w === 0 ? 'rgba(28, 77, 141, 0.10)' : 'rgba(73, 136, 196, 0.08)')
+                            : (w === 0 ? 'rgba(73, 136, 196, 0.08)' : 'rgba(28, 77, 141, 0.06)');
+                        ctx.fill();
+                    }
+
+                    // Constellation nodes
+                    for (let i = 0; i < nodes.length; i++) {
+                        const n = nodes[i];
+                        n.x += n.vx + (pointerX - 0.5) * 0.2;
+                        n.y += n.vy + (pointerY - 0.5) * 0.2;
+
+                        if (n.x < -20) n.x = width + 20;
+                        if (n.x > width + 20) n.x = -20;
+                        if (n.y < -20) n.y = height + 20;
+                        if (n.y > height + 20) n.y = -20;
+
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                        ctx.fillStyle = isDark
+                            ? `rgba(143, 174, 210, ${n.alpha})`
+                            : `rgba(28, 77, 141, ${n.alpha * 0.65})`;
+                        ctx.fill();
+
+                        for (let j = i + 1; j < nodes.length; j++) {
+                            const m = nodes[j];
+                            const dx = n.x - m.x;
+                            const dy = n.y - m.y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist < 145) {
+                                const lineAlpha = (1 - dist / 145) * (isDark ? 0.16 : 0.12);
+                                ctx.beginPath();
+                                ctx.moveTo(n.x, n.y);
+                                ctx.lineTo(m.x, m.y);
+                                ctx.strokeStyle = isDark
+                                    ? `rgba(73, 136, 196, ${lineAlpha})`
+                                    : `rgba(28, 77, 141, ${lineAlpha})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    requestAnimationFrame(render);
+                };
+                requestAnimationFrame(render);
+            }
+
             const card = document.getElementById('novaAuthCard');
             const loginView = card?.querySelector('.nova-auth-view--login');
             const registerView = card?.querySelector('.nova-auth-view--register');
@@ -368,9 +530,52 @@
                 }
             }
 
+            // Glassmorphism Login Error Popup Modal
+            const authErrorModal = document.getElementById('novaAuthErrorModal');
+            const authErrorMsgEl = document.getElementById('novaAuthErrorMessage');
+            const authErrorAckBtn = document.getElementById('novaAuthErrorAck');
+
+            function openAuthErrorModal(message) {
+                if (!authErrorModal) return;
+                if (authErrorMsgEl && message) {
+                    authErrorMsgEl.textContent = message;
+                }
+                authErrorModal.classList.add('is-open');
+                authErrorModal.setAttribute('aria-hidden', 'false');
+                setTimeout(() => authErrorAckBtn?.focus({ preventScroll: true }), 40);
+            }
+
+            function closeAuthErrorModal(restoreFocus = true) {
+                if (!authErrorModal || !authErrorModal.classList.contains('is-open')) return;
+                authErrorModal.classList.remove('is-open');
+                authErrorModal.setAttribute('aria-hidden', 'true');
+                if (restoreFocus) {
+                    const emailEl = document.getElementById('login_email');
+                    const pwEl = document.getElementById('login_password');
+                    const target = emailEl && emailEl.value.trim() !== '' ? pwEl : emailEl;
+                    target?.focus({ preventScroll: true });
+                }
+            }
+
+            authErrorModal?.querySelectorAll('[data-auth-modal-close]').forEach((el) => {
+                el.addEventListener('click', () => closeAuthErrorModal(true));
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && authErrorModal?.classList.contains('is-open')) {
+                    e.preventDefault();
+                    closeAuthErrorModal(true);
+                }
+            });
+
+            if (authErrorModal?.classList.contains('is-open')) {
+                setTimeout(() => authErrorAckBtn?.focus({ preventScroll: true }), 50);
+            }
+
             document.querySelectorAll('[data-switch-auth]').forEach((link) => {
                 link.addEventListener('click', function (e) {
                     e.preventDefault();
+                    closeAuthErrorModal(false);
                     const mode = this.getAttribute('data-switch-auth');
                     setMode(mode, true);
                     const focusTarget = mode === 'register'
@@ -415,20 +620,54 @@
 
             const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-            // Login form validation
+            // Remember Me email persistence + Login form validation
+            const REMEMBER_EMAIL_KEY = 'nova_remember_email';
             const loginForm = document.getElementById('novaLoginForm');
+            const loginEmail = document.getElementById('login_email');
+            const loginPassword = document.getElementById('login_password');
+            const loginRemember = document.getElementById('login_remember');
             const loginSubmit = document.getElementById('novaLoginSubmit');
-            loginForm?.addEventListener('submit', function (e) {
-                const emailVal = document.getElementById('login_email')?.value.trim() || '';
-                const pwVal = document.getElementById('login_password')?.value || '';
 
-                const okEmail = setFieldError('login_email', emailRe.test(emailVal) ? '' : t('auth.err_email_invalid'));
-                const okPw = setFieldError('login_password', pwVal.length > 0 ? '' : t('auth.err_password_min'));
+            if (loginForm && loginForm.dataset.hasOld !== '1') {
+                try {
+                    const rememberedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+                    if (rememberedEmail && loginEmail && loginEmail.value.trim() === '') {
+                        loginEmail.value = rememberedEmail;
+                        if (loginRemember) loginRemember.checked = true;
+                    }
+                } catch (_) {}
+            }
+
+            [loginEmail, loginPassword].forEach((input) => {
+                input?.addEventListener('input', () => input.classList.remove('is-invalid'));
+            });
+
+            loginForm?.addEventListener('submit', function (e) {
+                const emailVal = loginEmail?.value.trim() || '';
+                const pwVal = loginPassword?.value || '';
+
+                const emailMsg = emailVal.length === 0
+                    ? t('auth.err_email_required')
+                    : (emailRe.test(emailVal) ? '' : t('auth.err_email_invalid'));
+                const pwMsg = pwVal.length > 0 ? '' : t('auth.err_password_required');
+
+                const okEmail = setFieldError('login_email', emailMsg);
+                const okPw = setFieldError('login_password', pwMsg);
 
                 if (!okEmail || !okPw) {
                     e.preventDefault();
+                    openAuthErrorModal(emailMsg || pwMsg);
                     return;
                 }
+
+                try {
+                    if (loginRemember?.checked) {
+                        localStorage.setItem(REMEMBER_EMAIL_KEY, emailVal);
+                    } else {
+                        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+                    }
+                } catch (_) {}
+
                 if (loginSubmit) {
                     loginSubmit.disabled = true;
                     loginSubmit.textContent = t('auth.logging_in');
@@ -462,24 +701,12 @@
             });
 
             const loginNotice = document.getElementById('novaLoginNotice');
-            const regNotice = document.getElementById('novaRegisterNotice');
-
             document.getElementById('novaForgotLink')?.addEventListener('click', function (e) {
                 e.preventDefault();
                 if (loginNotice) {
                     loginNotice.textContent = t('auth.forgot_notice');
                     loginNotice.classList.remove('d-none');
                 }
-            });
-
-            document.querySelectorAll('[data-google-auth]').forEach((btn) => {
-                btn.addEventListener('click', function () {
-                    const targetNotice = this.closest('.nova-auth-view--register') ? regNotice : loginNotice;
-                    if (targetNotice) {
-                        targetNotice.textContent = t('auth.google_notice');
-                        targetNotice.classList.remove('d-none');
-                    }
-                });
             });
         })();
     </script>

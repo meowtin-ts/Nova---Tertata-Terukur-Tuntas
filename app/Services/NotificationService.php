@@ -12,6 +12,8 @@ class NotificationService
         $creator = User::find($creatorId);
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
 
+        $creatorName = $creator?->name ?? 'User';
+
         foreach ($recipients as $user) {
             if ($user->id === $creatorId) continue;
 
@@ -20,7 +22,7 @@ class NotificationService
                 'actor_id' => $creatorId,
                 'type' => 'project.created',
                 'title' => 'Project Baru Dibuat',
-                'body' => "{$creator->name} membuat project: {$project->project_name}",
+                'body' => "{$creatorName} membuat project: {$project->project_name}",
                 'url' => route('project.show', $project->id),
                 'notifiable_type' => 'App\Models\Project',
                 'notifiable_id' => $project->id,
@@ -31,7 +33,16 @@ class NotificationService
     public static function notifyProjectUpdated($project, $updaterId)
     {
         $updater = User::find($updaterId);
+        $updaterName = $updater?->name ?? 'User';
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
+
+        $staffIds = method_exists($project, 'project_task')
+            ? $project->project_task()->pluck('user_id')->filter()->unique()->all()
+            : [];
+        if (!empty($staffIds)) {
+            $staffUsers = User::whereIn('id', $staffIds)->get();
+            $recipients = $recipients->merge($staffUsers)->unique('id');
+        }
 
         foreach ($recipients as $user) {
             if ($user->id === $updaterId) continue;
@@ -41,7 +52,7 @@ class NotificationService
                 'actor_id' => $updaterId,
                 'type' => 'project.updated',
                 'title' => 'Project Diperbarui',
-                'body' => "{$updater->name} memperbarui project: {$project->project_name}",
+                'body' => "{$updaterName} memperbarui project: {$project->project_name}",
                 'url' => route('project.show', $project->id),
                 'notifiable_type' => 'App\Models\Project',
                 'notifiable_id' => $project->id,
@@ -54,6 +65,7 @@ class NotificationService
         if (!$task->user_id) return;
 
         $assigner = User::find($assignerId);
+        $assignerName = $assigner?->name ?? 'User';
         $assignee = User::find($task->user_id);
 
         if (!$assignee || $assignee->id === $assignerId) return;
@@ -63,7 +75,7 @@ class NotificationService
             'actor_id' => $assignerId,
             'type' => 'task.assigned',
             'title' => 'Tugas Baru Ditugaskan',
-            'body' => "{$assigner->name} menugaskan Anda: {$task->nama}",
+            'body' => "{$assignerName} menugaskan Anda: {$task->nama}",
             'url' => route('project.show', $task->project_id),
             'notifiable_type' => 'App\Models\ProjectTask',
             'notifiable_id' => $task->id,
@@ -73,10 +85,16 @@ class NotificationService
     public static function notifyTaskStatusChanged($task, $changerId)
     {
         $changer = User::find($changerId);
-        $project = $task->project;
+        $changerName = $changer?->name ?? 'User';
 
-        // Notify manager and admin
+        // Notify manager, admin, and the assigned staff (if changed by someone else)
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
+        if ($task->user_id) {
+            $assignee = User::find($task->user_id);
+            if ($assignee) {
+                $recipients = $recipients->push($assignee)->unique('id');
+            }
+        }
 
         foreach ($recipients as $user) {
             if ($user->id === $changerId) continue;
@@ -86,7 +104,7 @@ class NotificationService
                 'actor_id' => $changerId,
                 'type' => 'task.status_changed',
                 'title' => 'Status Tugas Berubah',
-                'body' => "{$changer->name} mengubah status tugas \"{$task->nama}\" menjadi {$task->status}",
+                'body' => "{$changerName} mengubah status tugas \"{$task->nama}\" menjadi {$task->status}",
                 'url' => route('project.show', $task->project_id),
                 'notifiable_type' => 'App\Models\ProjectTask',
                 'notifiable_id' => $task->id,
@@ -94,28 +112,106 @@ class NotificationService
         }
     }
 
-    public static function notifyMomCreated($mom, $creatorId)
+    public static function notifyMomCreated($mom, $creatorId, array $taggedUserIds = [])
     {
         $creator = User::find($creatorId);
+        $creatorName = $creator?->name ?? 'User';
         $project = $mom->project;
+        $projectName = $project?->project_name ?? '-';
+        $taggedSet = array_flip(array_map('intval', $taggedUserIds));
 
-        // Notify all project stakeholders
+        // Notify all roles (admin, manager, staff), with personalized tag message for tagged participants
         $recipients = self::getRecipientsByRole(['admin', 'manager', 'staff']);
 
         foreach ($recipients as $user) {
-            if ($user->id === $creatorId) continue;
+            if ((int) $user->id === (int) $creatorId) continue;
+
+            $isTagged = isset($taggedSet[(int) $user->id]);
 
             Notification::create([
                 'user_id' => $user->id,
                 'actor_id' => $creatorId,
-                'type' => 'mom.created',
-                'title' => 'Minutes of Meeting Baru',
-                'body' => "{$creator->name} membuat MoM untuk project: {$project->project_name}",
+                'type' => $isTagged ? 'mom.tagged' : 'mom.created',
+                'title' => $isTagged ? 'Anda Di-tag di Minutes of Meeting' : 'Minutes of Meeting Baru',
+                'body' => $isTagged
+                    ? "{$creatorName} men-tag Anda sebagai peserta pada MoM \"{$mom->topic}\" ({$projectName})"
+                    : "{$creatorName} membuat MoM untuk project: {$projectName}",
                 'url' => route('minutes-of-meeting.show', $mom->id),
                 'notifiable_type' => 'App\Models\MinutesOfMeeting',
                 'notifiable_id' => $mom->id,
             ]);
         }
+    }
+
+    public static function notifyMomParticipantsTagged($mom, int $actorId, array $taggedUserIds, bool $isUpdate = false): int
+    {
+        $actor = User::find($actorId);
+        $actorName = $actor?->name ?? 'User';
+        $projectName = $mom->project?->project_name ?? '-';
+        $uniqueIds = array_values(array_unique(array_filter(array_map('intval', $taggedUserIds))));
+
+        if (empty($uniqueIds)) {
+            return 0;
+        }
+
+        $recipients = User::whereIn('id', $uniqueIds)->get();
+        $count = 0;
+
+        foreach ($recipients as $user) {
+            if ((int) $user->id === $actorId) continue;
+
+            Notification::create([
+                'user_id' => $user->id,
+                'actor_id' => $actorId,
+                'type' => 'mom.tagged',
+                'title' => $isUpdate ? 'Anda Di-tag di Pembaruan MoM' : 'Anda Di-tag di Minutes of Meeting',
+                'body' => "{$actorName} men-tag Anda sebagai peserta pada MoM \"{$mom->topic}\" ({$projectName})",
+                'url' => route('minutes-of-meeting.show', $mom->id),
+                'notifiable_type' => 'App\Models\MinutesOfMeeting',
+                'notifiable_id' => $mom->id,
+            ]);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    public static function notifyManagerReportSent(User $sender, array $adminIds, array $stats, ?string $note = null): int
+    {
+        $admins = User::where('role', 'admin')
+            ->whereIn('id', array_values(array_unique(array_map('intval', $adminIds))))
+            ->get();
+
+        $summary = sprintf(
+            '%s mengirim Manager Report (%d project, %d berjalan, %d selesai, %d MoM bulan ini)',
+            $sender->name,
+            (int) ($stats['total'] ?? 0),
+            (int) ($stats['running'] ?? 0),
+            (int) ($stats['completed'] ?? 0),
+            (int) ($stats['total_mom'] ?? 0)
+        );
+        $body = $note && trim($note) !== ''
+            ? $summary . ' — Catatan: ' . trim($note)
+            : $summary;
+
+        $count = 0;
+        foreach ($admins as $admin) {
+            if ((int) $admin->id === (int) $sender->id) continue;
+
+            Notification::create([
+                'user_id' => $admin->id,
+                'actor_id' => $sender->id,
+                'type' => 'report.submitted',
+                'title' => 'Laporan Manager Baru',
+                'body' => $body,
+                'url' => route('manager-report'),
+                'notifiable_type' => User::class,
+                'notifiable_id' => $sender->id,
+            ]);
+            $count++;
+        }
+
+        return $count;
     }
 
     private static function getRecipientsByRole(array $roles)

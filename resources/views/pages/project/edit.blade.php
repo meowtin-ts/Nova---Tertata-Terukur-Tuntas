@@ -121,7 +121,7 @@
                         <div id="repeater_document" data-nova-repeater>
                             <div data-repeater-list="client_document">
                                 @foreach ($documents as $doc)
-                                    <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                    <div data-repeater-item class="card nova-repeater-card mb-5">
                                         <input type="hidden" name="id" value="{{ $doc->id }}">
                                         <div class="card-header min-h-50px">
                                             <div class="card-title"><span class="badge badge-light-primary">Document Sedia Ada</span></div>
@@ -140,7 +140,7 @@
                                                             <i class="ki-solid ki-file fs-4 text-primary"></i>
                                                         </div>
                                                         <input type="text" name="document_name"
-                                                            class="form-control form-control-solid bg-light ps-12 text-truncate"
+                                                            class="form-control form-control-solid ps-12 text-truncate"
                                                             value="{{ $doc->name }}" placeholder="Nama dokumen..." />
                                                     </div>
                                                 </div>
@@ -157,7 +157,7 @@
                                     </div>
                                 @endforeach
 
-                                <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                <div data-repeater-item class="card nova-repeater-card mb-5">
                                     <input type="hidden" name="id" value="">
                                     <div class="card-header min-h-50px">
                                         <div class="card-title"><span class="badge badge-light-primary">Document Baru</span></div>
@@ -177,7 +177,7 @@
                                                         <i class="ki-solid ki-file fs-4 text-primary"></i>
                                                     </div>
                                                     <input type="text" name="document_name"
-                                                        class="form-control form-control-solid bg-light ps-12 text-truncate"
+                                                        class="form-control form-control-solid ps-12 text-truncate"
                                                         placeholder="Nama dokumen..." />
                                                 </div>
                                             </div>
@@ -211,7 +211,7 @@
                         <div id="repeater_task" data-nova-repeater>
                             <div data-repeater-list="client_tasks">
                                 @foreach ($tasks as $task)
-                                    <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                    <div data-repeater-item class="card nova-repeater-card mb-5">
                                         <input type="hidden" name="id" value="{{ $task->id }}">
                                         <div class="card-header min-h-50px">
                                             <div class="card-title"><span class="badge badge-light-primary">Tugas Sedia Ada</span></div>
@@ -265,7 +265,7 @@
                                 @endforeach
 
                                 @if ($tasks->isEmpty())
-                                    <div data-repeater-item class="card border border-secondary shadow-sm mb-5">
+                                    <div data-repeater-item class="card nova-repeater-card mb-5">
                                         <div class="card-header min-h-50px">
                                             <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
                                             <div class="card-toolbar">

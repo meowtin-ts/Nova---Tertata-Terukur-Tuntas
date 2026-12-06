@@ -15,6 +15,7 @@ class ProjectTask extends Model
         'project_id',
         'note',
         'status',
+        'previous_status',
         'deadline',
         'phase',
         'nama',

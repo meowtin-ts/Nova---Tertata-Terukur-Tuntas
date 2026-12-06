@@ -33,6 +33,7 @@ class SettingController extends Controller
             'url' => $supabase->baseUrl(),
         ];
 
+        // Get audio tracks for the current user
         $tracks = $user->audioTracks()->orderBy('sort_order')->get();
 
         return view('pages.settings.index', compact(

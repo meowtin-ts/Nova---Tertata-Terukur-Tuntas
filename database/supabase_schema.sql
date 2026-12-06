@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS public.users (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
+    google_id VARCHAR(255) NULL,
     email_verified_at TIMESTAMP WITHOUT TIME ZONE NULL,
     password VARCHAR(255) NOT NULL,
     remember_token VARCHAR(100) NULL,
@@ -161,6 +162,7 @@ CREATE TABLE IF NOT EXISTS public.project_tasks (
     note TEXT NOT NULL,
     deadline DATE NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'planning',
+    previous_status VARCHAR(50) NULL,
     phase VARCHAR(50) NOT NULL DEFAULT 'pra',
     user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     updated_by INTEGER NULL,
@@ -264,3 +266,27 @@ CREATE TABLE IF NOT EXISTS public.app_settings (
     updated_at TIMESTAMP WITHOUT TIME ZONE NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS app_settings_setting_group_index ON public.app_settings (setting_group);
+
+-- 13. CHATBOT CONVERSATIONS (PER-ACCOUNT CHAT HISTORY)
+CREATE TABLE IF NOT EXISTS public.chatbot_conversations (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    title VARCHAR(160) NOT NULL DEFAULT 'Percakapan Baru',
+    created_at TIMESTAMP WITHOUT TIME ZONE NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITHOUT TIME ZONE NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS chatbot_conversations_user_id_updated_at_index ON public.chatbot_conversations (user_id, updated_at);
+
+-- 14. CHATBOT MESSAGES
+CREATE TABLE IF NOT EXISTS public.chatbot_messages (
+    id BIGSERIAL PRIMARY KEY,
+    conversation_id BIGINT NOT NULL REFERENCES public.chatbot_conversations(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    role VARCHAR(20) NOT NULL,
+    content TEXT NOT NULL,
+    meta JSON NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITHOUT TIME ZONE NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS chatbot_messages_conversation_id_id_index ON public.chatbot_messages (conversation_id, id);
+CREATE INDEX IF NOT EXISTS chatbot_messages_user_id_created_at_index ON public.chatbot_messages (user_id, created_at);

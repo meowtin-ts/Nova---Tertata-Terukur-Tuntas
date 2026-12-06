@@ -79,11 +79,13 @@
         <div class="card mb-5">
             <div class="card-body">
                 <h3 class="mb-5" data-i18n="mom.field_participants">Peserta</h3>
-                @php
-                    $rawParticipants = $mom->participants ?? $mom->getRawOriginal('participants');
-                    $participantsValue = is_array($rawParticipants) ? implode(', ', $rawParticipants) : ($rawParticipants ?? '');
-                @endphp
-                <textarea name="participants" class="my-editor">{{ old('participants', $participantsValue) }}</textarea>
+                <x-ui.participant-tagger 
+                    name="participant_ids"
+                    id="participants"
+                    placeholder="-- Pilih Peserta --"
+                    :users="$users"
+                    :selectedIds="old('participant_ids', $participantIds ?? [])"
+                />
             </div>
         </div>
 

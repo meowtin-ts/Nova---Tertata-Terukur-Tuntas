@@ -5,22 +5,27 @@
 @endpush
 
 @section('action')
-    <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
-        data-bs-target="#kt_modal_create_user">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 5v14"/><path d="M5 12h14"/>
-        </svg>
-        <span data-i18n="users.add">Tambah User</span>
-    </button>
+    @if (auth()->user()->role === 'admin')
+        <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
+            data-bs-target="#kt_modal_create_user">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+            <span data-i18n="users.add">Tambah User</span>
+        </button>
+    @else
+        <span class="badge badge-light-primary px-3 py-2 fs-8">Mode Baca (Read-Only)</span>
+    @endif
 @endsection
 
 @section('content')
     @php
-        $roleOptions = [];
-        if (auth()->user()->role === 'admin') {
-            $roleOptions[] = ['value' => 'manager', 'label' => 'Manager'];
-        }
-        $roleOptions[] = ['value' => 'staff', 'label' => 'Staff'];
+        $roleOptions = [
+            ['value' => 'admin', 'label' => 'Admin'],
+            ['value' => 'manager', 'label' => 'Manager'],
+            ['value' => 'staff', 'label' => 'Staff'],
+            ['value' => 'manager_staff', 'label' => 'Manager & Staff', 'i18n' => 'users.role_manager_staff'],
+        ];
 
         $userFilters = [
             [
@@ -33,34 +38,14 @@
                 'value' => request('role', ''),
                 'options' => $roleOptions,
             ],
-        ];
-
-        if (auth()->user()->role === 'admin') {
-            $managerOptions = [
-                ['value' => 'none', 'label' => 'Tanpa Manager', 'i18n' => 'users.no_manager'],
-            ];
-            foreach ($managers as $m) {
-                $managerOptions[] = ['value' => (string) $m->id, 'label' => $m->name];
-            }
-            $userFilters[] = [
-                'type' => 'select',
-                'id' => 'filterUserManager',
-                'name' => 'manager_id',
-                'placeholder' => 'Semua Manager',
-                'placeholderI18n' => 'users.all_manager',
-                'searchPlaceholder' => 'Cari manager...',
-                'value' => (string) request('manager_id', ''),
-                'options' => $managerOptions,
-            ];
-        }
-
-        $userFilters[] = [
-            'type' => 'date-range',
-            'id' => 'filterUserDateRange',
-            'name' => 'date_range',
-            'placeholder' => 'Rentang tanggal...',
-            'placeholderI18n' => 'common.date_range_placeholder',
-            'value' => request('date_range', ''),
+            [
+                'type' => 'date-range',
+                'id' => 'filterUserDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => request('date_range', ''),
+            ],
         ];
     @endphp
 
@@ -105,6 +90,7 @@
 @endsection
 
 @push('modals')
+    @if (auth()->user()->role === 'admin')
     <div class="modal fade" id="kt_modal_create_user" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
@@ -119,6 +105,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <div class="modal fade" id="kt_modal_show_user" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">

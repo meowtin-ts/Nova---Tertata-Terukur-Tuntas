@@ -170,4 +170,52 @@ class NotificationEventTest extends TestCase
         
         $this->assertEquals(0, Notification::count());
     }
+
+    public function test_notifications_bell_and_browser_test_work_for_all_roles()
+    {
+        Notification::truncate();
+
+        foreach ([$this->admin, $this->manager, $this->staff] as $roleUser) {
+            // Top-right bell /unread endpoint + /notifications page work for every role
+            $this->actingAs($roleUser)->get(route('notifications.index'))
+                ->assertStatus(200)
+                ->assertSee('Send Browser Notifications');
+
+            $testRes = $this->actingAs($roleUser)->postJson(route('notifications.test-browser'));
+            $testRes->assertStatus(200)
+                ->assertJsonPath('status', true)
+                ->assertJsonPath('unread_count', 1);
+
+            $unreadRes = $this->actingAs($roleUser)->getJson(route('notifications.unread'));
+            $unreadRes->assertStatus(200)
+                ->assertJsonPath('unread_count', 1);
+
+            $notifId = $unreadRes->json('notifications.0.id');
+            $this->assertNotNull($notifId);
+
+            $this->actingAs($roleUser)->putJson(route('notifications.read', $notifId))
+                ->assertStatus(200)
+                ->assertJsonPath('status', true)
+                ->assertJsonPath('unread_count', 0);
+        }
+
+        // Staff cannot send role broadcast, Admin/Manager can
+        $this->actingAs($this->staff)->postJson(route('notifications.send'), [
+            'title' => 'Unauthorized Broadcast',
+            'target_role' => 'all',
+        ])->assertForbidden();
+
+        $this->actingAs($this->admin)->postJson(route('notifications.send'), [
+            'title' => 'Pengumuman Tim',
+            'body' => 'Evaluasi mingguan pukul 15:00.',
+            'target_role' => 'all',
+            'include_self' => true,
+        ])->assertStatus(200)
+          ->assertJsonPath('status', true)
+          ->assertJsonPath('sent_count', 3);
+
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->admin->id, 'title' => 'Pengumuman Tim']);
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->manager->id, 'title' => 'Pengumuman Tim']);
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->staff->id, 'title' => 'Pengumuman Tim']);
+    }
 }

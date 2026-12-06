@@ -22,12 +22,25 @@ class ProjectTaskController extends Controller
 
     public function updateStatus(Request $request, $id)
     {
+        $request->validate([
+            'status' => 'required|string|in:planning,running,completed,cancelled',
+        ]);
+
         $currentUser = Auth::user();
         $task = ProjectTask::findOrFail($id);
+        $nextStatus = (string) $request->status;
+
+        $previousStatus = null;
+        if ($nextStatus === 'completed') {
+            $previousStatus = in_array($task->status, ['planning', 'running'], true)
+                ? $task->status
+                : (in_array($task->previous_status, ['planning', 'running'], true) ? $task->previous_status : 'running');
+        }
 
         $task->update([
-            'status'     => $request->status,
-            'updated_by' => $currentUser->id
+            'status'          => $nextStatus,
+            'previous_status' => $previousStatus,
+            'updated_by'      => $currentUser->id,
         ]);
 
         NotificationService::notifyTaskStatusChanged($task, $currentUser->id);

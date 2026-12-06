@@ -7,6 +7,9 @@ use App\Models\User;
 use App\Support\MediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class UserManagementController extends Controller
 {
@@ -19,7 +22,7 @@ class UserManagementController extends Controller
         $auth = Auth::user();
         $managers = [];
 
-        if ($auth->role === 'admin') {
+        if (in_array($auth->role, ['admin', 'manager'], true)) {
             $managers = User::where('role', 'manager')->get();
         }
 
@@ -30,19 +33,8 @@ class UserManagementController extends Controller
     {
         $user = Auth::user();
 
+        // Both Admin and Manager can view all accounts across all roles
         $query = User::query();
-        if ($user->role === 'manager') {
-            $query->where(function ($q) use ($user) {
-                $q->where('manager_id', $user->id)
-                    ->orWhereNull('manager_id');
-            })
-                ->where('role', 'staff')
-                ->where('id', '!=', $user->id);
-        }
-
-        if ($user->role === 'admin') {
-            $query->where('role', '!=', 'admin');
-        }
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
@@ -56,15 +48,11 @@ class UserManagementController extends Controller
         }
 
         if ($request->filled('role')) {
-            $query->where('role', $request->input('role'));
-        }
-
-        if ($request->filled('manager_id')) {
-            $mgr = $request->input('manager_id');
-            if ($mgr === 'none') {
-                $query->whereNull('manager_id');
+            $roleFilter = $request->input('role');
+            if ($roleFilter === 'manager_staff') {
+                $query->whereIn('role', ['manager', 'staff']);
             } else {
-                $query->where('manager_id', $mgr);
+                $query->where('role', $roleFilter);
             }
         }
 
@@ -105,10 +93,11 @@ class UserManagementController extends Controller
                     ],
                 ];
 
-                $canManage = $user->role === 'admin'
-                    || ($user->role === 'manager' && $row->role === 'staff' && ($row->manager_id === $user->id || $row->manager_id === null));
+                // Admin can ONLY edit/delete roles below Admin (never fellow Admin accounts).
+                // Manager is strictly read-only across all roles.
+                $canManageTarget = $user->role === 'admin' && $row->role !== 'admin';
 
-                if ($canManage) {
+                if ($canManageTarget) {
                     $buttons[] = [
                         'type' => 'edit',
                         'class' => 'btn-edit',
@@ -116,9 +105,6 @@ class UserManagementController extends Controller
                         'title' => 'Edit',
                         'i18n' => 'common.edit',
                     ];
-                }
-
-                if (($user->role === 'admin' && $row->id !== $user->id) || ($user->role === 'manager' && $row->manager_id === $user->id)) {
                     $buttons[] = [
                         'type' => 'delete',
                         'class' => 'btn-delete',
@@ -136,13 +122,17 @@ class UserManagementController extends Controller
 
     public function create()
     {
+        $auth = Auth::user();
+        if ($auth->role !== 'admin') {
+            abort(403, 'Role Anda hanya memiliki akses baca pada User Management.');
+        }
+
         $breadcrumb = [
             'main' => 'User Management',
             'sub'  => 'Create User',
         ];
 
-        $auth = Auth::user();
-        $managers = $auth->role === 'admin' ? User::where('role', 'manager')->get() : collect();
+        $managers = User::where('role', 'manager')->get();
         $clients = Client::active()->get();
 
         return view('pages.user-management.create', compact('breadcrumb', 'clients', 'managers'));
@@ -151,6 +141,9 @@ class UserManagementController extends Controller
     public function store(Request $request)
     {
         $currentUser = Auth::user();
+        if ($currentUser->role !== 'admin') {
+            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
+        }
 
         $rules = [
             'name'     => 'required|string|max:255',
@@ -158,12 +151,9 @@ class UserManagementController extends Controller
             'password' => $request->has('password_confirmation') ? 'required|min:8|confirmed' : 'required|min:8',
             'photo'    => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'pic_user' => 'nullable|string|max:255',
+            'role'     => 'required|in:admin,manager,staff',
+            'manager_id' => 'nullable|exists:users,id',
         ];
-
-        if ($currentUser->role === 'admin') {
-            $rules['role'] = 'required|in:admin,manager,staff';
-            $rules['manager_id'] = 'nullable|exists:users,id';
-        }
 
         $validated = $request->validate($rules);
 
@@ -175,15 +165,9 @@ class UserManagementController extends Controller
             }
         }
 
-        if ($currentUser->role === 'admin') {
-            $validated['role'] = $request->role;
-            $validated['manager_id'] = $validated['role'] === 'staff' ? $request->manager_id : null;
-        } elseif ($currentUser->role === 'manager') {
-            $validated['role'] = 'staff';
-            $validated['manager_id'] = $currentUser->id;
-        }
-
-        $validated['password'] = bcrypt($validated['password']);
+        $validated['role'] = $request->role;
+        $validated['manager_id'] = $validated['role'] === 'staff' ? $request->manager_id : null;
+        $validated['password'] = Hash::make($validated['password']);
         $validated['pic_user'] = $validated['pic_user'] ?? strtoupper(substr(preg_replace('/\s+/', '', $validated['name']), 0, 6));
 
         $newUser = User::create($validated);
@@ -205,13 +189,13 @@ class UserManagementController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if (Auth::user()->id !== $user->manager_id && Auth::user()->role !== 'admin') {
+        if (Auth::user()->role !== 'admin') {
             return response()->json(['message' => 'Tidak diizinkan'], 403);
         }
 
         $user->update(['manager_id' => null]);
 
-        return response()->json(['message' => 'Staff berhasil dilepaskan dari tim Anda']);
+        return response()->json(['message' => 'Staff berhasil dilepaskan dari tim Manager']);
     }
 
     public function destroy(Request $request, $id)
@@ -219,18 +203,12 @@ class UserManagementController extends Controller
         $user = User::findOrFail($id);
         $currentUser = Auth::user();
 
-        if ($currentUser->role === 'manager') {
-            if ($user->manager_id !== $currentUser->id) {
-                return response()->json([
-                    'status'  => 'error',
-                    'message' => 'Anda tidak memiliki akses untuk menghapus user di luar team Anda.',
-                ], 403);
-            }
-        } elseif ($currentUser->role === 'staff') {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Akses ditolak.',
-            ], 403);
+        if ($currentUser->role !== 'admin') {
+            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
+        }
+
+        if ($user->role === 'admin') {
+            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat dihapus.');
         }
 
         if ($user->id === $currentUser->id) {
@@ -240,20 +218,63 @@ class UserManagementController extends Controller
             ], 422);
         }
 
-        MediaStorage::deleteStored($user->photo, 'users');
+        $userName = $user->name;
+        $photo = $user->photo;
+        $banner = $user->banner;
 
-        $user->delete();
+        DB::transaction(function () use ($user) {
+            $userId = $user->id;
+
+            // Lepaskan/nullify referensi opsional agar penghapusan user tidak terhalang FK RESTRICT/NO ACTION
+            $nullableRefs = [
+                ['users', 'manager_id'],
+                ['minutes_of_meetings', 'created_by'],
+                ['projects', 'created_by'],
+                ['projects', 'updated_by'],
+                ['project_tasks', 'updated_by'],
+                ['notifications', 'actor_id'],
+                ['audio_tracks', 'uploaded_by'],
+                ['app_settings', 'updated_by'],
+            ];
+
+            foreach ($nullableRefs as [$table, $column]) {
+                if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
+                    DB::table($table)->where($column, $userId)->update([$column => null]);
+                }
+            }
+
+            // Hapus baris milik user yang memiliki FK wajib/cascade
+            $ownedRows = [
+                ['project_tasks', 'user_id'],
+                ['notifications', 'user_id'],
+                ['user_settings', 'user_id'],
+                ['chatbot_messages', 'user_id'],
+                ['chatbot_conversations', 'user_id'],
+                ['sessions', 'user_id'],
+            ];
+
+            foreach ($ownedRows as [$table, $column]) {
+                if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
+                    DB::table($table)->where($column, $userId)->delete();
+                }
+            }
+
+            $user->delete();
+        });
+
+        MediaStorage::deleteStored($photo, 'users');
+        MediaStorage::deleteStored($banner, 'banners');
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'status'  => 'success',
                 'title'   => 'Berhasil',
-                'message' => 'User ' . $user->name . ' telah dihapus dari sistem.',
+                'message' => 'User ' . $userName . ' telah dihapus dari sistem.',
             ]);
         }
 
         return redirect()->route('user-management')
-            ->with('success', 'User ' . $user->name . ' telah dihapus dari sistem.');
+            ->with('success', 'User ' . $userName . ' telah dihapus dari sistem.');
     }
 
     public function show(Request $request, $id)
@@ -276,16 +297,20 @@ class UserManagementController extends Controller
         return view('pages.user-management.show', compact('user', 'breadcrumb'));
     }
 
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $auth = Auth::user();
-        $managers = [];
+        $user = User::findOrFail($id);
 
-        if ($auth->role === 'admin' || $auth->role === 'manager') {
-            $managers = User::where('role', 'manager')->get();
+        if ($auth->role !== 'admin') {
+            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
         }
 
-        $user = User::findOrFail($id);
+        if ($user->role === 'admin') {
+            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat diedit.');
+        }
+
+        $managers = User::where('role', 'manager')->get();
 
         return view('pages.user-management.edit', compact('user', 'managers'));
     }
@@ -295,16 +320,12 @@ class UserManagementController extends Controller
         $user = User::findOrFail($id);
         $currentUser = Auth::user();
 
-        if ($currentUser->role === 'manager') {
-            $isOwner = ($user->manager_id === $currentUser->id);
-            $isAvailable = ($user->manager_id === null && $user->role === 'staff');
+        if ($currentUser->role !== 'admin') {
+            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
+        }
 
-            if (!$isOwner && !$isAvailable) {
-                return response()->json([
-                    'status'  => 'error',
-                    'message' => 'User ini milik tim lain.',
-                ], 403);
-            }
+        if ($user->role === 'admin') {
+            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat diedit.');
         }
 
         $rules = [
@@ -313,12 +334,9 @@ class UserManagementController extends Controller
             'password' => 'nullable|min:8',
             'photo'    => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'pic_user' => 'nullable|string|max:255',
+            'role'     => 'required|in:admin,manager,staff',
+            'manager_id' => 'nullable|exists:users,id',
         ];
-
-        if ($currentUser->role === 'admin') {
-            $rules['role'] = 'required|in:admin,manager,staff';
-            $rules['manager_id'] = 'nullable|exists:users,id';
-        }
 
         $validated = $request->validate($rules);
 
@@ -331,18 +349,13 @@ class UserManagementController extends Controller
         }
 
         if (!empty($validated['password'])) {
-            $validated['password'] = bcrypt($validated['password']);
+            $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
         }
 
-        if ($currentUser->role === 'manager') {
-            $validated['role'] = 'staff';
-            $validated['manager_id'] = $currentUser->id;
-        } elseif ($currentUser->role === 'admin') {
-            if ($validated['role'] !== 'staff') {
-                $validated['manager_id'] = null;
-            }
+        if ($validated['role'] !== 'staff') {
+            $validated['manager_id'] = null;
         }
 
         $user->update($validated);
@@ -357,5 +370,17 @@ class UserManagementController extends Controller
 
         return redirect()->route('user-management')
             ->with('success', 'User ' . $user->name . ' berhasil diperbarui');
+    }
+
+    private function denyAccess(Request $request, string $message)
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $message,
+            ], 403);
+        }
+
+        abort(403, $message);
     }
 }

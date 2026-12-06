@@ -448,14 +448,23 @@ class ProjectController extends Controller
                         $existingTask = ProjectTask::find($taskItem['id']);
                     }
 
+                    $nextTaskStatus = $taskItem['status'] ?? ($existingTask->status ?? 'planning');
+                    $prevTaskStatus = null;
+                    if ($nextTaskStatus === 'completed') {
+                        $prevTaskStatus = ($existingTask && in_array($existingTask->status, ['planning', 'running'], true))
+                            ? $existingTask->status
+                            : (in_array($existingTask?->previous_status, ['planning', 'running'], true) ? $existingTask->previous_status : 'running');
+                    }
+
                     $taskPayload = [
-                        'project_id' => $project->id,
-                        'note'       => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
-                        'deadline'   => !empty($taskItem['deadline']) ? $taskItem['deadline'] : ($existingTask->deadline ?? now()),
-                        'status'     => $taskItem['status'] ?? ($existingTask->status ?? 'planning'),
-                        'nama'       => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
-                        'updated_by' => $user->id,
-                        'user_id'    => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $user->id)
+                        'project_id'      => $project->id,
+                        'note'            => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
+                        'deadline'        => !empty($taskItem['deadline']) ? $taskItem['deadline'] : ($existingTask->deadline ?? now()),
+                        'status'          => $nextTaskStatus,
+                        'previous_status' => $prevTaskStatus,
+                        'nama'            => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
+                        'updated_by'      => $user->id,
+                        'user_id'         => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $user->id)
                     ];
 
                     if (!empty($taskItem['id'])) {

@@ -37,6 +37,9 @@
     </div>
 
     <x-ui.confirm-dialog />
+    @auth
+        <x-ui.notification-modal />
+    @endauth
     @stack('modals')
 
     @include('layouts.scripts')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Support\MediaStorage;
+use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -39,6 +40,7 @@ class ProfileController extends Controller
         $completedCount = (clone $projectQuery)->where('status', 'completed')->count();
         $runningCount = (clone $projectQuery)->where('status', 'running')->count();
         $recentProjects = (clone $projectQuery)->latest()->take(3)->get();
+        $tracks = $user->audioTracks()->orderBy('sort_order')->get();
 
         return view('pages.profile.index', compact(
             'user',
@@ -46,6 +48,7 @@ class ProfileController extends Controller
             'completedCount',
             'runningCount',
             'recentProjects',
+            'tracks',
             'breadcrumb'
         ));
     }
@@ -112,7 +115,7 @@ class ProfileController extends Controller
         ];
 
         if (!empty($validated['password'])) {
-            if (!Hash::check($request->current_password, $user->password)) {
+            if (!PasswordSafety::verifyAndUpgrade($user, (string) $request->current_password)) {
                 return back()->withErrors([
                     'current_password' => 'Password saat ini tidak sesuai.',
                 ])->withInput();
