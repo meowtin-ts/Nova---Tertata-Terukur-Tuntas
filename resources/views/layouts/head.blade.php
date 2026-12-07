@@ -49,6 +49,11 @@
         }
         var hostUrl = "{{ asset('/') }}";
     </script>
+    <script>
+        // Prevent KTApp init errors
+        window.KTApp = window.KTApp || {};
+        window.KTApp.init = window.KTApp.init || function() {};
+    </script>
     <script defer src="{{ asset('plugins/global/plugins.bundle.js') }}" data-turbo-track="reload"></script>
     <script defer src="{{ asset('js/scripts.bundle.js') }}" data-turbo-track="reload"></script>
     <script defer src="{{ asset('plugins/custom/datatables/datatables.bundle.js') }}" data-turbo-track="reload"></script>
