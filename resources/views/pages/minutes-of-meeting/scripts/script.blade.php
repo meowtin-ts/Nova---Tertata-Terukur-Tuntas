@@ -182,6 +182,7 @@
                         resolve(res);
                     })
                     .fail(function(xhr) {
+                        console.error('Delete MoM error:', xhr.responseText, xhr.status);
                         const msg = NovaUI.extractErrorMessage(xhr, t('mom.delete_error'));
                         mandalaToast(msg, 'error');
                         const err = new Error(msg);

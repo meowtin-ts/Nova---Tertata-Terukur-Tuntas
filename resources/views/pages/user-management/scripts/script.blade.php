@@ -194,6 +194,7 @@
                         resolve(res);
                     },
                     error: function(xhr) {
+                        console.error('Delete user error:', xhr.responseText, xhr.status);
                         const msg = NovaUI.extractErrorMessage(xhr, t('users.delete_error'));
                         mandalaToast(msg, 'error');
                         const err = new Error(msg);
