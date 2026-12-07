@@ -107,3 +107,4 @@ class MinutesOfMeeting extends Model
     {
         return $this->expiry_date && \Carbon\Carbon::parse($this->expiry_date)->isPast();
     }
+}
