@@ -202,13 +202,13 @@ class ClientController extends Controller
     {
         $client = Client::findOrFail($id);
 
-        // Check if client has related projects before deleting
-        $projectCount = \App\Models\Project::withTrashed()->where('client_id', $client->id)->count();
+        // Check only non-soft-deleted projects (tidak include yang sudah dihapus)
+        $projectCount = \App\Models\Project::where('client_id', $client->id)->count();
         if ($projectCount > 0) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'status'  => false,
-                    'message' => 'Client tidak dapat dihapus karena masih memiliki proyek terkait. Silakan hapus semua proyek terlebih dahulu.'
+                    'message' => 'Client tidak dapat dihapus karena masih memiliki proyek terkait.'
                 ], 422);
             }
             return redirect()->back()->with('error', 'Client tidak dapat dihapus karena masih memiliki proyek terkait.');

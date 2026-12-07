@@ -6,12 +6,12 @@
         @else
             <div style="width: 100%; height: 100%; background: radial-gradient(circle at 20% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 45%), radial-gradient(circle at 80% 65%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);"></div>
         @endif
-        <div style="position: absolute; bottom: -62px; left: 24px; z-index: 10;">
-            <div class="nova-profile-avatar-frame" style="width: 124px; height: 124px; border-radius: 50%; border: 4px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: var(--nova-shadow-card);">
+        <div style="position: absolute; bottom: -68px; left: 24px; z-index: 10;">
+            <div class="nova-profile-avatar-frame" style="width: 136px; height: 136px; border-radius: 50%; border: 5px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
                 <img
                     src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
                     alt="{{ $user->name }}"
-                    style="width: 100%; height: 100%; object-fit: cover; display: block; {{ $user->photoStyle() }}">
+                    style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
             </div>
         </div>
     </div>

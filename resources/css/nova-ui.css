@@ -2262,6 +2262,24 @@ select.view-field:focus {
     box-shadow: 0 24px 64px rgba(15, 40, 84, 0.24) !important;
 }
 
+[data-theme="dark"] .modal-content {
+    background-color: var(--nova-surface-white) !important;
+    color: var(--nova-text-primary) !important;
+    border-color: var(--nova-border-subtle) !important;
+}
+
+[data-theme="dark"] .modal-header {
+    border-color: var(--nova-border-subtle) !important;
+}
+
+[data-theme="dark"] .modal-body {
+    color: var(--nova-text-primary) !important;
+}
+
+[data-theme="dark"] .modal-footer {
+    border-color: var(--nova-border-subtle) !important;
+}
+
 .nova-alert-dialog__icon {
     width: 48px;
     height: 48px;
