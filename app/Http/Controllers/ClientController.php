@@ -202,17 +202,21 @@ class ClientController extends Controller
     {
         $client = Client::findOrFail($id);
 
-        // Check only non-soft-deleted projects (tidak include yang sudah dihapus)
+        // Check only non-soft-deleted projects
         $projectCount = \App\Models\Project::where('client_id', $client->id)->count();
         if ($projectCount > 0) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'status'  => false,
-                    'message' => 'Client tidak dapat dihapus karena masih memiliki proyek terkait.'
+                    'message' => 'Client masih memiliki proyek aktif. Silakan hapus semua proyek terlebih dahulu.'
                 ], 422);
             }
-            return redirect()->back()->with('error', 'Client tidak dapat dihapus karena masih memiliki proyek terkait.');
+            return redirect()->back()->with('error', 'Client masih memiliki proyek aktif.');
         }
+
+        // Hard-delete soft-deleted projects related to this client
+        // Ini perlu karena constraint cascadeOnDelete masih enforce pada soft-deleted rows
+        \App\Models\Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
 
         $client->delete();
 
