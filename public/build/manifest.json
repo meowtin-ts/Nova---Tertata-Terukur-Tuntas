@@ -1,0 +1,32 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-BZjRSm5j.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/css/nova-ui.css": {
+    "file": "assets/nova-ui-CoMdhvya.css",
+    "src": "resources/css/nova-ui.css",
+    "isEntry": true,
+    "name": "nova-ui",
+    "names": [
+      "nova-ui.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CAiCLEjY.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/nova-ui.js": {
+    "file": "assets/nova-ui-K6gmnpkL.js",
+    "name": "nova-ui",
+    "src": "resources/js/nova-ui.js",
+    "isEntry": true
+  }
+}
