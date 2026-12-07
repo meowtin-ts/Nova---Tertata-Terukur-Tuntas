@@ -9,7 +9,7 @@
     </div>
 
     {{-- AVATAR OUTSIDE & BELOW BANNER --}}
-    <div style="display: flex; align-items: flex-start; padding-left: 24px; margin-top: -80px; position: relative; z-index: 20; margin-bottom: 60px;">
+    <div style="display: flex; align-items: flex-start; padding-left: 24px; margin-top: -80px; position: relative; z-index: 20; margin-bottom: 20px;">
         <div class="nova-profile-avatar-frame" style="width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: 0 8px 24px rgba(0,0,0,0.2); flex-shrink: 0;">
             <img
                 src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
@@ -19,10 +19,10 @@
     </div>
 
     <div class="px-2">
-        <div class="d-flex justify-content-between align-items-start mb-5">
+        <div class="d-flex justify-content-between align-items-start mb-4">
             <div>
                 <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
-                <div class="text-muted fs-6 mb-3">{{ $user->email }}</div>
+                <div class="text-muted fs-6 mb-2">{{ $user->email }}</div>
                 <div class="d-flex gap-2">
                     <span class="badge {{ ['admin' => 'badge-light-warning', 'manager' => 'badge-light-success', 'staff' => 'badge-light-primary'][$user->role] ?? 'badge-light-dark' }} fs-7 fw-bold">
                         <span data-i18n="user.role_{{ $user->role }}">{{ ucfirst($user->role) }}</span>
