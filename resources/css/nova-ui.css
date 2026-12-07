@@ -3429,6 +3429,25 @@ body.nova-login-body {
     color: var(--nova-text-primary);
 }
 
+/* Table dark mode overrides */
+[data-theme="dark"] .table {
+    color: var(--nova-text-primary);
+}
+
+[data-theme="dark"] .table thead th {
+    color: var(--nova-text-muted);
+    background-color: var(--nova-surface-muted);
+}
+
+[data-theme="dark"] .table tbody td {
+    color: var(--nova-text-primary);
+    border-color: var(--nova-border-subtle);
+}
+
+[data-theme="dark"] .table tbody tr:hover {
+    background-color: var(--nova-surface-muted);
+}
+
 /* =========================================================
    17. READ-ONLY DETAIL VIEW (MoM & Manager Report)
    ========================================================= */
