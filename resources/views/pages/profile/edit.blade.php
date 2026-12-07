@@ -320,7 +320,7 @@
 
         function validateMediaFile(file, maxMb, errorEl) {
             const ext = (file.name.split('.').pop() || '').toLowerCase();
-            const t = window.NovaI18n ? window.NovaI18n.t : (k, p) => k;
+            const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
 
             if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXTS.includes(ext)) {
                 errorEl.textContent = t('profile.err_invalid_type');

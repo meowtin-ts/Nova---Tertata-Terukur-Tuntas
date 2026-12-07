@@ -18,10 +18,10 @@
         </div>
     </div>
 
-    <div class="px-2">
+    <div class="px-0">
         <div class="mb-4">
-            <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
-            <div class="text-muted fs-6 mb-2">{{ $user->email }}</div>
+            <h3 class="fw-bold mb-1 text-start">{{ $user->name }}</h3>
+            <div class="text-muted fs-6 mb-2 text-start">{{ $user->email }}</div>
             <div class="d-flex gap-2">
                 <span class="badge {{ ['admin' => 'badge-light-warning', 'manager' => 'badge-light-success', 'staff' => 'badge-light-primary'][$user->role] ?? 'badge-light-dark' }} fs-7 fw-bold">
                     <span data-i18n="user.role_{{ $user->role }}">{{ ucfirst($user->role) }}</span>

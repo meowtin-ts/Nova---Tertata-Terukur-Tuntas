@@ -148,7 +148,7 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
     const clearBtn = document.getElementById('novaChatClearBtn');
     const newChatBtn = document.getElementById('novaChatNewBtn');
     const historyListEl = document.getElementById('novaChatHistoryList');
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
+    const getCsrf = () => document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
 
     let initState = { userName: @json($user->name), activeConversationId: null, conversations: [], messages: [] };
     try {
@@ -274,7 +274,7 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrf,
+                    'X-CSRF-TOKEN': getCsrf(),
                 },
                 body: JSON.stringify({
                     message: clean,
@@ -332,7 +332,7 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
             try {
                 const res = await fetch(`{{ url('/support/chatbot/conversations') }}/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrf() },
                 });
                 const data = await res.json();
                 if (!res.ok || !data.status) return;
@@ -364,7 +364,7 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
         try {
             const res = await fetch("{{ route('chatbot.history.clear') }}", {
                 method: 'DELETE',
-                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': getCsrf() },
             });
             const data = await res.json();
             if (!res.ok || !data.status) return;

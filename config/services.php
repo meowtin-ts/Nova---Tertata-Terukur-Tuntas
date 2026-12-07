@@ -41,14 +41,16 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
-    'gemini' => [
+    'openrouter' => [
         'keys' => array_values(array_filter([
-            env('GEMINI_API_KEY_1', ''),
-            env('GEMINI_API_KEY_2', ''),
-            env('GEMINI_API_KEY_3', ''),
+            env('OPENROUTER_API_KEY_1', ''),
+            env('OPENROUTER_API_KEY_2', ''),
         ])),
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
-        'endpoint' => env('GEMINI_ENDPOINT', 'https://generativelanguage.googleapis.com/v1beta/models'),
+        'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+        'fallback_models' => array_values(array_filter(array_map('trim', explode(',', (string) env('OPENROUTER_FALLBACK_MODELS', 'meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free'))))),
+        'endpoint' => env('OPENROUTER_ENDPOINT', 'https://openrouter.ai/api/v1/chat/completions'),
+        'site_url' => env('OPENROUTER_SITE_URL', env('APP_URL', 'http://localhost')),
+        'app_name' => env('OPENROUTER_APP_NAME', env('APP_NAME', 'Nova')),
     ],
 
 ];

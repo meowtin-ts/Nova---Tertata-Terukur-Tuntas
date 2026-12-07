@@ -8,6 +8,10 @@
 <script>
     window.__novaPageHandlers = window.__novaPageHandlers || {};
     window.__novaPageHandlers['mom-index'] = function(pageEl) {
+        if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
+            console.warn('NovaUI dependencies not ready');
+            return;
+        }
         const containerEl = document.getElementById('momTimelineContainer');
         if (!containerEl || containerEl.dataset.novaPageInit === 'true') return;
         containerEl.dataset.novaPageInit = 'true';
@@ -149,7 +153,7 @@
                     }
                 })
                 .fail(function(xhr) {
-                    const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+                    const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
                     mandalaToast(NovaUI.extractErrorMessage(xhr, t('mom.load_error')), 'error');
                 });
         });
@@ -157,7 +161,7 @@
         // DELETE MoM
         $('#momTimelineContainer').on('click', '.btn-delete', async function() {
             let id = $(this).data('id');
-            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+            const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
             if (!id) {
                 mandalaToast(t('mom.id_missing'), 'error');
                 return;
@@ -170,11 +174,15 @@
                 cancelText: t('common.cancel'),
                 variant: 'danger',
                 onConfirm: () => new Promise((resolve, reject) => {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
                     $.ajax({
                         url: `{{ url('minutes-of-meeting') }}/${id}`,
                         method: 'DELETE',
-                        data: { _token: "{{ csrf_token() }}" },
-                        headers: { 'Accept': 'application/json' },
+                        data: { _token: csrfToken },
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
                     })
                     .done(function(res) {
                         mandalaToast(res.message ?? t('mom.deleted_toast'), 'success');

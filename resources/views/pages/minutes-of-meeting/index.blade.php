@@ -74,8 +74,10 @@
         </div>
 
         <div id="momTimelineContainer" class="card-body overflow-auto">
-            @include('pages.minutes-of-meeting.partials.timeline', ['items' => $items])
+            @include('pages.minutes-of-meeting.partials.timeline', ['items' => $items->items()])
         </div>
+
+        <x-ui.floating-pagination table-id="momGrid" :paginator="$items" />
     </div>
 @endsection
 

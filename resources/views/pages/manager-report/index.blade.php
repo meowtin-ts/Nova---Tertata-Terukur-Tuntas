@@ -320,6 +320,10 @@
 <script>
     window.__novaPageHandlers = window.__novaPageHandlers || {};
     window.__novaPageHandlers['manager-report-index'] = function() {
+        if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
+            console.warn('NovaUI dependencies not ready');
+            return;
+        }
         const momTableEl = document.getElementById('MomTable');
         if (!momTableEl || momTableEl.dataset.novaPageInit === 'true') return;
         momTableEl.dataset.novaPageInit = 'true';
@@ -565,21 +569,28 @@
         // Delete MoM from Team Performance table
         $('#MomTable').on('click', '.btn-delete', async function() {
             let id = $(this).data('id');
-            if (!id) return;
-            const t = window.NovaI18n ? window.NovaI18n.t : (k) => k;
+            const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
+            if (!id) {
+                mandalaToast(t('mom.id_missing'), 'error');
+                return;
+            }
 
             await NovaUI.confirm({
                 title: t('mom.delete_title'),
                 description: t('mom.delete_desc'),
-                confirmText: t('project.delete_confirm'),
+                confirmText: t('common.confirm_delete'),
                 cancelText: t('common.cancel'),
                 variant: 'danger',
                 onConfirm: () => new Promise((resolve, reject) => {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
                     $.ajax({
                         url: `{{ url('minutes-of-meeting') }}/${id}`,
                         method: 'DELETE',
-                        data: { _token: "{{ csrf_token() }}" },
-                        headers: { 'Accept': 'application/json' },
+                        data: { _token: csrfToken },
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
                     })
                     .done(function(res) {
                         NovaUI.reloadDataTableAfterDelete(momTable);
@@ -608,7 +619,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}",
                     },
                     body: JSON.stringify({
                         admin_id: document.getElementById('reportTargetAdmin')?.value || 'all',

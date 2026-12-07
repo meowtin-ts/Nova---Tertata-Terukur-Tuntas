@@ -92,11 +92,12 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('Chatbot');
 
         Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::sequence()
+            'openrouter.ai/*' => Http::sequence()
                 ->push(['error' => ['message' => 'Rate limited']], 429)
                 ->push([
-                    'candidates' => [[
-                        'content' => ['parts' => [['text' => 'Halo! Ini respons dari Key cadangan.']]],
+                    'model' => 'openrouter/free',
+                    'choices' => [[
+                        'message' => ['content' => 'Halo! Ini respons dari Key cadangan.'],
                     ]],
                 ], 200),
         ]);
@@ -111,9 +112,9 @@ class NovaEnhancementsTest extends TestCase
             ->assertJsonPath('meta.key_slot', 2)
             ->assertJsonPath('meta.fallback', false);
 
-        // Verify fallback when all keys fail
+        // Verify key rotation advances and falls back cleanly when all keys fail
         Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::response(['error' => 'Unavailable'], 503),
+            'openrouter.ai/*' => Http::response(['error' => 'Unavailable'], 503),
         ]);
 
         $service = app(ChatbotService::class);
@@ -367,17 +368,17 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('Bersihkan Chat')
             ->assertSee('novaChatHistoryCard')
             ->assertSee('Riwayat Chat')
-            ->assertSee('Mitigasi Risiko')
-            ->assertSee('Draf Email Update Klien')
-            ->assertSee('Checklist Serah Terima (BAST)')
+            ->assertDontSee('sk-or-v1-')
+            ->assertDontSee('OPENROUTER_API_KEY')
             ->assertDontSee('API Key Rotation')
             ->assertDontSee('Konteks Workspace Anda')
             ->assertDontSee('Mekanisme API Key Fallback');
 
         Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::response([
-                'candidates' => [[
-                    'content' => ['parts' => [['text' => 'Berikut langkah mitigasi risiko proyek.']]],
+            'openrouter.ai/*' => Http::response([
+                'model' => 'openrouter/free',
+                'choices' => [[
+                    'message' => ['content' => 'Berikut langkah mitigasi risiko proyek.'],
                 ]],
             ], 200),
         ]);
@@ -577,5 +578,80 @@ class NovaEnhancementsTest extends TestCase
         $this->actingAs($staff)->putJson(route('dashboard.targets.toggle', $runningTask->id), ['completed' => false])
             ->assertStatus(200)
             ->assertJsonPath('task_status', 'running');
+    }
+
+    public function test_openrouter_rotates_configured_keys_across_requests(): void
+    {
+        Cache::flush();
+        config()->set('services.openrouter.keys', ['test-key-1', 'test-key-2']);
+        config()->set('services.openrouter.model', 'openrouter/free');
+        config()->set('services.openrouter.fallback_models', []);
+
+        $user = User::factory()->create(['role' => 'staff']);
+        $seenAuthHeaders = [];
+
+        Http::fake(function ($request) use (&$seenAuthHeaders) {
+            $seenAuthHeaders[] = $request->header('Authorization')[0] ?? null;
+
+            return Http::response([
+                'model' => 'openrouter/free',
+                'choices' => [[
+                    'message' => ['content' => 'OK'],
+                ]],
+            ], 200);
+        });
+
+        $this->actingAs($user)->postJson(route('chatbot.ask'), ['message' => 'Pertanyaan 1'])
+            ->assertStatus(200)
+            ->assertJsonPath('meta.key_slot', 1);
+
+        $this->actingAs($user)->postJson(route('chatbot.ask'), ['message' => 'Pertanyaan 2'])
+            ->assertStatus(200)
+            ->assertJsonPath('meta.key_slot', 2);
+
+        $this->assertSame(['Bearer test-key-1', 'Bearer test-key-2'], $seenAuthHeaders);
+    }
+
+    public function test_delete_confirm_modal_and_json_endpoints_for_client_mom_and_manager_report(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $clientA = Client::factory()->create(['client_name' => 'PT Hapus Uji']);
+        $clientB = Client::factory()->create(['client_name' => 'PT MoM Uji']);
+        $project = Project::factory()->create(['client_id' => $clientB->id, 'created_by' => $admin->id]);
+        $mom1 = \App\Models\MinutesOfMeeting::factory()->create(['project_id' => $project->id, 'created_by' => $admin->id]);
+        $mom2 = \App\Models\MinutesOfMeeting::factory()->create(['project_id' => $project->id, 'created_by' => $admin->id]);
+
+        $this->actingAs($admin)->get(route('client'))
+            ->assertStatus(200)
+            ->assertSee('id="novaAlertDialog"', false)
+            ->assertSee("$('#clientTable').on('click', '.btn-delete'", false)
+            ->assertSee('NovaUI.confirm', false);
+
+        $this->actingAs($admin)->get(route('minutes-of-meeting.index'))
+            ->assertStatus(200)
+            ->assertSee('id="novaAlertDialog"', false)
+            ->assertSee("$('#momTimelineContainer').on('click', '.btn-delete'", false)
+            ->assertSee('NovaUI.confirm', false);
+
+        $this->actingAs($admin)->get(route('manager-report'))
+            ->assertStatus(200)
+            ->assertSee('id="novaAlertDialog"', false)
+            ->assertSee("$('#MomTable').on('click', '.btn-delete'", false)
+            ->assertSee('NovaUI.confirm', false);
+
+        $this->actingAs($admin)->deleteJson(route('client.destroy', $clientA->id))
+            ->assertStatus(200)
+            ->assertJsonPath('status', true);
+        $this->assertDatabaseMissing('clients', ['id' => $clientA->id]);
+
+        $this->actingAs($admin)->deleteJson(route('minutes-of-meeting.destroy', $mom1->id))
+            ->assertStatus(200)
+            ->assertJsonPath('status', true);
+        $this->assertDatabaseMissing('minutes_of_meetings', ['id' => $mom1->id]);
+
+        $this->actingAs($admin)->deleteJson(route('minutes-of-meeting.destroy', $mom2->id))
+            ->assertStatus(200)
+            ->assertJsonPath('status', true);
+        $this->assertDatabaseMissing('minutes_of_meetings', ['id' => $mom2->id]);
     }
 }

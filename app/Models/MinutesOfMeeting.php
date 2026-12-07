@@ -13,6 +13,7 @@ class MinutesOfMeeting extends Model
         'project_id',
         'meeting_date',
         'meeting_time',
+        'expiry_date',
         'location',
         'topic',
         'category',
@@ -27,6 +28,7 @@ class MinutesOfMeeting extends Model
 
     protected $casts = [
         'meeting_date'    => 'date',
+        'expiry_date'     => 'date',
         'developer_tasks' => 'array',
         'client_tasks'    => 'array',
         'attachments'     => 'array',
@@ -100,4 +102,8 @@ class MinutesOfMeeting extends Model
         }
         return is_array($decoded) ? $decoded : [];
     }
-}
+
+    public function isExpired(): bool
+    {
+        return $this->expiry_date && \Carbon\Carbon::parse($this->expiry_date)->isPast();
+    }

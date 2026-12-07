@@ -51,13 +51,10 @@ class MinutesOfMeetingController extends Controller
             ->orderBy('meeting_date', $sortDir)
             ->orderBy('meeting_time', $sortDir)
             ->orderBy('id', $sortDir)
-            ->get()
-            ->groupBy(function ($mom) {
-                return \Carbon\Carbon::parse($mom->meeting_date ?? $mom->created_at)->format('Y-m');
-            });
+            ->paginate(12);
 
         if ($request->ajax() || $request->boolean('partial')) {
-            return view('pages.minutes-of-meeting.partials.timeline', compact('items'));
+            return view('pages.minutes-of-meeting.partials.timeline', ['items' => $items->items()]);
         }
 
         $projects = Project::orderBy('project_name')->get();

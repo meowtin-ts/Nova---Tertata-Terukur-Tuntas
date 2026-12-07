@@ -332,6 +332,10 @@
     <script>
         window.__novaPageHandlers = window.__novaPageHandlers || {};
         window.__novaPageHandlers['client-index'] = function() {
+            if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
+                console.warn('NovaUI dependencies not ready');
+                return;
+            }
             const tableEl = document.getElementById('clientTable');
             if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
             tableEl.dataset.novaPageInit = 'true';
@@ -610,10 +614,15 @@
                     cancelText: t('common.cancel'),
                     variant: 'danger',
                     onConfirm: () => new Promise((resolve, reject) => {
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
                         $.ajax({
                             url: `{{ url('client') }}/${id}`,
                             method: 'DELETE',
-                            headers: { 'Accept': 'application/json' },
+                            data: { _token: csrfToken },
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
                         })
                         .done(function(res) {
                             NovaUI.reloadDataTableAfterDelete(table);
@@ -633,3 +642,4 @@
         };
     </script>
 @endpush
+

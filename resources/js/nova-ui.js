@@ -59,7 +59,7 @@ const NovaI18n = {
     },
 
     t(key, params = {}) {
-        const lang = this.getLang();
+        const lang = NovaI18n.getLang();
         let text =
             getNestedValue(I18N_MESSAGES[lang], key) ??
             getNestedValue(I18N_MESSAGES.id, key) ??
@@ -3804,6 +3804,7 @@ document.addEventListener('show.bs.modal', (e) => {
 let globalHooksBound = false;
 
 function cleanupBeforeTurboCache() {
+    standaloneDialogActive = false;
     NovaSidebar.hideTooltip();
     closeAllSelects();
 
@@ -4378,7 +4379,11 @@ function handleNovaPageLoad() {
 }
 
 document.addEventListener('turbo:load', handleNovaPageLoad);
-document.addEventListener('DOMContentLoaded', handleNovaPageLoad, { once: true });
+if (document.readyState === 'complete') {
+    handleNovaPageLoad();
+} else {
+    document.addEventListener('DOMContentLoaded', handleNovaPageLoad, { once: true });
+}
 
 window.NovaI18n = NovaI18n;
 window.NovaTheme = NovaTheme;
