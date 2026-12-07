@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <div class="px-2" style="pt-10">
+    <div class="px-2" style="padding-top: 120px;">
         <div class="d-flex justify-content-between align-items-start mb-5">
             <div>
                 <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
