@@ -11,7 +11,7 @@
                 <img
                     src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
                     alt="{{ $user->name }}"
-                    style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
+                    style="width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; background: rgba(255,255,255,0.05);">
             </div>
         </div>
     </div>
