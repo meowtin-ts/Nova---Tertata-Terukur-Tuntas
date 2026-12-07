@@ -35,7 +35,11 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $user = User::where('email', trim($credentials['email']))->first();
+        // PostgreSQL membandingkan string secara case-sensitive, jadi email harus
+        // dicocokkan tanpa melihat huruf besar/kecil agar login tidak gagal.
+        $email = strtolower(trim((string) $credentials['email']));
+
+        $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (!$user || !PasswordSafety::verifyAndUpgrade($user, (string) $credentials['password'])) {
             return back()
@@ -76,7 +80,7 @@ class AuthController extends Controller
             ]);
         }
 
-        $email = trim((string) $googleUser->getEmail());
+        $email = strtolower(trim((string) $googleUser->getEmail()));
         if ($email === '') {
             return redirect()->route('login')->withErrors([
                 'email' => 'Akun Google Anda tidak memiliki alamat email yang terverifikasi.',
@@ -87,8 +91,8 @@ class AuthController extends Controller
         $googleId = (string) $googleUser->getId();
 
         $user = User::query()
-            ->when($hasGoogleIdCol && $googleId !== '', fn ($q) => $q->where('google_id', $googleId)->orWhere('email', $email))
-            ->when(!$hasGoogleIdCol || $googleId === '', fn ($q) => $q->where('email', $email))
+            ->when($hasGoogleIdCol && $googleId !== '', fn ($q) => $q->where('google_id', $googleId)->orWhereRaw('LOWER(email) = ?', [$email]))
+            ->when(!$hasGoogleIdCol || $googleId === '', fn ($q) => $q->whereRaw('LOWER(email) = ?', [$email]))
             ->first();
 
         if (!$user) {
@@ -127,6 +131,8 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',

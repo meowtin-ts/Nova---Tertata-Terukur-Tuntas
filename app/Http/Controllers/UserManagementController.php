@@ -145,6 +145,8 @@ class UserManagementController extends Controller
             return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
         }
 
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $rules = [
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
@@ -327,6 +329,8 @@ class UserManagementController extends Controller
         if ($user->role === 'admin') {
             return $this->denyAccess($request, 'Sesama akun Admin tidak dapat diedit.');
         }
+
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
 
         $rules = [
             'name'     => 'required|string|max:255',

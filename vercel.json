@@ -2,26 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.3"
+  "builds": [
+    {
+      "src": "api/index.php",
+      "use": "vercel-php-bridge@1.0.4"
     }
-  },
+  ],
   "routes": [
-    {
-      "src": "/build/(.*)",
-      "dest": "/public/build/$1"
-    },
-    {
-      "src": "/(css|js|plugins|media)/(.*)",
-      "dest": "/public/$1/$2"
-    },
-    {
-      "src": "/favicon\\.ico",
-      "dest": "/public/favicon.ico"
-    },
     {
       "src": "/(.*)",
       "dest": "/api/index.php"
@@ -36,6 +23,7 @@
     "CACHE_STORE": "database",
     "QUEUE_CONNECTION": "database",
     "LOG_CHANNEL": "stderr",
+    "NODE_OPTIONS": "--dns-result-order=ipv4first",
     "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
     "APP_CONFIG_CACHE": "/tmp/bootstrap/cache/config.php",
     "APP_ROUTES_CACHE": "/tmp/bootstrap/cache/routes-v7.php",
