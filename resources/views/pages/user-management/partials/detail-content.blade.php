@@ -1,6 +1,6 @@
 <div class="nova-detail-stack">
     {{-- BANNER ONLY --}}
-    <div class="nova-profile-banner rounded-4 overflow-hidden" style="background: linear-gradient(135deg, var(--nova-accent-dark, #0f2854) 0%, var(--nova-primary, #1C4D8D) 55%, var(--nova-primary-hover, #4988C4) 100%); height: 140px; position: relative;">
+    <div class="nova-profile-banner rounded-4" style="background: linear-gradient(135deg, var(--nova-accent-dark, #0f2854) 0%, var(--nova-primary, #1C4D8D) 55%, var(--nova-primary-hover, #4988C4) 100%); height: 140px; position: relative; border-radius: 1rem; overflow: clip;">
         @if ($user->banner)
             <img src="{{ url('/user-banner/' . basename($user->banner)) }}" alt="Banner" style="width: 100%; height: 100%; object-fit: cover; display: block; {{ $user->bannerStyle() }}" />
         @else
@@ -8,19 +8,17 @@
         @endif
     </div>
 
-    {{-- AVATAR OUTSIDE BANNER --}}
-    <div style="position: relative; height: 0;">
-        <div style="position: absolute; top: -78px; left: 24px; z-index: 20;">
-            <div class="nova-profile-avatar-frame" style="width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: 0 8px 24px rgba(0,0,0,0.2); flex-shrink: 0;">
-                <img
-                    src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
-                    alt="{{ $user->name }}"
-                    style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
-            </div>
+    {{-- AVATAR OUTSIDE & BELOW BANNER --}}
+    <div style="display: flex; align-items: flex-start; padding-left: 24px; margin-top: -80px; position: relative; z-index: 20; margin-bottom: 60px;">
+        <div class="nova-profile-avatar-frame" style="width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: 0 8px 24px rgba(0,0,0,0.2); flex-shrink: 0;">
+            <img
+                src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
+                alt="{{ $user->name }}"
+                style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
         </div>
     </div>
 
-    <div class="px-2" style="padding-top: 120px;">
+    <div class="px-2">
         <div class="d-flex justify-content-between align-items-start mb-5">
             <div>
                 <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
