@@ -19,18 +19,16 @@
     </div>
 
     <div class="px-2">
-        <div class="d-flex justify-content-between align-items-start mb-4">
-            <div>
-                <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
-                <div class="text-muted fs-6 mb-2">{{ $user->email }}</div>
-                <div class="d-flex gap-2">
-                    <span class="badge {{ ['admin' => 'badge-light-warning', 'manager' => 'badge-light-success', 'staff' => 'badge-light-primary'][$user->role] ?? 'badge-light-dark' }} fs-7 fw-bold">
-                        <span data-i18n="user.role_{{ $user->role }}">{{ ucfirst($user->role) }}</span>
-                    </span>
-                    <span class="badge badge-light-success fs-7 fw-bold">
-                        <span data-i18n="user.status_active">Aktif</span>
-                    </span>
-                </div>
+        <div class="mb-4">
+            <h3 class="fw-bold mb-1">{{ $user->name }}</h3>
+            <div class="text-muted fs-6 mb-2">{{ $user->email }}</div>
+            <div class="d-flex gap-2">
+                <span class="badge {{ ['admin' => 'badge-light-warning', 'manager' => 'badge-light-success', 'staff' => 'badge-light-primary'][$user->role] ?? 'badge-light-dark' }} fs-7 fw-bold">
+                    <span data-i18n="user.role_{{ $user->role }}">{{ ucfirst($user->role) }}</span>
+                </span>
+                <span class="badge badge-light-success fs-7 fw-bold">
+                    <span data-i18n="user.status_active">Aktif</span>
+                </span>
             </div>
         </div>
 
