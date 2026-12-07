@@ -717,6 +717,12 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     z-index: 1060;
 }
 
+[data-theme="dark"] .nova-notification-dropdown {
+    background: var(--nova-surface-white);
+    border: 1px solid var(--nova-border-subtle) !important;
+    box-shadow: var(--nova-shadow-dropdown);
+}
+
 .nova-notification-item {
     display: flex;
     gap: 0.75rem;
@@ -756,6 +762,10 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     margin-bottom: 0.15rem;
 }
 
+[data-theme="dark"] .nova-notification-item__title {
+    color: var(--nova-text-on-dark);
+}
+
 .nova-notification-item__body {
     font-size: 0.8rem;
     color: var(--nova-text-secondary);
@@ -766,10 +776,18 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     overflow: hidden;
 }
 
+[data-theme="dark"] .nova-notification-item__body {
+    color: var(--nova-text-on-dark-muted);
+}
+
 .nova-notification-item__time {
     font-size: 0.7rem;
     color: var(--nova-text-muted);
     margin-top: 0.25rem;
+}
+
+[data-theme="dark"] .nova-notification-item__time {
+    color: var(--nova-text-on-dark-muted);
 }
 
 /* Music toggle active equalizer indicator */
