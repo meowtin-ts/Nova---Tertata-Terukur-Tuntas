@@ -3358,6 +3358,50 @@ body.nova-login-body {
     margin-top: 0.3rem;
 }
 
+.nova-register-photo {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.nova-register-photo__preview {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--nova-login-muted);
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+}
+
+.nova-register-photo__preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nova-register-photo__meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.nova-register-photo__meta .nova-login-input {
+    padding: 0.45rem 0.9rem !important;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.nova-register-photo__hint {
+    font-size: 0.68rem;
+    color: var(--nova-login-muted);
+    margin-top: 0.35rem;
+}
+
 .nova-auth-notice {
     text-align: left;
     border-radius: var(--nova-radius-control);

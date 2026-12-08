@@ -177,8 +177,36 @@
                                 </div>
                             @endif
 
-                            <form method="POST" action="{{ route('register') }}" id="novaRegisterForm" data-turbo="false" novalidate>
+                            <form method="POST" action="{{ route('register') }}" id="novaRegisterForm" enctype="multipart/form-data" data-turbo="false" novalidate>
                                 @csrf
+
+                                <div class="nova-login-field">
+                                    <label for="reg_photo">Foto Profil (Opsional)</label>
+                                    <div class="nova-register-photo">
+                                        <div class="nova-register-photo__preview" data-photo-preview aria-hidden="true">
+                                            <svg data-photo-preview-placeholder width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                                <circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                            <img src="" alt="" class="d-none" data-photo-preview-img />
+                                        </div>
+                                        <div class="nova-register-photo__meta">
+                                            <input
+                                                type="file"
+                                                id="reg_photo"
+                                                name="photo"
+                                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                                class="nova-login-input @if($mode === 'register' && $errors->has('photo')) is-invalid @endif"
+                                            />
+                                            <div class="nova-register-photo__hint">JPG, PNG, WEBP, atau GIF. Maksimal 5 MB.</div>
+                                        </div>
+                                    </div>
+                                    @if ($mode === 'register')
+                                        @error('photo')
+                                            <div class="nova-auth-error" role="alert">{{ $message }}</div>
+                                        @enderror
+                                    @endif
+                                </div>
 
                                 <div class="nova-login-field">
                                     <label for="reg_name" data-i18n="auth.full_name">Nama Lengkap</label>
@@ -589,6 +617,41 @@
                 const path = window.location.pathname;
                 const mode = e.state?.authMode || (path.includes('register') ? 'register' : 'login');
                 setMode(mode, false);
+            });
+
+            // Foto profil registrasi: tampilkan preview lokal sebelum diunggah
+            const regPhotoInput = document.getElementById('reg_photo');
+            const regPhotoImg = document.querySelector('[data-photo-preview-img]');
+            const regPhotoPlaceholder = document.querySelector('[data-photo-preview-placeholder]');
+            let regPhotoUrl = null;
+
+            function resetRegPhotoPreview() {
+                if (regPhotoUrl) {
+                    URL.revokeObjectURL(regPhotoUrl);
+                    regPhotoUrl = null;
+                }
+                if (regPhotoImg) {
+                    regPhotoImg.removeAttribute('src');
+                    regPhotoImg.classList.add('d-none');
+                }
+                regPhotoPlaceholder?.classList.remove('d-none');
+            }
+
+            regPhotoInput?.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file || !file.type.startsWith('image/')) {
+                    resetRegPhotoPreview();
+                    return;
+                }
+
+                if (regPhotoUrl) URL.revokeObjectURL(regPhotoUrl);
+                regPhotoUrl = URL.createObjectURL(file);
+
+                if (regPhotoImg) {
+                    regPhotoImg.src = regPhotoUrl;
+                    regPhotoImg.classList.remove('d-none');
+                }
+                regPhotoPlaceholder?.classList.add('d-none');
             });
 
             // Password visibility toggles
