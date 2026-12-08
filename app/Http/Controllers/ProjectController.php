@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
@@ -269,11 +270,24 @@ class ProjectController extends Controller
 
                     if ($file) {
                         $docName = trim((string) ($item['document_name'] ?? ''));
+                        $displayName = $docName !== '' ? $docName : $file->getClientOriginalName();
+                        $path = MediaStorage::storeUploaded($file, 'documents');
+
+                        // Jangan simpan dokumen dengan file_path kosong: gagalkan seluruh
+                        // penyimpanan project supaya user tahu berkasnya tidak terunggah.
+                        if (!$path) {
+                            throw ValidationException::withMessages([
+                                "client_documents.{$index}.project_file" => MediaStorage::uploadFailureMessage(
+                                    "Dokumen \"{$displayName}\" gagal diunggah ke storage, jadi project tidak disimpan"
+                                ) . ' Periksa format/ukuran berkas dan konfigurasi bucket, lalu coba lagi.',
+                            ]);
+                        }
+
                         ProjectDocument::create([
                             'project_id'  => $project->id,
-                            'name'        => $docName !== '' ? $docName : $file->getClientOriginalName(),
+                            'name'        => $displayName,
                             'description' => $item['document_description'] ?? null,
-                            'file_path'   => MediaStorage::storeUploaded($file, 'documents') ?: '',
+                            'file_path'   => $path,
                         ]);
                     }
                 }
@@ -408,7 +422,7 @@ class ProjectController extends Controller
             $project->update($updateData);
 
             if ($request->has('client_document')) {
-                foreach ($request->client_document as $item) {
+                foreach ($request->client_document as $index => $item) {
                     $docName = trim((string) ($item['document_name'] ?? ''));
                     $data = [
                         'project_id'  => $project->id,
@@ -418,14 +432,22 @@ class ProjectController extends Controller
 
                     if (isset($item['project_file']) && $item['project_file'] instanceof UploadedFile) {
                         $file = $item['project_file'];
-                        $path = MediaStorage::storeUploaded($file, 'documents');
 
-                        if ($path) {
-                            $data['file_path'] = $path;
-                        }
                         if ($data['name'] === '') {
                             $data['name'] = $file->getClientOriginalName();
                         }
+
+                        $path = MediaStorage::storeUploaded($file, 'documents');
+
+                        if (!$path) {
+                            throw ValidationException::withMessages([
+                                "client_document.{$index}.project_file" => MediaStorage::uploadFailureMessage(
+                                    "Dokumen \"{$data['name']}\" gagal diunggah ke storage, jadi perubahan project tidak disimpan"
+                                ) . ' Periksa format/ukuran berkas dan konfigurasi bucket, lalu coba lagi.',
+                            ]);
+                        }
+
+                        $data['file_path'] = $path;
                     }
 
                     if (!empty($item['id'])) {

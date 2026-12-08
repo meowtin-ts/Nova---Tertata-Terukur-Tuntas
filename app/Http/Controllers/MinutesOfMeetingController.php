@@ -9,7 +9,9 @@ use App\Services\NotificationService;
 use App\Support\MediaStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Yajra\DataTables\Facades\DataTables;
 
 class MinutesOfMeetingController extends Controller
@@ -125,16 +127,14 @@ class MinutesOfMeetingController extends Controller
                 foreach ($files as $file) {
                     if (!$file) continue;
                     $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                    if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-                        $attachmentFiles[] = $filename;
-                    }
+                    $this->storeAttachmentOrFail($file, $filename);
+                    $attachmentFiles[] = $filename;
                 }
             } elseif ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
                 $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-                    $attachmentFiles[] = $filename;
-                }
+                $this->storeAttachmentOrFail($file, $filename);
+                $attachmentFiles[] = $filename;
             }
 
             $mom = MinutesOfMeeting::create([
@@ -298,9 +298,8 @@ class MinutesOfMeetingController extends Controller
                 foreach ($files as $file) {
                     if (!$file) continue;
                     $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                    if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-                        $uploaded[] = $filename;
-                    }
+                    $this->storeAttachmentOrFail($file, $filename);
+                    $uploaded[] = $filename;
                 }
                 if (!empty($uploaded)) {
                     $attachmentFiles = $uploaded;
@@ -308,9 +307,8 @@ class MinutesOfMeetingController extends Controller
             } elseif ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
                 $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-                    $attachmentFiles = [$filename];
-                }
+                $this->storeAttachmentOrFail($file, $filename);
+                $attachmentFiles = [$filename];
             }
 
             $mom->update([
@@ -455,6 +453,23 @@ class MinutesOfMeetingController extends Controller
         )->setPaper('A4', 'portrait');
 
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
+    }
+
+    /**
+     * Simpan lampiran MoM; bila gagal, lempar error yang menyebut alasan asli dari storage
+     * supaya lampiran tidak hilang diam-diam dari form.
+     */
+    private function storeAttachmentOrFail(UploadedFile $file, string $filename): void
+    {
+        if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'attachments' => MediaStorage::uploadFailureMessage(
+                'Lampiran "' . $file->getClientOriginalName() . '" gagal diunggah ke storage, jadi Minutes of Meeting tidak disimpan'
+            ),
+        ]);
     }
 
     private function sanitizeRichHtml(?string $html): ?string

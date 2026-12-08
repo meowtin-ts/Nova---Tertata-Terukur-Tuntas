@@ -2,12 +2,16 @@
 
 namespace App\Support;
 
+use Aws\Exception\AwsException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class MediaStorage
 {
+    /** Alasan teknis dari kegagalan unggah terakhir (mis. "HTTP 415 — InvalidMimeType — …"). */
+    private static ?string $lastError = null;
+
     /**
      * Resolve active media disk ("public" for local Laravel/dev, "supabase" for Supabase Storage).
      * Jika disk cloud dipilih tapi kredensialnya belum lengkap, pakai disk lokal supaya
@@ -51,33 +55,95 @@ class MediaStorage
 
     public static function storeUploaded(UploadedFile $file, string $folder, ?string $filename = null): string|false
     {
-        $disk = self::disk();
+        $diskName = self::diskName();
         $folder = trim($folder, '/');
 
+        self::$lastError = null;
+
+        // Disk dibangun ulang dengan mode lempar-exception selama unggah ini saja, supaya
+        // alasan asli kegagalan (mis. 415 InvalidMimeType dari bucket Supabase) tertangkap
+        // dan bisa ditampilkan di form. Konfigurasi disk dikembalikan setelah selesai.
+        $throwKey = "filesystems.disks.{$diskName}.throw";
+        $previousThrow = config($throwKey);
+        config([$throwKey => true]);
+        Storage::forgetDisk($diskName);
+
         try {
-            if (!self::isCloud()) {
+            $disk = Storage::disk($diskName);
+
+            if (!self::isCloud($diskName)) {
                 $disk->makeDirectory($folder);
 
                 return $filename
-                    ? $file->storeAs($folder, $filename, self::diskName())
-                    : $file->store($folder, self::diskName());
+                    ? $file->storeAs($folder, $filename, $diskName)
+                    : $file->store($folder, $diskName);
             }
 
             // Bucket publik: simpan dengan visibility public agar bisa diakses langsung via URL Supabase.
             return $filename
-                ? $file->storePubliclyAs($folder, $filename, self::diskName())
-                : $file->storePublicly($folder, self::diskName());
+                ? $file->storePubliclyAs($folder, $filename, $diskName)
+                : $file->storePublicly($folder, $diskName);
         } catch (\Throwable $e) {
             // Jangan sampai kegagalan storage jadi 500 di form CRUD; controller akan
-            // menampilkan pesan validasi yang ramah pengguna.
+            // menampilkan pesan validasi yang ramah pengguna beserta alasan dari storage.
+            self::$lastError = self::failureReason($e);
+
             \Log::warning('Media upload failed', [
-                'disk'   => self::diskName(),
+                'disk'   => $diskName,
                 'folder' => $folder,
-                'error'  => $e->getMessage(),
+                'error'  => self::$lastError,
             ]);
 
             return false;
+        } finally {
+            config([$throwKey => $previousThrow]);
+            Storage::forgetDisk($diskName);
         }
+    }
+
+    /** Alasan teknis kegagalan unggah terakhir, atau null bila unggah berhasil. */
+    public static function lastError(): ?string
+    {
+        return self::$lastError;
+    }
+
+    /** Pesan siap tampil untuk form CRUD, lengkap dengan alasan asli dari storage. */
+    public static function uploadFailureMessage(string $context = 'Berkas gagal diunggah ke storage'): string
+    {
+        $reason = self::$lastError;
+
+        return $reason === null
+            ? $context . '.'
+            : $context . ': ' . rtrim($reason, '.') . '.';
+    }
+
+    /**
+     * Ambil alasan kegagalan yang paling informatif dari rantai exception.
+     * S3 menyisipkan kode error (mis. InvalidMimeType) dan detailnya di AwsException,
+     * sedangkan kegagalan jaringan hanya menyisakan pesan cURL di exception terdalam.
+     */
+    public static function failureReason(\Throwable $e): string
+    {
+        for ($current = $e; $current !== null; $current = $current->getPrevious()) {
+            if ($current instanceof AwsException && $current->getAwsErrorCode()) {
+                $parts = array_filter([
+                    $current->getStatusCode() ? 'HTTP ' . $current->getStatusCode() : null,
+                    $current->getAwsErrorCode(),
+                    $current->getAwsErrorMessage(),
+                ]);
+
+                return implode(' — ', $parts);
+            }
+        }
+
+        $deepest = $e;
+        for ($current = $e; $current !== null; $current = $current->getPrevious()) {
+            $deepest = $current;
+        }
+
+        $message = trim((string) strtok((string) $deepest->getMessage(), "\n"));
+
+        return $message !== '' ? $message : 'kesalahan tidak diketahui';
     }
 
     public static function deleteStored(?string $storedPath, string $defaultFolder = '', ?string $diskName = null): void

@@ -38,7 +38,9 @@ class AudioTrackController extends Controller
 
         $stored = MediaStorage::storeUploaded($file, 'audio', $filename);
         if (!$stored) {
-            return response()->json(['message' => 'Upload gagal'], 500);
+            return response()->json([
+                'message' => MediaStorage::uploadFailureMessage('Upload lagu gagal'),
+            ], 500);
         }
 
         $maxOrder = Auth::user()->audioTracks()->max('sort_order') ?? 0;

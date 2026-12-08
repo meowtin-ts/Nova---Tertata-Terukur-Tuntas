@@ -135,13 +135,18 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('photo')) {
-            $this->deleteStoredMedia($user->photo, 'users');
             $file = $request->file('photo');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
             $filename = time() . '_photo_' . $user->id . '.' . $ext;
             $stored = MediaStorage::storeUploaded($file, 'users', $filename);
             if (!$stored) {
-                return back()->withErrors(['photo' => 'Gagal menyimpan file foto ke storage.'])->withInput();
+                return back()->withErrors([
+                    'photo' => MediaStorage::uploadFailureMessage('Gagal menyimpan file foto ke storage'),
+                ])->withInput();
+            }
+            // Hapus foto lama setelah unggah baru berhasil, agar kegagalan tidak menghilangkan foto aktif.
+            if ($user->photo !== $filename) {
+                $this->deleteStoredMedia($user->photo, 'users');
             }
             $dataToUpdate['photo'] = $filename;
         }
@@ -155,13 +160,18 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('banner')) {
-            $this->deleteStoredMedia($user->banner, 'banners');
             $file = $request->file('banner');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'gif');
             $filename = time() . '_banner_' . $user->id . '.' . $ext;
             $stored = MediaStorage::storeUploaded($file, 'banners', $filename);
             if (!$stored) {
-                return back()->withErrors(['banner' => 'Gagal menyimpan file banner ke storage.'])->withInput();
+                return back()->withErrors([
+                    'banner' => MediaStorage::uploadFailureMessage('Gagal menyimpan file banner ke storage'),
+                ])->withInput();
+            }
+            // Hapus banner lama setelah unggah baru berhasil, agar kegagalan tidak menghilangkan banner aktif.
+            if ($user->banner !== $filename) {
+                $this->deleteStoredMedia($user->banner, 'banners');
             }
             $dataToUpdate['banner'] = $filename;
         }

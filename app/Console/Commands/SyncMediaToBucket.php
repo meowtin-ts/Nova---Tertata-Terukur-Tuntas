@@ -37,6 +37,14 @@ class SyncMediaToBucket extends Command
         }
 
         $local = Storage::disk('public');
+
+        // Aktifkan mode lempar-exception hanya untuk perintah ini supaya kegagalan
+        // S3 (mis. 415 InvalidMimeType) bisa dilaporkan apa adanya, bukan "gagal" tanpa pesan.
+        if (!$dryRun) {
+            config(["filesystems.disks.{$diskName}.throw" => true]);
+            Storage::forgetDisk($diskName);
+        }
+
         $cloud = Storage::disk($diskName);
         $folders = array_filter((array) $this->option('folder'));
 
@@ -90,7 +98,7 @@ class SyncMediaToBucket extends Command
 
                 if ($stored === false) {
                     $failed++;
-                    $this->warn("  gagal: {$path}");
+                    $this->warn("  gagal: {$path} — penyimpanan menolak berkas tanpa pesan kesalahan");
                     continue;
                 }
 
@@ -98,7 +106,7 @@ class SyncMediaToBucket extends Command
                 $this->line("  ok: {$path} (" . number_format($size / 1024, 1) . ' KB)');
             } catch (\Throwable $e) {
                 $failed++;
-                $this->warn("  gagal: {$path} — " . $e->getMessage());
+                $this->warn("  gagal: {$path} — " . MediaStorage::failureReason($e));
             }
         }
 
@@ -108,4 +116,5 @@ class SyncMediaToBucket extends Command
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
+
 }

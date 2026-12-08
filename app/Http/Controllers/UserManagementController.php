@@ -162,9 +162,18 @@ class UserManagementController extends Controller
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-            if (MediaStorage::storeUploaded($file, 'users', $filename)) {
-                $validated['photo'] = $filename;
+
+            if (!MediaStorage::storeUploaded($file, 'users', $filename)) {
+                $message = MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi user tidak disimpan');
+
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json(['status' => 'error', 'message' => $message], 422);
+                }
+
+                return back()->withErrors(['photo' => $message])->withInput();
             }
+
+            $validated['photo'] = $filename;
         }
 
         $validated['role'] = $request->role;
@@ -345,11 +354,21 @@ class UserManagementController extends Controller
         $validated = $request->validate($rules);
 
         if ($request->hasFile('photo')) {
-            MediaStorage::deleteStored($user->photo, 'users');
+            // Unggah dulu, baru hapus foto lama: kalau unggah gagal, foto lama tetap utuh.
             $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
-            if ($stored) {
-                $validated['photo'] = basename($stored);
+
+            if (!$stored) {
+                $message = MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi perubahan tidak disimpan');
+
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json(['status' => 'error', 'message' => $message], 422);
+                }
+
+                return back()->withErrors(['photo' => $message])->withInput();
             }
+
+            MediaStorage::deleteStored($user->photo, 'users');
+            $validated['photo'] = basename($stored);
         }
 
         if (!empty($validated['password'])) {
