@@ -541,6 +541,8 @@
     "history_sub": "アカウントごとに保存されます",
     "new_chat": "新規チャット",
     "history_empty": "保存されたチャット履歴はまだありません。",
+    "collapse_history": "チャット履歴を折りたたむ",
+    "expand_history": "チャット履歴を展開",
     "prompt_risk": "リスク対策・エスカレーション",
     "prompt_client_email": "クライアント報告メール作成",
     "prompt_bast": "引き継ぎ・検収チェックリスト",

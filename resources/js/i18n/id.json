@@ -541,6 +541,8 @@
     "history_sub": "Tersimpan per akun Anda",
     "new_chat": "Chat Baru",
     "history_empty": "Belum ada riwayat percakapan tersimpan.",
+    "collapse_history": "Ciutkan riwayat chat",
+    "expand_history": "Perluas riwayat chat",
     "prompt_risk": "Mitigasi Risiko & Eskalasi",
     "prompt_client_email": "Draf Email Update Klien",
     "prompt_bast": "Checklist Serah Terima (BAST)",

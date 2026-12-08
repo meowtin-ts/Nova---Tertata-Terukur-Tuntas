@@ -27,25 +27,41 @@
 
 <div class="row g-4">
     {{-- RIWAYAT CHAT PER AKUN (DATABASE) --}}
-    <div class="col-lg-4 col-xl-3 order-2 order-lg-1">
+    <div class="col-lg-4 col-xl-3 order-2 order-lg-1 nova-chat-history-col" id="novaChatHistoryCol">
         <div class="card nova-chat-history-card h-100" id="novaChatHistoryCard">
             <div class="card-header border-0 pt-5 pb-3 d-flex align-items-center justify-content-between gap-2">
-                <div>
+                <div class="nova-chat-history-heading">
                     <h4 class="fw-bold mb-0 fs-6" data-i18n="chatbot.history_title">Riwayat Chat</h4>
                     <div class="text-muted fs-9" data-i18n="chatbot.history_sub">Tersimpan per akun Anda</div>
                 </div>
-                <button type="button" id="novaChatNewBtn" class="btn btn-primary btn-sm px-3 d-inline-flex align-items-center gap-1">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 5v14"/><path d="M5 12h14"/>
-                    </svg>
-                    <span data-i18n="chatbot.new_chat">Chat Baru</span>
-                </button>
+                <div class="nova-chat-history-actions d-flex align-items-center gap-2">
+                    <button type="button" id="novaChatNewBtn" class="btn btn-primary btn-sm px-3 d-inline-flex align-items-center gap-1">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14"/><path d="M5 12h14"/>
+                        </svg>
+                        <span class="nova-chat-history-new-label" data-i18n="chatbot.new_chat">Chat Baru</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="novaChatHistoryToggle"
+                        class="nova-chat-history-toggle d-none d-lg-inline-flex"
+                        aria-expanded="true"
+                        aria-controls="novaChatHistoryList"
+                        aria-label="Ciutkan riwayat chat"
+                        title="Ciutkan riwayat chat"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="card-body pt-0 d-flex flex-column gap-2 nova-chat-history-list" id="novaChatHistoryList">
                 @forelse ($initConversations as $conv)
                     @php $isActive = $activeConversation && $activeConversation->id === $conv['id']; @endphp
                     <div class="nova-chat-history-item {{ $isActive ? 'is-active' : '' }}" data-conversation-id="{{ $conv['id'] }}">
-                        <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="{{ $conv['id'] }}">
+                        <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="{{ $conv['id'] }}" title="{{ $conv['title'] }}">
+                            <span class="nova-chat-history-item__badge" aria-hidden="true">{{ mb_strtoupper(mb_substr($conv['title'] ?: 'P', 0, 1)) }}</span>
                             <span class="nova-chat-history-item__title text-truncate">{{ $conv['title'] }}</span>
                             <span class="nova-chat-history-item__meta">{{ $conv['messages_count'] }} pesan &bull; {{ $conv['updated_human'] }}</span>
                         </button>
@@ -61,7 +77,7 @@
     </div>
 
     {{-- WORKSPACE UTAMA CHATBOT --}}
-    <div class="col-lg-8 col-xl-9 order-1 order-lg-2">
+    <div class="col-lg-8 col-xl-9 order-1 order-lg-2 nova-chat-main-col">
         <div class="card nova-chat-shell">
             <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
@@ -148,6 +164,8 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
     const clearBtn = document.getElementById('novaChatClearBtn');
     const newChatBtn = document.getElementById('novaChatNewBtn');
     const historyListEl = document.getElementById('novaChatHistoryList');
+    const historyToggleBtn = document.getElementById('novaChatHistoryToggle');
+    const HISTORY_COLLAPSED_STORAGE_KEY = 'nova_chat_history_collapsed';
     const getCsrf = () => document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
 
     let initState = { userName: @json($user->name), activeConversationId: null, conversations: [], messages: [] };
@@ -204,6 +222,41 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
         list.forEach((item) => appendBubble(item.role, item.text));
     }
 
+    function isHistoryCollapsed() {
+        try {
+            return localStorage.getItem(HISTORY_COLLAPSED_STORAGE_KEY) === 'true';
+        } catch (_) {
+            return document.documentElement.getAttribute('data-chat-history-collapsed') === 'true';
+        }
+    }
+
+    function applyHistoryCollapsed(collapsed) {
+        const isCollapsed = Boolean(collapsed);
+        document.documentElement.setAttribute('data-chat-history-collapsed', isCollapsed ? 'true' : 'false');
+        if (historyToggleBtn) {
+            const fallback = isCollapsed ? 'Perluas riwayat chat' : 'Ciutkan riwayat chat';
+            const label = window.NovaI18n?.t(isCollapsed ? 'chatbot.expand_history' : 'chatbot.collapse_history') || fallback;
+            historyToggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+            historyToggleBtn.setAttribute('aria-label', label);
+            historyToggleBtn.setAttribute('title', label);
+        }
+    }
+
+    function setHistoryCollapsed(collapsed) {
+        try {
+            localStorage.setItem(HISTORY_COLLAPSED_STORAGE_KEY, collapsed ? 'true' : 'false');
+        } catch (_) {}
+        applyHistoryCollapsed(collapsed);
+    }
+
+    applyHistoryCollapsed(isHistoryCollapsed());
+
+    historyToggleBtn?.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setHistoryCollapsed(!isHistoryCollapsed());
+    });
+
     function renderHistoryList() {
         if (!historyListEl) return;
         if (!Array.isArray(conversations) || conversations.length === 0) {
@@ -215,7 +268,8 @@ window.__novaPageHandlers['chatbot-index'] = function(pageEl) {
             const isActive = Number(conv.id) === Number(activeConversationId);
             return `
                 <div class="nova-chat-history-item ${isActive ? 'is-active' : ''}" data-conversation-id="${conv.id}">
-                    <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="${conv.id}">
+                    <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="${conv.id}" title="${escapeHtml(conv.title || 'Percakapan Baru')}">
+                        <span class="nova-chat-history-item__badge" aria-hidden="true">${escapeHtml((conv.title || 'P').trim().charAt(0).toUpperCase())}</span>
                         <span class="nova-chat-history-item__title text-truncate">${escapeHtml(conv.title || 'Percakapan Baru')}</span>
                         <span class="nova-chat-history-item__meta">${Number(conv.messages_count || 0)} pesan &bull; ${escapeHtml(conv.updated_human || '')}</span>
                     </button>

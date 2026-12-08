@@ -4594,6 +4594,126 @@ body.nova-app-body .form-select.form-select-solid,
     color: var(--nova-danger);
 }
 
+.nova-chat-history-toggle {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--nova-radius-pill);
+    border: 1px solid var(--nova-border-subtle);
+    background: var(--nova-surface-muted);
+    color: var(--nova-text-secondary);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.nova-chat-history-toggle:hover {
+    background: var(--nova-surface-dark);
+    border-color: var(--nova-surface-dark);
+    color: var(--nova-text-on-dark);
+}
+
+.nova-chat-history-toggle svg {
+    transition: transform 0.24s ease;
+}
+
+.nova-chat-history-item__badge {
+    display: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--nova-primary-soft);
+    color: var(--nova-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+@media (min-width: 992px) {
+    html[data-chat-history-collapsed="true"] .nova-chat-history-col {
+        flex: 0 0 88px;
+        width: 88px;
+        max-width: 88px;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-main-col {
+        flex: 1 1 0%;
+        width: auto;
+        max-width: none;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-heading {
+        display: none;
+    }
+
+    html[data-chat-history-collapsed="true"] #novaChatHistoryCard .card-header {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.5rem;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-actions {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    html[data-chat-history-collapsed="true"] #novaChatNewBtn {
+        width: 32px;
+        height: 32px;
+        padding: 0 !important;
+        justify-content: center;
+        border-radius: var(--nova-radius-pill);
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-new-label {
+        display: none;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-toggle svg {
+        transform: rotate(180deg);
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-list {
+        align-items: center;
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item {
+        justify-content: center;
+        width: 100%;
+        padding: 0.45rem;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item__btn {
+        flex: 0 0 auto;
+        align-items: center;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item__badge {
+        display: inline-flex;
+    }
+
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item__title,
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item__meta,
+    html[data-chat-history-collapsed="true"] .nova-chat-history-item__del,
+    html[data-chat-history-collapsed="true"] #novaChatHistoryEmpty {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-chat-history-toggle,
+    .nova-chat-history-toggle svg {
+        transition: none !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nova-wallpaper-orb {
         animation: none !important;
