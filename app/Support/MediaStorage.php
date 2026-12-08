@@ -8,9 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MediaStorage
 {
-    /**
-     * Resolve active media disk ("public" for local Laragon/dev, "s3" for Supabase S3/cloud).
-     */
+    /** Resolve active media disk ("public" for local Laravel/dev, "s3" for Supabase S3/cloud). */
     public static function diskName(): string
     {
         $configured = (string) config('filesystems.media_disk', 'public');
@@ -57,7 +55,7 @@ class MediaStorage
         $candidates = array_values(array_unique(array_filter([
             ltrim($storedPath, '/'),
             $defaultFolder !== '' ? trim($defaultFolder, '/') . '/' . basename($storedPath) : null,
-        ])));
+        ]));
 
         foreach ($candidates as $path) {
             try {
@@ -91,7 +89,7 @@ class MediaStorage
         $candidates = array_values(array_unique(array_filter([
             ltrim($storedPath, '/'),
             $defaultFolder !== '' ? trim($defaultFolder, '/') . '/' . basename($storedPath) : null,
-        ])));
+        ]));
 
         $primary = $diskName ?: self::diskName();
         $disksToCheck = $primary === 'public' ? ['public'] : [$primary, 'public'];
