@@ -196,7 +196,14 @@ class MediaStorage
         $disksToCheck = $primary === 'public' ? ['public'] : [$primary, 'public'];
 
         foreach ($disksToCheck as $name) {
-            $disk = Storage::disk($name);
+            try {
+                $disk = Storage::disk($name);
+            } catch (\Throwable $e) {
+                // Disk lokal bisa read-only di runtime serverless; jangan sampai
+                // kegagalan disk cadangan mengubah respons media menjadi 500.
+                continue;
+            }
+
             foreach ($candidates as $path) {
                 try {
                     if ($disk->exists($path)) {
