@@ -63,10 +63,15 @@ return [
             'use_path_style_endpoint' => true,
             'visibility' => 'public',
             // Batasi waktu tunggu supaya request tidak menggantung sampai max_execution_time.
-            'http' => [
+            // "verify" hanya dipakai bila CA bundle lokal tersedia (PHP Windows sering tidak punya),
+            // supaya unggah dari server dev tidak gagal cURL error 60.
+            'http' => array_filter([
                 'connect_timeout' => 5,
                 'timeout'         => 15,
-            ],
+                'verify'          => is_file(storage_path('certs/cacert.pem'))
+                    ? storage_path('certs/cacert.pem')
+                    : null,
+            ]),
             'retries' => 1,
             'url' => $supabaseUrl !== ''
                 ? $supabaseUrl.'/storage/v1/object/public/'.$supabaseBucket

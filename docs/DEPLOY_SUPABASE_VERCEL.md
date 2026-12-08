@@ -32,7 +32,7 @@
 
 ## 2. Supabase Storage (S3-Compatible)
 Disk serverless bersifat sementara/read-only. Nova memakai `App\Support\MediaStorage` (`NOVA_MEDIA_DISK=s3`) untuk foto profil, banner, dokumen project, lampiran MoM, dan upload musik MP3:
-1. Buat bucket `nova-media` di Supabase Storage (set **Public** agar file bisa dibuka lewat URL publik).
+1. Buat bucket `nova-media` di Supabase Storage (set **Public** agar file bisa dibuka lewat URL publik). Isi **Allowed MIME types** dengan `image/jpeg`, `image/png`, `image/gif`, `audio/mpeg`, `video/mp4`, dan `application/pdf`; tanpa `application/pdf` unggah dokumen project/lampiran MoM ditolak `415 InvalidMimeType`.
 2. Buat pasangan kredensial di *Storage → Settings → S3 Access Keys* (Secret Access Key hanya ditampilkan sekali).
 3. Install driver S3 Flysystem bila belum terpasang (`composer require league/flysystem-aws-s3-v3`).
 4. Set environment variables (lokal `.env` maupun hosting):
