@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MediaStorage
 {
-    /** Resolve active media disk ("public" for local Laravel/dev, "s3" for Supabase S3/cloud). */
+    /** Resolve active media disk ("public" for local Laravel/dev, "supabase" for Supabase Storage). */
     public static function diskName(): string
     {
         $configured = (string) config('filesystems.media_disk', 'public');
@@ -36,13 +36,16 @@ class MediaStorage
 
         if (!self::isCloud()) {
             $disk->makeDirectory($folder);
+
+            return $filename
+                ? $file->storeAs($folder, $filename, self::diskName())
+                : $file->store($folder, self::diskName());
         }
 
-        if ($filename) {
-            return $file->storeAs($folder, $filename, self::diskName());
-        }
-
-        return $file->store($folder, self::diskName());
+        // Bucket publik: simpan dengan visibility public agar bisa diakses langsung via URL Supabase.
+        return $filename
+            ? $file->storePubliclyAs($folder, $filename, self::diskName())
+            : $file->storePublicly($folder, self::diskName());
     }
 
     public static function deleteStored(?string $storedPath, string $defaultFolder = '', ?string $diskName = null): void
@@ -51,34 +54,34 @@ class MediaStorage
             return;
         }
 
-        $disk = self::disk($diskName);
         $candidates = array_values(array_unique(array_filter([
             ltrim($storedPath, '/'),
             $defaultFolder !== '' ? trim($defaultFolder, '/') . '/' . basename($storedPath) : null,
-        ]));
+        ])));
 
-        foreach ($candidates as $path) {
+        // A row can still record its old disk (e.g. "public") after the file moved to the bucket,
+        // so clean up on every relevant disk instead of only the recorded one.
+        $disksToCheck = array_values(array_unique(array_filter([
+            $diskName,
+            self::diskName(),
+            'public',
+        ])));
+
+        foreach ($disksToCheck as $name) {
             try {
-                if ($disk->exists($path)) {
-                    $disk->delete($path);
-                    return;
-                }
+                $disk = Storage::disk($name);
             } catch (\Throwable $e) {
-                // Fall through to secondary disk check
+                continue;
             }
-        }
 
-        // Also check local public fallback in case file predated cloud migration
-        if (self::diskName() !== 'public') {
-            $localPublic = Storage::disk('public');
             foreach ($candidates as $path) {
                 try {
-                    if ($localPublic->exists($path)) {
-                        $localPublic->delete($path);
+                    if ($disk->exists($path)) {
+                        $disk->delete($path);
                         return;
                     }
                 } catch (\Throwable $e) {
-                    // Ignore cleanup failure
+                    // Try next candidate / disk
                 }
             }
         }
@@ -89,7 +92,7 @@ class MediaStorage
         $candidates = array_values(array_unique(array_filter([
             ltrim($storedPath, '/'),
             $defaultFolder !== '' ? trim($defaultFolder, '/') . '/' . basename($storedPath) : null,
-        ]));
+        ])));
 
         $primary = $diskName ?: self::diskName();
         $disksToCheck = $primary === 'public' ? ['public'] : [$primary, 'public'];

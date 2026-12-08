@@ -32,13 +32,22 @@
 
 ## 2. Supabase Storage (S3-Compatible)
 Disk serverless bersifat sementara/read-only. Nova memakai `App\Support\MediaStorage` (`NOVA_MEDIA_DISK=s3`) untuk foto profil, banner, dokumen project, lampiran MoM, dan upload musik MP3:
-1. Buat bucket publik/privat `nova-media` di Supabase Storage dan buat **S3 Access Key** di *Project Settings → Storage*.
-2. Install driver S3 Flysystem bila belum terpasang (`composer require league/flysystem-aws-s3-v3`).
-3. Set environment variables:
-   - `NOVA_MEDIA_DISK=s3`
-   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET=nova-media`
-   - `AWS_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3`
-   - `AWS_USE_PATH_STYLE_ENDPOINT=true`
+1. Buat bucket `nova-media` di Supabase Storage (set **Public** agar file bisa dibuka lewat URL publik).
+2. Buat pasangan kredensial di *Storage → Settings → S3 Access Keys* (Secret Access Key hanya ditampilkan sekali).
+3. Install driver S3 Flysystem bila belum terpasang (`composer require league/flysystem-aws-s3-v3`).
+4. Set environment variables (lokal `.env` maupun hosting):
+   - `SUPABASE_URL=https://<project-ref>.supabase.co`
+   - `SUPABASE_STORAGE_BUCKET=nova-media`
+   - `SUPABASE_S3_ACCESS_KEY_ID` dan `SUPABASE_S3_SECRET_ACCESS_KEY`
+   - `SUPABASE_S3_REGION=ap-southeast-1` (sesuai region project)
+   - `SUPABASE_S3_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3`
+   - `NOVA_MEDIA_DISK=supabase` (opsional; otomatis memakai Supabase bila `SUPABASE_URL` terisi)
+5. Pindahkan media lama (lagu, foto, banner, GIF, PDF) dari `storage/app/public` ke bucket:
+   ```bash
+   php artisan media:sync --dry-run   # cek daftar file
+   php artisan media:sync             # unggah sebenarnya
+   ```
+6. Cek hasilnya: `php artisan tinker --execute="echo Storage::disk('supabase')->url('users/contoh.jpg');"` lalu buka URL tersebut di browser.
 
 ## 3. Deploy ke Vercel (`vercel.json` + `api/index.php`)
 - Driver serverless sudah diarahkan ke database (`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `LOG_CHANNEL=stderr`), dan `api/index.php` mengarahkan cache view/config/routes Laravel ke `/tmp`.

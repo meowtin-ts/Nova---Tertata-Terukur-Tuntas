@@ -1,16 +1,19 @@
 <?php
 
+$supabaseUrl = rtrim((string) env('SUPABASE_URL', ''), '/');
+$supabaseBucket = (string) env('SUPABASE_STORAGE_BUCKET', 'nova-media');
+$supabaseHost = $supabaseUrl !== '' ? parse_url($supabaseUrl, PHP_URL_HOST) : null;
+
 return [
 
     /* Default Filesystem Disk */
     'default' => env('FILESYSTEM_DISK', 'local'),
 
-    /* Nova Public Media Disk ("public" for local, "s3" for Supabase Storage) */
-    'media_disk' => env('NOVA_MEDIA_DISK', 
-        // Auto-detect Supabase when SUPABASE_URL is set
-        (bool) str_contains(env('SUPABASE_URL', ''), '://') ? 'supabase' 
-        : (env('FILESYSTEM_DISK', 'public') === 's3' ? 's3' : 'public')
-    ),
+    /* Nova Public Media Disk ("public" for local, "supabase" for Supabase Storage) */
+    'media_disk' => env('NOVA_MEDIA_DISK')
+        ?: ($supabaseUrl !== ''
+            ? 'supabase'
+            : (env('FILESYSTEM_DISK', 'public') === 's3' ? 's3' : 'public')),
 
     /* Filesystem Disks */
     'disks' => [
@@ -45,15 +48,23 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Supabase Storage via protokol S3.
+         * Endpoint S3 harus berakhiran /storage/v1/s3 (bukan /storage/v1).
+         */
         'supabase' => [
             'driver' => 's3',
-            'key' => env('SUPABASE_KEY'),
-            'secret' => '',
-            'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
-            'bucket' => env('SUPABASE_STORAGE_BUCKET', 'nova-media'),
-            'url' => env('SUPABASE_URL'),
-            'endpoint' => 'https://' . parse_url(env('SUPABASE_URL'), PHP_URL_HOST) . '/storage/v1',
+            'key' => env('SUPABASE_S3_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('SUPABASE_S3_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('SUPABASE_S3_REGION', 'ap-southeast-1'),
+            'bucket' => $supabaseBucket,
+            'endpoint' => env('SUPABASE_S3_ENDPOINT',
+                $supabaseHost ? 'https://'.$supabaseHost.'/storage/v1/s3' : null),
             'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'url' => $supabaseUrl !== ''
+                ? $supabaseUrl.'/storage/v1/object/public/'.$supabaseBucket
+                : null,
             'throw' => false,
             'report' => false,
         ],

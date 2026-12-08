@@ -469,16 +469,17 @@ class MigrateSqliteToPostgres extends Command
         if (!$foundLocalPath) {
             $this->missingFiles[] = "{$folder}: {$rawPath}";
         } else {
-            $s3Ready = !empty(config('filesystems.disks.s3.key'))
-                && !empty(config('filesystems.disks.s3.secret'))
-                && !empty(config('filesystems.disks.s3.bucket'))
-                && !empty(config('filesystems.disks.s3.endpoint'));
+            $cloudDiskName = MediaStorage::diskName();
+            $cloudReady = !empty(config("filesystems.disks.{$cloudDiskName}.key"))
+                && !empty(config("filesystems.disks.{$cloudDiskName}.secret"))
+                && !empty(config("filesystems.disks.{$cloudDiskName}.bucket"))
+                && !empty(config("filesystems.disks.{$cloudDiskName}.endpoint"));
 
-            if ($s3Ready && MediaStorage::isCloud()) {
+            if ($cloudReady && MediaStorage::isCloud()) {
                 if (!$dryRun) {
-                    $s3Disk = Storage::disk('s3');
-                    if (!$s3Disk->exists($normalizedCloudPath)) {
-                        $s3Disk->put($normalizedCloudPath, $publicDisk->get($foundLocalPath));
+                    $cloudDisk = Storage::disk($cloudDiskName);
+                    if (!$cloudDisk->exists($normalizedCloudPath)) {
+                        $cloudDisk->put($normalizedCloudPath, $publicDisk->get($foundLocalPath), ['visibility' => 'public']);
                     }
                 }
                 $this->uploadedFiles[] = $normalizedCloudPath;
