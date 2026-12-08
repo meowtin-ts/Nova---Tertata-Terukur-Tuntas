@@ -263,6 +263,8 @@ class ProjectController extends Controller
                 }
             }
 
+            $storedDocuments = [];
+
             if ($request->has('client_documents')) {
                 foreach ($request->client_documents as $index => $item) {
 
@@ -276,12 +278,19 @@ class ProjectController extends Controller
                         // Jangan simpan dokumen dengan file_path kosong: gagalkan seluruh
                         // penyimpanan project supaya user tahu berkasnya tidak terunggah.
                         if (!$path) {
+                            // Buang dokumen yang sudah terunggah di submit ini agar tidak yatim di bucket.
+                            foreach ($storedDocuments as $storedDocument) {
+                                MediaStorage::deleteStored($storedDocument, 'documents');
+                            }
+
                             throw ValidationException::withMessages([
                                 "client_documents.{$index}.project_file" => MediaStorage::uploadFailureMessage(
                                     "Dokumen \"{$displayName}\" gagal diunggah ke storage, jadi project tidak disimpan"
                                 ) . ' Periksa format/ukuran berkas dan konfigurasi bucket, lalu coba lagi.',
                             ]);
                         }
+
+                        $storedDocuments[] = $path;
 
                         ProjectDocument::create([
                             'project_id'  => $project->id,
@@ -421,6 +430,8 @@ class ProjectController extends Controller
 
             $project->update($updateData);
 
+            $storedDocuments = [];
+
             if ($request->has('client_document')) {
                 foreach ($request->client_document as $index => $item) {
                     $docName = trim((string) ($item['document_name'] ?? ''));
@@ -440,6 +451,11 @@ class ProjectController extends Controller
                         $path = MediaStorage::storeUploaded($file, 'documents');
 
                         if (!$path) {
+                            // Buang dokumen yang sudah terunggah di submit ini agar tidak yatim di bucket.
+                            foreach ($storedDocuments as $storedDocument) {
+                                MediaStorage::deleteStored($storedDocument, 'documents');
+                            }
+
                             throw ValidationException::withMessages([
                                 "client_document.{$index}.project_file" => MediaStorage::uploadFailureMessage(
                                     "Dokumen \"{$data['name']}\" gagal diunggah ke storage, jadi perubahan project tidak disimpan"
@@ -447,6 +463,7 @@ class ProjectController extends Controller
                             ]);
                         }
 
+                        $storedDocuments[] = $path;
                         $data['file_path'] = $path;
                     }
 

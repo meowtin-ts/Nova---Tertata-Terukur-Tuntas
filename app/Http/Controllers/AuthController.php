@@ -152,9 +152,17 @@ class AuthController extends Controller
 
         if ($request->hasFile('photo')) {
             $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
-            if ($stored) {
-                $validated['photo'] = $stored;
+
+            if (!$stored) {
+                // Jangan buat akun tanpa foto yang diminta: tampilkan alasan asli dari storage.
+                return back()
+                    ->withErrors([
+                        'photo' => MediaStorage::uploadFailureMessage('Foto profil gagal diunggah ke storage, jadi akun belum dibuat'),
+                    ])
+                    ->withInput($request->except(['password', 'password_confirmation', 'terms']));
             }
+
+            $validated['photo'] = $stored;
         }
 
         $validated['password'] = Hash::make($validated['password']);

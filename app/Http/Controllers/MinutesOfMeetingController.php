@@ -121,20 +121,26 @@ class MinutesOfMeetingController extends Controller
             $cleanClientTasks = $this->cleanTasks($request->input('client_tasks', []));
 
             $attachmentFiles = [];
-            if ($request->hasFile('attachments')) {
-                $files = $request->file('attachments');
-                $files = is_array($files) ? $files : [$files];
-                foreach ($files as $file) {
-                    if (!$file) continue;
+            try {
+                if ($request->hasFile('attachments')) {
+                    $files = $request->file('attachments');
+                    $files = is_array($files) ? $files : [$files];
+                    foreach ($files as $file) {
+                        if (!$file) continue;
+                        $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                        $this->storeAttachmentOrFail($file, $filename);
+                        $attachmentFiles[] = $filename;
+                    }
+                } elseif ($request->hasFile('attachment')) {
+                    $file = $request->file('attachment');
                     $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
                     $this->storeAttachmentOrFail($file, $filename);
                     $attachmentFiles[] = $filename;
                 }
-            } elseif ($request->hasFile('attachment')) {
-                $file = $request->file('attachment');
-                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                $this->storeAttachmentOrFail($file, $filename);
-                $attachmentFiles[] = $filename;
+            } catch (ValidationException $e) {
+                // Submit gagal di tengah jalan: buang lampiran yang sudah terunggah agar tidak yatim di bucket.
+                $this->discardStoredAttachments($attachmentFiles);
+                throw $e;
             }
 
             $mom = MinutesOfMeeting::create([
@@ -295,11 +301,17 @@ class MinutesOfMeetingController extends Controller
                 $uploaded = [];
                 $files = $request->file('attachments');
                 $files = is_array($files) ? $files : [$files];
-                foreach ($files as $file) {
-                    if (!$file) continue;
-                    $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                    $this->storeAttachmentOrFail($file, $filename);
-                    $uploaded[] = $filename;
+                try {
+                    foreach ($files as $file) {
+                        if (!$file) continue;
+                        $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                        $this->storeAttachmentOrFail($file, $filename);
+                        $uploaded[] = $filename;
+                    }
+                } catch (ValidationException $e) {
+                    // Submit gagal di tengah jalan: buang lampiran baru agar tidak yatim di bucket.
+                    $this->discardStoredAttachments($uploaded);
+                    throw $e;
                 }
                 if (!empty($uploaded)) {
                     $attachmentFiles = $uploaded;
@@ -453,6 +465,16 @@ class MinutesOfMeetingController extends Controller
         )->setPaper('A4', 'portrait');
 
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
+    }
+
+    /** Hapus lampiran yang sudah terunggah pada submit yang gagal, agar tidak tertinggal di bucket. */
+    private function discardStoredAttachments(array $filenames): void
+    {
+        foreach ($filenames as $filename) {
+            if (is_string($filename) && $filename !== '') {
+                MediaStorage::deleteStored($filename, 'minutes-of-meeting');
+            }
+        }
     }
 
     /**
