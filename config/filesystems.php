@@ -62,6 +62,12 @@ return [
                 $supabaseHost ? 'https://'.$supabaseHost.'/storage/v1/s3' : null),
             'use_path_style_endpoint' => true,
             'visibility' => 'public',
+            // Batasi waktu tunggu supaya request tidak menggantung sampai max_execution_time.
+            'http' => [
+                'connect_timeout' => 5,
+                'timeout'         => 15,
+            ],
+            'retries' => 1,
             'url' => $supabaseUrl !== ''
                 ? $supabaseUrl.'/storage/v1/object/public/'.$supabaseBucket
                 : null,

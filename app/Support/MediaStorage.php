@@ -8,14 +8,34 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MediaStorage
 {
-    /** Resolve active media disk ("public" for local Laravel/dev, "supabase" for Supabase Storage). */
+    /**
+     * Resolve active media disk ("public" for local Laravel/dev, "supabase" for Supabase Storage).
+     * Jika disk cloud dipilih tapi kredensialnya belum lengkap, pakai disk lokal supaya
+     * upload tidak menggantung 30 detik lalu berakhir 500 (AWS SDK mencoba metadata service).
+     */
     public static function diskName(): string
     {
         $configured = (string) config('filesystems.media_disk', 'public');
-        if ($configured === 'local') {
+        if ($configured === 'local' || $configured === '') {
             return 'public';
         }
-        return $configured !== '' ? $configured : 'public';
+
+        return self::isConfigured($configured) ? $configured : 'public';
+    }
+
+    /** Disk dianggap siap dipakai hanya jika konfigurasi wajibnya terisi. */
+    private static function isConfigured(string $diskName): bool
+    {
+        $disk = config("filesystems.disks.{$diskName}");
+        if (!is_array($disk)) {
+            return false;
+        }
+
+        if (($disk['driver'] ?? null) !== 's3') {
+            return true;
+        }
+
+        return !empty($disk['key']) && !empty($disk['secret']) && !empty($disk['bucket']);
     }
 
     public static function disk(?string $overrideDisk = null)
@@ -34,18 +54,30 @@ class MediaStorage
         $disk = self::disk();
         $folder = trim($folder, '/');
 
-        if (!self::isCloud()) {
-            $disk->makeDirectory($folder);
+        try {
+            if (!self::isCloud()) {
+                $disk->makeDirectory($folder);
 
+                return $filename
+                    ? $file->storeAs($folder, $filename, self::diskName())
+                    : $file->store($folder, self::diskName());
+            }
+
+            // Bucket publik: simpan dengan visibility public agar bisa diakses langsung via URL Supabase.
             return $filename
-                ? $file->storeAs($folder, $filename, self::diskName())
-                : $file->store($folder, self::diskName());
-        }
+                ? $file->storePubliclyAs($folder, $filename, self::diskName())
+                : $file->storePublicly($folder, self::diskName());
+        } catch (\Throwable $e) {
+            // Jangan sampai kegagalan storage jadi 500 di form CRUD; controller akan
+            // menampilkan pesan validasi yang ramah pengguna.
+            \Log::warning('Media upload failed', [
+                'disk'   => self::diskName(),
+                'folder' => $folder,
+                'error'  => $e->getMessage(),
+            ]);
 
-        // Bucket publik: simpan dengan visibility public agar bisa diakses langsung via URL Supabase.
-        return $filename
-            ? $file->storePubliclyAs($folder, $filename, self::diskName())
-            : $file->storePublicly($folder, self::diskName());
+            return false;
+        }
     }
 
     public static function deleteStored(?string $storedPath, string $defaultFolder = '', ?string $diskName = null): void
