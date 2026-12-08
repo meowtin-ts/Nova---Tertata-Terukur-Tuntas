@@ -6,7 +6,11 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /* Nova Public Media Disk ("public" for local, "s3" for Supabase Storage) */
-    'media_disk' => env('NOVA_MEDIA_DISK', env('FILESYSTEM_DISK', 'public') === 's3' ? 's3' : 'public'),
+    'media_disk' => env('NOVA_MEDIA_DISK', 
+        // Auto-detect Supabase when SUPABASE_URL is set
+        (bool) str_contains(env('SUPABASE_URL', ''), '://') ? 'supabase' 
+        : (env('FILESYSTEM_DISK', 'public') === 's3' ? 's3' : 'public')
+    ),
 
     /* Filesystem Disks */
     'disks' => [
