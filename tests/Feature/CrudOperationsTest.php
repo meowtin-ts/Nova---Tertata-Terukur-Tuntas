@@ -314,7 +314,7 @@ class CrudOperationsTest extends TestCase
         $this->actingAs($this->admin)->get(route('minutes-of-meeting.show', $mom->id))->assertStatus(200);
         $this->actingAs($this->admin)->getJson(route('minutes-of-meeting.show', $mom->id))->assertStatus(200)->assertJsonPath('status', true);
         $this->actingAs($this->admin)->get(route('manager-report'))->assertStatus(200);
-        $this->actingAs($this->admin)->get(route('user-management.show', $this->staff->id))->assertStatus(200);
+        $this->actingAs($this->admin)->get(route('user-management.show', $this->staff->id))->assertRedirect(route('profile.show', $this->staff->id));
         $this->actingAs($this->admin)->get(route('settings.index'))->assertStatus(200);
         $this->actingAs($this->admin)->get(route('profile.index'))->assertStatus(200);
     }

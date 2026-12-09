@@ -1,5 +1,6 @@
 <aside id="kt_app_sidebar" class="app-sidebar flex-column"
     data-turbo-permanent
+    data-nova-active-url="{{ \App\Support\SidebarState::activeUrl() }}"
     data-kt-drawer="true"
     data-kt-drawer-name="app-sidebar"
     data-kt-drawer-activate="{default: true, lg: false}"
@@ -13,6 +14,10 @@
         $photo = $authUser && $authUser->photo
             ? url('/user-photo/' . basename($authUser->photo))
             : asset('media/avatars/blank.png');
+
+        // Which menu entry owns this page. Someone else's profile counts as
+        // User Management, so the URL alone cannot decide.
+        $isNavActive = fn (string $url) => \App\Support\SidebarState::is($url);
     @endphp
 
     <div class="nova-sidebar-logo">
@@ -38,59 +43,65 @@
     <div class="nova-sidebar-scroll">
         <div class="nova-sidebar-section" data-i18n="common.menu">Menu</div>
         <nav class="nova-nav-list" aria-label="Main navigation">
-            <a href="{{ route('dashboard') }}"
-                class="nova-nav-link {{ Request::routeIs('dashboard', 'dashboard.*') ? 'is-active' : '' }}"
+            @php $navDashboard = route('dashboard'); @endphp
+            <a href="{{ $navDashboard }}"
+                class="nova-nav-link {{ $isNavActive($navDashboard) ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.dashboard"
                 aria-label="Dashboard"
-                @if (Request::routeIs('dashboard', 'dashboard.*')) aria-current="page" @endif>
+                @if ($isNavActive($navDashboard)) aria-current="page" @endif>
                 <i class="ki-outline ki-category" aria-hidden="true"></i>
                 <span data-i18n="nav.dashboard">Dashboard</span>
             </a>
 
             @if ($authUser && ($authUser->role == 'manager' || $authUser->role == 'admin'))
-                <a href="{{ route('client') }}"
-                    class="nova-nav-link {{ Request::routeIs('client', 'client.*') ? 'is-active' : '' }}"
+                @php $navClient = route('client'); @endphp
+                <a href="{{ $navClient }}"
+                    class="nova-nav-link {{ $isNavActive($navClient) ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.client"
                     aria-label="Client"
-                    @if (Request::routeIs('client', 'client.*')) aria-current="page" @endif>
+                    @if ($isNavActive($navClient)) aria-current="page" @endif>
                     <i class="ki-outline ki-address-book" aria-hidden="true"></i>
                     <span data-i18n="nav.client">Client</span>
                 </a>
             @endif
 
-            <a href="{{ route('project.index') }}"
-                class="nova-nav-link {{ Request::routeIs('project', 'project.*') ? 'is-active' : '' }}"
+            @php $navProject = route('project.index'); @endphp
+            <a href="{{ $navProject }}"
+                class="nova-nav-link {{ $isNavActive($navProject) ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.project"
                 aria-label="Project"
-                @if (Request::routeIs('project', 'project.*')) aria-current="page" @endif>
+                @if ($isNavActive($navProject)) aria-current="page" @endif>
                 <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
                 <span data-i18n="nav.project">Project</span>
             </a>
 
-            <a href="{{ route('minutes-of-meeting.index') }}"
-                class="nova-nav-link {{ Request::routeIs('minutes-of-meeting', 'minutes-of-meeting.*') ? 'is-active' : '' }}"
+            @php $navMom = route('minutes-of-meeting.index'); @endphp
+            <a href="{{ $navMom }}"
+                class="nova-nav-link {{ $isNavActive($navMom) ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.mom"
                 aria-label="Minutes of Meeting"
-                @if (Request::routeIs('minutes-of-meeting', 'minutes-of-meeting.*')) aria-current="page" @endif>
+                @if ($isNavActive($navMom)) aria-current="page" @endif>
                 <i class="ki-outline ki-message-edit" aria-hidden="true"></i>
                 <span data-i18n="nav.mom">Minutes of Meeting</span>
             </a>
 
             @if ($authUser && ($authUser->role == 'manager' || $authUser->role == 'admin'))
-                <a href="{{ route('manager-report') }}"
-                    class="nova-nav-link {{ Request::routeIs('manager-report', 'manager-report.*') ? 'is-active' : '' }}"
+                @php $navReport = route('manager-report'); @endphp
+                <a href="{{ $navReport }}"
+                    class="nova-nav-link {{ $isNavActive($navReport) ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.manager_report"
                     aria-label="Manager Report"
-                    @if (Request::routeIs('manager-report', 'manager-report.*')) aria-current="page" @endif>
+                    @if ($isNavActive($navReport)) aria-current="page" @endif>
                     <i class="ki-outline ki-chart-line-up" aria-hidden="true"></i>
                     <span data-i18n="nav.manager_report">Manager Report</span>
                 </a>
 
-                <a href="{{ route('user-management') }}"
-                    class="nova-nav-link {{ Request::routeIs('user-management', 'user-management.*') ? 'is-active' : '' }}"
+                @php $navUsers = route('user-management'); @endphp
+                <a href="{{ $navUsers }}"
+                    class="nova-nav-link {{ $isNavActive($navUsers) ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.user_management"
                     aria-label="User Management"
-                    @if (Request::routeIs('user-management', 'user-management.*')) aria-current="page" @endif>
+                    @if ($isNavActive($navUsers)) aria-current="page" @endif>
                     <i class="ki-outline ki-user-square" aria-hidden="true"></i>
                     <span data-i18n="nav.user_management">User Management</span>
                 </a>
@@ -99,20 +110,22 @@
 
         <div class="nova-sidebar-section mt-2" data-i18n="common.support">Support</div>
         <nav class="nova-nav-list" aria-label="Support and account navigation">
-            <a href="{{ route('chatbot.index') }}"
-                class="nova-nav-link {{ Request::routeIs('chatbot.*') ? 'is-active' : '' }}"
+            @php $navChatbot = route('chatbot.index'); @endphp
+            <a href="{{ $navChatbot }}"
+                class="nova-nav-link {{ $isNavActive($navChatbot) ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.chatbot"
                 aria-label="Chatbot"
-                @if (Request::routeIs('chatbot.*')) aria-current="page" @endif>
+                @if ($isNavActive($navChatbot)) aria-current="page" @endif>
                 <i class="ki-outline ki-message-text-2" aria-hidden="true"></i>
                 <span data-i18n="nav.chatbot">Chatbot</span>
             </a>
 
-            <a href="{{ route('profile.index') }}"
-                class="nova-nav-link {{ Request::routeIs('profile.*') ? 'is-active' : '' }}"
+            @php $navProfile = route('profile.index'); @endphp
+            <a href="{{ $navProfile }}"
+                class="nova-nav-link {{ $isNavActive($navProfile) ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.settings_profile"
                 aria-label="Pengaturan & Profil"
-                @if (Request::routeIs('profile.*')) aria-current="page" @endif>
+                @if ($isNavActive($navProfile)) aria-current="page" @endif>
                 <i class="ki-outline ki-user" aria-hidden="true"></i>
                 <span data-i18n="nav.settings_profile">Pengaturan & Profil</span>
             </a>

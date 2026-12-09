@@ -167,7 +167,12 @@ class RouteAccessTest extends TestCase
     public function user_show_accessible_by_admin()
     {
         $response = $this->actingAs($this->admin)->get(route('user-management.show', $this->manager->id));
-        $response->assertStatus(200);
+        $response->assertRedirect(route('profile.show', $this->manager->id));
+
+        $this->actingAs($this->admin)
+            ->get(route('profile.show', $this->manager->id))
+            ->assertStatus(200)
+            ->assertSee($this->manager->name);
     }
 
     /** @test */

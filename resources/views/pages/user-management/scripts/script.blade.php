@@ -206,27 +206,7 @@
         });
     });
 
-        // SHOW
-        $('#tableUsers').on('click', '.btn-show', function() {
-        let id = $(this).data('id');
-
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('kt_modal_show_user')).show();
-        $('#showUserContent').html(`<div class="text-center text-muted py-5">${t('common.loading')}</div>`);
-
-        $.get("{{ url('user-management') }}/" + id)
-            .done(function(res) {
-                $('#showUserContent').html(res);
-                if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('showUserContent'));
-            })
-            .fail(function() {
-                $('#showUserContent').html(`
-                    <div class="text-center text-danger py-10">
-                        <i class="ki-duotone ki-cross-circle fs-3x mb-3"></i>
-                        <div>${t('users.load_error')}</div>
-                    </div>
-                `);
-            });
-    });
+        // Detail user kini berupa halaman profil (lihat kolom Aksi → tautan).
 
         // OPEN EDIT MODAL
         $('#tableUsers').on('click', '.btn-edit', function() {

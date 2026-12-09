@@ -1,12 +1,25 @@
 @extends('layouts.app')
 
 @section('action')
-    <a href="{{ route('profile.edit') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        </svg>
-        <span data-i18n="profile.edit_profile">Edit Profil</span>
-    </a>
+    <div class="d-flex align-items-center gap-2">
+        @if (!($isOwnProfile ?? true))
+            <a href="{{ route('user-management') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span data-i18n="users.back_to_list">Kembali ke User Management</span>
+            </a>
+        @endif
+
+        @if ($isOwnProfile ?? true)
+            <a href="{{ route('profile.edit') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span data-i18n="profile.edit_profile">Edit Profil</span>
+            </a>
+        @endif
+    </div>
 @endsection
 
 @section('content')
@@ -51,25 +64,27 @@
                             </div>
 
                             <div class="d-flex flex-column gap-2">
-                                <a href="{{ route('profile.edit') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                                    </svg>
-                                    <span data-i18n="profile.edit_profile">Edit Profil</span>
-                                </a>
+                                @if ($isOwnProfile ?? true)
+                                    <a href="{{ route('profile.edit') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                        </svg>
+                                        <span data-i18n="profile.edit_profile">Edit Profil</span>
+                                    </a>
 
-                                <a href="{{ route('logout') }}"
-                                    onclick="event.preventDefault(); document.getElementById('profile-logout-form').submit();"
-                                    class="btn btn-light-danger btn-sm d-inline-flex align-items-center justify-content-center gap-2">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                                    </svg>
-                                    <span data-i18n="nav.logout">Keluar</span>
-                                </a>
+                                    <a href="{{ route('logout') }}"
+                                        onclick="event.preventDefault(); document.getElementById('profile-logout-form').submit();"
+                                        class="btn btn-light-danger btn-sm d-inline-flex align-items-center justify-content-center gap-2">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                                        </svg>
+                                        <span data-i18n="nav.logout">Keluar</span>
+                                    </a>
 
-                                <form id="profile-logout-form" action="{{ route('logout') }}" method="POST" class="d-none" data-turbo="false">
-                                    @csrf
-                                </form>
+                                    <form id="profile-logout-form" action="{{ route('logout') }}" method="POST" class="d-none" data-turbo="false">
+                                        @csrf
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -142,8 +157,9 @@
             </div>
         </div>
 
-        {{-- PREFERENCES: THEME & LANGUAGE + RECENT PROJECTS --}}
+        {{-- PREFERENCES: THEME & LANGUAGE + RECENT PROJECTS (only on your own profile) --}}
         <div class="row g-4">
+            @if ($isOwnProfile ?? true)
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-body d-flex flex-column justify-content-between gap-4">
@@ -192,9 +208,10 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- RECENT PROJECTS --}}
-            <div class="col-lg-6">
+            <div class="{{ ($isOwnProfile ?? true) ? 'col-lg-6' : 'col-12' }}">
                 <div class="card h-100">
                     <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -227,7 +244,8 @@
             </div>
         </div>
 
-        {{-- DRAG & DROP MUSIK --}}
+        {{-- DRAG & DROP MUSIK (only on your own profile) --}}
+        @if ($isOwnProfile ?? true)
         <div class="card">
             <div class="card-body">
                 <x-music-dnd-panel
@@ -240,6 +258,7 @@
                 />
             </div>
         </div>
+        @endif
     </div>
 @endsection
 

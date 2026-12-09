@@ -64,6 +64,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/', 'update')->name('profile.update');
         Route::delete('/photo', 'deletePhoto')->name('profile.photo.delete');
         Route::delete('/banner', 'deleteBanner')->name('profile.banner.delete');
+
+        // Profil user lain, mode baca-saja (admin & manager).
+        Route::get('/{id}', 'index')->whereNumber('id')->name('profile.show');
     });
 
     // Support Chatbot Routes

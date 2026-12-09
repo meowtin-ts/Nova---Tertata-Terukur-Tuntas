@@ -347,21 +347,52 @@ const NovaSidebar = {
         const sidebar = document.getElementById('kt_app_sidebar');
         if (!sidebar) return;
 
-        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-        sidebar.querySelectorAll('.nova-nav-link[href]').forEach((link) => {
-            const rawHref = link.getAttribute('href') || '';
-            if (!rawHref || rawHref.startsWith('#') || rawHref.endsWith('/logout')) return;
+        // The server decides which page owns the menu entry (another user's
+        // profile belongs to User Management), so trust its reference URL and
+        // fall back to the address bar only when it is missing. The sidebar is
+        // `data-turbo-permanent`, so its own attribute can be left over from the
+        // previous page; the shell <main> is replaced on every Turbo visit and
+        // carries the fresh value, so it wins and updates the sidebar cache.
+        const mainEl = document.querySelector('.nova-shell-main');
+        const serverActiveUrl = mainEl?.getAttribute('data-nova-active-url') || '';
+        if (serverActiveUrl) {
+            sidebar.setAttribute('data-nova-active-url', serverActiveUrl);
+        }
 
+        let currentPath = '';
+        try {
+            const ref = serverActiveUrl || sidebar.getAttribute('data-nova-active-url') || window.location.href;
+            currentPath = new URL(ref, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+        } catch (_) {
+            currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        }
+
+        // Longest matching prefix wins, so `/profile/12` activates /profile only
+        // and never a shorter, unrelated menu entry.
+        const links = Array.from(sidebar.querySelectorAll('.nova-nav-link[href]')).filter((link) => {
+            const rawHref = link.getAttribute('href') || '';
+            return rawHref && !rawHref.startsWith('#') && !rawHref.endsWith('/logout');
+        });
+
+        const resolved = links.map((link) => {
             let linkPath = '/';
             try {
                 linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
             } catch (_) {
-                return;
+                linkPath = null;
             }
-
-            const isActive = linkPath === '/'
+            const matches = linkPath !== null && (linkPath === '/'
                 ? currentPath === '/'
-                : (currentPath === linkPath || currentPath.startsWith(linkPath + '/'));
+                : (currentPath === linkPath || currentPath.startsWith(linkPath + '/')));
+            return { link, linkPath, matches };
+        });
+
+        const bestLen = resolved.reduce((max, item) => (
+            item.matches && item.linkPath !== null && item.linkPath.length > max ? item.linkPath.length : max
+        ), -1);
+
+        resolved.forEach(({ link, linkPath, matches }) => {
+            const isActive = matches && linkPath !== null && linkPath.length === bestLen;
 
             link.classList.toggle('is-active', isActive);
             if (isActive) {
@@ -3737,6 +3768,16 @@ function initMusicDndPanel(rootEl) {
     });
 }
 
+function guardInit(label, fn) {
+    try {
+        fn();
+    } catch (err) {
+        // Never let one broken initialiser leave the rest of the page (sidebar
+        // active state included) out of sync.
+        console.error(`[Nova] ${label} failed`, err);
+    }
+}
+
 function initAll(root = document) {
     root.querySelectorAll('select[data-nova-select]').forEach((el) => initSearchableSelect(el));
     root.querySelectorAll('input[data-nova-datepicker]').forEach((el) => initDatePicker(el));
@@ -3901,6 +3942,9 @@ document.addEventListener('turbo:before-render', () => {
 document.addEventListener('turbo:render', () => {
     NovaTheme.apply(NovaTheme.getTheme());
     NovaI18n.syncControls();
+    // The sidebar is rendered with data-turbo-permanent, so it survives a visit
+    // and must be re-synced from the new URL on every render (incl. back/forward).
+    NovaSidebar.syncActiveLinks();
 });
 
 /* =========================================================
@@ -4259,17 +4303,21 @@ function handleNovaPageLoad() {
     }
 
     NovaTheme.apply(NovaTheme.getTheme());
-    initAll(document);
+
+    // Sidebar state first: it must follow the new page even if a later init step throws.
     NovaSidebar.init();
-    NovaI18n.apply(document);
-    NovaMusicPlayer.init();
-    NovaLoginSplash.init();
-    initThemeToggle();
-    initNotifications();
-    initLegalModal();
-    initPreferenceControls();
+
+    guardInit('initAll', () => initAll(document));
+    guardInit('NovaSidebar.init', () => NovaSidebar.init());
+    guardInit('NovaI18n', () => NovaI18n.apply(document));
+    guardInit('NovaMusicPlayer', () => NovaMusicPlayer.init());
+    guardInit('NovaLoginSplash', () => NovaLoginSplash.init());
+    guardInit('initThemeToggle', () => initThemeToggle());
+    guardInit('initNotifications', () => initNotifications());
+    guardInit('initLegalModal', () => initLegalModal());
+    guardInit('initPreferenceControls', () => initPreferenceControls());
     if (activeCalendars.size > 0) {
-        ensureCalendarCleanupObserver();
+        guardInit('calendarObserver', () => ensureCalendarCleanupObserver());
     }
 
     if (!globalHooksBound) {

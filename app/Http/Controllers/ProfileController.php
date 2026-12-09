@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\User;
 use App\Support\MediaStorage;
 use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
@@ -14,25 +15,51 @@ use Illuminate\Validation\Rule;
 class ProfileController extends Controller
 {
     /**
-     * Display the authenticated user's profile
+     * Display the authenticated user's profile — or, for admins/managers coming
+     * from User Management, the profile of another user in read-only mode.
      */
-    public function index()
+    public function index(?int $id = null)
     {
-        $breadcrumb = [
-            'main' => 'Profil',
-            'sub'  => 'Index',
-        ];
-        $user = Auth::user();
+        /** @var User $viewer */
+        $viewer = Auth::user();
+        $user = $viewer;
+        $isOwnProfile = true;
 
+        if ($id !== null && (int) $id !== (int) $viewer->id) {
+            $target = User::with(['manager', 'createdProjects', 'assignedTasks.project'])->findOrFail($id);
+
+            // Only admins and managers may look at someone else's profile.
+            if (!in_array($viewer->role, ['admin', 'manager'], true)) {
+                abort(403, 'Anda tidak memiliki akses ke profil user lain.');
+            }
+
+            $user = $target;
+            $isOwnProfile = false;
+        }
+
+        $breadcrumb = $isOwnProfile
+            ? ['main' => 'Profil', 'sub' => 'Index']
+            : ['main' => 'User Management', 'sub' => 'Profil User'];
+
+        // Personal projects of the displayed user (no implicit role-based widening
+        // when an admin/manager inspects another account).
         $projectQuery = Project::query();
-        if ($user->role === 'manager') {
-            $projectQuery->where('created_by', $user->id);
-        } elseif ($user->role !== 'admin') {
+
+        if ($isOwnProfile) {
+            if ($user->role === 'manager') {
+                $projectQuery->where('created_by', $user->id);
+            } elseif ($user->role !== 'admin') {
+                $projectQuery->where(function ($q) use ($user) {
+                    $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                    if ($user->manager_id) {
+                        $q->orWhere('created_by', $user->manager_id);
+                    }
+                });
+            }
+        } else {
             $projectQuery->where(function ($q) use ($user) {
-                $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
-                if ($user->manager_id) {
-                    $q->orWhere('created_by', $user->manager_id);
-                }
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
             });
         }
 
@@ -44,6 +71,8 @@ class ProfileController extends Controller
 
         return view('pages.profile.index', compact(
             'user',
+            'viewer',
+            'isOwnProfile',
             'projectCount',
             'completedCount',
             'runningCount',

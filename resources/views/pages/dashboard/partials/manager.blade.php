@@ -131,7 +131,7 @@
                                     $mDone = (int) $member->completed_tasks;
                                     $mPct = $mTotal > 0 ? (int) round(($mDone / $mTotal) * 100) : 0;
                                 @endphp
-                                <a href="{{ route('user-management.show', $member->id) }}" class="text-decoration-none p-3 rounded-4 d-block" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                                <a href="{{ route('profile.show', $member->id) }}" class="text-decoration-none p-3 rounded-4 d-block" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
                                         <span class="fw-semibold text-gray-900">{{ $member->name }}</span>
                                         <span class="fs-8 fw-semibold text-primary">{{ $mDone }}/{{ $mTotal }} tugas ({{ $mPct }}%)</span>

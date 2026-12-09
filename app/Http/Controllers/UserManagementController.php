@@ -85,11 +85,12 @@ class UserManagementController extends Controller
             ->addColumn('action', function ($row) use ($user) {
                 $buttons = [
                     [
+                        // Detail user membuka halaman profil (bukan modal), mode baca-saja.
                         'type' => 'view',
-                        'class' => 'btn-show',
-                        'id' => $row->id,
-                        'title' => 'Lihat Detail',
-                        'i18n' => 'common.view',
+                        'tag' => 'a',
+                        'href' => route('profile.show', $row->id),
+                        'title' => 'Lihat Profil',
+                        'i18n' => 'users.view_profile',
                     ],
                 ];
 
@@ -290,22 +291,18 @@ class UserManagementController extends Controller
 
     public function show(Request $request, $id)
     {
+        // Detail user kini berupa halaman profil (baca-saja), bukan modal.
+        if (! $request->ajax() && ! $request->expectsJson()) {
+            return redirect()->route('profile.show', $id);
+        }
+
         $user = User::with(['manager', 'assignedTasks.project', 'createdProjects'])->findOrFail($id);
 
         if ($request->ajax()) {
             return view('pages.user-management.partials.detail-content', compact('user'));
         }
 
-        if ($request->expectsJson()) {
-            return response()->json(['status' => true, 'data' => $user]);
-        }
-
-        $breadcrumb = [
-            'main' => 'User Management',
-            'sub'  => 'Detail',
-        ];
-
-        return view('pages.user-management.show', compact('user', 'breadcrumb'));
+        return response()->json(['status' => true, 'data' => $user]);
     }
 
     public function edit(Request $request, $id)

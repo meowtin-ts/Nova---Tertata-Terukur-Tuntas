@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-BZjRSm5j.css",
+    "file": "assets/app-Bw9_Ub7w.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/css/nova-ui.css": {
-    "file": "assets/nova-ui-B-ZuQrxR.css",
+    "file": "assets/nova-ui-BY0kwjI7.css",
     "src": "resources/css/nova-ui.css",
     "isEntry": true,
     "name": "nova-ui",
@@ -24,7 +24,7 @@
     "isEntry": true
   },
   "resources/js/nova-ui.js": {
-    "file": "assets/nova-ui-BQHBbfTA.js",
+    "file": "assets/nova-ui-DdAeg_N_.js",
     "name": "nova-ui",
     "src": "resources/js/nova-ui.js",
     "isEntry": true

@@ -16,20 +16,22 @@
         $shellUserPhotoStyle = $shellUser ? $shellUser->photoStyle() : '';
     @endphp
 
-    <div class="nova-shell-outer">
-        <div class="nova-shell-frame">
-            @include('components.sidebar')
+    <div class="nova-app-layout">
+        @include('components.sidebar')
 
-            <main class="nova-shell-main" data-nova-user-name="{{ $shellUser->name ?? '' }}" data-nova-user-photo="{{ $shellUserPhoto }}" data-nova-user-photo-style="{{ $shellUserPhotoStyle }}">
-                @include('components.header')
+        <main class="nova-shell-main"
+            data-nova-active-url="{{ \App\Support\SidebarState::activeUrl() }}"
+            data-nova-user-name="{{ $shellUser->name ?? '' }}"
+            data-nova-user-photo="{{ $shellUserPhoto }}"
+            data-nova-user-photo-style="{{ $shellUserPhotoStyle }}">
+            @include('components.header')
 
-                <div id="kt_app_content" class="flex-grow-1">
-                    @yield('content')
-                </div>
+            <div id="kt_app_content" class="nova-app-content flex-grow-1">
+                @yield('content')
+            </div>
 
-                @include('layouts.footer')
-            </main>
-        </div>
+            @include('layouts.footer')
+        </main>
     </div>
 
     <div id="kt_scrolltop" class="scrolltop" data-kt-scrolltop="true" data-turbo-permanent>

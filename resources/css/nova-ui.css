@@ -197,61 +197,39 @@ body.nova-app-body {
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) fixed !important;
 }
 
-.nova-shell-outer {
-    min-height: 100vh;
-    padding: 1.25rem;
+/* Full-bleed app layout: sidebar docked to the left edge, content fills the rest */
+/* Layout min-height (not height) so it grows with the page and `position: sticky`
+   has room to travel; <body> is a Metronic flex column, so this box must not be
+   squeezed to the viewport height. */
+.nova-app-layout {
     display: flex;
-    flex-direction: column;
-}
-
-.nova-shell-frame {
-    position: relative;
-    flex: 1 1 auto;
-    display: flex;
-    gap: 1.5rem;
-    padding: 1.25rem;
-    border-radius: var(--nova-radius-frame);
-    border: 1.5px solid var(--nova-border-glass);
-    box-shadow: var(--nova-shadow-frame);
-    max-width: 1680px;
+    align-items: stretch;
     width: 100%;
-    margin: 0 auto;
+    min-height: 100vh;
+    height: auto;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
 }
 
-/* Keep backdrop-filter on ::before so position:fixed modals are never trapped */
-.nova-shell-frame::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--nova-surface-glass);
-    backdrop-filter: var(--nova-blur-glass);
-    -webkit-backdrop-filter: var(--nova-blur-glass);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.nova-shell-frame > .app-sidebar,
-.nova-shell-frame > .nova-shell-main {
-    position: relative;
-    z-index: 1;
-}
-
-/* Override Metronic fixed sidebar/header offsets inside glass shell */
-.nova-shell-frame .app-sidebar {
+/* Sidebar is flush against the viewport edge — no border, radius or outer margin */
+.nova-app-layout .app-sidebar {
     position: sticky !important;
-    top: 1.25rem;
-    height: calc(100vh - 5rem);
-    width: 240px !important;
-    min-width: 240px;
+    top: 0;
+    height: 100vh;
+    width: 248px !important;
+    min-width: 248px;
     margin: 0 !important;
     padding: 1.35rem 1rem !important;
     background: var(--nova-surface-white) !important;
-    border-radius: var(--nova-radius-card) !important;
-    box-shadow: var(--nova-shadow-card);
-    border: 1px solid var(--nova-border-glass);
+    border: 0 !important;
+    border-right: 1px solid var(--nova-border-subtle) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
     z-index: 20;
     transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.24s cubic-bezier(0.4, 0, 0.2, 1), padding 0.24s ease;
 }
@@ -289,7 +267,7 @@ body.nova-app-body {
 }
 
 @media (min-width: 992px) {
-    html[data-sidebar-collapsed="true"] .nova-shell-frame .app-sidebar {
+    html[data-sidebar-collapsed="true"] .nova-app-layout .app-sidebar {
         width: 80px !important;
         min-width: 80px;
         padding: 1.25rem 0.65rem !important;
@@ -391,7 +369,7 @@ body.nova-app-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nova-shell-frame .app-sidebar,
+    .nova-app-layout .app-sidebar,
     .nova-sidebar-toggle,
     .nova-sidebar-toggle svg,
     .nova-sidebar-tooltip {
@@ -404,6 +382,13 @@ body.nova-app-body {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+    height: auto;
+}
+
+.nova-app-content {
+    flex: 1 0 auto;
+    padding: 1.5rem 2rem 1.75rem;
 }
 
 /* =========================================================
@@ -529,7 +514,7 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-sidebar-section {
-    font-size: 0.68rem;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -547,10 +532,11 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.68rem 0.95rem;
+    min-height: 44px;
+    padding: 0.6rem 0.95rem;
     border-radius: var(--nova-radius-pill);
     color: var(--nova-text-secondary);
-    font-size: 0.9rem;
+    font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
@@ -616,14 +602,14 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-sidebar-profile__name {
-    font-size: 0.85rem;
+    font-size: 14px;
     font-weight: 600;
     color: var(--nova-text-primary);
     line-height: 1.25;
 }
 
 .nova-sidebar-profile__role {
-    font-size: 0.74rem;
+    font-size: 12px;
     color: var(--nova-text-muted);
     line-height: 1.25;
 }
@@ -632,12 +618,23 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
    3. TOP HEADER BAR
    ========================================================= */
 .nova-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.35rem 0.25rem 1.25rem;
     flex-wrap: wrap;
+    margin: 0;
+    padding: 1rem 2rem;
+    background: var(--nova-surface-white);
+    border: 0;
+    border-bottom: 1px solid var(--nova-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 .nova-topbar__left {
@@ -647,19 +644,28 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-page-title {
-    font-size: 1.65rem;
+    font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--nova-text-primary);
     margin: 0;
-    line-height: 1.2;
+    line-height: 1.3;
 }
 
 .nova-breadcrumb-sub {
-    font-size: 0.8rem;
-    color: var(--nova-text-muted);
+    font-size: 13px;
+    color: var(--nova-text-secondary);
     font-weight: 500;
     margin-top: 0.15rem;
+}
+
+.nova-breadcrumb-sub a,
+.nova-breadcrumb-sub .text-muted {
+    color: var(--nova-text-secondary) !important;
+}
+
+.nova-breadcrumb-sub a:hover {
+    color: var(--nova-primary);
 }
 
 .nova-topbar__right {
@@ -1188,7 +1194,9 @@ body.nova-app-body .btn-icon {
 body.nova-app-body .badge {
     border-radius: var(--nova-radius-pill);
     font-weight: 600;
+    font-size: 12px;
     letter-spacing: 0.01em;
+    padding: 0.32rem 0.7rem;
 }
 
 body.nova-app-body .badge-light-primary,
@@ -1241,7 +1249,7 @@ body.nova-app-body .badge-light-dark {
 /* Tables */
 .nova-shell-main .table thead th {
     color: var(--nova-text-muted) !important;
-    font-size: 0.72rem;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2357,26 +2365,44 @@ select.view-field:focus {
 }
 
 /* =========================================================
-   12. RESPONSIVE GLASS SHELL
+   12. RESPONSIVE FULL-BLEED SHELL
    ========================================================= */
 @media (max-width: 991.98px) {
-    .nova-shell-outer {
-        padding: 0.65rem;
-    }
-
-    .nova-shell-frame {
-        padding: 0.85rem;
-        border-radius: 22px;
+    .nova-app-layout {
         flex-direction: column;
     }
 
-    .nova-shell-frame .app-sidebar {
+    .nova-app-layout .app-sidebar {
         position: fixed !important;
         left: 0;
         height: 100vh !important;
         top: 0;
-        border-radius: 0 24px 24px 0 !important;
+        width: 248px !important;
+        min-width: 248px;
+        border-radius: 0 !important;
+        border-right: 1px solid var(--nova-border-subtle) !important;
         z-index: 1050;
+    }
+
+    /* Mobile sidebar is an off-canvas drawer: hidden until it is opened */
+    .nova-app-layout .app-sidebar:not(.drawer-on) {
+        display: none;
+    }
+
+    .nova-app-layout .app-sidebar.drawer-on {
+        display: flex;
+    }
+
+    .nova-topbar {
+        padding: 0.85rem 1rem;
+    }
+
+    .nova-app-content {
+        padding: 1rem;
+    }
+
+    .nova-footer {
+        padding: 1rem;
     }
 }
 
@@ -2817,7 +2843,8 @@ body.nova-login-body {
    ========================================================= */
 .nova-footer {
     margin-top: 1.5rem;
-    padding-top: 1rem;
+    margin-bottom: 0;
+    padding: 1rem 2rem;
     border-top: 1px solid var(--nova-border-subtle);
 }
 
@@ -2827,7 +2854,7 @@ body.nova-login-body {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1.5rem;
-    font-size: 0.8rem;
+    font-size: 12px;
     color: var(--nova-text-muted);
 }
 
@@ -2838,9 +2865,11 @@ body.nova-login-body {
 }
 
 .nova-footer__link {
-    color: var(--nova-text-muted);
+    color: var(--nova-text-secondary);
     text-decoration: none;
     font-weight: 500;
+    padding: 0.35rem 0;
+    display: inline-block;
     transition: color 0.15s ease;
 }
 
@@ -3137,8 +3166,8 @@ body.nova-login-body {
 }
 
 .nova-profile-email {
-    font-size: 0.875rem;
-    color: var(--nova-text-muted);
+    font-size: 13px;
+    color: var(--nova-text-secondary);
 }
 
 .nova-profile-stat {
@@ -3163,7 +3192,7 @@ body.nova-login-body {
 }
 
 .nova-profile-stat__label {
-    font-size: 0.76rem;
+    font-size: 12px;
     font-weight: 500;
     color: var(--nova-text-muted);
 }
@@ -3198,12 +3227,12 @@ body.nova-login-body {
 }
 
 .nova-profile-field__label {
-    font-size: 0.75rem;
+    font-size: 12px;
     color: var(--nova-text-muted);
 }
 
 .nova-profile-field__val {
-    font-size: 0.92rem;
+    font-size: 14px;
     font-weight: 600;
     color: var(--nova-text-primary);
     word-break: break-word;
@@ -4181,28 +4210,36 @@ body.nova-login-body {
     }
 }
 
-/* Sidebar, Header, Cards, Modals, Inputs & Tables — Consistent Glassmorphism */
-.nova-shell-frame .app-sidebar {
-    background: var(--nova-glass-surface-strong) !important;
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    border: 1px solid var(--nova-glass-edge) !important;
-    box-shadow:
-        var(--nova-shadow-card),
-        inset 0 1px 0 var(--nova-glass-edge);
+/* Sidebar, Cards, Modals, Inputs & Tables — Consistent Glassmorphism */
+.nova-app-layout .app-sidebar {
+    background: var(--nova-surface-white) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0 !important;
+    border-right: 1px solid var(--nova-border-subtle) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
 }
 
+/* Full-bleed sticky page header (no floating card) */
 .nova-topbar {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 1040;
-    background: var(--nova-glass-surface);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    border: 1px solid var(--nova-glass-edge);
-    border-radius: 22px;
-    padding: 0.85rem 1.2rem;
-    margin-bottom: 1.15rem;
-    box-shadow: 0 6px 24px rgba(15, 40, 84, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: var(--nova-surface-white);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    border-bottom: 1px solid var(--nova-border-subtle);
+    border-radius: 0;
+    padding: 1rem 2rem;
+    margin: 0;
+    box-shadow: none;
 }
 
 .nova-icon-circle {
