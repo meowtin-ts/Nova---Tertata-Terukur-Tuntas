@@ -261,7 +261,7 @@ class MinutesOfMeetingController extends Controller
             'project_id' => 'required|exists:projects,id',
             'topic'      => 'required|string|max:255',
             'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
-            'attachment' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,xlsx|max:10240',
+            'attachment' => 'nullable|file|mimes:' . MediaStorage::MEETING_ATTACHMENT_EXTENSIONS . '|max:10240',
             'participant_ids' => 'nullable|array',
             'participant_ids.*' => 'integer|exists:users,id',
         ];

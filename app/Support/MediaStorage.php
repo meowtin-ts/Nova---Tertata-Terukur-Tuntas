@@ -9,6 +9,23 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MediaStorage
 {
+    /*
+     * Tipe berkas yang dipakai form upload. Daftar ini harus selalu menjadi bagian
+     * dari allowed_mime_types bucket Supabase (tabel storage.buckets); kalau bucket
+     * dikunci lebih sempit, unggahan akan ditolak dengan InvalidMimeType.
+     *
+     * Bucket nova-media saat ini mengizinkan:
+     * image/jpeg, image/png, image/gif, image/webp, application/pdf,
+     * application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+     * application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+     * audio/mpeg, audio/wav, audio/x-wav, audio/ogg, audio/mp4, video/mp4,
+     * application/zip, application/octet-stream
+     */
+    public const IMAGE_EXTENSIONS = 'jpg,jpeg,png,webp,gif';
+    public const DOCUMENT_EXTENSIONS = 'pdf,doc,docx,xls,xlsx';
+    public const MEETING_ATTACHMENT_EXTENSIONS = 'pdf,doc,docx,jpg,jpeg,png,xlsx';
+    public const AUDIO_EXTENSIONS = 'mp3,wav,ogg,m4a';
+
     /** Alasan teknis dari kegagalan unggah terakhir (mis. "HTTP 415 — InvalidMimeType — …"). */
     private static ?string $lastError = null;
 

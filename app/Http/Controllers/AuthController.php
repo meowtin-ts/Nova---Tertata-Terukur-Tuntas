@@ -138,7 +138,7 @@ class AuthController extends Controller
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
             'terms'    => 'accepted',
-            'photo'    => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
+            'photo'    => 'nullable|file|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',

@@ -28,7 +28,7 @@ class AudioTrackController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'audio' => 'required|file|mimes:mp3,wav,ogg,m4a|max:10240', // 10MB
+            'audio' => 'required|file|mimes:' . MediaStorage::AUDIO_EXTENSIONS . '|max:10240', // 10MB
             'title' => 'nullable|string|max:255',
         ]);
 

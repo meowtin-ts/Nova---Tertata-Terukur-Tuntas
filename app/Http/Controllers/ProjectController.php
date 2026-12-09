@@ -206,7 +206,7 @@ class ProjectController extends Controller
             'project_name' => 'required',
             'client_id'    => 'required',
 
-            'client_documents.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+            'client_documents.*.project_file' => 'nullable|file|mimes:' . MediaStorage::DOCUMENT_EXTENSIONS . '|max:10240',
             'client_documents.*.document_name' => 'nullable|string|max:255',
             'client_documents.*.document_description' => 'nullable|string|max:255',
         ]);
@@ -404,7 +404,7 @@ class ProjectController extends Controller
             'project_name' => 'required|string|max:255',
             'client_id'    => 'required|exists:clients,id',
             'progress'     => 'nullable|integer|min:0|max:100',
-            'client_document.*.project_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+            'client_document.*.project_file' => 'nullable|file|mimes:' . MediaStorage::DOCUMENT_EXTENSIONS . '|max:10240',
         ]);
 
         return DB::transaction(function () use ($request, $id) {
