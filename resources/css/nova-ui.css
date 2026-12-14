@@ -156,6 +156,11 @@ textarea {
     --nova-footer-link: #1c4d8d;
     --nova-footer-link-hover: #0b1f3a;
     --nova-footer-focus-ring: #1c4d8d;
+
+    /* Dashboard Legend Tokens (Light) */
+    --nova-legend-active: #1c4d8d;
+    --nova-legend-finished: #167942;
+    --nova-legend-pending: #b45309;
 }
 
 /* =========================================================
@@ -252,6 +257,11 @@ textarea {
     --nova-footer-link: #93c5fd;
     --nova-footer-link-hover: #ffffff;
     --nova-footer-focus-ring: #93c5fd;
+
+    /* Dashboard Legend Tokens (Dark) */
+    --nova-legend-active: #60a5fa;
+    --nova-legend-finished: #34d399;
+    --nova-legend-pending: #fbbf24;
 }
 
 /* Accessible keyboard focus ring */
@@ -1689,15 +1699,44 @@ body.nova-app-body .badge-light-dark {
     align-items: center;
     gap: 1rem;
     font-size: 0.78rem;
-    color: var(--nova-text-secondary);
+    color: var(--nova-text-primary);
+}
+
+.nova-month-legend {
+    color: var(--nova-text-primary);
+}
+
+.nova-month-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--nova-text-primary);
+    font-weight: 500;
 }
 
 .nova-legend-dot {
     display: inline-block;
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    margin-right: 0.35rem;
+    flex-shrink: 0;
+    margin-right: 0.25rem;
+}
+
+.nova-month-legend__item .nova-legend-dot {
+    margin-right: 0;
+}
+
+.nova-legend-dot--active {
+    background: var(--nova-legend-active);
+}
+
+.nova-legend-dot--finished {
+    background: var(--nova-legend-finished);
+}
+
+.nova-legend-dot--pending {
+    background: var(--nova-legend-pending);
 }
 
 .nova-week-axis {

@@ -68,10 +68,19 @@
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between gap-3 my-1">
-                        <div class="d-flex flex-column gap-2 fs-8 text-secondary">
-                            <div><span class="nova-legend-dot" style="background: var(--nova-primary);"></span>Active ({{ $activeCount }})</div>
-                            <div><span class="nova-legend-dot" style="background: var(--nova-primary-hover);"></span>Finished ({{ $finishedCount }})</div>
-                            <div><span class="nova-legend-dot" style="background: #9cb8db;"></span>Pending ({{ $planningCount }})</div>
+                        <div class="nova-month-legend d-flex flex-column gap-2 fs-8">
+                            <div class="nova-month-legend__item">
+                                <span class="nova-legend-dot nova-legend-dot--active" aria-hidden="true"></span>
+                                <span><span data-i18n="dashboard.legend_active">Aktif</span> ({{ $activeCount }})</span>
+                            </div>
+                            <div class="nova-month-legend__item">
+                                <span class="nova-legend-dot nova-legend-dot--finished" aria-hidden="true"></span>
+                                <span><span data-i18n="dashboard.legend_finished">Selesai</span> ({{ $finishedCount }})</span>
+                            </div>
+                            <div class="nova-month-legend__item">
+                                <span class="nova-legend-dot nova-legend-dot--pending" aria-hidden="true"></span>
+                                <span><span data-i18n="dashboard.legend_pending">Tertunda</span> ({{ $planningCount }})</span>
+                            </div>
                         </div>
 
                         @php
@@ -82,14 +91,14 @@
                             <svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true">
                                 <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-surface-subtle)" stroke-width="7"/>
                                 <circle cx="50" cy="50" r="29" fill="none" stroke="var(--nova-surface-muted)" stroke-width="5"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-primary)" stroke-width="7"
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-legend-active)" stroke-width="7"
                                     stroke-linecap="round"
                                     stroke-dasharray="{{ number_format($strokeDash, 2, '.', '') }} {{ number_format($circumference, 2, '.', '') }}"
                                     transform="rotate(-90 50 50)"/>
                             </svg>
                             <div class="position-absolute text-center">
                                 <div class="fw-bold text-gray-900 fs-5 lh-1">{{ $activePct }}%</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">active</div>
+                                <div class="text-muted" style="font-size: 0.65rem;" data-i18n="dashboard.active_label">aktif</div>
                             </div>
                         </div>
                     </div>
