@@ -329,11 +329,13 @@ class SettingController extends Controller
             ],
         ];
 
-        foreach ($defaults as $item) {
-            AppSetting::firstOrCreate(
-                ['setting_key' => $item['setting_key']],
-                array_merge($item, ['updated_by' => $userId])
-            );
-        }
+        AppSetting::withoutEvents(function () use ($defaults, $userId) {
+            foreach ($defaults as $item) {
+                AppSetting::firstOrCreate(
+                    ['setting_key' => $item['setting_key']],
+                    array_merge($item, ['updated_by' => $userId])
+                );
+            }
+        });
     }
 }

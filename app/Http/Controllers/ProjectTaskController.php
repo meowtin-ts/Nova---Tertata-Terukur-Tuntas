@@ -64,7 +64,8 @@ class ProjectTaskController extends Controller
 
         $progres = ($totalTasks > 0) ? ($completedTasks / $totalTasks) * 100 : 0;
 
-        Project::where('id', $projectId)->update([
+        $project = Project::find($projectId);
+        $project?->update([
             'progress'   => $progres,
             'updated_by' => $currentUser->id
         ]);
