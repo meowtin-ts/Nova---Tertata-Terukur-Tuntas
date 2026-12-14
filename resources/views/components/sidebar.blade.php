@@ -120,6 +120,18 @@
                 <span data-i18n="nav.chatbot">Chatbot</span>
             </a>
 
+            @if ($authUser && in_array($authUser->role, ['admin', 'manager'], true))
+                @php $navActivityLog = route('activity-logs.index'); @endphp
+                <a href="{{ $navActivityLog }}"
+                    class="nova-nav-link {{ $isNavActive($navActivityLog) ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.activity_log"
+                    aria-label="Activity Log"
+                    @if ($isNavActive($navActivityLog)) aria-current="page" @endif>
+                    <i class="ki-outline ki-time" aria-hidden="true"></i>
+                    <span data-i18n="nav.activity_log">Activity Log</span>
+                </a>
+            @endif
+
             @php $navProfile = route('profile.index'); @endphp
             <a href="{{ $navProfile }}"
                 class="nova-nav-link {{ $isNavActive($navProfile) ? 'is-active' : '' }}"
