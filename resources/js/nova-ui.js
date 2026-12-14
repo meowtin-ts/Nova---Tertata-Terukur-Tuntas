@@ -4293,10 +4293,17 @@ function initNotifications() {
     const formatTimeAgo = (dateStr) => {
         const date = new Date(dateStr);
         const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-        if (diffSec < 60) return 'Baru saja';
-        if (diffSec < 3600) return `${Math.floor(diffSec / 60)} menit lalu`;
-        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
-        return `${Math.floor(diffSec / 86400)} hari lalu`;
+        if (diffSec < 60) return NovaI18n.t('time.just_now') || 'Baru saja';
+        if (diffSec < 3600) return NovaI18n.t('time.minutes_ago', { count: Math.floor(diffSec / 60) });
+        if (diffSec < 86400) return NovaI18n.t('time.hours_ago', { count: Math.floor(diffSec / 3600) });
+        return NovaI18n.t('time.days_ago', { count: Math.floor(diffSec / 86400) });
+    };
+
+    const updateBadgeCount = (count) => {
+        if (!badge) return;
+        const nextCount = Math.max(0, Number(count) || 0);
+        badge.textContent = nextCount > 99 ? '99+' : String(nextCount);
+        badge.style.display = nextCount > 0 ? 'flex' : 'none';
     };
 
     const dispatchNewBrowserNotifications = (notifications, enabled) => {
@@ -4322,7 +4329,7 @@ function initNotifications() {
             freshUnread.slice(-3).forEach((n) => {
                 NovaBrowserNotifications.show(n.title, {
                     body: n.body || '',
-                    url: n.url || '/notifications',
+                    url: n.url || '/',
                     tag: `nova-notif-${n.id}`,
                 });
             });
@@ -4330,51 +4337,124 @@ function initNotifications() {
     };
 
     const updateNotificationUI = (notifications, unreadCount) => {
-        if (badge) {
-            badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-            badge.style.display = unreadCount > 0 ? 'flex' : 'none';
-        }
+        updateBadgeCount(unreadCount);
         if (!Array.isArray(notifications) || notifications.length === 0) {
             listContainer.innerHTML = `<div class="text-center py-5 text-muted">${NovaI18n.t('notifications.empty') || 'Tidak ada notifikasi'}</div>`;
             return;
         }
+        const deleteLabel = NovaI18n.t('notifications.delete_item') || 'Hapus notifikasi';
         listContainer.innerHTML = notifications.map((n) => {
             const actorName = escapeHtml(n.actor?.name || 'System');
             const avatarSrc = escapeHtml(resolveActorPhoto(n.actor?.photo));
             const timeAgo = formatTimeAgo(n.created_at);
             const unreadClass = n.read_at ? '' : 'unread';
-            return `<a href="${escapeHtml(n.url || '#')}" class="nova-notification-item ${unreadClass}" data-notification-id="${n.id}">
-                <img src="${avatarSrc}" onerror="this.onerror=null;this.src='/media/avatars/blank.png';" alt="${actorName}" class="nova-notification-item__avatar">
-                <div class="nova-notification-item__content">
-                    <div class="nova-notification-item__title">${escapeHtml(n.title)}</div>
-                    ${n.body ? `<div class="nova-notification-item__body">${escapeHtml(n.body)}</div>` : ''}
-                    <div class="nova-notification-item__time">${timeAgo}</div>
-                </div>
-            </a>`;
+            const href = n.url ? escapeHtml(n.url) : '#';
+            const hasTarget = n.has_target ? 'true' : 'false';
+            const targetAvailable = n.target_available ? 'true' : 'false';
+            return `<div class="nova-notification-item ${unreadClass}" data-notification-id="${n.id}" data-has-target="${hasTarget}" data-target-available="${targetAvailable}">
+                <a href="${href}" class="nova-notification-item__link">
+                    <img src="${avatarSrc}" onerror="this.onerror=null;this.src='/media/avatars/blank.png';" alt="${actorName}" class="nova-notification-item__avatar">
+                    <div class="nova-notification-item__content">
+                        <div class="nova-notification-item__title">${escapeHtml(n.title)}</div>
+                        ${n.body ? `<div class="nova-notification-item__body">${escapeHtml(n.body)}</div>` : ''}
+                        <div class="nova-notification-item__time">${timeAgo}</div>
+                    </div>
+                </a>
+                <button type="button" class="nova-notification-item__delete" data-notification-delete="${n.id}" aria-label="${escapeHtml(deleteLabel)}" title="${escapeHtml(deleteLabel)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>`;
         }).join('');
 
-        listContainer.querySelectorAll('.nova-notification-item').forEach((item) => {
-            item.addEventListener('click', async () => {
-                const id = item.dataset.notificationId;
-                if (id && item.classList.contains('unread')) {
+        listContainer.querySelectorAll('.nova-notification-item__link').forEach((link) => {
+            link.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const item = link.closest('.nova-notification-item');
+                const id = item?.dataset.notificationId;
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                let targetUrl = link.getAttribute('href');
+                if (targetUrl === '#') targetUrl = null;
+                let hasTarget = item?.dataset.hasTarget === 'true';
+                let targetAvailable = item?.dataset.targetAvailable === 'true';
+
+                if (id) {
                     try {
                         const res = await fetch(`/notifications/${id}/read`, {
                             method: 'PUT',
                             headers: {
                                 Accept: 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                                'X-CSRF-TOKEN': csrfToken,
                             },
                         });
-                        const data = await res.json().catch(() => ({}));
-                        item.classList.remove('unread');
-                        if (badge) {
-                            const nextCount = typeof data.unread_count === 'number'
-                                ? data.unread_count
-                                : Math.max(0, (parseInt(badge.textContent || '0', 10) || 1) - 1);
-                            badge.textContent = nextCount > 99 ? '99+' : String(nextCount);
-                            badge.style.display = nextCount > 0 ? 'flex' : 'none';
+                        if (res.ok) {
+                            const data = await res.json().catch(() => ({}));
+                            item.classList.remove('unread');
+                            if (typeof data.unread_count === 'number') {
+                                updateBadgeCount(data.unread_count);
+                            }
+                            if (typeof data.has_target === 'boolean') {
+                                hasTarget = data.has_target;
+                            }
+                            if (typeof data.target_available === 'boolean') {
+                                targetAvailable = data.target_available;
+                            }
+                            targetUrl = data.url || null;
                         }
                     } catch (_) {}
+                }
+
+                if (hasTarget && !targetAvailable) {
+                    window.mandalaToast?.(NovaI18n.t('notifications.target_unavailable') || 'Data sudah tidak tersedia', 'warning');
+                    return;
+                }
+
+                if (targetUrl) {
+                    if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+                        bootstrap.Dropdown.getInstance(toggle)?.hide();
+                    }
+                    if (window.Turbo?.visit) {
+                        window.Turbo.visit(targetUrl);
+                    } else {
+                        window.location.href = targetUrl;
+                    }
+                }
+            });
+        });
+
+        listContainer.querySelectorAll('.nova-notification-item__delete').forEach((delBtn) => {
+            delBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const id = delBtn.dataset.notificationDelete;
+                const item = delBtn.closest('.nova-notification-item');
+                if (!id || !item || delBtn.disabled) return;
+                delBtn.disabled = true;
+
+                try {
+                    const res = await fetch(`/notifications/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            Accept: 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        },
+                    });
+                    if (!res.ok) {
+                        delBtn.disabled = false;
+                        window.mandalaToast?.(NovaI18n.t('notifications.delete_failed') || 'Gagal menghapus notifikasi', 'error');
+                        return;
+                    }
+                    const data = await res.json().catch(() => ({}));
+                    item.remove();
+                    if (typeof data.unread_count === 'number') {
+                        updateBadgeCount(data.unread_count);
+                    }
+                    if (!listContainer.querySelector('.nova-notification-item')) {
+                        listContainer.innerHTML = `<div class="text-center py-5 text-muted">${NovaI18n.t('notifications.empty') || 'Tidak ada notifikasi'}</div>`;
+                    }
+                    window.mandalaToast?.(NovaI18n.t('notifications.deleted_toast') || 'Notifikasi dihapus', 'success');
+                } catch (_) {
+                    delBtn.disabled = false;
+                    window.mandalaToast?.(NovaI18n.t('notifications.delete_failed') || 'Gagal menghapus notifikasi', 'error');
                 }
             });
         });

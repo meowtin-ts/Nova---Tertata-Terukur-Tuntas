@@ -777,13 +777,10 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 
 .nova-notification-item {
     display: flex;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
+    align-items: stretch;
+    gap: 0.25rem;
     border-bottom: 1px solid var(--nova-border-subtle);
     transition: background-color 0.12s ease;
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
 }
 
 .nova-notification-item:hover {
@@ -792,6 +789,51 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 
 .nova-notification-item.unread {
     background: var(--nova-surface-subtle);
+}
+
+.nova-notification-item__link {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.85rem 0.5rem 0.85rem 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+
+.nova-notification-item__link:focus-visible {
+    outline: 2px solid var(--nova-primary-hover);
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+
+.nova-notification-item__delete {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin: 0.65rem 0.65rem 0 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nova-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nova-notification-item__delete:hover {
+    background: rgba(229, 72, 77, 0.14);
+    color: var(--nova-danger);
+}
+
+.nova-notification-item__delete:focus-visible {
+    outline: 2px solid var(--nova-primary-hover);
+    outline-offset: 2px;
 }
 
 .nova-notification-item__avatar {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Notification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class NotificationController extends Controller
 {
@@ -28,13 +29,16 @@ class NotificationController extends Controller
                 $actorPhoto = $n->actor && $n->actor->photo
                     ? url('/user-photo/' . basename($n->actor->photo))
                     : asset('media/avatars/blank.png');
+                $target = $n->resolveTarget();
 
                 return [
                     'id' => $n->id,
                     'type' => $n->type,
                     'title' => $n->title,
                     'body' => $n->body,
-                    'url' => $n->url,
+                    'url' => $target['url'],
+                    'has_target' => $target['has_target'],
+                    'target_available' => $target['target_available'],
                     'read_at' => $n->read_at,
                     'created_at' => $n->created_at,
                     'actor' => [
@@ -53,12 +57,21 @@ class NotificationController extends Controller
 
     public function markAsRead($id)
     {
-        $notification = Notification::forUser(auth()->id())->findOrFail($id);
-        $notification->markAsRead();
+        $notification = Notification::findOrFail($id);
+        Gate::authorize('update', $notification);
+
+        if ($notification->read_at === null) {
+            $notification->markAsRead();
+        }
+
+        $target = $notification->resolveTarget();
 
         return response()->json([
             'status' => true,
             'unread_count' => Notification::forUser(auth()->id())->unread()->count(),
+            'url' => $target['url'],
+            'has_target' => $target['has_target'],
+            'target_available' => $target['target_available'],
         ]);
     }
 
@@ -69,6 +82,19 @@ class NotificationController extends Controller
         return response()->json([
             'status' => true,
             'unread_count' => 0,
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $notification = Notification::findOrFail($id);
+        Gate::authorize('delete', $notification);
+
+        $notification->delete();
+
+        return response()->json([
+            'status' => true,
+            'unread_count' => Notification::forUser(auth()->id())->unread()->count(),
         ]);
     }
 }

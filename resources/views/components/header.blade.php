@@ -175,11 +175,6 @@
                 <div id="novaNotificationList" class="overflow-auto" style="max-height: 360px;">
                     <div class="text-center py-5 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
                 </div>
-                <div class="border-top text-center">
-                    <button type="button" class="btn btn-link btn-sm w-100 text-decoration-none py-2 fs-8 fw-semibold" id="novaOpenNotificationModal" data-i18n="notifications.view_all">
-                        Lihat Semua Notifikasi
-                    </button>
-                </div>
             </div>
         </div>
 

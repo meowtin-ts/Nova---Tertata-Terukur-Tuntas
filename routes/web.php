@@ -203,6 +203,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/unread', 'unread')->name('notifications.unread');
         Route::put('/{id}/read', 'markAsRead')->name('notifications.read');
         Route::put('/read-all', 'markAllAsRead')->name('notifications.read-all');
+        Route::delete('/{id}', 'destroy')->name('notifications.destroy');
     });
 
     // User Management Routes (dengan role middleware)

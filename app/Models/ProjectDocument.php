@@ -12,4 +12,9 @@ class ProjectDocument extends Model
         'file_path',
         'description',
      ];
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
 }
