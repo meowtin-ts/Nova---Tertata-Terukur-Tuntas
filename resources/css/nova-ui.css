@@ -150,6 +150,12 @@ textarea {
     --nova-music-eq-bg: #ffffff;
     --nova-music-eq-bar: #1c4d8d;
     --nova-music-focus-ring: #1c4d8d;
+
+    /* Footer Tokens (Light) */
+    --nova-footer-text: #334e70;
+    --nova-footer-link: #1c4d8d;
+    --nova-footer-link-hover: #0b1f3a;
+    --nova-footer-focus-ring: #1c4d8d;
 }
 
 /* =========================================================
@@ -240,6 +246,12 @@ textarea {
     --nova-music-eq-bg: #081224;
     --nova-music-eq-bar: #93c5fd;
     --nova-music-focus-ring: #93c5fd;
+
+    /* Footer Tokens (Dark) */
+    --nova-footer-text: #b8d0eb;
+    --nova-footer-link: #93c5fd;
+    --nova-footer-link-hover: #ffffff;
+    --nova-footer-focus-ring: #93c5fd;
 }
 
 /* Accessible keyboard focus ring */
@@ -3002,7 +3014,12 @@ body.nova-login-body {
     justify-content: space-between;
     gap: 0.75rem 1.5rem;
     font-size: 12px;
-    color: var(--nova-text-muted);
+    color: var(--nova-footer-text);
+}
+
+.nova-footer__copyright {
+    color: var(--nova-footer-text);
+    font-weight: 500;
 }
 
 .nova-footer__links {
@@ -3012,17 +3029,27 @@ body.nova-login-body {
 }
 
 .nova-footer__link {
-    color: var(--nova-text-secondary);
+    color: var(--nova-footer-link);
     text-decoration: none;
-    font-weight: 500;
-    padding: 0.35rem 0;
+    font-weight: 600;
+    padding: 0.35rem 0.2rem;
+    border-radius: 6px;
     display: inline-block;
     transition: color 0.15s ease;
 }
 
 .nova-footer__link:hover {
-    color: var(--nova-text-primary);
+    color: var(--nova-footer-link-hover);
     text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nova-footer__link:focus-visible {
+    color: var(--nova-footer-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: 2px solid var(--nova-footer-focus-ring);
+    outline-offset: 2px;
 }
 
 /* =========================================================
