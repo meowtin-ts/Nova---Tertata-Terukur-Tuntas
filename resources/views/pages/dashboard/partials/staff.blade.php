@@ -20,7 +20,7 @@
                                 <span class="badge bg-white bg-opacity-10 text-white fs-9 mb-1">Workspace Pelaksana</span>
                                 <h2 class="nova-card-title text-white">Tugas & Aktivitas Saya</h2>
                             </div>
-                            <a href="{{ route('project.index') }}" class="text-white opacity-75 text-decoration-none" title="Proyek Saya" aria-label="Proyek Saya">
+                            <a href="{{ route('project.index') }}" class="text-white text-decoration-none" title="Proyek Saya" aria-label="Proyek Saya">
                                 <i class="ki-outline ki-financial-schedule fs-3 text-white" aria-hidden="true"></i>
                             </a>
                         </div>

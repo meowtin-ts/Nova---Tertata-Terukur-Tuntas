@@ -24,7 +24,7 @@
                             <div>
                                 <h3 class="text-white fw-semibold fs-5 mb-1">{{ $project->project_name }}</h3>
                                 <div class="d-inline-flex align-items-center gap-2 fs-8" style="color: var(--nova-text-on-dark-muted);">
-                                    <span class="rounded-circle d-inline-block" style="width: 6px; height: 6px; background: {{ $isFinished ? '#22c55e' : ($project->status === 'running' ? '#4988C4' : '#9cb8db') }};"></span>
+                                    <span class="rounded-circle d-inline-block" style="width: 6px; height: 6px; background: {{ $isFinished ? '#34d399' : ($project->status === 'running' ? '#60a5fa' : '#fbbf24') }};"></span>
                                     <span data-i18n="project.status_{{ $project->status }}">{{ ucfirst($project->status) }}</span>
                                     <span>&bull; {{ $ringPct }}%</span>
                                 </div>

@@ -63,10 +63,10 @@ textarea {
     --nova-font-sans: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --nova-text-primary: #0b1f3a;
     --nova-text-secondary: #2b4a70;
-    --nova-text-muted: #546f91;
-    --nova-text-subtle: #6d85a4;
+    --nova-text-muted: #3f5878;
+    --nova-text-subtle: #476282;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #b8d4f2;
+    --nova-text-on-dark-muted: #c8dff7;
     --nova-text-on-primary: #ffffff;
 
     /* Accents & Semantic */
@@ -105,8 +105,18 @@ textarea {
     --nova-login-btn-secondary: #edf3fa;
     --nova-login-btn-secondary-hover: #dce8f6;
     --nova-login-text: #0b1f3a;
-    --nova-login-muted: #546f91;
+    --nova-login-muted: #3f5878;
     --nova-login-line: #9cb8db;
+
+    /* Semantic Badge Tokens (Light) */
+    --nova-badge-success-bg: #dcfce7;
+    --nova-badge-success-fg: #14532d;
+    --nova-badge-warning-bg: #fef3c7;
+    --nova-badge-warning-fg: #78350f;
+    --nova-badge-danger-bg: #fee2e2;
+    --nova-badge-danger-fg: #7f1d1d;
+    --nova-badge-info-bg: #e0f2fe;
+    --nova-badge-info-fg: #0c4a6e;
     --nova-login-accent-yellow: #f2c230;
     --nova-login-accent-violet: #4988C4;
     --nova-login-accent-blue: #1C4D8D;
@@ -185,10 +195,10 @@ textarea {
 
     --nova-text-primary: #edf4fc;
     --nova-text-secondary: #c2d7f0;
-    --nova-text-muted: #8faed2;
-    --nova-text-subtle: #6d8db4;
+    --nova-text-muted: #a7c2e2;
+    --nova-text-subtle: #96b4d8;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #a6c8eb;
+    --nova-text-on-dark-muted: #c2ddf7;
     --nova-text-on-primary: #ffffff;
 
     --nova-accent-dark: #4988C4;
@@ -211,8 +221,18 @@ textarea {
     --nova-login-btn-secondary: #193054;
     --nova-login-btn-secondary-hover: #213e6b;
     --nova-login-text: #edf4fc;
-    --nova-login-muted: #8faed2;
+    --nova-login-muted: #a7c2e2;
     --nova-login-line: #2e4e82;
+
+    /* Semantic Badge Tokens (Dark) */
+    --nova-badge-success-bg: rgba(34, 197, 94, 0.2);
+    --nova-badge-success-fg: #bbf7d0;
+    --nova-badge-warning-bg: rgba(245, 158, 11, 0.22);
+    --nova-badge-warning-fg: #fde68a;
+    --nova-badge-danger-bg: rgba(248, 113, 113, 0.22);
+    --nova-badge-danger-fg: #fecaca;
+    --nova-badge-info-bg: rgba(96, 165, 250, 0.22);
+    --nova-badge-info-fg: #bfdbfe;
 
     /* Toast Tokens (Dark) */
     --nova-toast-bg: #10203b;
@@ -1377,6 +1397,26 @@ body.nova-app-body .badge-light {
 body.nova-app-body .badge-light-dark {
     background-color: var(--nova-surface-dark) !important;
     color: var(--nova-text-on-dark) !important;
+}
+
+body.nova-app-body .badge-light-success {
+    background-color: var(--nova-badge-success-bg) !important;
+    color: var(--nova-badge-success-fg) !important;
+}
+
+body.nova-app-body .badge-light-warning {
+    background-color: var(--nova-badge-warning-bg) !important;
+    color: var(--nova-badge-warning-fg) !important;
+}
+
+body.nova-app-body .badge-light-danger {
+    background-color: var(--nova-badge-danger-bg) !important;
+    color: var(--nova-badge-danger-fg) !important;
+}
+
+body.nova-app-body .badge-light-info {
+    background-color: var(--nova-badge-info-bg) !important;
+    color: var(--nova-badge-info-fg) !important;
 }
 
 /* Unified DataTable Card Header & Table Polish */
@@ -3722,15 +3762,42 @@ body.nova-login-body {
     }
 }
 
-/* Dark-mode text & Metronic utility overrides */
+/* Light & Dark-mode text & Metronic utility overrides (WCAG AA) */
+body.nova-app-body .text-gray-900,
+body.nova-app-body .text-gray-800,
+body.nova-app-body .text-gray-700,
 [data-theme="dark"] .text-gray-900,
 [data-theme="dark"] .text-gray-800,
 [data-theme="dark"] .text-gray-700 {
     color: var(--nova-text-primary) !important;
 }
 
+body.nova-app-body .text-gray-600,
+body.nova-app-body .text-secondary,
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-secondary {
+    color: var(--nova-text-secondary) !important;
+}
+
+body.nova-app-body .text-gray-500,
+body.nova-app-body .text-gray-400,
+body.nova-app-body .text-muted,
+body.nova-app-body .text-black-50,
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-gray-400,
 [data-theme="dark"] .text-muted {
     color: var(--nova-text-muted) !important;
+}
+
+body.nova-app-body .text-white-50 {
+    color: var(--nova-text-on-dark-muted) !important;
+}
+
+body.nova-app-body .form-control::placeholder,
+body.nova-app-body textarea::placeholder,
+body.nova-app-body .nova-search-box__input::placeholder {
+    color: var(--nova-text-muted) !important;
+    opacity: 1;
 }
 
 [data-theme="dark"] .dropdown-menu {
@@ -4635,13 +4702,13 @@ body.nova-app-body .form-select.form-select-solid,
 }
 
 .nova-goal-item.is-completed {
-    color: var(--nova-text-muted) !important;
-    opacity: 0.72;
+    color: var(--nova-text-secondary) !important;
+    opacity: 0.88;
 }
 
 .nova-goal-item.is-completed .nova-goal-title {
     text-decoration: line-through;
-    color: var(--nova-text-muted);
+    color: var(--nova-text-secondary);
 }
 
 .nova-goal-list {
@@ -4663,12 +4730,12 @@ body.nova-app-body .form-select.form-select-solid,
 
 .nova-todo-item.is-completed {
     background: var(--nova-glass-surface-soft);
-    opacity: 0.68;
+    opacity: 0.88;
 }
 
 .nova-todo-item.is-completed .nova-todo-title {
     text-decoration: line-through;
-    color: var(--nova-text-muted) !important;
+    color: var(--nova-text-secondary) !important;
 }
 
 .nova-todo-checkbox {

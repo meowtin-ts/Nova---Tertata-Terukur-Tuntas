@@ -11,7 +11,7 @@
                                 <span class="badge bg-white bg-opacity-10 text-white fs-9 mb-1">Manager Workspace</span>
                                 <h2 class="nova-card-title text-white" data-i18n="dashboard.overall_info">Ringkasan Tim Anda</h2>
                             </div>
-                            <a href="{{ route('manager-report') }}" class="text-white opacity-75 text-decoration-none" title="Manager Report" aria-label="Manager Report">
+                            <a href="{{ route('manager-report') }}" class="text-white text-decoration-none" title="Manager Report" aria-label="Manager Report">
                                 <i class="ki-outline ki-chart-line-up fs-3 text-white" aria-hidden="true"></i>
                             </a>
                         </div>

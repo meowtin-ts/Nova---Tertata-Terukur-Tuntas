@@ -11,7 +11,7 @@
                                 <span class="badge bg-white bg-opacity-10 text-white fs-9 mb-1">Admin Control Center</span>
                                 <h2 class="nova-card-title text-white" data-i18n="dashboard.overall_info">Informasi Keseluruhan</h2>
                             </div>
-                            <a href="{{ route('user-management') }}" class="text-white opacity-75 text-decoration-none" title="Kelola Pengguna" aria-label="Kelola Pengguna">
+                            <a href="{{ route('user-management') }}" class="text-white text-decoration-none" title="Kelola Pengguna" aria-label="Kelola Pengguna">
                                 <i class="ki-outline ki-user-square fs-3 text-white" aria-hidden="true"></i>
                             </a>
                         </div>
