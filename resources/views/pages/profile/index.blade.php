@@ -73,7 +73,9 @@
                                     </a>
 
                                     <a href="{{ route('logout') }}"
-                                        onclick="event.preventDefault(); document.getElementById('profile-logout-form').submit();"
+                                        data-nova-logout-trigger
+                                        data-nova-logout-form="profile-logout-form"
+                                        data-turbo="false"
                                         class="btn btn-light-danger btn-sm d-inline-flex align-items-center justify-content-center gap-2">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>

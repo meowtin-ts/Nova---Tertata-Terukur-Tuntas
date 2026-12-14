@@ -133,8 +133,10 @@
             <a href="{{ route('logout') }}"
                 class="nova-nav-link"
                 data-nova-sidebar-i18n="nav.logout"
-                aria-label="Keluar"
-                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                data-nova-logout-trigger
+                data-nova-logout-form="logout-form"
+                data-turbo="false"
+                aria-label="Keluar">
                 <i class="ki-outline ki-exit-right" aria-hidden="true"></i>
                 <span data-i18n="nav.logout">Keluar</span>
             </a>

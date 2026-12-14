@@ -79,6 +79,7 @@
     "profile": "Profil",
     "settings_profile": "Pengaturan & Profil",
     "logout": "Keluar",
+    "logout_confirm_desc": "Yakin ingin keluar?",
     "collapse_sidebar": "Ciutkan sidebar",
     "expand_sidebar": "Perluas sidebar"
   },

@@ -4292,6 +4292,59 @@ function initNotifications() {
     notificationCheckInterval = setInterval(fetchNotifications, 20000);
 }
 
+let logoutConfirmOpen = false;
+function initLogoutConfirmation() {
+    if (document.documentElement.dataset.novaLogoutBound === 'true') return;
+    document.documentElement.dataset.novaLogoutBound = 'true';
+
+    const askAndLogout = async (targetForm) => {
+        if (logoutConfirmOpen || !targetForm) return;
+        logoutConfirmOpen = true;
+        try {
+            const ok = await confirm({
+                title: NovaI18n.t('nav.logout'),
+                description: NovaI18n.t('nav.logout_confirm_desc') || 'Yakin ingin keluar?',
+                confirmText: NovaI18n.t('nav.logout') || 'Keluar',
+                cancelText: NovaI18n.t('common.cancel') || 'Batal',
+                variant: 'danger',
+            });
+            if (ok) {
+                targetForm.dataset.novaLogoutConfirmed = 'true';
+                targetForm.submit();
+            }
+        } finally {
+            logoutConfirmOpen = false;
+        }
+    };
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target?.closest?.('[data-nova-logout-trigger], a[href$="/logout"]');
+        if (!trigger) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const formId = trigger.getAttribute('data-nova-logout-form');
+        const targetForm = (formId && document.getElementById(formId))
+            || trigger.closest('form')
+            || document.getElementById('logout-form');
+
+        askAndLogout(targetForm);
+    }, true);
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        const action = form.getAttribute('action') || '';
+        if (!action.endsWith('/logout')) return;
+        if (form.dataset.novaLogoutConfirmed === 'true') return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        askAndLogout(form);
+    }, true);
+}
+
 function handleNovaPageLoad() {
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     if (window.jQuery && csrfMeta) {
@@ -4314,6 +4367,7 @@ function handleNovaPageLoad() {
     guardInit('NovaLoginSplash', () => NovaLoginSplash.init());
     guardInit('initThemeToggle', () => initThemeToggle());
     guardInit('initNotifications', () => initNotifications());
+    guardInit('initLogoutConfirmation', () => initLogoutConfirmation());
     guardInit('initLegalModal', () => initLegalModal());
     guardInit('initPreferenceControls', () => initPreferenceControls());
     if (activeCalendars.size > 0) {
