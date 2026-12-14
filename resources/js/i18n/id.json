@@ -65,7 +65,9 @@
     "validation_error_desc": "Mohon periksa kembali rincian input Anda.",
     "session_expired_csrf": "Sesi kedaluwarsa (CSRF). Silakan muat ulang halaman.",
     "forbidden_action": "Anda tidak memiliki izin untuk melakukan aksi ini.",
-    "load_failed": "Gagal memuat data"
+    "load_failed": "Gagal memuat data",
+    "close_toast": "Tutup notifikasi",
+    "toast_region": "Notifikasi"
   },
   "nav": {
     "dashboard": "Dashboard",

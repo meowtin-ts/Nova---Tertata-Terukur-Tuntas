@@ -65,7 +65,9 @@
     "validation_error_desc": "入力内容をご確認のうえ、再度お試しください。",
     "session_expired_csrf": "セッションが期限切れです (CSRF)。ページを再読み込みしてください。",
     "forbidden_action": "この操作を実行する権限がありません。",
-    "load_failed": "データの読み込みに失敗しました"
+    "load_failed": "データの読み込みに失敗しました",
+    "close_toast": "通知を閉じる",
+    "toast_region": "通知"
   },
   "nav": {
     "dashboard": "ダッシュボード",
