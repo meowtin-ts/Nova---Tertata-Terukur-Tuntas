@@ -90,7 +90,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/audio/{filename}', function ($filename) {
-        $response = MediaStorage::serveFile(basename($filename), 'audio', null, 86400);
+        $response = MediaStorage::serveFile(basename($filename), 'audio', null, 0);
         abort_unless($response !== null, 404);
         return $response;
     })->name('audio.file');

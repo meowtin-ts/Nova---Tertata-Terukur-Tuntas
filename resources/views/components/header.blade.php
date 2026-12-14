@@ -127,7 +127,6 @@
             type="button"
             id="novaMusicToggle"
             class="nova-icon-circle nova-music-btn"
-            data-turbo-permanent
             data-playlist='@json($audioPlaylist)'
             aria-label="Putar musik latar"
             aria-pressed="false"

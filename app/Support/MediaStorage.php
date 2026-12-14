@@ -253,6 +253,8 @@ class MediaStorage
             if ($maxAge > 0) {
                 $response->setPublic();
                 $response->setMaxAge($maxAge);
+            } else {
+                $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
             }
             return $response;
         }
@@ -263,6 +265,8 @@ class MediaStorage
 
         return $disk->response($found['path'], null, $maxAge > 0 ? [
             'Cache-Control' => 'public, max-age=' . $maxAge,
-        ] : []);
+        ] : [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
     }
 }

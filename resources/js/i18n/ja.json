@@ -94,6 +94,7 @@
     "new_user": "新規ユーザー",
     "music_on": "BGMをオフにする",
     "music_off": "BGMを再生する",
+    "music_track_unavailable": "曲が見つからないか、削除されました。",
     "mom_shortcut": "議事録 (MoM)",
     "my_profile": "マイプロフィール",
     "toggle_nav": "ナビゲーションを開く",

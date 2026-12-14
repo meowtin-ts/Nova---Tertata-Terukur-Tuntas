@@ -670,9 +670,14 @@ const NovaMusicPlayer = {
     trackIndex: 0,
     enabled: false,
     pendingGestureResume: false,
+    gestureCleanupFn: null,
     hasRestoredInitialTime: false,
     pendingSeekTime: null,
     initialized: false,
+    _playRequestId: 0,
+    _isPlayPending: false,
+    _handlingError: false,
+    failedPaths: new Set(),
 
     getStorageBool(key, fallback = false) {
         try {
@@ -701,6 +706,13 @@ const NovaMusicPlayer = {
         }
     },
 
+    clearSavedTrackStorage() {
+        try {
+            localStorage.removeItem('nova_music_track_src');
+            localStorage.removeItem('nova_music_time');
+        } catch (_) {}
+    },
+
     normalizeTrackPath(src) {
         if (!src) return '';
         try {
@@ -708,6 +720,12 @@ const NovaMusicPlayer = {
         } catch (_) {
             return String(src);
         }
+    },
+
+    isTrackInPlaylist(src, list = this.playlist) {
+        if (!src || !Array.isArray(list) || list.length === 0) return false;
+        const targetPath = this.normalizeTrackPath(src);
+        return list.some((item) => this.normalizeTrackPath(item) === targetPath);
     },
 
     resolveTrackIndex(savedSrc, savedIdx) {
@@ -719,6 +737,18 @@ const NovaMusicPlayer = {
             if (pathIdx >= 0) return pathIdx;
         }
         return savedIdx >= 0 && savedIdx < this.playlist.length ? savedIdx : 0;
+    },
+
+    findNextValidTrackIndex(startIndex = 0) {
+        if (!Array.isArray(this.playlist) || this.playlist.length === 0) return -1;
+        for (let offset = 0; offset < this.playlist.length; offset++) {
+            const idx = (startIndex + offset) % this.playlist.length;
+            const path = this.normalizeTrackPath(this.playlist[idx]);
+            if (path && !this.failedPaths.has(path)) {
+                return idx;
+            }
+        }
+        return -1;
     },
 
     saveCurrentTimeOnly() {
@@ -735,6 +765,8 @@ const NovaMusicPlayer = {
             localStorage.setItem('nova_music_track_index', String(this.trackIndex));
             if (this.playlist[this.trackIndex]) {
                 localStorage.setItem('nova_music_track_src', this.playlist[this.trackIndex]);
+            } else {
+                localStorage.removeItem('nova_music_track_src');
             }
             if (this.audio) {
                 localStorage.setItem('nova_music_volume', String(this.audio.volume));
@@ -745,11 +777,43 @@ const NovaMusicPlayer = {
         } catch (_) {}
     },
 
+    clearPendingGestureResume() {
+        this.pendingGestureResume = false;
+        if (typeof this.gestureCleanupFn === 'function') {
+            this.gestureCleanupFn();
+            this.gestureCleanupFn = null;
+        }
+    },
+
+    stopAndClearSource({ clearSavedTrack = false, disable = true } = {}) {
+        this._playRequestId++;
+        this._isPlayPending = false;
+        this.clearPendingGestureResume();
+        if (disable) {
+            this.enabled = false;
+        }
+        if (this.audio) {
+            this.audio.pause();
+            if (this.audio.getAttribute('src')) {
+                this.audio.removeAttribute('src');
+                this.audio.load();
+            }
+        }
+        if (clearSavedTrack) {
+            this.clearSavedTrackStorage();
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+        }
+        this.saveState({ saveTime: false });
+        this.syncUI();
+    },
+
     ensureSourceLoaded() {
         if (!this.audio || this.playlist.length === 0) return;
         const audio = this.audio;
         const targetSrc = this.playlist[this.trackIndex];
-        const currentPath = this.normalizeTrackPath(audio.currentSrc || audio.src);
+        if (!targetSrc) return;
+        const currentPath = this.normalizeTrackPath(audio.getAttribute('src') || audio.currentSrc || audio.src);
         const targetPath = this.normalizeTrackPath(targetSrc);
         if (audio.preload === 'none') {
             audio.preload = 'metadata';
@@ -834,24 +898,121 @@ const NovaMusicPlayer = {
         return false;
     },
 
-    applySavedStateFromStorage({ autoplayIfEnabled = true } = {}) {
+    playCurrentTrack({ savedTime = 0 } = {}) {
         if (!this.audio || this.playlist.length === 0) return;
+        const audio = this.audio;
+        const token = ++this._playRequestId;
+        this._isPlayPending = true;
+
+        this.ensureSourceLoaded();
+        if (savedTime > 0) {
+            this.pendingSeekTime = savedTime;
+            this.hasRestoredInitialTime = false;
+            this.seekToSavedTime(audio, savedTime);
+        } else {
+            this.pendingSeekTime = null;
+            this.hasRestoredInitialTime = true;
+        }
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+                .then(() => {
+                    if (token !== this._playRequestId || !this.enabled) {
+                        this._isPlayPending = false;
+                        audio.pause();
+                        this.syncUI();
+                        return;
+                    }
+                    this._isPlayPending = false;
+                    if (this.pendingSeekTime !== null) {
+                        this.seekToSavedTime(audio, this.pendingSeekTime);
+                    }
+                    this.saveState({ saveTime: true });
+                    this.syncUI();
+                })
+                .catch((err) => {
+                    this._isPlayPending = false;
+                    if (token !== this._playRequestId || !this.enabled) {
+                        this.syncUI();
+                        return;
+                    }
+                    if (audio.error || err?.name === 'NotSupportedError') {
+                        this.handleAudioError();
+                        return;
+                    }
+                    this.armFirstInteractionResume();
+                    this.syncUI();
+                });
+        } else {
+            this._isPlayPending = false;
+        }
+    },
+
+    handleAudioError() {
+        if (this._handlingError || !this.audio) return;
+        const rawSrc = this.audio.getAttribute('src') || this.audio.currentSrc || '';
+        if (!rawSrc) return;
+
+        this._handlingError = true;
+        try {
+            const failedPath = this.normalizeTrackPath(rawSrc);
+            if (failedPath) {
+                this.failedPaths.add(failedPath);
+            }
+
+            this.clearSavedTrackStorage();
+            this.audio.pause();
+            this.audio.removeAttribute('src');
+            this.audio.load();
+            this._isPlayPending = false;
+
+            const nextIdx = this.findNextValidTrackIndex(this.trackIndex + 1);
+            if (nextIdx >= 0 && this.enabled) {
+                this.trackIndex = nextIdx;
+                this.pendingSeekTime = null;
+                this.hasRestoredInitialTime = true;
+                this.saveState({ saveTime: false });
+                this.playCurrentTrack({ savedTime: 0 });
+                return;
+            }
+
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+            window.mandalaToast?.(
+                NovaI18n.t('header.music_track_unavailable') || 'Lagu tidak tersedia atau telah dihapus.',
+                'warning'
+            );
+        } finally {
+            this._handlingError = false;
+        }
+    },
+
+    applySavedStateFromStorage({ autoplayIfEnabled = true } = {}) {
+        if (!this.audio) return;
+        if (this.playlist.length === 0) {
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+            return;
+        }
         const audio = this.audio;
 
         this.enabled = this.getStorageBool('nova_music_enabled', false);
         const savedSrc = this.getStorageStr('nova_music_track_src', '');
         const savedIdx = Math.floor(this.getStorageNum('nova_music_track_index', 0));
-        this.trackIndex = this.resolveTrackIndex(savedSrc, savedIdx);
+        const savedTrackStillExists = savedSrc ? this.isTrackInPlaylist(savedSrc) : false;
 
-        const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
+        if (savedSrc && !savedTrackStillExists) {
+            this.clearSavedTrackStorage();
+        }
+
+        this.trackIndex = savedTrackStillExists ? this.resolveTrackIndex(savedSrc, savedIdx) : this.resolveTrackIndex('', savedIdx);
+
+        const savedTime = savedTrackStillExists ? Math.max(0, this.getStorageNum('nova_music_time', 0)) : 0;
         const savedVol = Math.min(1, Math.max(0, this.getStorageNum('nova_music_volume', 0.45)));
 
         this.pendingSeekTime = savedTime > 0 ? savedTime : null;
         this.hasRestoredInitialTime = savedTime <= 0;
-
         audio.volume = savedVol;
 
-        // Do not attach or load audio src while music is turned OFF
         if (!this.enabled) {
             this.syncUI();
             return;
@@ -875,20 +1036,7 @@ const NovaMusicPlayer = {
                 this.syncUI();
                 return;
             }
-            const playPromise = audio.play();
-            if (playPromise && typeof playPromise.then === 'function') {
-                playPromise
-                    .then(() => {
-                        if (this.pendingSeekTime !== null) {
-                            this.seekToSavedTime(audio, this.pendingSeekTime);
-                        }
-                        this.syncUI();
-                    })
-                    .catch(() => {
-                        this.armFirstInteractionResume();
-                        this.syncUI();
-                    });
-            }
+            this.playCurrentTrack({ savedTime: this.pendingSeekTime || 0 });
         };
 
         if (audio.readyState >= 1) {
@@ -900,13 +1048,81 @@ const NovaMusicPlayer = {
         this.syncUI();
     },
 
-    bindButtonOnce() {
-        if (this.btn && this.btn.dataset.novaMusicBound !== 'true') {
-            this.btn.dataset.novaMusicBound = 'true';
-            this.btn.addEventListener('click', () => {
-                this.toggle();
-            });
+    bindGlobalToggleOnce() {
+        if (document.documentElement.dataset.novaMusicDocBound === 'true') return;
+        document.documentElement.dataset.novaMusicDocBound = 'true';
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target?.closest?.('#novaMusicToggle');
+            if (!btn || btn.disabled) return;
+            e.preventDefault();
+            this.btn = btn;
+            this.toggle();
+        });
+    },
+
+    ensureSingleAudioElement() {
+        const audioEls = Array.from(document.querySelectorAll('#novaGlobalAudio'));
+        let primary = window.__novaMusicAudio && document.body.contains(window.__novaMusicAudio)
+            ? window.__novaMusicAudio
+            : audioEls[0] || null;
+
+        audioEls.forEach((el) => {
+            if (el !== primary) {
+                el.pause();
+                el.removeAttribute('src');
+                el.remove();
+            }
+        });
+
+        return primary;
+    },
+
+    setPlaylist(urls) {
+        const nextList = Array.isArray(urls) ? urls.filter(Boolean) : [];
+        const previousSrc = this.audio?.getAttribute('src') || this.audio?.currentSrc || '';
+        const wasPlaying = this.isActuallyPlaying();
+
+        this.playlist = nextList;
+        this.failedPaths.clear();
+
+        if (this.btn) {
+            this.btn.dataset.playlist = JSON.stringify(nextList);
+            this.btn.disabled = nextList.length === 0;
         }
+
+        const savedSrc = this.getStorageStr('nova_music_track_src', '');
+        if (savedSrc && !this.isTrackInPlaylist(savedSrc, nextList)) {
+            this.clearSavedTrackStorage();
+        }
+
+        if (nextList.length === 0) {
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+            try {
+                localStorage.setItem('nova_music_playlist_sync', String(Date.now()));
+            } catch (_) {}
+            return;
+        }
+
+        if (previousSrc && !this.isTrackInPlaylist(previousSrc, nextList)) {
+            this.trackIndex = 0;
+            this.clearSavedTrackStorage();
+            if (wasPlaying || this.enabled) {
+                this.audio?.pause();
+                this.audio?.removeAttribute('src');
+                this.audio?.load();
+                this.playCurrentTrack({ savedTime: 0 });
+            } else {
+                this.stopAndClearSource({ clearSavedTrack: true, disable: false });
+            }
+        } else if (this.trackIndex >= nextList.length) {
+            this.trackIndex = 0;
+        }
+
+        try {
+            localStorage.setItem('nova_music_playlist_sync', String(Date.now()));
+        } catch (_) {}
+        this.syncUI();
     },
 
     tryResumeIfEnabled() {
@@ -926,25 +1142,44 @@ const NovaMusicPlayer = {
 
     init() {
         this.btn = document.getElementById('novaMusicToggle');
-        const audio = document.getElementById('novaGlobalAudio');
+        const audio = this.ensureSingleAudioElement();
         if (!this.btn || !audio) return;
 
+        this.audio = audio;
+        window.__novaMusicAudio = audio;
+        this.bindGlobalToggleOnce();
+
+        let parsed = [];
         try {
-            const parsed = JSON.parse(this.btn.dataset.playlist || '[]');
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                this.playlist = parsed;
+            const raw = JSON.parse(this.btn.dataset.playlist || '[]');
+            if (Array.isArray(raw)) {
+                parsed = raw.filter(Boolean);
             }
         } catch (_) {}
 
-        if (!Array.isArray(this.playlist) || this.playlist.length === 0) {
-            this.btn.disabled = true;
-            this.syncUI();
+        this.playlist = parsed;
+        this.btn.disabled = this.playlist.length === 0;
+
+        // Clear stale localStorage track or stop active audio if its track was deleted
+        const savedSrc = this.getStorageStr('nova_music_track_src', '');
+        if (savedSrc && !this.isTrackInPlaylist(savedSrc)) {
+            this.clearSavedTrackStorage();
+        }
+
+        const currentAudioSrc = audio.getAttribute('src') || audio.currentSrc || '';
+        if (currentAudioSrc && !this.isTrackInPlaylist(currentAudioSrc)) {
+            this.stopAndClearSource({
+                clearSavedTrack: true,
+                disable: this.playlist.length === 0,
+            });
+        }
+
+        if (this.playlist.length === 0) {
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
             return;
         }
 
         if (this.initialized && audio.dataset.novaAudioInit === 'true') {
-            this.audio = audio;
-            this.bindButtonOnce();
             this.syncUI();
             return;
         }
@@ -952,8 +1187,6 @@ const NovaMusicPlayer = {
         this.initialized = true;
         audio.dataset.novaAudioInit = 'true';
         audio.preload = 'none';
-        window.__novaMusicAudio = audio;
-        this.audio = audio;
 
         const tryPendingSeek = () => {
             if (this.pendingSeekTime !== null) {
@@ -978,17 +1211,30 @@ const NovaMusicPlayer = {
 
         audio.addEventListener('play', () => this.syncUI());
         audio.addEventListener('playing', () => {
+            this._isPlayPending = false;
             tryPendingSeek();
             this.syncUI();
         });
         audio.addEventListener('pause', () => {
+            this._isPlayPending = false;
             this.saveState({ saveTime: true });
             this.syncUI();
         });
+        audio.addEventListener('emptied', () => this.syncUI());
+        audio.addEventListener('error', () => this.handleAudioError());
         audio.addEventListener('volumechange', () => this.saveState({ saveTime: false }));
 
         audio.addEventListener('ended', () => {
-            this.trackIndex = (this.trackIndex + 1) % this.playlist.length;
+            if (this.playlist.length === 0) {
+                this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+                return;
+            }
+            const nextIdx = this.findNextValidTrackIndex(this.trackIndex + 1);
+            if (nextIdx < 0) {
+                this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+                return;
+            }
+            this.trackIndex = nextIdx;
             this.pendingSeekTime = null;
             this.hasRestoredInitialTime = true;
             audio.preload = 'metadata';
@@ -996,7 +1242,7 @@ const NovaMusicPlayer = {
             audio.currentTime = 0;
             this.saveState({ saveTime: true });
             if (this.enabled) {
-                audio.play().catch(() => this.armFirstInteractionResume());
+                this.playCurrentTrack({ savedTime: 0 });
             }
             this.syncUI();
         });
@@ -1039,19 +1285,45 @@ const NovaMusicPlayer = {
         window.addEventListener('storage', (e) => {
             if (e.key === 'nova_music_enabled') {
                 const remoteEnabled = e.newValue === 'true';
-                if (!remoteEnabled && !audio.paused) {
+                if (!remoteEnabled) {
+                    this._playRequestId++;
+                    this._isPlayPending = false;
+                    this.clearPendingGestureResume();
                     this.enabled = false;
                     audio.pause();
-                } else if (remoteEnabled && audio.paused) {
+                } else {
                     this.enabled = true;
-                    this.ensureSourceLoaded();
-                    this.armFirstInteractionResume();
+                    if (this.playlist.length > 0 && audio.paused) {
+                        this.applySavedStateFromStorage({ autoplayIfEnabled: true });
+                    }
                 }
                 this.syncUI();
+            } else if (e.key === 'nova_music_track_src') {
+                if (!e.newValue) {
+                    this.clearSavedTrackStorage();
+                    if (this.isActuallyPlaying()) {
+                        audio.pause();
+                        audio.removeAttribute('src');
+                        audio.load();
+                    }
+                    this.trackIndex = 0;
+                } else if (this.isTrackInPlaylist(e.newValue)) {
+                    const nextIdx = this.resolveTrackIndex(e.newValue, 0);
+                    if (nextIdx !== this.trackIndex) {
+                        this.trackIndex = nextIdx;
+                        if (this.enabled && !audio.paused) {
+                            this.playCurrentTrack({ savedTime: 0 });
+                        }
+                    }
+                }
+                this.syncUI();
+            } else if (e.key === 'nova_music_volume' && e.newValue !== null) {
+                const vol = parseFloat(e.newValue);
+                if (Number.isFinite(vol) && Math.abs(audio.volume - vol) > 0.01) {
+                    audio.volume = Math.min(1, Math.max(0, vol));
+                }
             }
         });
-
-        this.bindButtonOnce();
 
         this.enabled = this.getStorageBool('nova_music_enabled', false);
         this.syncUI();
@@ -1066,40 +1338,22 @@ const NovaMusicPlayer = {
     },
 
     armFirstInteractionResume() {
-        if (this.pendingGestureResume) return;
+        if (this.pendingGestureResume || !this.enabled) return;
         this.pendingGestureResume = true;
 
         const resume = (e) => {
-            // Let direct toggle click handle itself cleanly without double-toggling
             if (e?.target?.closest?.('#novaMusicToggle')) {
-                cleanup();
-                this.pendingGestureResume = false;
+                this.clearPendingGestureResume();
                 return;
             }
-            cleanup();
-            this.pendingGestureResume = false;
-            if (!this.enabled || !this.audio) return;
+            this.clearPendingGestureResume();
+            if (!this.enabled || !this.audio || this.playlist.length === 0) return;
 
-            this.ensureSourceLoaded();
             const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
-            if (savedTime > 0 && !this.hasRestoredInitialTime) {
-                this.pendingSeekTime = savedTime;
-            }
-            this.seekToSavedTime(this.audio, savedTime);
-            this.audio.play()
-                .then(() => {
-                    this.seekToSavedTime(this.audio, savedTime);
-                    this.syncUI();
-                })
-                .catch(() => {
-                    if (this.enabled && this.audio?.paused) {
-                        this.armFirstInteractionResume();
-                    }
-                    this.syncUI();
-                });
+            this.playCurrentTrack({ savedTime });
         };
 
-        const cleanup = () => {
+        this.gestureCleanupFn = () => {
             document.removeEventListener('pointerdown', resume, true);
             document.removeEventListener('keydown', resume, true);
             document.removeEventListener('touchstart', resume, true);
@@ -1111,55 +1365,69 @@ const NovaMusicPlayer = {
     },
 
     toggle() {
-        if (!this.audio || this.playlist.length === 0) return;
+        if (!this.audio) return;
+        if (this.playlist.length === 0) {
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+            window.mandalaToast?.(
+                NovaI18n.t('header.music_track_unavailable') || 'Lagu tidak tersedia atau telah dihapus.',
+                'warning'
+            );
+            return;
+        }
 
-        if (this.isActuallyPlaying()) {
+        if (this.isActuallyPlaying() || this._isPlayPending) {
+            this._playRequestId++;
+            this._isPlayPending = false;
             this.enabled = false;
-            this.pendingGestureResume = false;
+            this.clearPendingGestureResume();
             this.audio.pause();
             this.saveState({ saveTime: true });
             this.syncUI();
-        } else {
-            this.enabled = true;
-            this.pendingGestureResume = false;
-            const savedSrc = this.getStorageStr('nova_music_track_src', '');
-            const savedIdx = Math.floor(this.getStorageNum('nova_music_track_index', 0));
-            this.trackIndex = this.resolveTrackIndex(savedSrc, savedIdx);
-            const savedVol = Math.min(1, Math.max(0, this.getStorageNum('nova_music_volume', 0.45)));
-            this.audio.volume = savedVol;
-            this.ensureSourceLoaded();
-
-            const savedTime = Math.max(0, this.getStorageNum('nova_music_time', 0));
-            if (savedTime > 0) {
-                this.pendingSeekTime = savedTime;
-                this.hasRestoredInitialTime = false;
-            }
-            this.seekToSavedTime(this.audio, savedTime);
-            this.saveState({ saveTime: false });
-            this.audio.play()
-                .then(() => {
-                    this.seekToSavedTime(this.audio, savedTime);
-                    this.saveState({ saveTime: true });
-                    this.syncUI();
-                })
-                .catch(() => {
-                    this.syncUI();
-                });
-            this.syncUI();
+            return;
         }
+
+        this.enabled = true;
+        this.clearPendingGestureResume();
+        const savedSrc = this.getStorageStr('nova_music_track_src', '');
+        const savedIdx = Math.floor(this.getStorageNum('nova_music_track_index', 0));
+        const savedExists = savedSrc ? this.isTrackInPlaylist(savedSrc) : false;
+        if (savedSrc && !savedExists) {
+            this.clearSavedTrackStorage();
+        }
+        const preferredIdx = savedExists ? this.resolveTrackIndex(savedSrc, savedIdx) : 0;
+        const validIdx = this.findNextValidTrackIndex(preferredIdx);
+        if (validIdx < 0) {
+            this.stopAndClearSource({ clearSavedTrack: true, disable: true });
+            window.mandalaToast?.(
+                NovaI18n.t('header.music_track_unavailable') || 'Lagu tidak tersedia atau telah dihapus.',
+                'warning'
+            );
+            return;
+        }
+
+        this.trackIndex = validIdx;
+        const savedVol = Math.min(1, Math.max(0, this.getStorageNum('nova_music_volume', 0.45)));
+        this.audio.volume = savedVol;
+        const savedTime = savedExists ? Math.max(0, this.getStorageNum('nova_music_time', 0)) : 0;
+
+        this.saveState({ saveTime: false });
+        this.playCurrentTrack({ savedTime });
+        this.syncUI();
     },
 
     syncUI() {
-        if (!this.btn) return;
+        const btn = this.btn || document.getElementById('novaMusicToggle');
+        if (!btn) return;
+        this.btn = btn;
         const isPlaying = this.isActuallyPlaying();
-        this.btn.classList.toggle('is-playing', isPlaying);
-        this.btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        btn.classList.toggle('is-playing', isPlaying);
+        btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
         const label = NovaI18n.t(isPlaying ? 'header.music_on' : 'header.music_off');
-        this.btn.setAttribute('aria-label', label);
-        this.btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
 
-        const offIcon = this.btn.querySelector('.nova-music-icon--off');
-        const onIcon = this.btn.querySelector('.nova-music-icon--on');
+        const offIcon = btn.querySelector('.nova-music-icon--off');
+        const onIcon = btn.querySelector('.nova-music-icon--on');
         if (offIcon) offIcon.classList.toggle('d-none', isPlaying);
         if (onIcon) onIcon.classList.toggle('d-none', !isPlaying);
     },
@@ -3578,21 +3846,14 @@ function initMusicDndPanel(rootEl) {
     };
 
     const syncHeaderMusicPlaylist = (urls) => {
+        if (window.NovaMusicPlayer && typeof window.NovaMusicPlayer.setPlaylist === 'function') {
+            window.NovaMusicPlayer.setPlaylist(urls);
+            return;
+        }
         const musicBtn = document.getElementById('novaMusicToggle');
         if (musicBtn) {
             musicBtn.dataset.playlist = JSON.stringify(urls);
             musicBtn.disabled = urls.length === 0;
-        }
-        if (window.NovaMusicPlayer) {
-            window.NovaMusicPlayer.playlist = urls;
-            if (urls.length > 0 && window.NovaMusicPlayer.trackIndex >= urls.length) {
-                window.NovaMusicPlayer.trackIndex = 0;
-            }
-            if (!window.NovaMusicPlayer.initialized && urls.length > 0) {
-                window.NovaMusicPlayer.init();
-            } else {
-                window.NovaMusicPlayer.syncUI?.();
-            }
         }
     };
 
