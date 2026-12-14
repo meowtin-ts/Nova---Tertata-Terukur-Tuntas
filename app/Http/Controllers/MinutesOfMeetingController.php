@@ -349,11 +349,6 @@ class MinutesOfMeetingController extends Controller
     public function destroy(Request $request, $id)
     {
         $mom = MinutesOfMeeting::findOrFail($id);
-        foreach ($mom->attachments as $filename) {
-            if (is_string($filename) && $filename !== '') {
-                MediaStorage::deleteStored($filename, 'minutes-of-meeting');
-            }
-        }
         $mom->delete();
 
         if ($request->expectsJson() || $request->ajax()) {

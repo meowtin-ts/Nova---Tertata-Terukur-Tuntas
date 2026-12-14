@@ -231,8 +231,6 @@ class UserManagementController extends Controller
         }
 
         $userName = $user->name;
-        $photo = $user->photo;
-        $banner = $user->banner;
 
         DB::transaction(function () use ($user) {
             $userId = $user->id;
@@ -273,9 +271,6 @@ class UserManagementController extends Controller
 
             $user->delete();
         });
-
-        MediaStorage::deleteStored($photo, 'users');
-        MediaStorage::deleteStored($banner, 'banners');
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
@@ -364,7 +359,6 @@ class UserManagementController extends Controller
                 return back()->withErrors(['photo' => $message])->withInput();
             }
 
-            MediaStorage::deleteStored($user->photo, 'users');
             $validated['photo'] = basename($stored);
         }
 

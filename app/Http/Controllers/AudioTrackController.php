@@ -110,8 +110,6 @@ class AudioTrackController extends Controller
     public function destroy($id)
     {
         $track = Auth::user()->audioTracks()->findOrFail($id);
-
-        MediaStorage::deleteStored($track->path ?: $track->filename, 'audio', $track->disk);
         $track->delete();
 
         return response()->json(['status' => true, 'message' => 'Lagu dihapus']);

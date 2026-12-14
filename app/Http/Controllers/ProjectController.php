@@ -354,7 +354,6 @@ class ProjectController extends Controller
     public function deleteDocument($id)
     {
         $document = ProjectDocument::findOrFail($id);
-        MediaStorage::deleteStored($document->file_path, 'documents');
         $document->delete();
 
         return response()->json(['message' => 'File berhasil dihapus']);
@@ -471,7 +470,10 @@ class ProjectController extends Controller
                         if ($data['name'] === '') {
                             unset($data['name']);
                         }
-                        ProjectDocument::where('id', $item['id'])->update($data);
+                        $document = ProjectDocument::where('project_id', $project->id)->find($item['id']);
+                        if ($document) {
+                            $document->update($data);
+                        }
                     } elseif (!empty($data['file_path'])) {
                         ProjectDocument::create($data);
                     }

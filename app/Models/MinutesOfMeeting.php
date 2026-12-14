@@ -2,12 +2,23 @@
 
 namespace App\Models;
 
+use App\Traits\CleansUpMediaFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class MinutesOfMeeting extends Model
 {
-    use HasFactory;
+    use HasFactory, CleansUpMediaFiles;
+
+    public static function mediaFileFields(): array
+    {
+        return [
+            'attachments' => [
+                'folder' => 'minutes-of-meeting',
+                'multiple' => true,
+            ],
+        ];
+    }
 
     protected $fillable = [
         'project_id',

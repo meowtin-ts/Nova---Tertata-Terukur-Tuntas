@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Services\StorageCleanupService;
 use Aws\Exception\AwsException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -70,6 +72,22 @@ class MediaStorage
         return config("filesystems.disks.{$diskName}.driver") === 's3';
     }
 
+    private static function isTestingFakeDisk(string $diskName): bool
+    {
+        if (!app()->runningUnitTests()) {
+            return false;
+        }
+
+        try {
+            $disk = Storage::disk($diskName);
+            $root = str_replace('\\', '/', (string) ($disk->getConfig()['root'] ?? ''));
+
+            return str_contains($root, 'framework/testing');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     public static function storeUploaded(UploadedFile $file, string $folder, ?string $filename = null): string|false
     {
         $diskName = self::diskName();
@@ -77,13 +95,17 @@ class MediaStorage
 
         self::$lastError = null;
 
-        // Disk dibangun ulang dengan mode lempar-exception selama unggah ini saja, supaya
-        // alasan asli kegagalan (mis. 415 InvalidMimeType dari bucket Supabase) tertangkap
-        // dan bisa ditampilkan di form. Konfigurasi disk dikembalikan setelah selesai.
+        $isFake = self::isTestingFakeDisk($diskName);
         $throwKey = "filesystems.disks.{$diskName}.throw";
         $previousThrow = config($throwKey);
-        config([$throwKey => true]);
-        Storage::forgetDisk($diskName);
+
+        // Disk dibangun ulang dengan mode lempar-exception selama unggah ini saja, supaya
+        // alasan asli kegagalan (mis. 415 InvalidMimeType dari bucket Supabase) tertangkap
+        // dan bisa ditampilkan di form. Jangan forgetDisk jika sedang memakai Storage::fake().
+        if (!$isFake) {
+            config([$throwKey => true]);
+            Storage::forgetDisk($diskName);
+        }
 
         try {
             $disk = Storage::disk($diskName);
@@ -105,7 +127,7 @@ class MediaStorage
             // menampilkan pesan validasi yang ramah pengguna beserta alasan dari storage.
             self::$lastError = self::failureReason($e);
 
-            \Log::warning('Media upload failed', [
+            Log::warning('Media upload failed', [
                 'disk'   => $diskName,
                 'folder' => $folder,
                 'error'  => self::$lastError,
@@ -113,8 +135,10 @@ class MediaStorage
 
             return false;
         } finally {
-            config([$throwKey => $previousThrow]);
-            Storage::forgetDisk($diskName);
+            if (!$isFake) {
+                config([$throwKey => $previousThrow]);
+                Storage::forgetDisk($diskName);
+            }
         }
     }
 
@@ -165,14 +189,10 @@ class MediaStorage
 
     public static function deleteStored(?string $storedPath, string $defaultFolder = '', ?string $diskName = null): void
     {
-        if (!$storedPath) {
+        $normalizedPath = StorageCleanupService::normalizeAndValidatePath($storedPath, $defaultFolder);
+        if ($normalizedPath === null) {
             return;
         }
-
-        $candidates = array_values(array_unique(array_filter([
-            ltrim($storedPath, '/'),
-            $defaultFolder !== '' ? trim($defaultFolder, '/') . '/' . basename($storedPath) : null,
-        ])));
 
         // A row can still record its old disk (e.g. "public") after the file moved to the bucket,
         // so clean up on every relevant disk instead of only the recorded one.
@@ -189,15 +209,17 @@ class MediaStorage
                 continue;
             }
 
-            foreach ($candidates as $path) {
-                try {
-                    if ($disk->exists($path)) {
-                        $disk->delete($path);
-                        return;
-                    }
-                } catch (\Throwable $e) {
-                    // Try next candidate / disk
+            try {
+                if ($disk->exists($normalizedPath)) {
+                    $disk->delete($normalizedPath);
+                    return;
                 }
+            } catch (\Throwable $e) {
+                Log::warning('Storage delete failed', [
+                    'disk'  => $name,
+                    'path'  => $normalizedPath,
+                    'error' => StorageCleanupService::sanitizeErrorMessage($e),
+                ]);
             }
         }
     }

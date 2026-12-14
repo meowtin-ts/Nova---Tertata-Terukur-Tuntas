@@ -2,12 +2,24 @@
 
 namespace App\Models;
 
+use App\Traits\CleansUpMediaFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class AudioTrack extends Model
 {
-    use HasFactory;
+    use HasFactory, CleansUpMediaFiles;
+
+    public static function mediaFileFields(): array
+    {
+        return [
+            [
+                'columns' => ['path', 'filename'],
+                'folder' => 'audio',
+                'disk_column' => 'disk',
+            ],
+        ];
+    }
     
     protected $fillable = [
         'title',

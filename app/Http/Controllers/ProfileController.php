@@ -156,13 +156,13 @@ class ProfileController extends Controller
         }
 
         if ($request->boolean('remove_photo')) {
-            $this->deleteStoredMedia($user->photo, 'users');
             $dataToUpdate['photo'] = null;
             $dataToUpdate['photo_pos_x'] = 50;
             $dataToUpdate['photo_pos_y'] = 50;
             $dataToUpdate['photo_zoom'] = 1;
         }
 
+        $uploadedPhotoFilename = null;
         if ($request->hasFile('photo')) {
             $file = $request->file('photo');
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'png');
@@ -173,15 +173,11 @@ class ProfileController extends Controller
                     'photo' => MediaStorage::uploadFailureMessage('Gagal menyimpan file foto ke storage'),
                 ])->withInput();
             }
-            // Hapus foto lama setelah unggah baru berhasil, agar kegagalan tidak menghilangkan foto aktif.
-            if ($user->photo !== $filename) {
-                $this->deleteStoredMedia($user->photo, 'users');
-            }
+            $uploadedPhotoFilename = $filename;
             $dataToUpdate['photo'] = $filename;
         }
 
         if ($request->boolean('remove_banner')) {
-            $this->deleteStoredMedia($user->banner, 'banners');
             $dataToUpdate['banner'] = null;
             $dataToUpdate['banner_pos_x'] = 50;
             $dataToUpdate['banner_pos_y'] = 50;
@@ -194,13 +190,12 @@ class ProfileController extends Controller
             $filename = time() . '_banner_' . $user->id . '.' . $ext;
             $stored = MediaStorage::storeUploaded($file, 'banners', $filename);
             if (!$stored) {
+                if ($uploadedPhotoFilename !== null) {
+                    MediaStorage::deleteStored($uploadedPhotoFilename, 'users');
+                }
                 return back()->withErrors([
                     'banner' => MediaStorage::uploadFailureMessage('Gagal menyimpan file banner ke storage'),
                 ])->withInput();
-            }
-            // Hapus banner lama setelah unggah baru berhasil, agar kegagalan tidak menghilangkan banner aktif.
-            if ($user->banner !== $filename) {
-                $this->deleteStoredMedia($user->banner, 'banners');
             }
             $dataToUpdate['banner'] = $filename;
         }
@@ -219,7 +214,6 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         if ($user->photo) {
-            $this->deleteStoredMedia($user->photo, 'users');
             $user->update([
                 'photo'       => null,
                 'photo_pos_x' => 50,
@@ -247,7 +241,6 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         if ($user->banner) {
-            $this->deleteStoredMedia($user->banner, 'banners');
             $user->update([
                 'banner'       => null,
                 'banner_pos_x' => 50,
@@ -265,10 +258,5 @@ class ProfileController extends Controller
             return response()->json(['status' => false, 'message' => 'Banner profil sudah default.']);
         }
         return back()->with('error', 'Banner profil tidak ditemukan.');
-    }
-
-    private function deleteStoredMedia(?string $storedValue, string $folder): void
-    {
-        MediaStorage::deleteStored($storedValue, $folder);
     }
 }

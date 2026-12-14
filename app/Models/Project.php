@@ -2,13 +2,55 @@
 
 namespace App\Models;
 
+use App\Traits\CleansUpMediaFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, CleansUpMediaFiles;
+
+    public static function cascadeMediaTargetsForIds(array $projectIds): array
+    {
+        if ($projectIds === []) {
+            return [];
+        }
+
+        $targets = [];
+
+        ProjectDocument::query()
+            ->whereIn('project_id', $projectIds)
+            ->select(['id', 'file_path'])
+            ->cursor()
+            ->each(function (ProjectDocument $doc) use (&$targets) {
+                if (is_string($doc->file_path) && $doc->file_path !== '') {
+                    $targets[] = [
+                        'path' => $doc->file_path,
+                        'folder' => 'documents',
+                        'disk' => null,
+                    ];
+                }
+            });
+
+        MinutesOfMeeting::query()
+            ->whereIn('project_id', $projectIds)
+            ->select(['id', 'attachments'])
+            ->cursor()
+            ->each(function (MinutesOfMeeting $mom) use (&$targets) {
+                foreach ($mom->attachments as $attachment) {
+                    if (is_string($attachment) && $attachment !== '') {
+                        $targets[] = [
+                            'path' => $attachment,
+                            'folder' => 'minutes-of-meeting',
+                            'disk' => null,
+                        ];
+                    }
+                }
+            });
+
+        return $targets;
+    }
 
     /**
      * Mass assignable fields
