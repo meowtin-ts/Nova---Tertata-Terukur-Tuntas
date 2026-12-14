@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
 use App\Models\AppSetting;
 use App\Models\AudioTrack;
 use App\Models\Client;
@@ -13,6 +14,7 @@ use App\Models\ProjectTask;
 use App\Models\User;
 use App\Models\UserSetting;
 use App\Observers\ActivityLogObserver;
+use App\Policies\ActivityLogPolicy;
 use App\Policies\NotificationPolicy;
 use App\Services\ActivityLogger;
 use Illuminate\Support\Facades\Gate;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Notification::class, NotificationPolicy::class);
+        Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
 
         foreach ([
             Project::class,

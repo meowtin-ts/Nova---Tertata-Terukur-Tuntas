@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AudioTrackController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatbotController;
@@ -189,6 +190,13 @@ Route::middleware('auth')->group(function () {
         Route::controller('App\Http\Controllers\ManagerReportController')->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
             Route::post('/send', 'sendToAdmin')->name('manager-report.send');
+        });
+
+        // Activity Log Routes (append-only, read-only for admin & scoped manager)
+        Route::controller(ActivityLogController::class)->prefix('activity-logs')->group(function () {
+            Route::get('/', 'index')->name('activity-logs.index');
+            Route::get('/datatable', 'datatable')->name('activity-logs.datatable');
+            Route::get('/{id}', 'show')->name('activity-logs.show');
         });
     });
 
