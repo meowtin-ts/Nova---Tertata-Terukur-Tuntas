@@ -135,7 +135,8 @@ class ActivityLog extends Model
                     ->orWhereNotIn('subject_type', [AppSetting::class, Client::class]);
             })
             ->where(function (Builder $q) {
-                $q->where('subject_type', '!=', User::class)
+                $q->whereNull('subject_type')
+                    ->orWhere('subject_type', '!=', User::class)
                     ->orWhere(function (Builder $uq) {
                         $uq->where('subject_type', User::class)
                             ->whereNotIn('action', ['create', 'delete'])
