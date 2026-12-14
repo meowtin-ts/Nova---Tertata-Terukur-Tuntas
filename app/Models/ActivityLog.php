@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+class ActivityLog extends Model
+{
+    public const UPDATED_AT = null;
+
+    public const ACTIONS = [
+        'create',
+        'update',
+        'delete',
+        'upload',
+        'replace_file',
+        'delete_file',
+        'login',
+        'logout',
+        'setting_change',
+    ];
+
+    protected $fillable = [
+        'user_id',
+        'actor_name',
+        'actor_role',
+        'action',
+        'subject_type',
+        'subject_id',
+        'subject_label',
+        'project_id',
+        'description',
+        'old_values',
+        'new_values',
+        'ip',
+        'user_agent',
+        'created_at',
+    ];
+
+    protected $casts = [
+        'user_id' => 'integer',
+        'subject_id' => 'integer',
+        'project_id' => 'integer',
+        'old_values' => 'array',
+        'new_values' => 'array',
+        'created_at' => 'datetime',
+    ];
+
+    protected static function booted(): void
+    {
+        // Append-only audit trail: block updates and deletes through Eloquent.
+        static::updating(fn () => false);
+        static::deleting(fn () => false);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id')->withTrashed();
+    }
+
+    public function moduleKey(): string
+    {
+        if (in_array($this->action, ['login', 'logout'], true)) {
+            return 'auth';
+        }
+
+        return match ($this->subject_type) {
+            Project::class => 'project',
+            Client::class => 'client',
+            MinutesOfMeeting::class => 'mom',
+            ProjectTask::class => 'task',
+            ProjectDocument::class => 'document',
+            User::class => 'user',
+            AudioTrack::class => 'audio',
+            AppSetting::class, UserSetting::class => 'setting',
+            default => 'system',
+        };
+    }
+
+    public function formattedWib(?string $locale = null): string
+    {
+        if (!$this->created_at) {
+            return '-';
+        }
+
+        $activeLocale = in_array($locale, ['id', 'ja'], true) ? $locale : app()->getLocale();
+        $wib = Carbon::parse($this->created_at)->setTimezone('Asia/Jakarta');
+
+        if ($activeLocale === 'ja') {
+            return $wib->locale('ja')->isoFormat('YYYY年M月D日 HH:mm:ss') . ' WIB';
+        }
+
+        return $wib->locale('id')->translatedFormat('d M Y, H:i:s') . ' WIB';
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->role === 'admin') {
+            return $query;
+        }
+
+        if ($user->role !== 'manager') {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $teamIds = User::where('manager_id', $user->id)
+            ->pluck('id')
+            ->push($user->id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $scopedProjectIds = Project::withTrashed()
+            ->where(function ($q) use ($user, $teamIds) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+            })
+            ->pluck('id')
+            ->unique()
+            ->values()
+            ->all();
+
+        return $query
+            // Manager cannot see system settings, clients, or user-management logs.
+            ->where('action', '!=', 'setting_change')
+            ->where(function (Builder $q) {
+                $q->whereNull('subject_type')
+                    ->orWhereNotIn('subject_type', [AppSetting::class, Client::class]);
+            })
+            ->where(function (Builder $q) {
+                $q->where('subject_type', '!=', User::class)
+                    ->orWhere(function (Builder $uq) {
+                        $uq->where('subject_type', User::class)
+                            ->whereNotIn('action', ['create', 'delete'])
+                            ->whereColumn('user_id', 'subject_id');
+                    });
+            })
+            ->where(function (Builder $q) use ($scopedProjectIds, $teamIds) {
+                if ($scopedProjectIds !== []) {
+                    $q->whereIn('project_id', $scopedProjectIds);
+                }
+
+                $q->orWhere(function (Builder $teamQ) use ($teamIds) {
+                    $teamQ->whereNull('project_id')
+                        ->whereIn('user_id', $teamIds)
+                        ->whereIn('subject_type', [
+                            AudioTrack::class,
+                            User::class,
+                            UserSetting::class,
+                        ]);
+                });
+            });
+    }
+}
