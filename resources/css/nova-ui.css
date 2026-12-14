@@ -135,6 +135,21 @@ textarea {
     --nova-toast-warning-text: #451a03;
     --nova-toast-warning-border: #b45309;
     --nova-toast-warning-icon: #b45309;
+
+    /* Music Toggle Tokens (Light) */
+    --nova-music-off-bg: rgba(255, 255, 255, 0.92);
+    --nova-music-off-fg: #0b1f3a;
+    --nova-music-off-border: rgba(28, 77, 141, 0.28);
+    --nova-music-off-hover-bg: #1c4d8d;
+    --nova-music-off-hover-fg: #ffffff;
+    --nova-music-on-bg: #1c4d8d;
+    --nova-music-on-fg: #ffffff;
+    --nova-music-on-border: #163d70;
+    --nova-music-on-hover-bg: #163d70;
+    --nova-music-on-hover-fg: #ffffff;
+    --nova-music-eq-bg: #ffffff;
+    --nova-music-eq-bar: #1c4d8d;
+    --nova-music-focus-ring: #1c4d8d;
 }
 
 /* =========================================================
@@ -210,6 +225,21 @@ textarea {
     --nova-toast-warning-text: #fffbeb;
     --nova-toast-warning-border: #fbbf24;
     --nova-toast-warning-icon: #fcd34d;
+
+    /* Music Toggle Tokens (Dark) */
+    --nova-music-off-bg: rgba(21, 40, 71, 0.92);
+    --nova-music-off-fg: #edf4fc;
+    --nova-music-off-border: rgba(147, 197, 253, 0.35);
+    --nova-music-off-hover-bg: #1e4b8f;
+    --nova-music-off-hover-fg: #ffffff;
+    --nova-music-on-bg: #1d4ed8;
+    --nova-music-on-fg: #ffffff;
+    --nova-music-on-border: #93c5fd;
+    --nova-music-on-hover-bg: #1e40af;
+    --nova-music-on-hover-fg: #ffffff;
+    --nova-music-eq-bg: #081224;
+    --nova-music-eq-bar: #93c5fd;
+    --nova-music-focus-ring: #93c5fd;
 }
 
 /* Accessible keyboard focus ring */
@@ -884,30 +914,59 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     color: var(--nova-text-on-dark-muted);
 }
 
-/* Music toggle active equalizer indicator */
-.nova-music-btn.is-playing {
-    background: var(--nova-primary);
-    color: var(--nova-text-on-primary);
-    border-color: var(--nova-primary);
+/* Music toggle states & active equalizer indicator */
+.nova-icon-circle.nova-music-btn {
+    background: var(--nova-music-off-bg);
+    color: var(--nova-music-off-fg);
+    border-color: var(--nova-music-off-border);
 }
 
-.nova-music-btn.is-playing:hover {
-    background: var(--nova-primary-hover);
-    color: var(--nova-text-on-primary);
-    border-color: var(--nova-primary-hover);
+.nova-icon-circle.nova-music-btn:hover:not(:disabled) {
+    background: var(--nova-music-off-hover-bg);
+    color: var(--nova-music-off-hover-fg);
+    border-color: var(--nova-music-off-hover-bg);
+}
+
+.nova-icon-circle.nova-music-btn:focus-visible {
+    outline: 2.5px solid var(--nova-music-focus-ring);
+    outline-offset: 2px;
+}
+
+.nova-icon-circle.nova-music-btn.is-playing {
+    background: var(--nova-music-on-bg);
+    color: var(--nova-music-on-fg);
+    border-color: var(--nova-music-on-border);
+}
+
+.nova-icon-circle.nova-music-btn.is-playing:hover:not(:disabled),
+.nova-icon-circle.nova-music-btn.is-playing:focus-visible {
+    background: var(--nova-music-on-hover-bg);
+    color: var(--nova-music-on-hover-fg);
+    border-color: var(--nova-music-on-border);
+}
+
+.nova-music-btn svg {
+    color: currentColor;
+    stroke: currentColor;
+}
+
+.nova-music-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .nova-music-indicator {
     position: absolute;
-    bottom: 5px;
-    right: 5px;
+    bottom: 4px;
+    right: 4px;
     display: none;
     align-items: flex-end;
     gap: 1.5px;
-    height: 8px;
-    padding: 2px;
+    height: 9px;
+    padding: 2px 2.5px;
     border-radius: var(--nova-radius-pill);
-    background: var(--nova-surface-white);
+    background: var(--nova-music-eq-bg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .nova-music-btn.is-playing .nova-music-indicator {
@@ -918,7 +977,7 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     width: 2px;
     height: 3px;
     border-radius: var(--nova-radius-pill);
-    background: var(--nova-primary-active);
+    background: var(--nova-music-eq-bar);
     animation: novaEqualizer 0.8s ease-in-out infinite alternate;
 }
 
@@ -4331,9 +4390,15 @@ body.nova-login-body {
 }
 
 .nova-icon-circle {
-    background: var(--nova-glass-surface-strong) !important;
-    border: 1px solid var(--nova-glass-edge) !important;
+    background: var(--nova-glass-surface-strong);
+    border: 1px solid var(--nova-glass-edge);
     backdrop-filter: blur(12px);
+}
+
+.nova-icon-circle:hover:not(:disabled) {
+    background: var(--nova-primary);
+    border-color: var(--nova-primary);
+    color: var(--nova-text-on-primary);
 }
 
 .nova-notification-dropdown,
