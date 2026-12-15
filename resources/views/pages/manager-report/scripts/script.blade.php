@@ -1,6 +1,6 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
-
-export function initManagerReportPage(pageEl) {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;
@@ -9,7 +9,12 @@ export function initManagerReportPage(pageEl) {
     if (!momTableEl || momTableEl.dataset.novaPageInit === 'true') return;
     momTableEl.dataset.novaPageInit = 'true';
 
-    const config = readPageConfig(pageEl);
+    let config = {};
+    try {
+        config = JSON.parse(pageEl?.dataset?.novaConfig || '{}');
+    } catch {
+        config = {};
+    }
     const projectDatatableUrl = config.projectDatatableUrl || '/project/datatable';
     const momDatatableUrl = config.momDatatableUrl || '/minutes-of-meeting/datatable';
     const momBaseUrl = config.momBaseUrl || '/minutes-of-meeting';
@@ -268,7 +273,7 @@ export function initManagerReportPage(pageEl) {
             cancelText: t('common.cancel'),
             variant: 'danger',
             onConfirm: () => new Promise((resolve, reject) => {
-                const csrfToken = getCsrfToken();
+                const csrfToken = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '');
                 $.ajax({
                     url: `${momBaseUrl}/${id}`,
                     method: 'DELETE',
@@ -305,7 +310,7 @@ export function initManagerReportPage(pageEl) {
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
+                    'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''),
                 },
                 body: JSON.stringify({
                     admin_id: document.getElementById('reportTargetAdmin')?.value || 'all',
@@ -326,4 +331,5 @@ export function initManagerReportPage(pageEl) {
             if (submitBtn) submitBtn.disabled = false;
         }
     });
-}
+};
+</script>

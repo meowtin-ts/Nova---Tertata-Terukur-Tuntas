@@ -191,77 +191,13 @@
 @endsection
 
 @push('modals')
-    {{-- MODAL DETAIL MoM (READ-ONLY) --}}
-    <div class="modal fade" id="modalDetailMom" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fs-3 fw-bold" data-i18n="mom.detail">Detail Minutes of Meeting</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
-                </div>
-
-                <div class="modal-body py-6">
-                    @include('pages.minutes-of-meeting.partials.detail-content')
-                </div>
-
-                <div class="modal-footer border-0 d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.back">Kembali</button>
-                    <a href="#" id="reportMomModalEditBtn" class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                        </svg>
-                        <span data-i18n="common.edit">Edit</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @can('send-manager-report')
-        <div class="modal fade" id="modalSendReportToAdmin" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <form id="formSendReportToAdmin" action="{{ route('manager-report.send') }}" method="POST">
-                        @csrf
-                        <div class="modal-header border-0 pb-0">
-                            <h5 class="modal-title fw-bold" data-i18n="report.send_to_admin">Kirim Report ke Admin</h5>
-                            <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
-                        </div>
-                        <div class="modal-body d-flex flex-column gap-4">
-                            <div class="p-3 rounded-3 border fs-8 nova-report-note-box">
-                                <div class="fw-semibold mb-1" data-i18n="report.summary_label">Ringkasan Laporan Saat Ini:</div>
-                                <div class="text-muted">
-                                    {{ $stats['total'] }} Project • {{ $stats['running'] }} Berjalan • {{ $stats['completed'] }} Selesai • {{ $stats['total_mom'] }} MoM Bulan Ini
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="form-label fw-semibold required" for="reportTargetAdmin" data-i18n="report.target_admin">Admin Tujuan</label>
-                                <select id="reportTargetAdmin" name="admin_id" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
-                                    <option value="all">Semua Admin</option>
-                                    @foreach ($admins as $adm)
-                                        <option value="{{ $adm->id }}">{{ $adm->name }} ({{ $adm->email }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="form-label fw-semibold" for="reportSendNote" data-i18n="report.send_note">Catatan Laporan</label>
-                                <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tambahkan catatan atau highlight progres untuk Admin..."></textarea>
-                            </div>
-                        </div>
-                        <div class="modal-footer border-0">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">Batal</button>
-                            <button type="submit" class="btn btn-primary" data-i18n="report.send_btn">Kirim Report</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endcan
+    @include('pages.manager-report.modals.detail-mom-modal')
+    @include('pages.manager-report.modals.send-report-modal')
 @endpush
 
 @push('scripts')
+@include('pages.manager-report.scripts.script')
+
 <div
     class="d-none"
     data-nova-page="manager-report-index"
