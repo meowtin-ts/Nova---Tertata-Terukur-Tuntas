@@ -185,7 +185,7 @@
 
                                         <div class="col-md-6">
                                             <label class="form-label">Assign Staff</label>
-                                            <select name="user_ids" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
+                                            <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                 class="form-select form-select-solid @error('user_id') is-invalid @enderror">
                                                 @foreach ($staffs as $staff)
                                                     <option value="{{ $staff->id }}"

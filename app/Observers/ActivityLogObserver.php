@@ -84,6 +84,18 @@ class ActivityLogObserver
             $oldValues[$key] = $model->getOriginal($key);
         }
 
+        // Drop entries whose value did not really change (e.g. null -> null).
+        foreach ($changes as $key => $value) {
+            $old = $oldValues[$key] ?? null;
+            if ($value === $old || ($value === null && $old === null)) {
+                unset($changes[$key], $oldValues[$key]);
+            }
+        }
+
+        if ($changes === []) {
+            return;
+        }
+
         if ($model instanceof AppSetting) {
             $label = ActivityLogger::resolveSubjectLabel($model) ?? 'Pengaturan';
             ActivityLogger::record(
