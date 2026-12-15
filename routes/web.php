@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
 
-    // Profile Routes (DIPERBAIKI - tidak ada nested middleware auth)
+    // Profile Routes 
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
         Route::get('/', 'index')->name('profile.index');
         Route::get('/edit', 'edit')->name('profile.edit');
