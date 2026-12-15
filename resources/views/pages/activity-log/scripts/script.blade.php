@@ -1,6 +1,6 @@
-import { readPageConfig } from '../modules/state.js';
-
-export function initActivityLogPage(pageEl) {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['activity-log-index'] = function (pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;
@@ -10,7 +10,12 @@ export function initActivityLogPage(pageEl) {
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
 
-    const config = readPageConfig(pageEl);
+    let config = {};
+    try {
+        config = JSON.parse(pageEl?.dataset?.novaConfig || '{}');
+    } catch {
+        config = {};
+    }
     const datatableUrl = config.datatableUrl || '/activity-logs/datatable';
     const baseUrl = config.baseUrl || '/activity-logs';
     const defaultAvatarUrl = config.defaultAvatarUrl || '/media/avatars/blank.png';
@@ -354,4 +359,5 @@ export function initActivityLogPage(pageEl) {
             },
         });
     });
-}
+};
+</script>

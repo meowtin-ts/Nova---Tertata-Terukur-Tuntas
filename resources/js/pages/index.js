@@ -1,4 +1,3 @@
-import { initActivityLogPage } from './activity-log.js';
 import { initAuthPage } from './auth.js';
 import { initChatbotPage } from './chatbot.js';
 import { initDashboardPage } from './dashboard.js';
@@ -17,7 +16,6 @@ import { initUserCreatePage } from './user-create.js';
 import { initUserIndexPage } from './user-index.js';
 
 window.__novaPageHandlers = Object.assign(window.__novaPageHandlers || {}, {
-    'activity-log-index': initActivityLogPage,
     'auth': initAuthPage,
     'chatbot-index': initChatbotPage,
     'dashboard-index': initDashboardPage,
