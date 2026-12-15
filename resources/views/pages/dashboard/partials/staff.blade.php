@@ -84,8 +84,7 @@
                     <div class="d-flex flex-column gap-2">
                         @forelse ($staffSummary['upcomingDeadlines'] as $uTask)
                             <a href="{{ $uTask->project ? route('project.show', $uTask->project->id) : route('project.index') }}"
-                               class="nova-list-row text-decoration-none px-3 rounded-3"
-                               style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                               class="nova-list-row text-decoration-none px-3 rounded-3 nova-glass-tile">
                                 <div class="min-w-0">
                                     <div class="fw-semibold text-gray-900 text-truncate">{{ $uTask->nama }}</div>
                                     <div class="text-muted fs-8 text-truncate">{{ $uTask->project?->project_name ?? '-' }}</div>
@@ -108,7 +107,7 @@
 
     {{-- BARIS 3: MoM Terkait --}}
     <div class="nova-dash-row align-items-stretch">
-        <div class="col-12" style="grid-column: span 12;">
+        <div class="col-12 nova-grid-span-12">
             @include('pages.dashboard.partials.mom-and-projects')
         </div>
     </div>

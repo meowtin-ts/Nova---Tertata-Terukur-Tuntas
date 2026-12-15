@@ -96,7 +96,7 @@
                         </div>
                     </div>
 
-                    <div class="flex-grow-1" style="min-width: 240px;">
+                    <div class="flex-grow-1 nova-min-w-240">
                         <div class="text-muted fs-8 mb-3">
                             <div data-i18n="profile.allowed_formats">Format yang didukung: JPG, PNG, WEBP, GIF.</div>
                             <div data-i18n="profile.max_size_photo">Ukuran maksimal foto: 5 MB.</div>

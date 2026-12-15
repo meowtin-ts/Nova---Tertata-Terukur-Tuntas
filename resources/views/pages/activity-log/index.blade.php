@@ -160,9 +160,9 @@
                                 <table class="table table-sm nova-activity-diff-table">
                                     <thead>
                                         <tr>
-                                            <th style="width: 24%;" data-i18n="activity_log.diff_field">Field</th>
-                                            <th style="width: 38%;" data-i18n="activity_log.diff_old">Nilai Lama</th>
-                                            <th style="width: 38%;" data-i18n="activity_log.diff_new">Nilai Baru</th>
+                                            <th class="nova-col-w-24" data-i18n="activity_log.diff_field">Field</th>
+                                            <th class="nova-col-w-38" data-i18n="activity_log.diff_old">Nilai Lama</th>
+                                            <th class="nova-col-w-38" data-i18n="activity_log.diff_new">Nilai Baru</th>
                                         </tr>
                                     </thead>
                                     <tbody id="detailDiffBody"></tbody>

@@ -55,7 +55,7 @@
         @include('pages.dashboard.partials.weekly-progress-card')
 
         @include('pages.dashboard.partials.month-progress-card', array_merge($monthCard, [
-            'actionsHtml' => '<a href="' . e(route('minutes-of-meeting.index')) . '" class="nova-icon-circle text-decoration-none" style="background: var(--nova-surface-dark) !important; color: #fff !important;" title="Lihat Semua MoM" aria-label="Lihat Semua MoM"><i class="ki-outline ki-message-edit fs-4 text-white" aria-hidden="true"></i></a>'
+            'actionsHtml' => '<a href="' . e(route('minutes-of-meeting.index')) . '" class="nova-icon-circle nova-icon-circle--dark text-decoration-none" title="Lihat Semua MoM" aria-label="Lihat Semua MoM"><i class="ki-outline ki-message-edit fs-4 text-white" aria-hidden="true"></i></a>'
                 . '<a href="' . e(route('manager-report')) . '" class="btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px"><span data-i18n="nav.manager_report">Manager Report</span></a>',
         ]))
     </div>
@@ -79,7 +79,7 @@
 
                         <div class="d-flex flex-column gap-3">
                             @forelse ($teamMembers as $member)
-                                <a href="{{ route('profile.show', $member->id) }}" class="text-decoration-none p-3 rounded-4 d-block" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                                <a href="{{ route('profile.show', $member->id) }}" class="text-decoration-none p-3 rounded-4 d-block nova-glass-tile">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
                                         <span class="fw-semibold text-gray-900">{{ $member->name }}</span>
                                         <span class="fs-8 fw-semibold text-primary">{{ $member->completed_tasks }}/{{ $member->total_tasks }} tugas ({{ $member->completion_pct }}%)</span>

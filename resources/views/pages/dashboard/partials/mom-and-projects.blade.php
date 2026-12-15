@@ -35,8 +35,7 @@
                         {{ $mom['meeting_date_formatted'] }} &bull; {{ $mom['meeting_time_formatted'] }}
                     </span>
                     <a href="{{ route('minutes-of-meeting.show', $mom['id']) }}"
-                       class="d-inline-flex align-items-center justify-content-center rounded-3 text-decoration-none"
-                       style="width: 34px; height: 34px; {{ $mom['is_first'] ? 'background: var(--nova-surface-dark); color: #fff;' : 'background: var(--nova-surface-muted); color: var(--nova-text-primary);' }}"
+                       class="d-inline-flex align-items-center justify-content-center rounded-3 text-decoration-none nova-mom-index-badge {{ $mom['is_first'] ? 'is-first' : '' }}"
                        aria-label="Buka MoM {{ $mom['topic'] }}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>

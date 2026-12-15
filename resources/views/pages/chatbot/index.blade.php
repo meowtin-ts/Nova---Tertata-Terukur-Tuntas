@@ -65,8 +65,7 @@
         <div class="card nova-chat-shell">
             <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                         style="width: 42px; height: 42px; background: var(--nova-primary); color: #fff;">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle nova-chat-avatar-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
                         </svg>
@@ -74,7 +73,7 @@
                     <div>
                         <h3 class="fw-bold mb-0 fs-5" data-i18n="chatbot.title">Nova AI Assistant</h3>
                         <div class="text-muted fs-8">
-                            <span class="d-inline-block rounded-circle me-1" style="width:7px;height:7px;background:#1f8b4c;"></span>
+                            <span class="d-inline-block rounded-circle me-1 nova-status-dot-online"></span>
                             <span data-i18n="chatbot.subtitle">Siap membantu pertanyaan proyek, MoM & operasional Nova</span>
                         </div>
                     </div>
@@ -96,10 +95,9 @@
                     <textarea
                         id="novaChatInput"
                         rows="2"
-                        class="form-control form-control-solid"
+                        class="form-control form-control-solid nova-resize-none"
                         placeholder="Ketik pertanyaan Anda di sini... (Enter untuk kirim, Shift+Enter baris baru)"
                         data-i18n-placeholder="chatbot.input_placeholder"
-                        style="resize: none;"
                         required
                     ></textarea>
                     <button type="submit" id="novaChatSendBtn" class="btn btn-primary h-45px px-5 flex-shrink-0 d-inline-flex align-items-center gap-2">

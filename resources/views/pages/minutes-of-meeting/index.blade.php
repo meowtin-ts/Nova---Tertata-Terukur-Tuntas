@@ -39,7 +39,7 @@
 
     {{-- TIMELINE --}}
     <div class="card position-relative">
-        <div id="momLoadingOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 nova-loading-overlay d-flex align-items-center justify-content-center" style="z-index: 10; border-radius: inherit;">
+        <div id="momLoadingOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 nova-loading-overlay nova-loading-overlay--rounded d-flex align-items-center justify-content-center">
             <div class="d-flex align-items-center gap-2 fw-semibold">
                 <span class="spinner-border spinner-border-sm text-primary"></span>
                 <span data-i18n="mom.loading">Memuat Minutes of Meeting...</span>

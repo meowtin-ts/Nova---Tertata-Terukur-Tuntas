@@ -124,7 +124,7 @@
                                             <span class="fs-8 fw-bold text-primary" id="show_progress_text">0%</span>
                                         </div>
                                         <div class="progress h-10px mt-1">
-                                            <div id="show_progress_bar" class="progress-bar bg-primary" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                            <div id="show_progress_bar" class="progress-bar bg-primary" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                                         </div>
                                     </div>
                                 </div>

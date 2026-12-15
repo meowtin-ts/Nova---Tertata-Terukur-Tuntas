@@ -148,14 +148,14 @@
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                 </svg>
-                <span class="nova-icon-circle__badge" data-notification-count="0" style="display: none;"></span>
+                <span class="nova-icon-circle__badge is-initially-hidden" data-notification-count="0"></span>
             </button>
-            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown shadow-sm border-0 rounded-4 p-0" style="width: 360px; max-width: calc(100vw - 24px); max-height: 500px;">
+            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown nova-notification-dropdown--panel shadow-sm border-0 rounded-4 p-0">
                 <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
                     <h6 class="mb-0 fw-semibold" data-i18n="notifications.title">Notifikasi</h6>
                     <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="novaMarkAllRead" data-i18n="notifications.mark_all_read">Tandai semua dibaca</button>
                 </div>
-                <div id="novaNotificationList" class="overflow-auto" style="max-height: 360px;">
+                <div id="novaNotificationList" class="overflow-auto nova-notification-list">
                     <div class="text-center py-5 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
                 </div>
             </div>

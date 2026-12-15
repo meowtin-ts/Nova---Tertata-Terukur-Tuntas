@@ -79,21 +79,21 @@
 
                         <div class="row g-3 mt-1">
                             <div class="col-4">
-                                <div class="p-3 rounded-4 text-center" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                                <div class="p-3 rounded-4 text-center nova-glass-tile">
                                     <span class="badge badge-light-warning mb-2">ADMIN</span>
                                     <div class="fs-2 fw-bold">{{ $roleCounts['admin'] ?? 0 }}</div>
                                     <div class="fs-9 text-muted">Tata Kelola</div>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="p-3 rounded-4 text-center" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                                <div class="p-3 rounded-4 text-center nova-glass-tile">
                                     <span class="badge badge-light-success mb-2">MANAGER</span>
                                     <div class="fs-2 fw-bold">{{ $roleCounts['manager'] ?? 0 }}</div>
                                     <div class="fs-9 text-muted">Pengawas Tim</div>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="p-3 rounded-4 text-center" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                                <div class="p-3 rounded-4 text-center nova-glass-tile">
                                     <span class="badge badge-light-primary mb-2">STAFF</span>
                                     <div class="fs-2 fw-bold">{{ $roleCounts['staff'] ?? 0 }}</div>
                                     <div class="fs-9 text-muted">Pelaksana Tugas</div>

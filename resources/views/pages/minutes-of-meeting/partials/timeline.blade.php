@@ -34,7 +34,7 @@
                     </div>
 
                     {{-- PROJECT NAME --}}
-                    <span class="badge badge-light mb-3 view-text text-truncate d-block" style="max-width: 100%;" title="{{ $mom->project->project_name ?? '-' }}">
+                    <span class="badge badge-light mb-3 view-text text-truncate d-block mw-100" title="{{ $mom->project->project_name ?? '-' }}">
                         {{ $mom->project->project_name ?? '-' }}
                     </span>
 
@@ -44,7 +44,7 @@
                     </span>
 
                     {{-- TOPIC --}}
-                    <div class="text-muted fs-7 mb-3 view-text flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;" title="{{ $mom->topic }}">
+                    <div class="text-muted fs-7 mb-3 view-text flex-grow-1 nova-line-clamp-2" title="{{ $mom->topic }}">
                         {{ $mom->topic }}
                     </div>
 

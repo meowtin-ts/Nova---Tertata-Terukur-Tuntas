@@ -47,7 +47,7 @@
         <div class="col-xl-2 col-md-4 col-6">
             <div class="card nova-card-dark h-100">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <span class="fs-8 fw-medium" style="color: var(--nova-text-on-dark-muted);" data-i18n="report.total_project">Total Project</span>
+                    <span class="fs-8 fw-medium nova-text-on-dark-muted" data-i18n="report.total_project">Total Project</span>
                     <h2 class="fw-bold mt-2 mb-0 text-white">{{ $stats['total'] }}</h2>
                 </div>
             </div>
@@ -139,7 +139,7 @@
             <div class="row g-4">
                 <div class="col-md-4">
                     <div class="nova-stat-chip nova-stat-chip--dark text-start px-4 py-4">
-                        <span class="fs-8" style="color: var(--nova-text-on-dark-muted);" data-i18n="report.total_task">Total Tugas</span>
+                        <span class="fs-8 nova-text-on-dark-muted" data-i18n="report.total_task">Total Tugas</span>
                         <div class="nova-stat-chip__num text-white">{{ $stats['total_task'] }}</div>
                     </div>
                 </div>
@@ -228,7 +228,7 @@
                             <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                         </div>
                         <div class="modal-body d-flex flex-column gap-4">
-                            <div class="p-3 rounded-3 border fs-8" style="background: var(--nova-surface-muted); border-color: var(--nova-border-subtle) !important;">
+                            <div class="p-3 rounded-3 border fs-8 nova-report-note-box">
                                 <div class="fw-semibold mb-1" data-i18n="report.summary_label">Ringkasan Laporan Saat Ini:</div>
                                 <div class="text-muted">
                                     {{ $stats['total'] }} Project • {{ $stats['running'] }} Berjalan • {{ $stats['completed'] }} Selesai • {{ $stats['total_mom'] }} MoM Bulan Ini

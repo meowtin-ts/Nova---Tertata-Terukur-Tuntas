@@ -107,7 +107,7 @@
                         </div>
                     </form>
 
-                    <hr class="my-5" style="border-color: var(--nova-glass-border);">
+                    <hr class="my-5 nova-glass-divider">
 
                     {{-- DND PLAYLIST MUSIK (TERINTEGRASI DALAM PREFERENSI) --}}
                     <x-music-dnd-panel :tracks="$tracks" prefix="settings" />
@@ -126,29 +126,29 @@
                                 {{ $dbStatus['connected'] ? 'Connected' : 'Disconnected' }}
                             </span>
                         </div>
-                        <p class="fs-8 mb-4" style="color: var(--nova-text-on-dark-muted);" data-i18n="settings.supabase_sub">
+                        <p class="fs-8 mb-4 nova-text-on-dark-muted" data-i18n="settings.supabase_sub">
                             Status database PostgreSQL pooler &amp; endpoint API Supabase
                         </p>
 
                         <div class="d-flex flex-column gap-2 fs-8">
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Host</span>
+                                <span class="nova-text-on-dark-muted">Host</span>
                                 <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['host'] ?? '-' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Port / Database</span>
+                                <span class="nova-text-on-dark-muted">Port / Database</span>
                                 <span class="text-white fw-medium">{{ ($dbStatus['port'] ?? '-') . ' / ' . ($dbStatus['database'] ?? '-') }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Username</span>
+                                <span class="nova-text-on-dark-muted">Username</span>
                                 <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['username'] ?? '-' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">REST API</span>
+                                <span class="nova-text-on-dark-muted">REST API</span>
                                 <span id="supabaseRestState" class="text-white fw-medium">{{ $restStatus['configured'] ? 'Configured' : 'Not Configured' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2">
-                                <span style="color: var(--nova-text-on-dark-muted);">Latency</span>
+                                <span class="nova-text-on-dark-muted">Latency</span>
                                 <span id="supabaseLatency" class="text-white fw-medium">{{ $dbStatus['latency_ms'] ?? '-' }} ms</span>
                             </div>
                         </div>

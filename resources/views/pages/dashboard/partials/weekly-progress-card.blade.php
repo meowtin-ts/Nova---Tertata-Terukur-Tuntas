@@ -15,22 +15,22 @@
                 </div>
 
                 <div class="nova-legend-row mb-2">
-                    <span><span class="nova-legend-dot" style="background: var(--nova-primary);"></span>Projects</span>
-                    <span><span class="nova-legend-dot" style="background: var(--nova-primary-hover);"></span>MoM</span>
+                    <span><span class="nova-legend-dot nova-legend-dot--primary"></span>Projects</span>
+                    <span><span class="nova-legend-dot nova-legend-dot--secondary"></span>MoM</span>
                 </div>
             </div>
 
             <div class="position-relative my-1" id="novaWeeklyChartWrap">
                 <span
                     id="novaWeeklyChartTooltip"
-                    class="badge rounded-pill position-absolute shadow-sm"
-                    style="top: {{ $weeklyChart['badgeTopPx'] }}px; left: {{ $weeklyChart['badgeLeftPct'] }}%; transform: translateX(-50%); background: var(--nova-primary); color: #ffffff; font-size: 0.72rem; font-weight: 600; padding: 0.35rem 0.75rem; pointer-events: none; white-space: nowrap; z-index: 2;"
+                    class="badge rounded-pill position-absolute shadow-sm nova-weekly-tooltip"
+                    style="top: {{ $weeklyChart['badgeTopPx'] }}px; left: {{ $weeklyChart['badgeLeftPct'] }}%;"
                     data-default-text="{{ $activePct }}% active"
                 >
                     {{ $activePct }}% active
                 </span>
 
-                <svg viewBox="0 0 320 112" class="w-100" style="height: 112px; overflow: visible;" role="img" aria-label="Grafik ringkas aktivitas mingguan">
+                <svg viewBox="0 0 320 112" class="w-100 nova-weekly-svg" role="img" aria-label="Grafik ringkas aktivitas mingguan">
                     <line x1="8" y1="92" x2="312" y2="92" stroke="rgba(28,77,141,0.10)" stroke-width="1" />
                     <path d="{{ $weeklyChart['momPath'] }}" fill="none" stroke="var(--nova-primary-hover)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="{{ $weeklyChart['projectPath'] }}" fill="none" stroke="var(--nova-primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -43,7 +43,6 @@
                             r="12"
                             fill="transparent"
                             class="nova-weekly-hit"
-                            style="cursor: pointer;"
                             data-day-label="{{ $pt['label'] }}"
                             data-projects="{{ $pt['projects'] }}"
                             data-moms="{{ $pt['moms'] }}"

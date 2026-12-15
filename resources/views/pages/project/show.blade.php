@@ -128,7 +128,7 @@
                                     <td>{{ $task->user->name ?? '-' }}</td>
                                     <td>{{ format_localized_date($task->deadline) }}</td>
                                     <td>
-                                        <select class="form-select form-select-sm form-select-solid js-show-task-status" data-task-id="{{ $task->id }}" style="min-width: 140px;">
+                                        <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
                                             <option value="planning" {{ $task->status === 'planning' ? 'selected' : '' }}>Planning</option>
                                             <option value="running" {{ $task->status === 'running' ? 'selected' : '' }}>Running</option>
                                             <option value="completed" {{ $task->status === 'completed' ? 'selected' : '' }}>Selesai (Done)</option>
