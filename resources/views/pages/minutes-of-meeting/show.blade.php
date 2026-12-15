@@ -35,19 +35,5 @@
 @endsection
 
 @push('scripts')
-    <div class="d-none" data-nova-page="mom-show" data-mom-json='@json($momData)'></div>
-    <script>
-        window.__novaPageHandlers = window.__novaPageHandlers || {};
-        window.__novaPageHandlers['mom-show'] = function(pageEl) {
-            const container = document.querySelector('#momShowPageBody [data-nova-mom-detail]');
-            if (!container || container.dataset.novaPageInit === 'true') return;
-            container.dataset.novaPageInit = 'true';
-            try {
-                const data = JSON.parse(pageEl.dataset.momJson || '{}');
-                if (window.NovaUI?.renderMomDetail) {
-                    window.NovaUI.renderMomDetail(container, data);
-                }
-            } catch (_) {}
-        };
-    </script>
+    <div class="d-none" data-nova-page="mom-show" data-mom-json="{{ json_encode($momData) }}"></div>
 @endpush

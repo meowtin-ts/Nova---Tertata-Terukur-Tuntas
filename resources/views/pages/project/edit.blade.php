@@ -324,7 +324,14 @@
 @endsection
 
 @push('scripts')
-    <div class="d-none" data-nova-page="project-edit"></div>
+    <div
+        class="d-none"
+        data-nova-page="project-edit"
+        data-nova-config="{{ json_encode([
+            'taskDeleteBaseUrl' => url('/project/task/delete'),
+            'fileDeleteBaseUrl' => url('project/file'),
+        ]) }}"
+    ></div>
     @if (session('success'))
         <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
     @endif
@@ -334,137 +341,4 @@
     @if ($errors->any())
         <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
     @endif
-    <script>
-        window.__novaPageHandlers = window.__novaPageHandlers || {};
-        window.__novaPageHandlers['project-edit'] = function() {
-            const formEl = document.getElementById('projectEditForm');
-            if (!formEl || formEl.dataset.novaPageInit === 'true') return;
-            formEl.dataset.novaPageInit = 'true';
-            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
-
-            $('#repeater_task').repeater({
-                initEmpty: false,
-                show: function() {
-                    $(this).slideDown();
-                    $(this).find('input[name*="[id]"]').val('');
-                    $(this).find('input[type="text"]').val('');
-                    $(this).find('select').val('');
-                    NovaUI.initAll(this);
-                    NovaUI.syncRepeaterDeleteButtons(document.getElementById('repeater_task'));
-                },
-                hide: async function(deleteElement) {
-                    const row = $(this);
-                    const id = row.find('input[name*="[id]"]').val();
-
-                    if (id) {
-                        await NovaUI.confirm({
-                            title: t('project.delete_task_title'),
-                            description: t('project.delete_task_db_desc'),
-                            confirmText: t('common.confirm_delete'),
-                            cancelText: t('common.cancel'),
-                            variant: 'danger',
-                            onConfirm: () => new Promise((resolve, reject) => {
-                                $.ajax({
-                                    url: "{{ url('/project/task/delete/') }}/" + id,
-                                    type: 'DELETE',
-                                    data: { _token: '{{ csrf_token() }}' },
-                                    headers: { 'Accept': 'application/json' },
-                                    success: function(res) {
-                                        row.slideUp(deleteElement);
-                                        mandalaToast(res.message ?? t('project.task_deleted'));
-                                        resolve(res);
-                                    },
-                                    error: function(xhr) {
-                                        const msg = NovaUI.extractErrorMessage(xhr, t('project.task_delete_error'));
-                                        mandalaToast(msg, 'error');
-                                        const err = new Error(msg);
-                                        err.handled = true;
-                                        reject(err);
-                                    }
-                                });
-                            })
-                        });
-                    } else {
-                        const confirmed = await NovaUI.confirm({
-                            title: t('project.delete_task_title'),
-                            description: t('project.delete_task_row_desc'),
-                            confirmText: t('common.confirm_delete'),
-                            cancelText: t('common.cancel'),
-                            variant: 'danger'
-                        });
-                        if (confirmed) {
-                            row.slideUp(deleteElement);
-                        }
-                    }
-                },
-                isFirstItemUndeletable: false
-            });
-
-            $('#repeater_document').repeater({
-                initEmpty: false,
-                show: function() {
-                    $(this).slideDown();
-                    $(this).find('input[type="text"], input[type="file"], textarea').val('');
-                    $(this).find('input[type="hidden"]').val('');
-                    $(this).find('.badge').text('Document Baru');
-                    NovaUI.initAll(this);
-                    NovaUI.syncRepeaterDeleteButtons(document.getElementById('repeater_document'));
-                },
-                hide: async function(deleteElement) {
-                    const row = $(this);
-                    const id = row.find('input[name*="[id]"]').val();
-
-                    if (id) {
-                        await NovaUI.confirm({
-                            title: t('project.delete_doc_title'),
-                            description: t('project.delete_doc_db_desc'),
-                            confirmText: t('common.confirm_delete'),
-                            cancelText: t('common.cancel'),
-                            variant: 'danger',
-                            onConfirm: () => new Promise((resolve, reject) => {
-                                $.ajax({
-                                    url: "{{ url('project/file/') }}/" + id,
-                                    type: 'DELETE',
-                                    data: { _token: '{{ csrf_token() }}' },
-                                    headers: { 'Accept': 'application/json' },
-                                    success: function(res) {
-                                        row.slideUp(deleteElement);
-                                        mandalaToast(res.message ?? t('project.doc_deleted'));
-                                        resolve(res);
-                                    },
-                                    error: function(xhr) {
-                                        const msg = NovaUI.extractErrorMessage(xhr, t('project.doc_delete_error'));
-                                        mandalaToast(msg, 'error');
-                                        const err = new Error(msg);
-                                        err.handled = true;
-                                        reject(err);
-                                    }
-                                });
-                            })
-                        });
-                    } else {
-                        const confirmed = await NovaUI.confirm({
-                            title: t('project.delete_doc_title'),
-                            description: t('project.delete_doc_row_desc'),
-                            confirmText: t('common.confirm_delete'),
-                            cancelText: t('common.cancel'),
-                            variant: 'danger'
-                        });
-                        if (confirmed) {
-                            row.slideUp(deleteElement);
-                        }
-                    }
-                },
-                isFirstItemUndeletable: false
-            });
-
-            NovaUI.initDirtyFormGuard('#projectEditForm', {
-                cancelSelector: '[data-nova-cancel]',
-                confirmSave: true,
-                saveTitleKey: 'project.update_title',
-                saveDescriptionKey: 'project.update_desc',
-                saveConfirmTextKey: 'common.confirm_update'
-            });
-        };
-    </script>
 @endpush

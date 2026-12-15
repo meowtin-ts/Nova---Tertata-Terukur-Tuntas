@@ -74,7 +74,7 @@
                                 <h2 class="nova-card-title">Distribusi Akun & Tata Kelola Role</h2>
                                 <div class="text-muted fs-8">Klik untuk melihat statistik kinerja per role secara detail</div>
                             </div>
-                            <a href="{{ route('user-management') }}" class="btn btn-light btn-sm" onclick="event.stopPropagation();">Kelola Akun</a>
+                            <a href="{{ route('user-management') }}" class="btn btn-light btn-sm" data-nova-stop-propagation>Kelola Akun</a>
                         </div>
 
                         <div class="row g-3 mt-1">
