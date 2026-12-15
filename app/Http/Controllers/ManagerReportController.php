@@ -22,8 +22,8 @@ class ManagerReportController extends Controller
         $user = Auth::user();
         ['stats' => $stats, 'projectQuery' => $projectQuery] = $this->buildReportSummary($user);
 
-        $clients = Client::orderBy('client_name')->get();
-        $projects = (clone $projectQuery)->orderBy('project_name')->get();
+        $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
+        $projects = (clone $projectQuery)->orderBy('project_name')->get(['id', 'project_name']);
         $admins = User::where('role', 'admin')->orderBy('name')->get(['id', 'name', 'email']);
 
         return view('pages.manager-report.index', compact('stats', 'breadcrumb', 'clients', 'projects', 'admins'));
@@ -97,12 +97,20 @@ class ManagerReportController extends Controller
 
         $totalTask = $developerTaskTotal + $clientTaskTotal;
 
+        $projectSummary = (clone $projectQuery)->selectRaw(
+            "COUNT(*) as total, " .
+            "SUM(CASE WHEN status = 'planning' THEN 1 ELSE 0 END) as planning, " .
+            "SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) as running, " .
+            "SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, " .
+            "SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled"
+        )->first();
+
         $stats = [
-            'total'      => (clone $projectQuery)->count(),
-            'planning'   => (clone $projectQuery)->where('status', 'planning')->count(),
-            'running'    => (clone $projectQuery)->where('status', 'running')->count(),
-            'completed'  => (clone $projectQuery)->where('status', 'completed')->count(),
-            'cancelled'  => (clone $projectQuery)->where('status', 'cancelled')->count(),
+            'total'      => (int) ($projectSummary->total ?? 0),
+            'planning'   => (int) ($projectSummary->planning ?? 0),
+            'running'    => (int) ($projectSummary->running ?? 0),
+            'completed'  => (int) ($projectSummary->completed ?? 0),
+            'cancelled'  => (int) ($projectSummary->cancelled ?? 0),
             'total_mom'  => (clone $momQuery)->whereYear('meeting_date', now()->year)->whereMonth('meeting_date', now()->month)->count(),
             'developer'  => $developerTaskTotal,
             'client'     => $clientTaskTotal,

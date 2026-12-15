@@ -59,7 +59,7 @@ class MinutesOfMeetingController extends Controller
             return view('pages.minutes-of-meeting.partials.timeline', ['items' => $items->items()]);
         }
 
-        $projects = Project::orderBy('project_name')->get();
+        $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
 
         return view('pages.minutes-of-meeting.index', compact(
             'breadcrumb',
@@ -76,8 +76,8 @@ class MinutesOfMeetingController extends Controller
             'sub'  => 'Create Minutes of Meeting',
         ];
 
-        $projects = Project::orderBy('project_name')->get();
-        $users = User::orderBy('name')->get();
+        $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
+        $users = User::orderBy('name')->get(['id', 'name']);
 
         return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users'));
     }
@@ -233,8 +233,8 @@ class MinutesOfMeetingController extends Controller
     public function edit($id)
     {
         $mom = MinutesOfMeeting::findOrFail($id);
-        $projects = Project::orderBy('project_name')->get();
-        $users = User::orderBy('name')->get();
+        $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
+        $users = User::orderBy('name')->get(['id', 'name']);
         
         // Parse participant IDs from JSON if they exist
         $participantIds = [];

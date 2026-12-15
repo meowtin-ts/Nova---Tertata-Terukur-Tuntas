@@ -23,11 +23,13 @@ class DashboardController extends Controller
             'sub'  => 'Index',
         ];
 
-        $projectQuery = $this->scopedProjectQuery($user);
-        $momQuery = $this->scopedMomQuery($user);
-        $taskQuery = $this->scopedTaskQuery($user);
+        $teamIds = $user->role === 'manager'
+            ? User::where('manager_id', $user->id)->pluck('id')->push($user->id)
+            : null;
 
-        $totalProjects = (clone $projectQuery)->count();
+        $projectQuery = $this->scopedProjectQuery($user, $teamIds);
+        $momQuery = $this->scopedMomQuery($user, $teamIds);
+        $taskQuery = $this->scopedTaskQuery($user, $teamIds);
 
         $projectStatuses = (clone $projectQuery)
             ->with(['client', 'minutesOfMeetings' => function ($q) {
@@ -39,51 +41,47 @@ class DashboardController extends Controller
             ->orderBy('project_name')
             ->get();
 
+        $totalProjects = $projectStatuses->count();
+
+        $now = Carbon::now();
         $monthlyMom = (clone $momQuery)
             ->with('project')
-            ->whereYear('meeting_date', Carbon::now()->year)
-            ->whereMonth('meeting_date', Carbon::now()->month)
+            ->whereYear('meeting_date', $now->year)
+            ->whereMonth('meeting_date', $now->month)
             ->orderBy('meeting_date', 'desc')
             ->orderBy('meeting_time', 'desc')
             ->limit(5)
             ->get();
 
-        $monthlyMomCount = (clone $momQuery)
-            ->whereYear('meeting_date', Carbon::now()->year)
-            ->whereMonth('meeting_date', Carbon::now()->month)
-            ->count();
-
-        $totalMom = (clone $momQuery)->count();
-
         $allScopedMoms = (clone $momQuery)->select('id', 'client_tasks', 'developer_tasks', 'meeting_date')->get();
+        $totalMom = $allScopedMoms->count();
+        $monthlyMomCount = $allScopedMoms->filter(
+            fn ($m) => $m->meeting_date && $m->meeting_date->year === $now->year && $m->meeting_date->month === $now->month
+        )->count();
         $pendingTasks = $this->calculatePendingTasks($allScopedMoms);
         $overdueTasks = $this->calculateOverdueTasks($allScopedMoms);
 
         // Weekly chart data (Monday .. Sunday of current week)
-        $weekStart = Carbon::now()->startOfWeek();
+        $weekStart = $now->copy()->startOfWeek();
         $weekEnd = $weekStart->copy()->addDays(6)->endOfDay();
 
-        $projectsInWeek = (clone $projectQuery)
-            ->whereBetween('created_at', [$weekStart, $weekEnd])
-            ->get(['id', 'created_at']);
-
         $projectsByDate = [];
-        foreach ($projectsInWeek as $proj) {
-            if ($proj->created_at) {
-                $d = Carbon::parse($proj->created_at)->format('Y-m-d');
+        foreach ($projectStatuses as $proj) {
+            if ($proj->created_at && $proj->created_at->betweenIncluded($weekStart, $weekEnd)) {
+                $d = $proj->created_at->format('Y-m-d');
                 $projectsByDate[$d] = ($projectsByDate[$d] ?? 0) + 1;
             }
         }
 
-        $momsInWeek = (clone $momQuery)
-            ->whereBetween('meeting_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
-            ->get(['id', 'meeting_date']);
-
+        $weekStartDate = $weekStart->toDateString();
+        $weekEndDate = $weekEnd->toDateString();
         $momsByDate = [];
-        foreach ($momsInWeek as $mom) {
+        foreach ($allScopedMoms as $mom) {
             if ($mom->meeting_date) {
-                $d = Carbon::parse($mom->meeting_date)->format('Y-m-d');
-                $momsByDate[$d] = ($momsByDate[$d] ?? 0) + 1;
+                $d = $mom->meeting_date->format('Y-m-d');
+                if ($d >= $weekStartDate && $d <= $weekEndDate) {
+                    $momsByDate[$d] = ($momsByDate[$d] ?? 0) + 1;
+                }
             }
         }
 
@@ -108,21 +106,17 @@ class DashboardController extends Controller
             ->get();
 
         // Client overview data (for Admin & Manager)
-        $totalClients = Client::count();
-        $activeClients = Client::where('status', 'active')->count();
-        $recentClients = Client::orderByDesc('created_at')->limit(4)->get();
-
-        // Role-specific extras
-        $totalUsers = User::count();
-        $roleCounts = [
-            'admin'   => User::where('role', 'admin')->count(),
-            'manager' => User::where('role', 'manager')->count(),
-            'staff'   => User::where('role', 'staff')->count(),
-        ];
+        $clientSummary = Client::selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count")->first();
+        $totalClients = (int) ($clientSummary->total ?? 0);
+        $activeClients = (int) ($clientSummary->active_count ?? 0);
+        $recentClients = Client::orderByDesc('created_at')
+            ->limit(4)
+            ->get(['id', 'client_name', 'pic_name', 'client_type', 'status', 'created_at']);
 
         $teamMembers = collect();
         if ($user->role === 'manager') {
             $teamMembers = User::where('manager_id', $user->id)
+                ->select(['id', 'name', 'role', 'manager_id'])
                 ->withCount([
                     'assignedTasks as total_tasks',
                     'assignedTasks as completed_tasks' => fn ($q) => $q->where('status', 'completed'),
@@ -134,6 +128,17 @@ class DashboardController extends Controller
 
         // Role performance dataset for Progres Mingguan modal
         $rolePerformanceStats = $this->buildRolePerformanceStats($weekStart, $weekEnd);
+        $totalUsers = count($rolePerformanceStats);
+        $roleCounts = [
+            'admin'   => 0,
+            'manager' => 0,
+            'staff'   => 0,
+        ];
+        foreach ($rolePerformanceStats as $stat) {
+            if (isset($roleCounts[$stat['role']])) {
+                $roleCounts[$stat['role']]++;
+            }
+        }
 
         return view('pages.dashboard.index', compact(
             'user',
@@ -237,6 +242,7 @@ class DashboardController extends Controller
     private function buildRolePerformanceStats(Carbon $weekStart, Carbon $weekEnd): array
     {
         $users = User::query()
+            ->select(['id', 'name', 'email', 'role'])
             ->withCount([
                 'createdProjects as projects_count',
                 'assignedTasks as total_tasks',
@@ -271,7 +277,7 @@ class DashboardController extends Controller
         })->values()->all();
     }
 
-    private function scopedProjectQuery($user): Builder
+    private function scopedProjectQuery($user, $teamIds = null): Builder
     {
         $query = Project::query();
 
@@ -283,7 +289,7 @@ class DashboardController extends Controller
                 }
             });
         } elseif ($user->role === 'manager') {
-            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $teamIds ??= User::where('manager_id', $user->id)->pluck('id')->push($user->id);
             $query->where(function ($q) use ($user, $teamIds) {
                 $q->where('created_by', $user->id)
                     ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
@@ -293,7 +299,7 @@ class DashboardController extends Controller
         return $query;
     }
 
-    private function scopedMomQuery($user): Builder
+    private function scopedMomQuery($user, $teamIds = null): Builder
     {
         $query = MinutesOfMeeting::query();
 
@@ -303,7 +309,7 @@ class DashboardController extends Controller
                     ->orWhereHas('project.project_task', fn ($tq) => $tq->where('user_id', $user->id));
             });
         } elseif ($user->role === 'manager') {
-            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $teamIds ??= User::where('manager_id', $user->id)->pluck('id')->push($user->id);
             $query->where(function ($q) use ($user, $teamIds) {
                 $q->whereIn('created_by', $teamIds)
                     ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id))
@@ -314,14 +320,14 @@ class DashboardController extends Controller
         return $query;
     }
 
-    private function scopedTaskQuery($user): Builder
+    private function scopedTaskQuery($user, $teamIds = null): Builder
     {
         $query = ProjectTask::query();
 
         if ($user->role === 'staff') {
             $query->where('user_id', $user->id);
         } elseif ($user->role === 'manager') {
-            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
+            $teamIds ??= User::where('manager_id', $user->id)->pluck('id')->push($user->id);
             $query->where(function ($q) use ($user, $teamIds) {
                 $q->whereIn('user_id', $teamIds)
                     ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id));

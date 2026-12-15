@@ -29,10 +29,14 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'All Project'
         ];
-        $planing = Project::where('status', 'planning')->count();
-        $progress = Project::where('status', 'running')->count();
-        $done = Project::where('status', 'completed')->count();
-        $cancelled = Project::where('status', 'cancelled')->count();
+        $statusCounts = Project::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $planing = (int) ($statusCounts['planning'] ?? 0);
+        $progress = (int) ($statusCounts['running'] ?? 0);
+        $done = (int) ($statusCounts['completed'] ?? 0);
+        $cancelled = (int) ($statusCounts['cancelled'] ?? 0);
 
         $stats = [
             'planing'   => $planing,
@@ -41,7 +45,7 @@ class ProjectController extends Controller
             'cancelled'  => $cancelled
         ];
 
-        $clients = Client::orderBy('client_name')->get();
+        $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
 
         return view('pages.project.index', compact('breadcrumb', 'stats', 'planing', 'clients'));
     }
@@ -190,8 +194,8 @@ class ProjectController extends Controller
             'sub'  => 'Create'
         ];
 
-        $clients = Client::all();
-        $staffs = User::all();
+        $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
+        $staffs = User::orderBy('name')->get(['id', 'name']);
 
         return view('pages.project.create', compact('breadcrumb', 'clients', 'staffs'));
     }
@@ -316,7 +320,7 @@ class ProjectController extends Controller
     public function edit($id)
     {
         $project = Project::findOrFail($id);
-        $clients = Client::active()->get();
+        $clients = Client::active()->orderBy('client_name')->get(['id', 'client_name']);
         $tasks = ProjectTask::where('project_id', $id)->get();
         $documents = ProjectDocument::where('project_id', $id)->get();
 
@@ -324,7 +328,7 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub'  => 'Edit'
         ];
-        $staffs = User::all();
+        $staffs = User::orderBy('name')->get(['id', 'name']);
 
         return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents', 'staffs'));
     }
@@ -369,7 +373,6 @@ class ProjectController extends Controller
             'client',
             'minutesOfMeetings',
             'documents',
-            'project_task'
         ])->findOrFail($id);
 
         if ($currentUser->role == 'manager' || $currentUser->role == 'admin') {

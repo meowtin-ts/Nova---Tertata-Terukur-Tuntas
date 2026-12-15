@@ -16,9 +16,7 @@ class ClientController extends Controller
             'sub'  => 'Index'
         ];
 
-        $clients = Client::latest()->get();
-
-        return view('pages.client.index', compact('breadcrumb', 'clients'));
+        return view('pages.client.index', compact('breadcrumb'));
     }
 
     public function datatable(Request $request)
