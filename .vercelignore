@@ -5,4 +5,15 @@
 !.env.example
 /storage/*.key
 /storage/logs/*
+/storage/app/_pgtools
+/storage/app/backups
+/storage/app/documents
+/storage/app/public
 /database/*.sqlite
+/database/*.sql
+/tests
+/docs
+/*.md
+/deploy-optimize.sh
+/.freebuff
+/.lscode
