@@ -146,12 +146,13 @@ class CrudOperationsTest extends TestCase
     /** @test */
     public function admin_can_delete_client()
     {
-        $clientId = $this->client->id;
-        
-        $response = $this->actingAs($this->admin)->delete(route('client.destroy', $clientId));
-        
+        // Active project blocks deletion of $this->client; deleting a standalone client succeeds.
+        $standaloneClient = Client::factory()->create();
+
+        $response = $this->actingAs($this->admin)->delete(route('client.destroy', $standaloneClient->id));
+
         $response->assertRedirect();
-        $this->assertDatabaseMissing('clients', ['id' => $clientId]);
+        $this->assertDatabaseMissing('clients', ['id' => $standaloneClient->id]);
     }
 
     /** @test */

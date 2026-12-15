@@ -24,5 +24,12 @@ Thumbs.db
 
 .vercel
 .env*
+*.bak
+.env.*.bak
 
+/storage/app/_pgtools
+/storage/app/backups
+/storage/app/documents
+/.freebuff/
+/.lscode/
 /storage/certs/
