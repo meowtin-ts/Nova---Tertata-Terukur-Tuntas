@@ -331,27 +331,12 @@ class DashboardController extends Controller
         return $query;
     }
 
-    private function normalizeTasks($raw): array
-    {
-        if (is_array($raw)) {
-            return $raw;
-        }
-        if (is_string($raw) && trim($raw) !== '') {
-            $decoded = json_decode($raw, true);
-            if (is_string($decoded)) {
-                $decoded = json_decode($decoded, true);
-            }
-            return is_array($decoded) ? $decoded : [];
-        }
-        return [];
-    }
-
     private function calculatePendingTasks($moms): int
     {
         $pendingCount = 0;
 
         foreach ($moms as $mom) {
-            foreach ([$this->normalizeTasks($mom->client_tasks), $this->normalizeTasks($mom->developer_tasks)] as $tasks) {
+            foreach ([$mom->client_tasks, $mom->developer_tasks] as $tasks) {
                 foreach ($tasks as $task) {
                     if (is_array($task) && !empty($task['task']) && (($task['status'] ?? 'pending') === 'pending')) {
                         $pendingCount++;
@@ -369,7 +354,7 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         foreach ($moms as $mom) {
-            foreach ([$this->normalizeTasks($mom->client_tasks), $this->normalizeTasks($mom->developer_tasks)] as $tasks) {
+            foreach ([$mom->client_tasks, $mom->developer_tasks] as $tasks) {
                 foreach ($tasks as $task) {
                     if (is_array($task) && !empty($task['deadline']) && (($task['status'] ?? 'pending') !== 'done')) {
                         try {

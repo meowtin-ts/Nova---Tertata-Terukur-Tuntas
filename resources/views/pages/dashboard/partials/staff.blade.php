@@ -66,66 +66,24 @@
 
         @include('pages.dashboard.partials.weekly-progress-card')
 
-        <div class="nova-col-month">
-            <div class="card h-100">
-                <div class="card-body d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="nova-card-head mb-1">
-                            <h2 class="nova-card-title">Penyelesaian Tugas Saya</h2>
-                            <span class="badge badge-light-primary fs-9">Personal</span>
-                        </div>
-                        <p class="text-muted fs-8 mb-3">
-                            <strong class="text-gray-900">{{ $myCompletedTasks }} dari {{ $myTotalTasks }}</strong> tugas selesai
-                        </p>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-between gap-3 my-1">
-                        <div class="nova-month-legend d-flex flex-column gap-2 fs-8">
-                            <div class="nova-month-legend__item">
-                                <span class="nova-legend-dot nova-legend-dot--finished" aria-hidden="true"></span>
-                                <span><span data-i18n="dashboard.legend_finished">Selesai</span> ({{ $myCompletedTasks }})</span>
-                            </div>
-                            <div class="nova-month-legend__item">
-                                <span class="nova-legend-dot nova-legend-dot--active" aria-hidden="true"></span>
-                                <span><span data-i18n="dashboard.legend_running">Berjalan</span> ({{ $myRunningTasks }})</span>
-                            </div>
-                            <div class="nova-month-legend__item">
-                                <span class="nova-legend-dot nova-legend-dot--pending" aria-hidden="true"></span>
-                                <span><span data-i18n="dashboard.legend_planning">Perencanaan</span> ({{ $myPlanningTasks }})</span>
-                            </div>
-                        </div>
-
-                        @php
-                            $circumference = 2 * 3.14159 * 38;
-                            $strokeDash = $circumference * ($myTaskPct / 100);
-                        @endphp
-                        <div class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 104px; height: 104px;">
-                            <svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true">
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-surface-subtle)" stroke-width="7"/>
-                                <circle cx="50" cy="50" r="29" fill="none" stroke="var(--nova-surface-muted)" stroke-width="5"/>
-                                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-legend-finished)" stroke-width="7"
-                                    stroke-linecap="round"
-                                    stroke-dasharray="{{ number_format($strokeDash, 2, '.', '') }} {{ number_format($circumference, 2, '.', '') }}"
-                                    transform="rotate(-90 50 50)"/>
-                            </svg>
-                            <div class="position-absolute text-center">
-                                <div class="fw-bold text-gray-900 fs-5 lh-1">{{ $myTaskPct }}%</div>
-                                <div class="text-muted" style="font-size: 0.65rem;" data-i18n="dashboard.done_label">selesai</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2 mt-3">
-                        <a href="{{ route('project.index') }}" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px">
-                            <span data-i18n="dashboard.view_all_projects">Lihat Semua Project</span>
-                        </a>
-                        <a href="{{ route('chatbot.index') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px">
-                            <span>AI Support</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @include('pages.dashboard.partials.month-progress-card', [
+            'title' => 'Penyelesaian Tugas Saya',
+            'titleI18n' => null,
+            'badgeLabel' => 'Personal',
+            'badgeClass' => 'badge-light-primary',
+            'subtitleHtml' => '<strong class="text-gray-900">' . e($myCompletedTasks) . ' dari ' . e($myTotalTasks) . '</strong> tugas selesai',
+            'legendItems' => [
+                ['dotClass' => 'nova-legend-dot--finished', 'i18n' => 'dashboard.legend_finished', 'label' => 'Selesai', 'count' => $myCompletedTasks],
+                ['dotClass' => 'nova-legend-dot--active', 'i18n' => 'dashboard.legend_running', 'label' => 'Berjalan', 'count' => $myRunningTasks],
+                ['dotClass' => 'nova-legend-dot--pending', 'i18n' => 'dashboard.legend_planning', 'label' => 'Perencanaan', 'count' => $myPlanningTasks],
+            ],
+            'pct' => $myTaskPct,
+            'pctLabel' => 'selesai',
+            'pctLabelI18n' => 'dashboard.done_label',
+            'ringColor' => 'var(--nova-legend-finished)',
+            'actionsHtml' => '<a href="' . e(route('project.index')) . '" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px"><span data-i18n="dashboard.view_all_projects">Lihat Semua Project</span></a>'
+                . '<a href="' . e(route('chatbot.index')) . '" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px"><span>AI Support</span></a>',
+        ])
     </div>
 
     {{-- BARIS 2: Target Proyek Saya + Tenggat Waktu Mendatang --}}

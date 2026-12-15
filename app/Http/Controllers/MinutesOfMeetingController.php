@@ -506,18 +506,6 @@ class MinutesOfMeetingController extends Controller
         return strip_tags($clean, '<p><br><ul><ol><li><strong><b><em><i><u><s><blockquote><h1><h2><h3><h4><a>');
     }
 
-    private function normalizeParticipantsInput($raw): string
-    {
-        if (is_array($raw)) {
-            $items = array_values(array_filter(array_map(fn ($v) => trim(strip_tags((string) $v)), $raw)));
-            if (empty($items)) {
-                return '';
-            }
-            return '<ul>' . implode('', array_map(fn ($item) => '<li>' . e($item) . '</li>', $items)) . '</ul>';
-        }
-        return (string) ($this->sanitizeRichHtml(is_string($raw) ? $raw : '') ?? '');
-    }
-
     private function cleanTasks($rawTasks): array
     {
         if (!is_array($rawTasks)) {

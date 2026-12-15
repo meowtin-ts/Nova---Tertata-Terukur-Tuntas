@@ -10,16 +10,6 @@ use Illuminate\Support\Facades\Auth;
 
 class ProjectTaskController extends Controller
 {
-    public function show($id)
-    {
-        $projectTask = Project::where('id', $id)->latest();
-
-        return response()->json([
-            'status' => true,
-            'data' => $projectTask
-        ]);
-    }
-
     public function updateStatus(Request $request, $id)
     {
         $request->validate([

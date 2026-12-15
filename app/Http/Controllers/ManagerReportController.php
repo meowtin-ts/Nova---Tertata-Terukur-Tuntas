@@ -88,8 +88,8 @@ class ManagerReportController extends Controller
         $moms = (clone $momQuery)->select('developer_tasks', 'client_tasks')->get();
 
         foreach ($moms as $mom) {
-            $devTasks = $this->normalizeTasks($mom->developer_tasks);
-            $cliTasks = $this->normalizeTasks($mom->client_tasks);
+            $devTasks = $mom->developer_tasks;
+            $cliTasks = $mom->client_tasks;
 
             $developerTaskTotal += count(array_filter($devTasks, fn ($t) => is_array($t) && !empty($t['task'])));
             $clientTaskTotal += count(array_filter($cliTasks, fn ($t) => is_array($t) && !empty($t['task'])));
@@ -110,20 +110,5 @@ class ManagerReportController extends Controller
         ];
 
         return compact('stats', 'projectQuery', 'momQuery');
-    }
-
-    private function normalizeTasks($raw): array
-    {
-        if (is_array($raw)) {
-            return $raw;
-        }
-        if (is_string($raw) && trim($raw) !== '') {
-            $decoded = json_decode($raw, true);
-            if (is_string($decoded)) {
-                $decoded = json_decode($decoded, true);
-            }
-            return is_array($decoded) ? $decoded : [];
-        }
-        return [];
     }
 }
