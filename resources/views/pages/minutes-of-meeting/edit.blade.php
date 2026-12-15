@@ -21,10 +21,6 @@
                 <div class="row g-5">
                     <div class="col-md-4">
                         <label class="required form-label">Hari / Tanggal</label>
-                        @php
-                            $dt = trim(($mom->meeting_date ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d') : '') . ' ' . ($mom->meeting_time ?? '09:00'));
-                            $formattedDt = $dt ? date('Y-m-d\TH:i', strtotime($dt)) : '';
-                        @endphp
                         <x-ui.date-picker
                             name="meeting_datetime"
                             :enable-time="true"
@@ -107,24 +103,17 @@
                     <input type="file" name="attachment" class="form-control form-control-solid @error('attachment') is-invalid @enderror">
                     @error('attachment') <div class="invalid-feedback">{{ $message }}</div> @enderror
 
-                    @if($mom->attachments)
-                        @php
-                            $files = is_array($mom->attachments) ? $mom->attachments : json_decode($mom->attachments, true);
-                            $existingFile = is_array($files) ? ($files[0] ?? null) : $files;
-                        @endphp
-
-                        @if($existingFile)
+                    @if($existingAttachmentFile)
                         <div class="mt-3 p-3 border border-dashed rounded">
                             <label class="form-label d-block text-muted">File saat ini:</label>
                             <div class="d-flex align-items-center">
                                 <i class="ki-duotone ki-file fs-2x text-primary me-3"><span class="path1"></span><span class="path2"></span></i>
-                                <a href="{{ route('minutes-of-meeting.file', basename($existingFile)) }}" target="_blank" rel="noopener" data-turbo="false" class="text-gray-800 text-hover-primary fw-bold">
-                                    {{ $existingFile }}
+                                <a href="{{ route('minutes-of-meeting.file', basename($existingAttachmentFile)) }}" target="_blank" rel="noopener" data-turbo="false" class="text-gray-800 text-hover-primary fw-bold">
+                                    {{ $existingAttachmentFile }}
                                 </a>
                             </div>
                             <small class="text-danger mt-2 d-block">* Mengunggah file baru akan menggantikan file lama.</small>
                         </div>
-                        @endif
                     @endif
                 </div>
             </div>
@@ -135,9 +124,7 @@
                 <h3 class="mb-5" data-i18n="mom.field_client_tasks">Hal yang Harus Ditindaklanjuti Klien</h3>
                 <div id="repeater_client" data-nova-repeater>
                     <div data-repeater-list="client_tasks">
-                        @php $cTasks = is_array($mom->client_tasks) ? $mom->client_tasks : json_decode($mom->client_tasks, true) ?? []; @endphp
-
-                        @forelse ($cTasks as $task)
+                        @forelse ($clientTasks as $task)
                         <div data-repeater-item class="row g-3 align-items-center mb-3">
                             <div class="col-md-8">
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan" value="{{ $task['task'] ?? '' }}">
@@ -167,9 +154,7 @@
                 <h3 class="mb-5" data-i18n="mom.field_dev_tasks">Hal yang Harus Ditindaklanjuti Konsultan / Developer</h3>
                 <div id="repeater_consultant" data-nova-repeater>
                     <div data-repeater-list="developer_tasks">
-                        @php $dTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : json_decode($mom->developer_tasks, true) ?? []; @endphp
-
-                        @forelse ($dTasks as $item)
+                        @forelse ($developerTasks as $item)
                         <div data-repeater-item class="row g-3 align-items-center mb-3">
                             <div class="col-md-6">
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan" value="{{ $item['task'] ?? '' }}">
@@ -213,78 +198,4 @@
 @if ($errors->any())
     <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
 @endif
-<script>
-    window.__novaPageHandlers = window.__novaPageHandlers || {};
-    window.__novaPageHandlers['mom-edit'] = function() {
-        const formEl = document.getElementById('formMoM');
-        if (!formEl || formEl.dataset.novaPageInit === 'true') return;
-        formEl.dataset.novaPageInit = 'true';
-
-        const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
-        const ckEditors = [];
-        const guard = NovaUI.initDirtyFormGuard('#formMoM', {
-            cancelSelector: '[data-nova-cancel]',
-            confirmSave: true,
-            saveTitleKey: 'mom.update_title',
-            saveDescriptionKey: 'mom.update_desc',
-            saveConfirmTextKey: 'common.confirm_update',
-            beforeConfirm: function() {
-                ckEditors.forEach((editor) => {
-                    try { editor.updateSourceElement(); } catch (_) {}
-                });
-            }
-        });
-
-        NovaUI.loadCKEditor().then((ClassicEditor) => {
-            if (!document.body.contains(formEl) || typeof ClassicEditor === 'undefined') return;
-            formEl.querySelectorAll('.my-editor').forEach((el) => {
-                if (!el.classList.contains('ck-initialized')) {
-                    ClassicEditor.create(el, {
-                        toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo']
-                    }).then(editor => {
-                        el.classList.add('ck-initialized');
-                        ckEditors.push(editor);
-                        NovaUI.registerCKEditor(editor);
-                        editor.editing.view.change(writer => {
-                            writer.setStyle('min-height', '200px', editor.editing.view.document.getRoot());
-                        });
-                        editor.model.document.on('change:data', () => {
-                            try { editor.updateSourceElement(); } catch (_) {}
-                            guard?.markDirty();
-                        });
-                    }).catch(error => {
-                        console.error('CKEditor error on element:', el, error);
-                    });
-                }
-            });
-        }).catch((err) => {
-            console.error('Failed to load CKEditor:', err);
-        });
-
-        if (typeof $.fn.repeater !== 'undefined') {
-            $('#repeater_consultant, #repeater_client').repeater({
-                initEmpty: false,
-                show: function() {
-                    $(this).slideDown();
-                    $(this).find('input').val('');
-                    NovaUI.initAll(this);
-                    NovaUI.syncRepeaterDeleteButtons($(this).closest('[data-nova-repeater]')[0]);
-                },
-                hide: async function(deleteElement) {
-                    const row = $(this);
-                    const ok = await NovaUI.confirm({
-                        title: t('common.remove_row_title'),
-                        description: t('common.remove_row_desc'),
-                        confirmText: t('common.confirm_delete'),
-                        cancelText: t('common.cancel'),
-                        variant: 'danger'
-                    });
-                    if (ok) {
-                        row.slideUp(deleteElement);
-                    }
-                }
-            });
-        }
-    };
-</script>
 @endpush

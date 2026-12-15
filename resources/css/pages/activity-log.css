@@ -1,0 +1,153 @@
+﻿/* =========================================================
+   ACTIVITY LOG TABLE & DETAIL MODAL (Light & Dark Theme)
+   ========================================================= */
+.nova-activity-time {
+    display: inline-block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--nova-text-secondary);
+    white-space: nowrap;
+}
+
+.nova-activity-actor {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 170px;
+}
+
+.nova-activity-actor__avatar-frame {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--nova-border-subtle);
+    background-color: var(--nova-surface-muted);
+}
+
+.nova-activity-actor__avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nova-activity-actor__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.nova-activity-actor__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    line-height: 1.25;
+}
+
+.nova-activity-actor__role {
+    font-size: 0.68rem;
+    padding: 0.18rem 0.45rem;
+    line-height: 1.1;
+}
+
+.nova-activity-subject {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.nova-activity-subject__module {
+    font-size: 0.7rem;
+    font-weight: 600;
+    background-color: var(--nova-surface-subtle) !important;
+    color: var(--nova-text-secondary) !important;
+    border: 1px solid var(--nova-border-subtle);
+}
+
+.nova-activity-subject__label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    word-break: break-word;
+}
+
+.nova-activity-desc {
+    font-size: 0.85rem;
+    color: var(--nova-text-secondary);
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.nova-activity-diff-table {
+    margin-bottom: 0;
+    border-color: var(--nova-border-subtle);
+}
+
+.nova-activity-diff-table thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--nova-text-muted);
+    background: var(--nova-surface-muted);
+    border-bottom: 1px solid var(--nova-border-subtle);
+    padding: 0.6rem 0.75rem;
+}
+
+.nova-activity-diff-table tbody td {
+    vertical-align: top;
+    font-size: 0.84rem;
+    color: var(--nova-text-primary);
+    border-color: var(--nova-border-subtle);
+    padding: 0.65rem 0.75rem;
+    word-break: break-word;
+}
+
+.nova-activity-diff-row.is-changed td:first-child {
+    font-weight: 700;
+}
+
+.nova-activity-diff-val {
+    display: inline-block;
+    padding: 0.2rem 0.45rem;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.nova-activity-diff-val--old {
+    background: var(--nova-badge-danger-bg);
+    color: var(--nova-badge-danger-fg);
+}
+
+.nova-activity-diff-val--new {
+    background: var(--nova-badge-success-bg);
+    color: var(--nova-badge-success-fg);
+}
+
+.nova-activity-diff-val--empty {
+    color: var(--nova-text-muted);
+    font-style: italic;
+}
+
+.nova-activity-ua {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--nova-text-secondary);
+    background: var(--nova-surface-muted);
+    border: 1px solid var(--nova-border-subtle);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    word-break: break-all;
+}
+
+

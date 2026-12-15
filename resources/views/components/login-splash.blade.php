@@ -1,7 +1,4 @@
 @if (session()->pull('nova_show_login_splash'))
-    @php
-        $splashUserName = auth()->user()->name ?? 'User';
-    @endphp
     <div
         id="novaLoginSplash"
         class="nova-splash"

@@ -91,7 +91,6 @@ Route::middleware('auth')->group(function () {
 
     // User Photo & Banner Routes
     Route::get('/user-photo/{filename}', [MediaController::class, 'userPhoto']);
-
     Route::get('/user-banner/{filename}', [MediaController::class, 'userBanner']);
 
     Route::middleware('role:admin,manager')->group(function () {
@@ -140,7 +139,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
-            Route::get('/file/{filename}', 'serveFile')->name('minutes-of-meeting.file');
+            Route::get('/file/{filename}', 'file')->name('minutes-of-meeting.file');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
             Route::get('/{id}', 'show')->name('minutes-of-meeting.show');

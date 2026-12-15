@@ -18,23 +18,8 @@
             <input type="text" name="pic_user" value="{{ $user->pic_user }}" class="form-control form-control-solid" required>
         </div>
 
-        {{-- BAGIAN DINAMIS: MANAGER HANYA BISA UBAH MANAGER JIKA ROLENYA STAFF --}}
-        @if (auth()->user()->role === 'manager' && $user->role === 'staff')
-            <div class="col-md-6 mb-3" id="managerWrapperEdit">
-                <label class="form-label">Manager</label>
-                <select name="manager_id" class="form-select form-select-solid" data-nova-select data-placeholder="-- Tanpa Manager --" data-search-placeholder="Cari manager...">
-                    <option value="">-- Tanpa Manager --</option>
-                    @foreach ($managers as $m)
-                        <option value="{{ $m->id }}" {{ $user->manager_id == $m->id ? 'selected' : '' }}>
-                            {{ $m->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-        @endif
-
         {{-- BAGIAN DINAMIS: HANYA ADMIN YANG BOLEH UBAH ROLE & MANAGER --}}
-        @if (auth()->user()->role === 'admin')
+        @can('manage-users')
             <div class="col-md-6 mb-3">
                 <label class="required form-label">Role</label>
                 <select name="role" id="roleSelectEdit" class="form-select form-select-solid"
@@ -57,10 +42,8 @@
                 </select>
             </div>
         @else
-            {{-- Jika Manager yang login, role dikunci (tetap staff) --}}
             <input type="hidden" name="role" value="staff">
-            <input type="hidden" name="manager_id" value="{{ auth()->id() }}">
-        @endif
+        @endcan
 
         <div class="col-md-6 mb-3">
             <label class="form-label">Password Baru (Opsional)</label>

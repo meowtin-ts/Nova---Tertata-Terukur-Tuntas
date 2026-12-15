@@ -22,7 +22,7 @@
             </div>
 
             <div class="modal-body p-0">
-                <div id="novaModalNotificationList" class="overflow-auto" style="max-height: 60vh;">
+                <div id="novaModalNotificationList" class="overflow-auto nova-notification-modal__list">
                     <div class="text-center py-6 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
                 </div>
             </div>

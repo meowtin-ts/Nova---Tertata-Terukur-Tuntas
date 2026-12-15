@@ -1,0 +1,146 @@
+﻿/* =========================================================
+   18. TOP-RIGHT TOAST NOTIFICATIONS (Light & Dark WCAG AA)
+   ========================================================= */
+.nova-toast-region {
+    position: fixed;
+    top: 1.15rem;
+    right: 1.15rem;
+    z-index: 1120;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: min(380px, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.nova-toast {
+    --nova-toast-variant-bg: var(--nova-toast-bg);
+    --nova-toast-variant-text: var(--nova-toast-text);
+    --nova-toast-variant-border: var(--nova-toast-border);
+    --nova-toast-variant-icon: var(--nova-toast-info-icon);
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 0.9rem 0.95rem;
+    border-radius: var(--nova-radius-inner);
+    background: var(--nova-toast-variant-bg);
+    color: var(--nova-toast-variant-text);
+    border: 1.5px solid var(--nova-toast-variant-border);
+    box-shadow: var(--nova-toast-shadow);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.nova-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.nova-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+}
+
+.nova-toast--success {
+    --nova-toast-variant-bg: var(--nova-toast-success-bg);
+    --nova-toast-variant-text: var(--nova-toast-success-text);
+    --nova-toast-variant-border: var(--nova-toast-success-border);
+    --nova-toast-variant-icon: var(--nova-toast-success-icon);
+}
+
+.nova-toast--error {
+    --nova-toast-variant-bg: var(--nova-toast-error-bg);
+    --nova-toast-variant-text: var(--nova-toast-error-text);
+    --nova-toast-variant-border: var(--nova-toast-error-border);
+    --nova-toast-variant-icon: var(--nova-toast-error-icon);
+}
+
+.nova-toast--info {
+    --nova-toast-variant-bg: var(--nova-toast-info-bg);
+    --nova-toast-variant-text: var(--nova-toast-info-text);
+    --nova-toast-variant-border: var(--nova-toast-info-border);
+    --nova-toast-variant-icon: var(--nova-toast-info-icon);
+}
+
+.nova-toast--warning {
+    --nova-toast-variant-bg: var(--nova-toast-warning-bg);
+    --nova-toast-variant-text: var(--nova-toast-warning-text);
+    --nova-toast-variant-border: var(--nova-toast-warning-border);
+    --nova-toast-variant-icon: var(--nova-toast-warning-icon);
+}
+
+.nova-toast__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    color: var(--nova-toast-variant-icon);
+}
+
+.nova-toast__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--nova-toast-variant-text);
+    word-break: break-word;
+}
+
+.nova-toast__close {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    margin: -2px -4px -2px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nova-toast-variant-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.nova-toast__close:hover {
+    background: var(--nova-toast-close-hover-bg);
+}
+
+.nova-toast__close:focus-visible {
+    outline: 2px solid var(--nova-toast-variant-border);
+    outline-offset: 2px;
+}
+
+.nova-toast__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--nova-toast-variant-border);
+    transform-origin: left center;
+    transform: scaleX(1);
+    opacity: 0.78;
+}
+
+/* Fallback if any script calls Swal toast directly */
+.swal2-popup.swal2-toast {
+    background: var(--nova-toast-bg) !important;
+    color: var(--nova-toast-text) !important;
+    border: 1.5px solid var(--nova-toast-border) !important;
+    box-shadow: var(--nova-toast-shadow) !important;
+}
+
+.swal2-popup.swal2-toast .swal2-title,
+.swal2-popup.swal2-toast .swal2-html-container,
+.swal2-popup.swal2-toast .swal2-close {
+    color: var(--nova-toast-text) !important;
+}
+

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (auth()->user()->role === 'admin')
+    @can('manage-users')
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
             data-bs-target="#kt_modal_create_user">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -11,40 +11,10 @@
         </button>
     @else
         <span class="badge badge-light-primary px-3 py-2 fs-8">Mode Baca (Read-Only)</span>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
-    @php
-        $roleOptions = [
-            ['value' => 'admin', 'label' => 'Admin'],
-            ['value' => 'manager', 'label' => 'Manager'],
-            ['value' => 'staff', 'label' => 'Staff'],
-            ['value' => 'manager_staff', 'label' => 'Manager & Staff', 'i18n' => 'users.role_manager_staff'],
-        ];
-
-        $userFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterUserRole',
-                'name' => 'role',
-                'placeholder' => 'Semua Role',
-                'placeholderI18n' => 'users.all_role',
-                'searchPlaceholder' => 'Cari role...',
-                'value' => request('role', ''),
-                'options' => $roleOptions,
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterUserDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
@@ -55,11 +25,11 @@
         <div class="card-body pt-0">
             <x-ui.filter-bar
                 search-id="userSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari nama, email, PIC, role..."
                 search-placeholder-i18n="users.search_placeholder"
                 sort-id="userSortBtn"
-                :sort-dir="request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="userResetBtn"
                 :filters="$userFilters"
             />
@@ -86,7 +56,7 @@
 @endsection
 
 @push('modals')
-    @if (auth()->user()->role === 'admin')
+    @can('manage-users')
     <div class="modal fade" id="kt_modal_create_user" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
@@ -101,7 +71,7 @@
             </div>
         </div>
     </div>
-    @endif
+    @endcan
 
     <div class="modal fade" id="kt_modal_edit_user" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">

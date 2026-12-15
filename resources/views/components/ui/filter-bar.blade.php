@@ -1,19 +1,3 @@
-@props([
-    'searchId' => 'novaSearchInput',
-    'searchValue' => '',
-    'searchPlaceholder' => 'Cari data...',
-    'searchPlaceholderI18n' => null,
-    'sortId' => 'novaSortBtn',
-    'sortDir' => 'asc',
-    'resetId' => 'novaResetFilterBtn',
-    'filters' => [],
-])
-
-@php
-    $filterList = is_array($filters) ? $filters : [];
-    $filterCount = count($filterList);
-@endphp
-
 <div {{ $attributes->merge(['class' => 'nova-toolbar']) }}>
     <div class="nova-filterbar__search-row">
         <x-ui.search-bar
@@ -28,52 +12,35 @@
         @if ($filterCount > 0)
             <div class="nova-filterbar__filters" style="--nova-filter-cols: {{ $filterCount }};">
                 @foreach ($filterList as $filter)
-                    @php
-                        $fType = $filter['type'] ?? 'select';
-                        $fId = $filter['id'] ?? null;
-                        $fName = $filter['name'] ?? '';
-                        $fPlaceholder = $filter['placeholder'] ?? 'Semua';
-                        $fPlaceholderI18n = $filter['placeholderI18n'] ?? null;
-                        $fSearchPlaceholder = $filter['searchPlaceholder'] ?? 'Cari opsi...';
-                        $fSearchPlaceholderI18n = $filter['searchPlaceholderI18n'] ?? 'common.search_option';
-                        $fValue = $filter['value'] ?? '';
-                        $fOptions = $filter['options'] ?? [];
-                    @endphp
-
                     <div class="nova-filterbar__item">
-                        @if ($fType === 'date-range' || $fType === 'date')
+                        @if ($filter['type'] === 'date-range' || $filter['type'] === 'date')
                             <x-ui.date-picker
-                                :id="$fId"
-                                :name="$fName"
-                                :mode="$fType === 'date-range' ? 'range' : 'single'"
+                                :id="$filter['id']"
+                                :name="$filter['name']"
+                                :mode="$filter['type'] === 'date-range' ? 'range' : 'single'"
                                 size="sm"
-                                :value="$fValue"
-                                :placeholder="$fPlaceholder"
-                                :placeholder-i18n="$fPlaceholderI18n"
+                                :value="$filter['value']"
+                                :placeholder="$filter['placeholder']"
+                                :placeholder-i18n="$filter['placeholderI18n']"
                             />
                         @else
                             <x-ui.searchable-select
-                                :id="$fId"
-                                :name="$fName"
-                                :placeholder="$fPlaceholder"
-                                :placeholder-i18n="$fPlaceholderI18n"
-                                :search-placeholder="$fSearchPlaceholder"
-                                :search-placeholder-i18n="$fSearchPlaceholderI18n"
+                                :id="$filter['id']"
+                                :name="$filter['name']"
+                                :placeholder="$filter['placeholder']"
+                                :placeholder-i18n="$filter['placeholderI18n']"
+                                :search-placeholder="$filter['searchPlaceholder']"
+                                :search-placeholder-i18n="$filter['searchPlaceholderI18n']"
                                 size="sm"
                             >
-                                <option value="" @if($fPlaceholderI18n) data-i18n="{{ $fPlaceholderI18n }}" @endif>{{ $fPlaceholder }}</option>
-                                @foreach ($fOptions as $opt)
-                                    @php
-                                        $optVal = (string) ($opt['value'] ?? '');
-                                        $optLabel = $opt['label'] ?? $optVal;
-                                        $optI18n = $opt['i18n'] ?? null;
-                                    @endphp
+                                <option value="" @if($filter['placeholderI18n']) data-i18n="{{ $filter['placeholderI18n'] }}" @endif>{{ $filter['placeholder'] }}</option>
+                                @foreach ($filter['options'] as $opt)
                                     <option
-                                        value="{{ $optVal }}"
-                                        @selected((string) $fValue === $optVal)
-                                        @if($optI18n) data-i18n="{{ $optI18n }}" @endif
+                                        value="{{ $opt['value'] }}"
+                                        @selected($filter['value'] === $opt['value'])
+                                        @if($opt['i18n']) data-i18n="{{ $opt['i18n'] }}" @endif
                                     >
-                                        {{ $optLabel }}
+                                        {{ $opt['label'] }}
                                     </option>
                                 @endforeach
                             </x-ui.searchable-select>

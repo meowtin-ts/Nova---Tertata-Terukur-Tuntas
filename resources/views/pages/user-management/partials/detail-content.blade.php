@@ -1,20 +1,20 @@
 <div class="nova-detail-stack">
     {{-- BANNER ONLY --}}
-    <div class="nova-profile-banner rounded-4" style="background: linear-gradient(135deg, var(--nova-accent-dark, #0f2854) 0%, var(--nova-primary, #1C4D8D) 55%, var(--nova-primary-hover, #4988C4) 100%); height: 200px; position: relative; border-radius: 1rem; overflow: clip;">
+    <div class="nova-profile-banner rounded-4 nova-user-detail-banner">
         @if ($user->banner)
-            <img src="{{ url('/user-banner/' . basename($user->banner)) }}" alt="Banner" style="width: 100%; height: 100%; object-fit: cover; display: block; {{ $user->bannerStyle() }}" />
+            <img src="{{ url('/user-banner/' . basename($user->banner)) }}" alt="Banner" class="nova-user-detail-banner__img" style="{{ $user->bannerStyle() }}" />
         @else
-            <div style="width: 100%; height: 100%; background: radial-gradient(circle at 20% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 45%), radial-gradient(circle at 80% 65%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);"></div>
+            <div class="nova-user-detail-banner__pattern"></div>
         @endif
     </div>
 
     {{-- AVATAR OUTSIDE & BELOW BANNER --}}
-    <div style="display: flex; align-items: flex-start; padding-left: 24px; margin-top: -100px; position: relative; z-index: 20; margin-bottom: 20px;">
-        <div class="nova-profile-avatar-frame" style="width: 160px; height: 160px; border-radius: 50%; border: 6px solid var(--nova-surface-white, #fff); overflow: hidden; background: var(--nova-surface-muted, #eef6fa); box-shadow: 0 8px 24px rgba(0,0,0,0.2); flex-shrink: 0;">
+    <div class="nova-user-detail-avatar-wrap">
+        <div class="nova-profile-avatar-frame nova-user-detail-avatar-frame">
             <img
                 src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
                 alt="{{ $user->name }}"
-                style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
+                class="nova-user-detail-avatar-img">
         </div>
     </div>
 
@@ -77,7 +77,7 @@
                         <tr>
                             <td>{{ $project->project_code }}</td>
                             <td>
-                                <a href="{{ route('project.show', $project->id) }}" class="text-primary text-hover-primary fw-semibold" style="color: var(--nova-text-primary);">
+                                <a href="{{ route('project.show', $project->id) }}" class="text-primary text-hover-primary fw-semibold nova-user-detail-text">
                                     {{ $project->project_name }}
                                 </a>
                             </td>
@@ -88,7 +88,7 @@
                             </td>
                             <td>
                                 <div class="d-flex align-items-center">
-                                    <span class="fw-semibold me-2" style="color: var(--nova-text-primary);">{{ $project->progress ?? 0 }}%</span>
+                                    <span class="fw-semibold me-2 nova-user-detail-text">{{ $project->progress ?? 0 }}%</span>
                                     <div class="progress h-6px w-100px">
                                         <div class="progress-bar bg-primary" style="width: {{ $project->progress ?? 0 }}%"></div>
                                     </div>
@@ -125,7 +125,7 @@
                             <td>{{ $task->nama ?? $task->note ?? '-' }}</td>
                             <td>
                                 @if($task->project)
-                                <a href="{{ route('project.show', $task->project->id) }}" class="text-primary text-hover-primary" style="color: var(--nova-text-primary);">
+                                <a href="{{ route('project.show', $task->project->id) }}" class="text-primary text-hover-primary nova-user-detail-text">
                                     {{ $task->project->project_name }}
                                 </a>
                                 @else

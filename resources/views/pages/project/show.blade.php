@@ -8,26 +8,18 @@
             </svg>
             <span data-i18n="common.back">Kembali</span>
         </a>
-        @if (auth()->user()->role !== 'staff')
+        @can('manage-projects')
             <a href="{{ route('project.edit', $project->id) }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                 </svg>
                 <span data-i18n="project.edit">Edit Project</span>
             </a>
-        @endif
+        @endcan
     </div>
 @endsection
 
 @section('content')
-@php
-    $statusColor = [
-        'planning' => 'primary',
-        'running' => 'info',
-        'completed' => 'success',
-        'cancelled' => 'danger',
-    ][$project->status] ?? 'secondary';
-@endphp
 <div class="card">
     <div class="card-body p-6">
         <div class="nova-detail-stack">
@@ -136,7 +128,7 @@
                                     <td>{{ $task->user->name ?? '-' }}</td>
                                     <td>{{ format_localized_date($task->deadline) }}</td>
                                     <td>
-                                        <select class="form-select form-select-sm form-select-solid js-show-task-status" data-task-id="{{ $task->id }}" style="min-width: 140px;">
+                                        <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
                                             <option value="planning" {{ $task->status === 'planning' ? 'selected' : '' }}>Planning</option>
                                             <option value="running" {{ $task->status === 'running' ? 'selected' : '' }}>Running</option>
                                             <option value="completed" {{ $task->status === 'completed' ? 'selected' : '' }}>Selesai (Done)</option>
@@ -150,23 +142,14 @@
                     </div>
 
                     <div class="nova-kanban-grid d-none" id="projectTasksKanbanView">
-                        @php
-                            $kanbanColumns = [
-                                'planning'  => ['label' => 'Perencanaan', 'badge' => 'badge-light-primary'],
-                                'running'   => ['label' => 'Berjalan', 'badge' => 'badge-light-info'],
-                                'completed' => ['label' => 'Selesai (Done)', 'badge' => 'badge-light-success'],
-                                'cancelled' => ['label' => 'Dibatalkan', 'badge' => 'badge-light-danger'],
-                            ];
-                        @endphp
                         @foreach ($kanbanColumns as $colKey => $colMeta)
-                            @php $colTasks = $tasks->where('status', $colKey); @endphp
                             <div class="nova-kanban-col" data-kanban-col="{{ $colKey }}">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <span class="fw-bold fs-7">{{ $colMeta['label'] }}</span>
-                                    <span class="badge {{ $colMeta['badge'] }} js-kanban-col-count">{{ $colTasks->count() }}</span>
+                                    <span class="badge {{ $colMeta['badge'] }} js-kanban-col-count">{{ $colMeta['count'] }}</span>
                                 </div>
                                 <div class="js-kanban-col-body">
-                                    @forelse ($colTasks as $kTask)
+                                    @forelse ($colMeta['tasks'] as $kTask)
                                         <div class="nova-kanban-card" data-task-id="{{ $kTask->id }}">
                                             <div class="fw-semibold fs-7 mb-1 js-kanban-card-title {{ $colKey === 'completed' ? 'text-decoration-line-through text-muted' : '' }}">{{ $kTask->nama }}</div>
                                             <div class="text-muted fs-9">{{ $kTask->user->name ?? '-' }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
@@ -209,84 +192,12 @@
 @endsection
 
 @push('scripts')
-<div class="d-none" data-nova-page="project-show"></div>
-<script>
-window.__novaPageHandlers = window.__novaPageHandlers || {};
-window.__novaPageHandlers['project-show'] = function() {
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
-    const listView = document.getElementById('projectTasksListView');
-    const kanbanView = document.getElementById('projectTasksKanbanView');
-    document.querySelectorAll('.js-task-view-btn').forEach((btn) => {
-        if (btn.dataset.bound === 'true') return;
-        btn.dataset.bound = 'true';
-        btn.addEventListener('click', function() {
-            const isKanban = this.dataset.view === 'kanban';
-            document.querySelectorAll('.js-task-view-btn').forEach((b) => {
-                b.classList.toggle('btn-primary', b === this);
-                b.classList.toggle('btn-light', b !== this);
-            });
-            listView?.classList.toggle('d-none', isKanban);
-            kanbanView?.classList.toggle('d-none', !isKanban);
-        });
-    });
-
-    function syncKanbanCard(taskId, status) {
-        if (!kanbanView) return;
-        const card = kanbanView.querySelector(`.nova-kanban-card[data-task-id="${CSS.escape(String(taskId))}"]`);
-        const targetColBody = kanbanView.querySelector(`.nova-kanban-col[data-kanban-col="${CSS.escape(String(status))}"] .js-kanban-col-body`);
-        if (card && targetColBody) {
-            targetColBody.querySelector('.js-kanban-empty')?.remove();
-            targetColBody.appendChild(card);
-            const titleEl = card.querySelector('.js-kanban-card-title');
-            titleEl?.classList.toggle('text-decoration-line-through', status === 'completed');
-            titleEl?.classList.toggle('text-muted', status === 'completed');
-        }
-        kanbanView.querySelectorAll('.nova-kanban-col').forEach((col) => {
-            const body = col.querySelector('.js-kanban-col-body');
-            const cards = body ? body.querySelectorAll('.nova-kanban-card') : [];
-            const countEl = col.querySelector('.js-kanban-col-count');
-            if (countEl) countEl.textContent = String(cards.length);
-            if (body && cards.length === 0 && !body.querySelector('.js-kanban-empty')) {
-                const empty = document.createElement('div');
-                empty.className = 'text-muted fs-9 text-center py-4 js-kanban-empty';
-                empty.textContent = 'Kosong';
-                body.appendChild(empty);
-            }
-        });
-    }
-
-    document.querySelectorAll('.js-show-task-status').forEach((sel) => {
-        if (sel.dataset.bound === 'true') return;
-        sel.dataset.bound = 'true';
-        sel.addEventListener('change', function() {
-            const taskId = this.dataset.taskId;
-            const status = this.value;
-            fetch(`{{ url('project-task') }}/${taskId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                body: JSON.stringify({ status })
-            }).then(r => r.json()).then(res => {
-                if (res.status) {
-                    syncKanbanCard(taskId, status);
-                    mandalaToast(res.message || 'Status task diperbarui', 'success');
-                    return fetch(`{{ url('project-progress') }}/${taskId}`, {
-                        method: 'PUT',
-                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
-                    }).then(r => r.json()).then(pRes => {
-                        const match = String(pRes.message || '').match(/(\d+)%/);
-                        if (match) {
-                            const bar = document.getElementById('projectShowProgressBar');
-                            if (bar) {
-                                bar.style.width = match[1] + '%';
-                                bar.setAttribute('aria-valuenow', match[1]);
-                                bar.textContent = match[1] + '%';
-                            }
-                        }
-                    });
-                }
-            }).catch(() => mandalaToast('Gagal memperbarui status task', 'error'));
-        });
-    });
-};
-</script>
+<div
+    class="d-none"
+    data-nova-page="project-show"
+    data-nova-config="{{ json_encode([
+        'taskBaseUrl' => url('project-task'),
+        'progressBaseUrl' => url('project-progress'),
+    ]) }}"
+></div>
 @endpush

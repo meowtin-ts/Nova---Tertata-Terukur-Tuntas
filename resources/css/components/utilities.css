@@ -1,0 +1,246 @@
+/* =========================================================
+   UTILITY & EXTRACTED COMPONENT STYLES
+   ========================================================= */
+#tableSubject th,
+.no-wrap {
+    white-space: nowrap;
+}
+
+.nova-icon-circle__badge.is-initially-hidden {
+    display: none;
+}
+
+.nova-notification-dropdown--panel {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    max-height: 500px;
+}
+
+.nova-notification-list {
+    max-height: 360px;
+}
+
+.nova-notification-modal__list {
+    max-height: 60vh;
+}
+
+.nova-confirm-dialog__modal {
+    max-width: 440px;
+}
+
+.nova-col-w-24 {
+    width: 24%;
+}
+
+.nova-col-w-38 {
+    width: 38%;
+}
+
+.nova-chat-avatar-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--nova-primary);
+    color: #fff;
+}
+
+.nova-status-dot-online {
+    width: 7px;
+    height: 7px;
+    background: #1f8b4c;
+}
+
+.nova-resize-none {
+    resize: none;
+}
+
+.nova-chat-bubble.is-typing {
+    opacity: 0.75;
+}
+
+.nova-glass-tile {
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+}
+
+.nova-glass-divider {
+    border-color: var(--nova-glass-border);
+}
+
+.nova-dash-icon-box {
+    width: 34px;
+    height: 34px;
+    background: var(--nova-surface-subtle);
+    color: var(--nova-primary);
+}
+
+.nova-icon-circle--dark {
+    background: var(--nova-surface-dark) !important;
+    color: #fff !important;
+}
+
+.nova-role-chart-stage {
+    min-height: 350px;
+}
+
+.nova-chart-tooltip {
+    min-width: 210px;
+}
+
+.nova-chart-tooltip__footer {
+    border-top: 1px solid var(--nova-glass-border);
+}
+
+.nova-mom-index-badge {
+    width: 34px;
+    height: 34px;
+    background: var(--nova-surface-muted);
+    color: var(--nova-text-primary);
+}
+
+.nova-mom-index-badge.is-first {
+    background: var(--nova-surface-dark);
+    color: #fff;
+}
+
+.nova-ring-104 {
+    width: 104px;
+    height: 104px;
+}
+
+.nova-ring-36 {
+    width: 36px;
+    height: 36px;
+}
+
+.nova-fs-2xs {
+    font-size: 0.65rem;
+}
+
+.nova-text-on-dark-muted {
+    color: var(--nova-text-on-dark-muted);
+}
+
+.nova-dot-6 {
+    width: 6px;
+    height: 6px;
+}
+
+.nova-grid-span-12 {
+    grid-column: span 12;
+}
+
+.nova-legend-dot--primary {
+    background: var(--nova-primary);
+}
+
+.nova-legend-dot--secondary {
+    background: var(--nova-primary-hover);
+}
+
+.nova-weekly-tooltip {
+    transform: translateX(-50%);
+    background: var(--nova-primary);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.nova-weekly-svg {
+    height: 112px;
+    overflow: visible;
+}
+
+.nova-weekly-hit {
+    cursor: pointer;
+}
+
+.nova-report-note-box {
+    background: var(--nova-surface-muted);
+    border-color: var(--nova-border-subtle) !important;
+}
+
+.nova-loading-overlay--rounded {
+    z-index: 10;
+    border-radius: inherit;
+}
+
+.nova-line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.nova-min-w-240 {
+    min-width: 240px;
+}
+
+.nova-min-w-140 {
+    min-width: 140px;
+}
+
+#show_progress_bar {
+    width: 0%;
+}
+
+/* User Management Detail Partial */
+.nova-user-detail-banner {
+    background: linear-gradient(135deg, var(--nova-accent-dark, #0f2854) 0%, var(--nova-primary, #1C4D8D) 55%, var(--nova-primary-hover, #4988C4) 100%);
+    height: 200px;
+    position: relative;
+    border-radius: 1rem;
+    overflow: clip;
+}
+
+.nova-user-detail-banner__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nova-user-detail-banner__pattern {
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(circle at 20% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 65%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+}
+
+.nova-user-detail-avatar-wrap {
+    display: flex;
+    align-items: flex-start;
+    padding-left: 24px;
+    margin-top: -100px;
+    position: relative;
+    z-index: 20;
+    margin-bottom: 20px;
+}
+
+.nova-user-detail-avatar-frame {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 6px solid var(--nova-surface-white, #fff);
+    overflow: hidden;
+    background: var(--nova-surface-muted, #eef6fa);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    flex-shrink: 0;
+}
+
+.nova-user-detail-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.nova-user-detail-text {
+    color: var(--nova-text-primary);
+}

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Support\MediaStorage;
 use App\Support\PasswordSafety;
@@ -21,19 +23,15 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        return view('auth.login', [
+            'mode' => 'login',
+            'pageTitle' => 'Log in — Nova',
+        ]);
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ], [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid. Contoh: nama@domain.com.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
+        $credentials = $request->validated();
 
         // PostgreSQL membandingkan string secara case-sensitive, jadi email harus
         // dicocokkan tanpa melihat huruf besar/kecil agar login tidak gagal.
@@ -126,29 +124,15 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.register');
+        return view('auth.register', [
+            'mode' => 'register',
+            'pageTitle' => 'Sign Up — Nova',
+        ]);
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-
-        $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed',
-            'terms'    => 'accepted',
-            'photo'    => 'nullable|file|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
-        ], [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'terms.accepted' => 'Anda harus menyetujui Terms of Service dan Privacy Policy.',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('photo')) {
             $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
@@ -184,6 +168,22 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
+    public function refreshCsrf()
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'message' => 'Sesi berakhir. Silakan login kembali.',
+                'session_expired' => true,
+                'redirect_url' => route('login'),
+            ], 419);
+        }
+
+        return response()->json([
+            'csrf_token' => csrf_token(),
+            'user_id' => Auth::id(),
+        ]);
+    }
+
     private function redirectAfterAuth(Request $request)
     {
         $intended = $request->input('intended') ?: session()->pull('url.intended');
@@ -195,21 +195,5 @@ class AuthController extends Controller
         }
 
         return redirect()->intended('/');
-    }
-
-    public function refreshCsrf()
-    {
-        if (!auth()->check()) {
-            return response()->json([
-                'message' => 'Sesi berakhir. Silakan login kembali.',
-                'session_expired' => true,
-                'redirect_url' => route('login')
-            ], 419);
-        }
-
-        return response()->json([
-            'csrf_token' => csrf_token(),
-            'user_id' => auth()->id(),
-        ]);
     }
 }

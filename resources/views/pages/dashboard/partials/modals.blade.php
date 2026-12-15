@@ -12,8 +12,7 @@
 
             <div class="modal-body">
                 {{-- Filter Kategori Role --}}
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 rounded-4"
-                     style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 rounded-4 nova-glass-tile">
                     <div class="fw-semibold fs-7 text-gray-900">Filter Kategori Role:</div>
                     <div class="d-flex flex-wrap gap-2" id="novaRoleFilterGroup" role="group" aria-label="Filter kategori role">
                         <button type="button" class="nova-role-pill-btn is-active" data-role-filter="all">Semua</button>
@@ -27,25 +26,25 @@
                 {{-- KPI Ringkasan Dinamis --}}
                 <div class="row g-3 mb-4" id="novaRoleStatsSummary">
                     <div class="col-md-3 col-6">
-                        <div class="p-3 rounded-4" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                        <div class="p-3 rounded-4 nova-glass-tile">
                             <div class="fs-8 text-muted">Jumlah Personel</div>
                             <div class="fs-2 fw-bold" id="statRoleUsers">0</div>
                         </div>
                     </div>
                     <div class="col-md-3 col-6">
-                        <div class="p-3 rounded-4" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                        <div class="p-3 rounded-4 nova-glass-tile">
                             <div class="fs-8 text-muted">Proyek Dikelola</div>
                             <div class="fs-2 fw-bold" id="statRoleProjects">0</div>
                         </div>
                     </div>
                     <div class="col-md-3 col-6">
-                        <div class="p-3 rounded-4" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                        <div class="p-3 rounded-4 nova-glass-tile">
                             <div class="fs-8 text-muted">Total MoM Dicatat</div>
                             <div class="fs-2 fw-bold" id="statRoleMoms">0</div>
                         </div>
                     </div>
                     <div class="col-md-3 col-6">
-                        <div class="p-3 rounded-4" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                        <div class="p-3 rounded-4 nova-glass-tile">
                             <div class="fs-8 text-muted">Penyelesaian Tugas</div>
                             <div class="fs-2 fw-bold text-primary" id="statRoleRate">0%</div>
                         </div>
@@ -54,7 +53,7 @@
 
                 {{-- Grafik Kinerja Mingguan per Akun (ApexCharts) --}}
                 <div class="nova-weekly-chart-shell">
-                    <div id="novaRolePerformanceChart" style="min-height: 350px;"></div>
+                    <div id="novaRolePerformanceChart" class="nova-role-chart-stage"></div>
                     <div id="novaRolePerformanceEmpty" class="text-center text-muted py-5 d-none">
                         Tidak ada data akun pada kategori role ini.
                     </div>
