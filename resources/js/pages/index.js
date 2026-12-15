@@ -1,7 +1,6 @@
 import { initActivityLogPage } from './activity-log.js';
 import { initAuthPage } from './auth.js';
 import { initChatbotPage } from './chatbot.js';
-import { initClientPage } from './client.js';
 import { initDashboardPage } from './dashboard.js';
 import { initManagerReportPage } from './manager-report.js';
 import { initMomCreatePage, initMomEditPage } from './minutes-of-meeting-form.js';
@@ -21,7 +20,6 @@ window.__novaPageHandlers = Object.assign(window.__novaPageHandlers || {}, {
     'activity-log-index': initActivityLogPage,
     'auth': initAuthPage,
     'chatbot-index': initChatbotPage,
-    'client-index': initClientPage,
     'dashboard-index': initDashboardPage,
     'manager-report-index': initManagerReportPage,
     'mom-create': initMomCreatePage,

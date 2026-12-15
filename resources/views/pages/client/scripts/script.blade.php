@@ -1,6 +1,6 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
-
-export function initClientPage(pageEl) {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['client-index'] = function (pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;
@@ -9,7 +9,12 @@ export function initClientPage(pageEl) {
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
 
-    const config = readPageConfig(pageEl);
+    let config = {};
+    try {
+        config = JSON.parse(pageEl?.dataset?.novaConfig || '{}');
+    } catch {
+        config = {};
+    }
     const datatableUrl = config.datatableUrl || '/client/datatable';
     const baseUrl = config.baseUrl || '/client';
     const $ = window.jQuery;
@@ -285,7 +290,7 @@ export function initClientPage(pageEl) {
             cancelText: t('common.cancel'),
             variant: 'danger',
             onConfirm: () => new Promise((resolve, reject) => {
-                const csrfToken = getCsrfToken();
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     method: 'DELETE',
@@ -310,4 +315,6 @@ export function initClientPage(pageEl) {
             }),
         });
     });
-}
+};
+
+</script>
