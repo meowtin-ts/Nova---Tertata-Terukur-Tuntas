@@ -371,7 +371,14 @@
     "col_action": "Aksi",
     "phase_pra": "Pra Proyek",
     "phase_pelaksanaan": "Pelaksanaan",
-    "phase_pasca": "Pasca Proyek"
+    "phase_pasca": "Pasca Proyek",
+    "kanban_title": "Alur Kanban & Penyelesaian Project",
+    "kanban_subtitle": "Terhubung langsung dengan Target Proyek Dashboard. Project dengan progres 100% siap masuk kolom Selesai (Done); progres di bawah 100% memerlukan konfirmasi.",
+    "mark_completed": "Selesai",
+    "confirm_incomplete_title": "Progres Belum 100%",
+    "confirm_incomplete_desc": "Progres project \"{name}\" masih {progress}% (di bawah 100%). Yakin tetap melanjutkan penyelesaian ke Kanban Selesai?",
+    "confirm_incomplete_btn": "Ya, Tandai Selesai",
+    "status_update_error": "Gagal memperbarui status project"
   },
   "users": {
     "title": "Manajemen User",

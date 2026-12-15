@@ -213,6 +213,7 @@ export function initClientPage(pageEl) {
                         const pct = Math.max(0, Math.min(100, parseInt(proj.progress ?? 0, 10) || 0));
                         return `<option value="${proj.id}">${escapeHtml(proj.project_code || '')} — ${escapeHtml(proj.project_name || '')} (${pct}%)</option>`;
                     }).join('');
+                selectEl.value = '';
                 selectEl.setAttribute('data-nova-select', '');
                 selectEl.setAttribute('data-search-placeholder', t('client.search_project') || 'Cari project...');
                 window.NovaUI.initSearchableSelect(selectEl);

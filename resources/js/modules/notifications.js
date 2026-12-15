@@ -318,6 +318,8 @@ export function initNotifications() {
                 if (!id || !item || delBtn.disabled) return;
                 delBtn.disabled = true;
 
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 15000);
                 try {
                     const res = await fetch(`/notifications/${id}`, {
                         method: 'DELETE',
@@ -325,6 +327,7 @@ export function initNotifications() {
                             Accept: 'application/json',
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
                         },
+                        signal: controller.signal,
                     });
                     if (!res.ok) {
                         delBtn.disabled = false;
@@ -343,6 +346,8 @@ export function initNotifications() {
                 } catch (_) {
                     delBtn.disabled = false;
                     window.mandalaToast?.(NovaI18n.t('notifications.delete_failed') || 'Gagal menghapus notifikasi', 'error');
+                } finally {
+                    clearTimeout(timer);
                 }
             });
         });

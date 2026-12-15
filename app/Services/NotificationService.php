@@ -36,9 +36,19 @@ class NotificationService
         $updaterName = $updater?->name ?? 'User';
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
 
-        $staffIds = method_exists($project, 'project_task')
-            ? $project->project_task()->pluck('user_id')->filter()->unique()->all()
-            : [];
+        $staffIds = [];
+        if (method_exists($project, 'project_task')) {
+            $tasks = $project->project_task()->with('assignees:id')->get(['id', 'user_id']);
+            foreach ($tasks as $t) {
+                if ($t->user_id) {
+                    $staffIds[] = (int) $t->user_id;
+                }
+                foreach ($t->assignees as $assignee) {
+                    $staffIds[] = (int) $assignee->id;
+                }
+            }
+            $staffIds = array_values(array_unique(array_filter($staffIds)));
+        }
         if (!empty($staffIds)) {
             $staffUsers = User::whereIn('id', $staffIds)->get();
             $recipients = $recipients->merge($staffUsers)->unique('id');
@@ -97,13 +107,14 @@ class NotificationService
         $changer = User::find($changerId);
         $changerName = $changer?->name ?? 'User';
 
-        // Notify manager, admin, and the assigned staff (if changed by someone else)
+        // Notify manager, admin, and all assigned staff (if changed by someone else)
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
-        if ($task->user_id) {
-            $assignee = User::find($task->user_id);
-            if ($assignee) {
-                $recipients = $recipients->push($assignee)->unique('id');
-            }
+        $assigneeIds = method_exists($task, 'assigneeIds')
+            ? $task->assigneeIds()
+            : ($task->user_id ? [(int) $task->user_id] : []);
+        if (!empty($assigneeIds)) {
+            $assignees = User::whereIn('id', $assigneeIds)->get();
+            $recipients = $recipients->merge($assignees)->unique('id');
         }
 
         foreach ($recipients as $user) {

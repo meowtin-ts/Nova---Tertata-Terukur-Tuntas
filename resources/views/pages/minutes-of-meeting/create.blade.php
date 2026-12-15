@@ -112,7 +112,7 @@
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan">
                             </div>
                             <div class="col-md-3">
-                                <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid">
+                                <x-ui.date-picker name="deadline" placeholder="Pilih deadline..." />
                             </div>
                             <div class="col-md-1">
                                 <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon d-none" aria-label="Hapus baris">
@@ -140,7 +140,7 @@
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan">
                             </div>
                             <div class="col-md-3">
-                                <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid">
+                                <x-ui.date-picker name="deadline" placeholder="Pilih deadline..." />
                             </div>
                             <div class="col-md-2">
                                 <input type="text" name="case_code" class="form-control form-control-solid" placeholder="Kode Perkara">

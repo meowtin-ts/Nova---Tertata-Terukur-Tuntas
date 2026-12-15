@@ -233,8 +233,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Deadline</label>
-                                                    <input type="text" name="deadline" value="{{ $task->deadline_formatted ?? '' }}" data-nova-datepicker data-placeholder="Pilih deadline..."
-                                                        class="form-control form-control-solid">
+                                                    <x-ui.date-picker name="deadline" :value="$task->deadline_formatted ?? ''" placeholder="Pilih deadline..." />
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Status (tidak bisa diedit)</label>
@@ -282,8 +281,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Deadline</label>
-                                                    <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..."
-                                                        class="form-control form-control-solid">
+                                                    <x-ui.date-picker name="deadline" placeholder="Pilih deadline..." />
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label">Assign Staff</label>

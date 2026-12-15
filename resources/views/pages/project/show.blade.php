@@ -31,7 +31,7 @@
                         <h2 class="fw-bold mb-2">{{ $project->project_name }}</h2>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge badge-light-{{ $statusColor }}" data-i18n="project.status_{{ $project->status }}">
+                        <span id="projectShowStatusBadge" class="badge badge-light-{{ $statusColor }}" data-i18n="project.status_{{ $project->status }}">
                             {{ ucfirst($project->status) }}
                         </span>
                         <span class="badge badge-light-dark" data-i18n="project.phase_{{ $project->phase }}">
@@ -75,7 +75,7 @@
                         <div class="nova-detail-field">
                             <span class="nova-detail-field__label" data-i18n="report.col_progress">Progres</span>
                             <div class="progress h-20px mt-1">
-                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ $project->progress }}%" aria-valuenow="{{ $project->progress }}" aria-valuemin="0" aria-valuemax="100">{{ $project->progress }}%</div>
+                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ (int) ($project->progress ?? 0) }}%" aria-valuenow="{{ (int) ($project->progress ?? 0) }}" aria-valuemin="0" aria-valuemax="100">{{ (int) ($project->progress ?? 0) }}%</div>
                             </div>
                         </div>
                     </div>

@@ -120,7 +120,10 @@ class ActivityLog extends Model
         $scopedProjectIds = Project::withTrashed()
             ->where(function ($q) use ($user, $teamIds) {
                 $q->where('created_by', $user->id)
-                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+                    ->orWhereHas('project_task', function ($tq) use ($teamIds) {
+                        $tq->whereIn('user_id', $teamIds)
+                            ->orWhereHas('assignees', fn ($aq) => $aq->whereIn('users.id', $teamIds));
+                    });
             })
             ->pluck('id')
             ->unique()

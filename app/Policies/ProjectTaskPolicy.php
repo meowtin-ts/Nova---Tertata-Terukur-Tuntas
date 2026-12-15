@@ -17,11 +17,14 @@ class ProjectTaskPolicy
         }
 
         if ($actor->role === 'manager') {
+            $teamIds = $actor->teamMemberIdsWithSelf();
+
             return (int) $task->project?->created_by === (int) $actor->id
-                || (int) $task->user_id === (int) $actor->id
-                || User::where('id', $task->user_id)->where('manager_id', $actor->id)->exists();
+                || $teamIds->contains((int) $task->user_id)
+                || $task->assignees()->whereIn('users.id', $teamIds)->exists();
         }
 
-        return (int) $task->user_id === (int) $actor->id;
+        return (int) $task->user_id === (int) $actor->id
+            || $task->assignees()->where('users.id', $actor->id)->exists();
     }
 }

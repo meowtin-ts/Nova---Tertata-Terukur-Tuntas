@@ -1,3 +1,4 @@
+import { Calendar, time, months } from 'vanilla-calendar-pro';
 import { NovaI18n } from './i18n.js';
 import { NovaTheme } from './theme.js';
 import { confirm } from './confirm-dialog.js';
@@ -495,6 +496,42 @@ export function initSearchableSelect(selectEl) {
 /* =========================================================
    4. VANILLA CALENDAR PRO DATEPICKER ([data-nova-datepicker])
    ========================================================= */
+let cleanupScheduled = false;
+let cleanupObserverActive = false;
+
+function cleanupDetachedCalendars() {
+    activeCalendars.forEach(({ inputEl, calendar }, wrapper) => {
+        if (!document.body.contains(wrapper) || !document.body.contains(inputEl)) {
+            try {
+                if (calendar && !calendar.context?.isDestroyed) {
+                    calendar.destroy();
+                }
+            } catch (_) {}
+            activeCalendars.delete(wrapper);
+            datePickerInstances.delete(inputEl);
+        }
+    });
+    if (activeCalendars.size === 0 && cleanupObserverActive) {
+        cleanupObserver.disconnect();
+        cleanupObserverActive = false;
+    }
+}
+
+const cleanupObserver = new MutationObserver(() => {
+    if (activeCalendars.size === 0 || cleanupScheduled) return;
+    cleanupScheduled = true;
+    requestAnimationFrame(() => {
+        cleanupScheduled = false;
+        cleanupDetachedCalendars();
+    });
+});
+
+export function ensureCalendarCleanupObserver() {
+    if (cleanupObserverActive || !document.documentElement) return;
+    cleanupObserver.observe(document.documentElement, { childList: true, subtree: true });
+    cleanupObserverActive = true;
+}
+
 export function destroyDatePicker(inputEl) {
     const inst = datePickerInstances.get(inputEl);
     if (!inst) return;
@@ -669,7 +706,7 @@ export function initDatePicker(inputEl) {
                     ...(nextParsed.selectedYear !== undefined ? { selectedYear: nextParsed.selectedYear } : {}),
                     ...(enableTime && nextParsed.selectedTime ? { selectedTime: nextParsed.selectedTime } : {}),
                 },
-                { dates: nextParsed.selectedDates.length === 0 }
+                { dates: true }
             );
         }
     };

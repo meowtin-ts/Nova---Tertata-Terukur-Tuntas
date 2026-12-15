@@ -130,7 +130,7 @@
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan" value="{{ $task['task'] ?? '' }}">
                             </div>
                             <div class="col-md-3">
-                                <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid" value="{{ $task['deadline'] ?? '' }}">
+                                <x-ui.date-picker name="deadline" :value="$task['deadline'] ?? ''" placeholder="Pilih deadline..." />
                             </div>
                             <div class="col-md-1">
                                 <button data-repeater-delete type="button" class="btn btn-light-danger btn-icon" aria-label="Hapus baris"><i class="ki-solid ki-trash fs-4"></i></button>
@@ -139,7 +139,7 @@
                         @empty
                         <div data-repeater-item class="row g-3 align-items-center mb-3">
                             <div class="col-md-8"><input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan"></div>
-                            <div class="col-md-3"><input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid"></div>
+                            <div class="col-md-3"><x-ui.date-picker name="deadline" placeholder="Pilih deadline..." /></div>
                             <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon d-none" aria-label="Hapus baris"><i class="ki-solid ki-trash fs-4"></i></button></div>
                         </div>
                         @endforelse
@@ -160,7 +160,7 @@
                                 <input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan" value="{{ $item['task'] ?? '' }}">
                             </div>
                             <div class="col-md-3">
-                                <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid" value="{{ $item['deadline'] ?? '' }}">
+                                <x-ui.date-picker name="deadline" :value="$item['deadline'] ?? ''" placeholder="Pilih deadline..." />
                             </div>
                             <div class="col-md-2">
                                 <input type="text" name="case_code" class="form-control form-control-solid" placeholder="Kode" value="{{ $item['case_code'] ?? '' }}">
@@ -172,7 +172,7 @@
                         @empty
                         <div data-repeater-item class="row g-3 align-items-center mb-3">
                             <div class="col-md-6"><input type="text" name="task" class="form-control form-control-solid" placeholder="Rincian Pekerjaan"></div>
-                            <div class="col-md-3"><input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..." class="form-control form-control-solid"></div>
+                            <div class="col-md-3"><x-ui.date-picker name="deadline" placeholder="Pilih deadline..." /></div>
                             <div class="col-md-2"><input type="text" name="case_code" class="form-control form-control-solid" placeholder="Kode"></div>
                             <div class="col-md-1"><button data-repeater-delete type="button" class="btn btn-light-danger btn-icon d-none" aria-label="Hapus baris"><i class="ki-solid ki-trash fs-4"></i></button></div>
                         </div>

@@ -371,7 +371,14 @@
     "col_action": "操作",
     "phase_pra": "プロジェクト前",
     "phase_pelaksanaan": "実施中",
-    "phase_pasca": "プロジェクト後"
+    "phase_pasca": "プロジェクト後",
+    "kanban_title": "カンバン進行・完了フロー",
+    "kanban_subtitle": "ダッシュボードのプロジェクト目標と連携しています。進捗100%で完了列へ移動でき、100%未満の場合は確認ダイアログが表示されます。",
+    "mark_completed": "完了",
+    "confirm_incomplete_title": "進捗が100%未満です",
+    "confirm_incomplete_desc": "「{name}」の進捗はまだ {progress}%（100%未満）です。このまま完了ステータスへ進めますか？",
+    "confirm_incomplete_btn": "はい、完了にする",
+    "status_update_error": "プロジェクトステータスの更新に失敗しました"
   },
   "users": {
     "title": "ユーザー管理",

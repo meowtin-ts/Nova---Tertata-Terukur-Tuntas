@@ -37,6 +37,10 @@ export function showDialog({
                 return;
             }
 
+            if (typeof modalEl._novaCancelPendingHide === 'function') {
+                modalEl._novaCancelPendingHide();
+            }
+
             const titleEl = modalEl.querySelector('[data-nova-dialog-title]');
             const descEl = modalEl.querySelector('[data-nova-dialog-desc]');
             const iconWrap = modalEl.querySelector('[data-nova-dialog-icon]');
@@ -134,8 +138,21 @@ export function showDialog({
                     clearTimeout(hideFallbackTimer);
                     hideFallbackTimer = null;
                 }
+                if (modalEl._novaCancelPendingHide === cancelPendingHide) {
+                    modalEl._novaCancelPendingHide = null;
+                }
                 modalEl.removeEventListener('shown.bs.modal', handleShown);
                 modalEl.removeEventListener('hidden.bs.modal', handleHidden);
+            };
+
+            const cancelPendingHide = () => {
+                if (hideFallbackTimer) {
+                    clearTimeout(hideFallbackTimer);
+                    hideFallbackTimer = null;
+                }
+                if (modalEl._novaCancelPendingHide === cancelPendingHide) {
+                    modalEl._novaCancelPendingHide = null;
+                }
             };
 
             const finish = (value) => {
@@ -169,7 +186,8 @@ export function showDialog({
 
             const requestHide = () => {
                 wantsHide = true;
-                if (hideFallbackTimer) clearTimeout(hideFallbackTimer);
+                cancelPendingHide();
+                modalEl._novaCancelPendingHide = cancelPendingHide;
                 if ((isModalShown || modalEl.classList.contains('show')) && document.body.contains(modalEl)) {
                     try {
                         const inst = bootstrap.Modal.getInstance(modalEl) || modal;

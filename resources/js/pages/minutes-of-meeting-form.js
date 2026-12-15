@@ -57,6 +57,7 @@ function initMomFormPage({ saveTitleKey, saveDescriptionKey, saveConfirmTextKey 
             initEmpty: false,
             show: function () {
                 $(this).slideDown();
+                $(this).find('.nova-select, .nova-datepicker').remove();
                 $(this).find('input').val('');
                 window.NovaUI.initAll(this);
                 window.NovaUI.syncRepeaterDeleteButtons($(this).closest('[data-nova-repeater]')[0]);

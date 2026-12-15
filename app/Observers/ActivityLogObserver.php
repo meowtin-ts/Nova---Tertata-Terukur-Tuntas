@@ -20,8 +20,8 @@ class ActivityLogObserver
 {
     public function created(Model $model): void
     {
-        // UserSetting is auto-initialized on GET requests; only log explicit updates/changes.
-        if ($model instanceof UserSetting) {
+        // Exclude personal/cosmetic settings & profile media tracks from Activity Log.
+        if ($model instanceof UserSetting || $model instanceof AudioTrack) {
             return;
         }
 
@@ -40,39 +40,22 @@ class ActivityLogObserver
             return;
         }
 
-        if ($model instanceof AudioTrack) {
-            $filename = basename((string) ($model->filename ?: $model->path));
-            ActivityLogger::record(
-                action: 'upload',
-                subject: $model,
-                description: 'Mengunggah lagu: ' . $filename,
-                newValues: [
-                    'title' => $model->title,
-                    'filename' => $filename,
-                    'uploaded_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB',
-                ],
-            );
-            return;
-        }
-
         if ($model instanceof AppSetting) {
             ActivityLogger::record(
                 action: 'setting_change',
                 subject: $model,
                 description: 'Menambahkan pengaturan: ' . ($model->setting_label ?: $model->setting_key),
-                newValues: ActivityLogger::filterChangedAttributes($model->getAttributes()),
+                newValues: ActivityLogger::filterChangedAttributes($model->getAttributes(), $model),
             );
             return;
         }
 
-        $attributes = ActivityLogger::filterChangedAttributes($model->getAttributes());
+        $attributes = ActivityLogger::filterChangedAttributes($model->getAttributes(), $model);
         $description = 'Menambahkan ' . $this->moduleLabel($model) . ': ' . (ActivityLogger::resolveSubjectLabel($model) ?? '-');
 
         if ($model instanceof MinutesOfMeeting && !empty($model->attachments)) {
             $files = array_map('basename', StorageCleanupService::decodeFileList($model->attachments));
             $description .= ' (' . implode(', ', $files) . ')';
-        } elseif ($model instanceof User && !empty($model->photo)) {
-            $description .= ' (foto: ' . basename((string) $model->photo) . ')';
         }
 
         ActivityLogger::record(
@@ -85,7 +68,11 @@ class ActivityLogObserver
 
     public function updated(Model $model): void
     {
-        $changes = ActivityLogger::filterChangedAttributes($model->getChanges());
+        if ($model instanceof UserSetting || $model instanceof AudioTrack) {
+            return;
+        }
+
+        $changes = ActivityLogger::filterChangedAttributes($model->getChanges(), $model);
 
         // SoftDeletes sets deleted_at and triggers the deleted event separately.
         if ($changes === []) {
@@ -97,7 +84,7 @@ class ActivityLogObserver
             $oldValues[$key] = $model->getOriginal($key);
         }
 
-        if ($model instanceof AppSetting || $model instanceof UserSetting) {
+        if ($model instanceof AppSetting) {
             $label = ActivityLogger::resolveSubjectLabel($model) ?? 'Pengaturan';
             ActivityLogger::record(
                 action: 'setting_change',
@@ -121,46 +108,6 @@ class ActivityLogObserver
                 oldValues: array_merge($oldValues, ['file_name' => $oldName]),
                 newValues: array_merge($changes, [
                     'file_name' => $newName,
-                    'changed_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB',
-                ]),
-            );
-            return;
-        }
-
-        if ($model instanceof AudioTrack && (array_key_exists('path', $changes) || array_key_exists('filename', $changes))) {
-            $oldName = basename((string) ($oldValues['filename'] ?? $oldValues['path'] ?? $model->getOriginal('filename') ?? ''));
-            $newName = basename((string) ($changes['filename'] ?? $changes['path'] ?? $model->filename ?? ''));
-
-            ActivityLogger::record(
-                action: 'replace_file',
-                subject: $model,
-                description: $this->fileChangeDescription('lagu', $oldName ?: null, $newName ?: null),
-                oldValues: $oldValues,
-                newValues: array_merge($changes, [
-                    'changed_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB',
-                ]),
-            );
-            return;
-        }
-
-        if ($model instanceof User && (array_key_exists('photo', $changes) || array_key_exists('banner', $changes))) {
-            $field = array_key_exists('photo', $changes) ? 'photo' : 'banner';
-            $oldFile = !empty($oldValues[$field]) ? basename((string) $oldValues[$field]) : null;
-            $newFile = !empty($changes[$field]) ? basename((string) $changes[$field]) : null;
-
-            $action = match (true) {
-                $oldFile === null && $newFile !== null => 'upload',
-                $oldFile !== null && $newFile === null => 'delete_file',
-                default => 'replace_file',
-            };
-
-            $label = $field === 'photo' ? 'foto profil' : 'banner profil';
-            ActivityLogger::record(
-                action: $action,
-                subject: $model,
-                description: $this->fileChangeDescription($label, $oldFile, $newFile),
-                oldValues: $oldValues,
-                newValues: array_merge($changes, [
                     'changed_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB',
                 ]),
             );
@@ -221,7 +168,11 @@ class ActivityLogObserver
 
     private function recordDeletion(Model $model): void
     {
-        $attributes = ActivityLogger::filterChangedAttributes($model->getAttributes());
+        if ($model instanceof AudioTrack || $model instanceof UserSetting) {
+            return;
+        }
+
+        $attributes = ActivityLogger::filterChangedAttributes($model->getAttributes(), $model);
 
         if ($model instanceof ProjectDocument) {
             $filename = basename((string) $model->file_path);
@@ -237,20 +188,6 @@ class ActivityLogObserver
             return;
         }
 
-        if ($model instanceof AudioTrack) {
-            $filename = basename((string) ($model->filename ?: $model->path));
-            ActivityLogger::record(
-                action: 'delete_file',
-                subject: $model,
-                description: 'Menghapus lagu: ' . $filename,
-                oldValues: array_merge($attributes, [
-                    'filename' => $filename,
-                    'deleted_at' => now('Asia/Jakarta')->format('Y-m-d H:i:s') . ' WIB',
-                ]),
-            );
-            return;
-        }
-
         if ($model instanceof AppSetting) {
             ActivityLogger::record(
                 action: 'setting_change',
@@ -258,10 +195,6 @@ class ActivityLogObserver
                 description: 'Menghapus pengaturan: ' . ($model->setting_label ?: $model->setting_key),
                 oldValues: $attributes,
             );
-            return;
-        }
-
-        if ($model instanceof UserSetting) {
             return;
         }
 

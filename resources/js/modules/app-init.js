@@ -20,6 +20,7 @@ import {
     initSearchableSelect,
     initDatePicker,
     destroyDatePicker,
+    ensureCalendarCleanupObserver,
     closeAllSelects,
     initRepeaterObserver,
     syncRepeaterDeleteButtons,
@@ -121,41 +122,6 @@ function initAll(root = document) {
             }, 0);
         });
     });
-}
-
-function cleanupDetachedCalendars() {
-    activeCalendars.forEach(({ inputEl, calendar }, wrapper) => {
-        if (!document.body.contains(wrapper) || !document.body.contains(inputEl)) {
-            try {
-                if (calendar && !calendar.context?.isDestroyed) {
-                    calendar.destroy();
-                }
-            } catch (_) {}
-            activeCalendars.delete(wrapper);
-            datePickerInstances.delete(inputEl);
-        }
-    });
-    if (activeCalendars.size === 0 && cleanupObserverActive) {
-        cleanupObserver.disconnect();
-        cleanupObserverActive = false;
-    }
-}
-
-let cleanupScheduled = false;
-let cleanupObserverActive = false;
-const cleanupObserver = new MutationObserver(() => {
-    if (activeCalendars.size === 0 || cleanupScheduled) return;
-    cleanupScheduled = true;
-    requestAnimationFrame(() => {
-        cleanupScheduled = false;
-        cleanupDetachedCalendars();
-    });
-});
-
-function ensureCalendarCleanupObserver() {
-    if (cleanupObserverActive || !document.documentElement) return;
-    cleanupObserver.observe(document.documentElement, { childList: true, subtree: true });
-    cleanupObserverActive = true;
 }
 
 // Safety net: keep all Bootstrap modals directly under <body> so backdrop-filter never traps them

@@ -18,6 +18,7 @@ export function initProjectEditPage(pageEl) {
             $(this).find('.nova-select, .nova-datepicker').remove();
             $(this).find('input[name*="[id]"]').val('');
             $(this).find('input[type="text"]').val('');
+            $(this).find('.badge').text('Tugas Baru');
             $(this).find('select').each(function () {
                 this.selectedIndex = -1;
                 Array.from(this.options).forEach((opt) => { opt.selected = false; });

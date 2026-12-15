@@ -303,7 +303,11 @@ class MinutesOfMeetingController extends Controller
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
         $participantIds = $momService->parseParticipantIds($mom);
         $participantsText = !empty($participantIds)
-            ? implode(', ', User::whereIn('id', $participantIds)->pluck('name')->all())
+            ? implode(', ', User::whereIn('id', $participantIds)
+                ->orderBy('name')
+                ->get(['id', 'name', 'role'])
+                ->map(fn ($u) => $u->name . ' (' . ucfirst($u->role ?? 'staff') . ')')
+                ->all())
             : (is_array($mom->participants)
                 ? implode(', ', $mom->participants)
                 : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n"));

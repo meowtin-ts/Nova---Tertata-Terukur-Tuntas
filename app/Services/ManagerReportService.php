@@ -61,7 +61,10 @@ class ManagerReportService
 
         $columns = [];
         foreach ($columnsMeta as $key => $meta) {
-            $colProjects = $items->where('status', $key)->values();
+            $colProjects = $items->where('status', $key)->map(function ($proj) {
+                $proj->display_progress = max(0, min(100, (int) ($proj->progress ?? 0)));
+                return $proj;
+            })->values();
             $columns[$key] = [
                 'key' => $key,
                 'label' => $meta['label'],
