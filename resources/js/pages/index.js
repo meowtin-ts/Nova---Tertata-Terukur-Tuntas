@@ -10,7 +10,6 @@ import { initProjectCreatePage } from './project-create.js';
 import { initProjectEditPage } from './project-edit.js';
 import { initProjectShowPage } from './project-show.js';
 import { initUserCreatePage } from './user-create.js';
-import { initUserIndexPage } from './user-index.js';
 
 window.__novaPageHandlers = Object.assign(window.__novaPageHandlers || {}, {
     'auth': initAuthPage,
@@ -26,5 +25,4 @@ window.__novaPageHandlers = Object.assign(window.__novaPageHandlers || {}, {
     'project-edit': initProjectEditPage,
     'project-show': initProjectShowPage,
     'user-create': initUserCreatePage,
-    'user-index': initUserIndexPage,
 });
