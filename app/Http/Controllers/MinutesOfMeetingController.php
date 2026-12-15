@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\NotificationService;
 use App\Support\MediaStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -175,7 +176,7 @@ class MinutesOfMeetingController extends Controller
         $mom = MinutesOfMeeting::with('project.client')->findOrFail($id);
 
         $meetingDateIso = $mom->meeting_date
-            ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d')
+            ? Carbon::parse($mom->meeting_date)->format('Y-m-d')
             : null;
 
         // Parse participant IDs and fetch user names
@@ -523,5 +524,13 @@ class MinutesOfMeetingController extends Controller
             }
         }
         return $result;
+    }
+
+    public function serveFile(string $filename)
+    {
+        $response = MediaStorage::serveFile(basename($filename), 'minutes-of-meeting', null, 3600);
+        abort_unless($response !== null, 404);
+
+        return $response;
     }
 }
