@@ -9,7 +9,6 @@ import { initProfileIndexPage } from './profile-index.js';
 import { initProjectCreatePage } from './project-create.js';
 import { initProjectEditPage } from './project-edit.js';
 import { initProjectShowPage } from './project-show.js';
-import { initSettingsPage } from './settings.js';
 import { initUserCreatePage } from './user-create.js';
 import { initUserIndexPage } from './user-index.js';
 
@@ -26,7 +25,6 @@ window.__novaPageHandlers = Object.assign(window.__novaPageHandlers || {}, {
     'project-create': initProjectCreatePage,
     'project-edit': initProjectEditPage,
     'project-show': initProjectShowPage,
-    'settings-index': initSettingsPage,
     'user-create': initUserCreatePage,
     'user-index': initUserIndexPage,
 });

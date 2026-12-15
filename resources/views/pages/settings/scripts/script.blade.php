@@ -1,13 +1,18 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
-
-export function initSettingsPage(pageEl) {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['settings-index'] = function (pageEl) {
     const prefForm = document.getElementById('formUserPreferences');
     if (!prefForm || prefForm.dataset.novaPageInit === 'true') return;
     prefForm.dataset.novaPageInit = 'true';
 
     const $ = window.jQuery;
-    const csrf = getCsrfToken();
-    const config = readPageConfig(pageEl);
+    const csrf = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '');
+    let config = {};
+    try {
+        config = JSON.parse(pageEl?.dataset?.novaConfig || '{}');
+    } catch {
+        config = {};
+    }
     const preferencesUpdateUrl = config.preferencesUpdateUrl || '/settings/preferences';
     const preferencesResetUrl = config.preferencesResetUrl || '/settings/preferences';
     const supabaseStatusUrl = config.supabaseStatusUrl || '/settings/supabase-status';
@@ -270,4 +275,5 @@ export function initSettingsPage(pageEl) {
             });
         });
     }
-}
+};
+</script>
