@@ -36,6 +36,11 @@ class Client extends Model
         'status'
     ];
     
+    public function projects()
+    {
+        return $this->hasMany(Project::class, 'client_id');
+    }
+
     /**
      * Scope a query to only include active clients.
      */

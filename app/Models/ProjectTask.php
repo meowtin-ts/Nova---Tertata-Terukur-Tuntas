@@ -32,6 +32,41 @@ class ProjectTask extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function assignees()
+    {
+        return $this->belongsToMany(User::class, 'project_task_user', 'project_task_id', 'user_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    public function assigneeIds(): array
+    {
+        $ids = $this->relationLoaded('assignees')
+            ? $this->assignees->pluck('id')->all()
+            : $this->assignees()->pluck('users.id')->all();
+
+        if ($ids === [] && $this->user_id) {
+            $ids[] = (int) $this->user_id;
+        }
+
+        return array_values(array_unique(array_filter(array_map('intval', $ids))));
+    }
+
+    public function assigneeNamesLabel(): string
+    {
+        $names = $this->relationLoaded('assignees')
+            ? $this->assignees->pluck('name')->filter()->all()
+            : [];
+
+        if ($names === [] && $this->user?->name) {
+            $names[] = $this->user->name;
+        }
+
+        return $names !== [] ? implode(', ', $names) : '-';
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id');
@@ -45,7 +80,10 @@ class ProjectTask extends Model
     public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
     {
         if ($user->role === 'staff') {
-            return $query->where('user_id', $user->id);
+            return $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                    ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $user->id));
+            });
         }
 
         if ($user->role === 'manager') {
@@ -53,6 +91,7 @@ class ProjectTask extends Model
 
             return $query->where(function ($q) use ($user, $teamIds) {
                 $q->whereIn('user_id', $teamIds)
+                    ->orWhereHas('assignees', fn ($aq) => $aq->whereIn('users.id', $teamIds))
                     ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id));
             });
         }

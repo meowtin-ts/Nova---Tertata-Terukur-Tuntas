@@ -339,13 +339,19 @@ export function initSearchableSelect(selectEl) {
 
     const selectValue = (value) => {
         if (selectEl.multiple) {
-            // Multi-select: toggle selected property directly
-            const option = Array.from(selectEl.options).find(o => o.value === value);
-            if (option) {
-                option.selected = !option.selected;
+            if (value === '') {
+                Array.from(selectEl.options).forEach((o) => { o.selected = false; });
+                syncFromNative();
+                if (isOpen) renderOptions(searchInput.value);
+            } else {
+                // Multi-select: toggle selected property directly
+                const option = Array.from(selectEl.options).find(o => o.value === value);
+                if (option) {
+                    option.selected = !option.selected;
+                }
+                renderOptions(searchInput.value);
+                searchInput.focus();
             }
-            renderOptions(searchInput.value);
-            searchInput.focus();
         } else {
             // Single select: close after selection
             const changed = selectEl.value !== value;
@@ -898,13 +904,25 @@ export function closeModalSafely(modalOrSelector, guardApi = null) {
     modalEl.addEventListener('hidden.bs.modal', cleanupBackdrop, { once: true });
 
     if (typeof bootstrap !== 'undefined') {
-        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        const inst = bootstrap.Modal.getOrCreateInstance(modalEl);
+        if (inst) {
+            inst._isTransitioning = false;
+            inst.hide();
+        }
     } else {
         modalEl.classList.remove('show');
         modalEl.style.display = 'none';
     }
 
-    setTimeout(cleanupBackdrop, 420);
+    setTimeout(() => {
+        if (modalEl.classList.contains('show')) {
+            modalEl.classList.remove('show');
+            modalEl.removeAttribute('aria-modal');
+            modalEl.setAttribute('aria-hidden', 'true');
+            modalEl.style.display = 'none';
+        }
+        cleanupBackdrop();
+    }, 380);
 }
 
 export function initMediaPositioner({

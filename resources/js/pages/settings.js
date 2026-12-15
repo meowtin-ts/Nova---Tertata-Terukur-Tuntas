@@ -255,6 +255,7 @@ export function initSettingsPage(pageEl) {
                     $.ajax({
                         url: `${appSettingsBaseUrl}/${id}`,
                         method: 'DELETE',
+                        timeout: 15000,
                         data: { _token: csrf },
                         headers: { Accept: 'application/json' },
                     }).done((res) => {
@@ -264,7 +265,9 @@ export function initSettingsPage(pageEl) {
                     }).fail((xhr) => {
                         const msg = window.NovaUI.extractErrorMessage(xhr, 'Gagal menghapus pengaturan');
                         window.mandalaToast(msg, 'error');
-                        reject(new Error(msg));
+                        const err = new Error(msg);
+                        err.handled = true;
+                        reject(err);
                     });
                 }),
             });

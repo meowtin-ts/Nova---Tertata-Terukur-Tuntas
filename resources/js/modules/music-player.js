@@ -1089,29 +1089,37 @@ export function initMusicDndPanel(rootEl) {
         const delBtn = e.target.closest('.nova-playlist-delete');
         if (delBtn) {
             const id = delBtn.dataset.id;
-            const ok = await confirm({
+            await confirm({
                 title: NovaI18n.t('profile.playlist_delete_confirm') || 'Hapus lagu ini dari playlist?',
                 description: NovaI18n.t('profile.playlist_delete_desc') || 'Lagu yang dihapus akan dihilangkan dari daftar putar Anda.',
                 confirmText: NovaI18n.t('common.confirm_delete') || 'Ya, Hapus',
                 cancelText: NovaI18n.t('common.cancel') || 'Batal',
                 variant: 'danger',
-            });
-            if (!ok) return;
-
-            fetch(`${baseUrl}/${id}`, {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
-            })
-                .then((r) => r.json())
-                .then((res) => {
-                    if (res.status) {
-                        toast(NovaI18n.t('profile.playlist_deleted') || 'Lagu dihapus', 'success');
-                        refreshPlaylist();
-                    } else {
+                onConfirm: async () => {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 15000);
+                    try {
+                        const r = await fetch(`${baseUrl}/${id}`, {
+                            method: 'DELETE',
+                            headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+                            signal: controller.signal,
+                        });
+                        const res = await r.json().catch(() => ({}));
+                        if (r.ok && res.status) {
+                            toast(NovaI18n.t('profile.playlist_deleted') || 'Lagu dihapus', 'success');
+                            refreshPlaylist();
+                            return true;
+                        }
+                        toast(res.message || NovaI18n.t('profile.playlist_delete_error') || 'Gagal menghapus lagu.', 'error');
+                        return false;
+                    } catch (_) {
                         toast(NovaI18n.t('profile.playlist_delete_error') || 'Gagal menghapus lagu.', 'error');
+                        return false;
+                    } finally {
+                        clearTimeout(timer);
                     }
-                })
-                .catch(() => toast(NovaI18n.t('profile.playlist_delete_error') || 'Gagal menghapus lagu.', 'error'));
+                },
+            });
             return;
         }
 

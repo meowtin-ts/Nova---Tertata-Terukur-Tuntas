@@ -48,17 +48,31 @@ class ProjectTaskController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        $progres = ($totalTasks > 0) ? ($completedTasks / $totalTasks) * 100 : 0;
+        $progres = ($totalTasks > 0) ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
 
         $project = Project::find($projectId);
-        $project?->update([
-            'progress'   => $progres,
-            'updated_by' => $currentUser->id
-        ]);
+        if ($project) {
+            $updateData = [
+                'progress'   => $progres,
+                'updated_by' => $currentUser->id,
+            ];
+
+            if ($totalTasks > 0) {
+                if ($progres === 100 && $project->status !== 'cancelled') {
+                    $updateData['status'] = 'completed';
+                } elseif ($progres < 100 && $project->status === 'completed') {
+                    $updateData['status'] = 'running';
+                }
+            }
+
+            $project->update($updateData);
+        }
 
         return response()->json([
             'status' => true,
-            'message' => 'Progres project diperbarui: ' . round($progres) . '%'
+            'progress' => $progres,
+            'project_status' => $project?->status,
+            'message' => 'Progres project diperbarui: ' . $progres . '%'
         ]);
     }
 }

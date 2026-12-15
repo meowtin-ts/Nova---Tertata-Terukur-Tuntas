@@ -116,7 +116,7 @@ class MinutesOfMeetingController extends Controller
         ];
 
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
-        $users = User::orderBy('name')->get(['id', 'name']);
+        $users = User::orderBy('name')->get(['id', 'name', 'role']);
 
         return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users'));
     }
@@ -154,7 +154,7 @@ class MinutesOfMeetingController extends Controller
     {
         $mom = MinutesOfMeeting::findOrFail($id);
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
-        $users = User::orderBy('name')->get(['id', 'name']);
+        $users = User::orderBy('name')->get(['id', 'name', 'role']);
         $participantIds = $momService->parseParticipantIds($mom);
 
         $files = is_array($mom->attachments) ? $mom->attachments : json_decode((string) $mom->attachments, true);

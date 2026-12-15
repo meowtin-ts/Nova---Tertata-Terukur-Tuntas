@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
 
-    // Profile Routes (DIPERBAIKI - tidak ada nested middleware auth)
+    // Profile Routes 
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
         Route::get('/', 'index')->name('profile.index');
         Route::get('/edit', 'edit')->name('profile.edit');
@@ -153,6 +153,7 @@ Route::middleware('auth')->group(function () {
         Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
             Route::post('/send', 'sendToAdmin')->name('manager-report.send');
+            Route::put('/projects/{id}/status', 'updateProjectStatus')->name('manager-report.project-status');
         });
 
         // Activity Log Routes (append-only, read-only for admin & scoped manager)

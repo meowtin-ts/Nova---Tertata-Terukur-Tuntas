@@ -288,7 +288,13 @@
     "update_error": "Gagal memperbarui client",
     "delete_error": "Gagal menghapus client",
     "load_error": "Gagal mengambil data client",
-    "id_missing": "ID client tidak ditemukan"
+    "id_missing": "ID client tidak ditemukan",
+    "projects_section": "Daftar Project",
+    "no_projects": "Belum ada project untuk client ini.",
+    "show_all_projects": "Lihat Semua",
+    "collapse_projects": "Ciutkan",
+    "select_project_jump": "-- Pilih / Buka Project --",
+    "search_project": "Cari project..."
   },
   "mom": {
     "title": "Minutes of Meeting",

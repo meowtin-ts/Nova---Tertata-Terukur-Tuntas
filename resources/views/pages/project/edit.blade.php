@@ -242,13 +242,12 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Assign Staff</label>
-                                                    <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
+                                                    <select name="user_ids" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
                                                             <option value="{{ $staff->id }}"
-                                                                {{ old('user_id', $task->user_id) == $staff->id ? 'selected' : '' }}>
-                                                                {{ $staff->name }}
+                                                                {{ in_array($staff->id, $task->assigneeIds(), true) ? 'selected' : '' }}>
+                                                                {{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -288,11 +287,10 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label">Assign Staff</label>
-                                                    <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
+                                                    <select name="user_ids" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
-                                                            <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                                            <option value="{{ $staff->id }}">{{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})</option>
                                                         @endforeach
                                                     </select>
                                                 </div>

@@ -85,7 +85,11 @@ class MinutesOfMeetingService
         $meetingDateIso = $mom->meeting_date ? Carbon::parse($mom->meeting_date)->format('Y-m-d') : null;
         $participantIds = $this->parseParticipantIds($mom);
         $participantNames = !empty($participantIds)
-            ? implode(', ', User::whereIn('id', $participantIds)->pluck('name')->all())
+            ? implode(', ', User::whereIn('id', $participantIds)
+                ->orderBy('name')
+                ->get(['id', 'name', 'role'])
+                ->map(fn ($u) => $u->name . ' (' . ucfirst($u->role ?? 'staff') . ')')
+                ->all())
             : '';
 
         return [

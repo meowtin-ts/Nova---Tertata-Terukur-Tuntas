@@ -15,8 +15,12 @@ export function showDialog({
     isAlert = false,
     onConfirm = null,
 } = {}) {
-    const hasOpenUnderlying = Boolean(document.querySelector('.modal.show:not(#novaAlertDialog)'));
     const dialogEl = document.getElementById('novaAlertDialog');
+    if (uiFlags.standaloneDialogActive && !dialogEl?.classList.contains('show')) {
+        uiFlags.standaloneDialogActive = false;
+    }
+
+    const hasOpenUnderlying = Boolean(document.querySelector('.modal.show:not(#novaAlertDialog)'));
     if (!hasOpenUnderlying && (uiFlags.standaloneDialogActive || dialogEl?.classList.contains('show'))) {
         return Promise.resolve(false);
     }
@@ -73,19 +77,37 @@ export function showDialog({
 
             let settled = false;
             let isBusy = false;
+            let isModalShown = false;
+            let wantsHide = false;
+            let hideFallbackTimer = null;
             const hasUnderlyingModal = Boolean(document.querySelector('.modal.show:not(#novaAlertDialog)'));
 
-            // Dispose previous instance so `focus` option reflects stacked state cleanly
             const prevInst = bootstrap.Modal.getInstance(modalEl);
             if (prevInst && !modalEl.classList.contains('show')) {
-                prevInst.dispose();
+                try { prevInst.dispose(); } catch (_) {}
             }
 
             const modal = bootstrap.Modal.getOrCreateInstance(modalEl, {
-                backdrop: 'static',
+                backdrop: true,
                 keyboard: true,
                 focus: !hasUnderlyingModal,
             });
+
+            const syncBackdropAndBody = () => {
+                const underlyingModals = document.querySelectorAll('.modal.show:not(#novaAlertDialog)');
+                if (underlyingModals.length > 0) {
+                    const backdrops = Array.from(document.querySelectorAll('.modal-backdrop'));
+                    while (backdrops.length > underlyingModals.length) {
+                        backdrops.pop()?.remove();
+                    }
+                    document.body.classList.add('modal-open');
+                } else {
+                    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('overflow');
+                    document.body.style.removeProperty('padding-right');
+                }
+            };
 
             const setBusy = (busy) => {
                 isBusy = busy;
@@ -100,10 +122,18 @@ export function showDialog({
                 if (cancelBtn) cancelBtn.disabled = busy;
             };
 
-            const cleanup = () => {
+            const detachInteractionListeners = () => {
                 confirmBtn?.removeEventListener('click', handleConfirm);
                 cancelBtn?.removeEventListener('click', handleCancel);
+                modalEl.removeEventListener('click', handleBackdropClick);
                 modalEl.removeEventListener('hide.bs.modal', handlePreventHideWhileBusy);
+            };
+
+            const detachLifecycleListeners = () => {
+                if (hideFallbackTimer) {
+                    clearTimeout(hideFallbackTimer);
+                    hideFallbackTimer = null;
+                }
                 modalEl.removeEventListener('shown.bs.modal', handleShown);
                 modalEl.removeEventListener('hidden.bs.modal', handleHidden);
             };
@@ -111,9 +141,45 @@ export function showDialog({
             const finish = (value) => {
                 if (settled) return;
                 settled = true;
-                if (!hasOpenUnderlying) uiFlags.standaloneDialogActive = false;
-                cleanup();
+                uiFlags.standaloneDialogActive = false;
+                detachInteractionListeners();
                 resolve(value);
+            };
+
+            const forceCloseModalDom = () => {
+                detachLifecycleListeners();
+                if (modalEl.classList.contains('show') || document.querySelector('.modal-backdrop')) {
+                    try {
+                        const inst = bootstrap.Modal.getInstance(modalEl);
+                        if (inst) {
+                            inst._isTransitioning = false;
+                            inst.hide();
+                        }
+                    } catch (_) {}
+                    modalEl.classList.remove('show');
+                    modalEl.removeAttribute('aria-modal');
+                    modalEl.setAttribute('aria-hidden', 'true');
+                    modalEl.style.display = 'none';
+                    syncBackdropAndBody();
+                }
+                if (!settled) {
+                    finish(false);
+                }
+            };
+
+            const requestHide = () => {
+                wantsHide = true;
+                if (hideFallbackTimer) clearTimeout(hideFallbackTimer);
+                if ((isModalShown || modalEl.classList.contains('show')) && document.body.contains(modalEl)) {
+                    try {
+                        const inst = bootstrap.Modal.getInstance(modalEl) || modal;
+                        if (inst) {
+                            inst._isTransitioning = false;
+                            inst.hide();
+                        }
+                    } catch (_) {}
+                }
+                hideFallbackTimer = setTimeout(forceCloseModalDom, 280);
             };
 
             const handlePreventHideWhileBusy = (e) => {
@@ -122,11 +188,22 @@ export function showDialog({
                 }
             };
 
+            const handleBackdropClick = (e) => {
+                if (e.target === modalEl && !isBusy) {
+                    requestHide();
+                    finish(false);
+                }
+            };
+
             const handleShown = () => {
-                // Raise stacked backdrop above underlying modal
+                isModalShown = true;
                 const backdrops = document.querySelectorAll('.modal-backdrop');
                 if (backdrops.length > 1) {
                     backdrops[backdrops.length - 1].style.zIndex = '1070';
+                }
+                if (wantsHide) {
+                    requestHide();
+                    return;
                 }
                 (variant === 'danger' ? cancelBtn : confirmBtn)?.focus();
             };
@@ -136,7 +213,7 @@ export function showDialog({
 
                 if (typeof onConfirm !== 'function') {
                     finish(true);
-                    modal.hide();
+                    requestHide();
                     return;
                 }
 
@@ -154,32 +231,25 @@ export function showDialog({
                     setBusy(false);
                 }
 
+                requestHide();
                 finish(result);
-                if (document.body.contains(modalEl)) {
-                    modal.hide();
-                }
             };
 
             const handleCancel = () => {
                 if (isBusy || settled) return;
+                requestHide();
                 finish(false);
-                modal.hide();
             };
 
             const handleHidden = () => {
-                if (document.querySelector('.modal.show:not(#novaAlertDialog)')) {
-                    document.body.classList.add('modal-open');
-                } else {
-                    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
-                    document.body.classList.remove('modal-open');
-                    document.body.style.removeProperty('overflow');
-                    document.body.style.removeProperty('padding-right');
-                }
+                detachLifecycleListeners();
+                syncBackdropAndBody();
                 finish(false);
             };
 
             confirmBtn?.addEventListener('click', handleConfirm);
             cancelBtn?.addEventListener('click', handleCancel);
+            modalEl.addEventListener('click', handleBackdropClick);
             modalEl.addEventListener('hide.bs.modal', handlePreventHideWhileBusy);
             modalEl.addEventListener('shown.bs.modal', handleShown, { once: true });
             modalEl.addEventListener('hidden.bs.modal', handleHidden);

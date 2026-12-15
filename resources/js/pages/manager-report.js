@@ -272,6 +272,7 @@ export function initManagerReportPage(pageEl) {
                 $.ajax({
                     url: `${momBaseUrl}/${id}`,
                     method: 'DELETE',
+                    timeout: 15000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',
