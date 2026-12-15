@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Support\MediaStorage;
 use App\Support\PasswordSafety;
@@ -24,16 +26,9 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ], [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid. Contoh: nama@domain.com.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
+        $credentials = $request->validated();
 
         // PostgreSQL membandingkan string secara case-sensitive, jadi email harus
         // dicocokkan tanpa melihat huruf besar/kecil agar login tidak gagal.
@@ -129,26 +124,9 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-
-        $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed',
-            'terms'    => 'accepted',
-            'photo'    => 'nullable|file|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
-        ], [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'terms.accepted' => 'Anda harus menyetujui Terms of Service dan Privacy Policy.',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('photo')) {
             $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');

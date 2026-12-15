@@ -146,6 +146,29 @@ class Project extends Model
         return $query->where('status', 'running');
     }
 
+    public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
+    {
+        if ($user->role === 'staff') {
+            return $query->where(function ($q) use ($user) {
+                $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                if ($user->manager_id) {
+                    $q->orWhere('created_by', $user->manager_id);
+                }
+            });
+        }
+
+        if ($user->role === 'manager') {
+            $teamIds ??= $user->teamMemberIdsWithSelf();
+
+            return $query->where(function ($q) use ($user, $teamIds) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
+            });
+        }
+
+        return $query;
+    }
+
     /* =========================
        ACCESSORS
     ========================== */

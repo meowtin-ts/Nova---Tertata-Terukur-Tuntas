@@ -2,121 +2,86 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Client;
-use App\Models\MinutesOfMeeting;
-use App\Models\Project;
-use App\Models\User;
-use App\Services\NotificationService;
+use App\Http\Requests\Report\SendManagerReportRequest;
+use App\Services\ManagerReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ManagerReportController extends Controller
 {
-    public function index()
+    public function index(Request $request, ManagerReportService $reportService)
     {
-        $breadcrumb = [
-            'main' => 'Manager Report',
-            'sub'  => 'Index',
+        $data = $reportService->buildIndexData(Auth::user());
+        $data['reportFilters'] = [
+            [
+                'type' => 'select',
+                'id' => 'filterReportStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status Project',
+                'placeholderI18n' => 'report.all_project_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => $request->input('status', ''),
+                'options' => [
+                    ['value' => 'planning', 'label' => 'Perencanaan', 'i18n' => 'report.planning'],
+                    ['value' => 'running', 'label' => 'Berjalan', 'i18n' => 'report.running'],
+                    ['value' => 'completed', 'label' => 'Selesai', 'i18n' => 'report.completed'],
+                    ['value' => 'cancelled', 'label' => 'Dibatalkan', 'i18n' => 'report.cancelled'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterReportProject',
+                'name' => 'project_id',
+                'placeholder' => 'Semua Project',
+                'placeholderI18n' => 'report.all_project',
+                'searchPlaceholder' => 'Cari project...',
+                'value' => (string) $request->input('project_id', ''),
+                'options' => $data['projects']->map(fn ($p) => [
+                    'value' => (string) $p->id,
+                    'label' => $p->project_name,
+                ])->values()->all(),
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterReportClient',
+                'name' => 'client_id',
+                'placeholder' => 'Semua Client',
+                'placeholderI18n' => 'report.all_client',
+                'searchPlaceholder' => 'Cari client...',
+                'value' => (string) $request->input('client_id', ''),
+                'options' => $data['clients']->map(fn ($c) => [
+                    'value' => (string) $c->id,
+                    'label' => $c->client_name,
+                ])->values()->all(),
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterReportDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => $request->input('date_range', ''),
+            ],
         ];
 
-        $user = Auth::user();
-        ['stats' => $stats, 'projectQuery' => $projectQuery] = $this->buildReportSummary($user);
-
-        $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
-        $projects = (clone $projectQuery)->orderBy('project_name')->get(['id', 'project_name']);
-        $admins = User::where('role', 'admin')->orderBy('name')->get(['id', 'name', 'email']);
-
-        return view('pages.manager-report.index', compact('stats', 'breadcrumb', 'clients', 'projects', 'admins'));
+        return view('pages.manager-report.index', $data);
     }
 
-    public function sendToAdmin(Request $request)
+    public function sendToAdmin(SendManagerReportRequest $request, ManagerReportService $reportService)
     {
-        $user = Auth::user();
-        if (!$user || !in_array($user->role, ['manager', 'admin'], true)) {
-            abort(403);
-        }
-
-        $validated = $request->validate([
-            'admin_id' => ['required', 'string'],
-            'note'     => ['nullable', 'string', 'max:500'],
-        ]);
-
-        if ($validated['admin_id'] === 'all') {
-            $adminIds = User::where('role', 'admin')->pluck('id')->all();
-        } else {
-            $targetAdmin = User::where('role', 'admin')->findOrFail((int) $validated['admin_id']);
-            $adminIds = [$targetAdmin->id];
-        }
-
-        ['stats' => $stats] = $this->buildReportSummary($user);
-        $sentCount = NotificationService::notifyManagerReportSent(
-            $user,
-            $adminIds,
-            $stats,
+        $validated = $request->validated();
+        $sentCount = $reportService->sendToAdmin(
+            Auth::user(),
+            $validated['admin_id'],
             $validated['note'] ?? null
         );
 
         return response()->json([
-            'status'     => true,
+            'status' => true,
             'sent_count' => $sentCount,
-            'message'    => $sentCount > 0
+            'message' => $sentCount > 0
                 ? "Report berhasil dikirim ke {$sentCount} Admin."
                 : 'Tidak ada Admin tujuan lain yang menerima notifikasi.',
         ]);
-    }
-
-    private function buildReportSummary(?User $user): array
-    {
-        $projectQuery = Project::query();
-        $momQuery = MinutesOfMeeting::query();
-
-        if ($user && $user->role === 'manager') {
-            $teamIds = User::where('manager_id', $user->id)->pluck('id')->push($user->id);
-            $projectQuery->where(function ($q) use ($user, $teamIds) {
-                $q->where('created_by', $user->id)
-                    ->orWhereHas('project_task', fn ($tq) => $tq->whereIn('user_id', $teamIds));
-            });
-            $momQuery->where(function ($q) use ($user, $teamIds) {
-                $q->whereIn('created_by', $teamIds)
-                    ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id));
-            });
-        }
-
-        $developerTaskTotal = 0;
-        $clientTaskTotal = 0;
-
-        $moms = (clone $momQuery)->select('developer_tasks', 'client_tasks')->get();
-
-        foreach ($moms as $mom) {
-            $devTasks = $mom->developer_tasks;
-            $cliTasks = $mom->client_tasks;
-
-            $developerTaskTotal += count(array_filter($devTasks, fn ($t) => is_array($t) && !empty($t['task'])));
-            $clientTaskTotal += count(array_filter($cliTasks, fn ($t) => is_array($t) && !empty($t['task'])));
-        }
-
-        $totalTask = $developerTaskTotal + $clientTaskTotal;
-
-        $projectSummary = (clone $projectQuery)->selectRaw(
-            "COUNT(*) as total, " .
-            "SUM(CASE WHEN status = 'planning' THEN 1 ELSE 0 END) as planning, " .
-            "SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) as running, " .
-            "SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, " .
-            "SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled"
-        )->first();
-
-        $stats = [
-            'total'      => (int) ($projectSummary->total ?? 0),
-            'planning'   => (int) ($projectSummary->planning ?? 0),
-            'running'    => (int) ($projectSummary->running ?? 0),
-            'completed'  => (int) ($projectSummary->completed ?? 0),
-            'cancelled'  => (int) ($projectSummary->cancelled ?? 0),
-            'total_mom'  => (clone $momQuery)->whereYear('meeting_date', now()->year)->whereMonth('meeting_date', now()->month)->count(),
-            'developer'  => $developerTaskTotal,
-            'client'     => $clientTaskTotal,
-            'total_task' => $totalTask,
-        ];
-
-        return compact('stats', 'projectQuery', 'momQuery');
     }
 }
