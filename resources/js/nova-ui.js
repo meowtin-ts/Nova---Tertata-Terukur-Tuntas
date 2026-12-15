@@ -2627,6 +2627,66 @@ function datatableLanguage(emptyTitle, emptyDesc) {
     };
 }
 
+function renderDataTableError(tableOrSelector, options = {}) {
+    const tableEl = typeof tableOrSelector === 'string'
+        ? document.querySelector(tableOrSelector)
+        : tableOrSelector;
+    if (!tableEl) return;
+
+    const jq = window.jQuery;
+    const dtApi = jq && jq.fn?.DataTable && jq.fn.DataTable.isDataTable(tableEl)
+        ? jq(tableEl).DataTable()
+        : null;
+
+    if (dtApi) {
+        try {
+            dtApi.processing(false);
+        } catch (_) {}
+        bindDataTablePagination(dtApi, tableEl);
+    }
+
+    const wrapperEl = tableEl.closest('.dataTables_wrapper') || tableEl.closest('.dt-container');
+    wrapperEl?.querySelectorAll('.dt-processing, .dataTables_processing').forEach((el) => {
+        el.style.display = 'none';
+    });
+
+    const tbody = tableEl.querySelector('tbody') || tableEl.appendChild(document.createElement('tbody'));
+    const colCount = Math.max(1, tableEl.querySelectorAll('thead th').length);
+    const titleText = NovaI18n.t('common.load_failed');
+    const defaultDesc = NovaI18n.t('common.load_failed_desc');
+    const descText = options.message ? String(options.message) : defaultDesc;
+    const descI18nAttr = descText === defaultDesc ? ' data-i18n="common.load_failed_desc"' : '';
+    const retryText = NovaI18n.t('common.retry');
+
+    tbody.innerHTML = `
+        <tr class="nova-dt-error-row">
+            <td colspan="${colCount}" class="text-center border-0">
+                <div class="nova-empty-state">
+                    <div class="nova-empty-state__icon nova-empty-state__icon--error" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <div class="fw-bold text-gray-800 fs-6 mb-1" data-i18n="common.load_failed">${escapeHtml(titleText)}</div>
+                    <div class="fs-7 text-muted mb-4"${descI18nAttr}>${escapeHtml(descText)}</div>
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold nova-dt-retry-btn" data-i18n="common.retry">${escapeHtml(retryText)}</button>
+                </div>
+            </td>
+        </tr>
+    `;
+
+    const retryBtn = tbody.querySelector('.nova-dt-retry-btn');
+    retryBtn?.addEventListener('click', () => {
+        if (typeof options.onRetry === 'function') {
+            options.onRetry();
+        } else if (dtApi) {
+            dtApi.ajax.reload();
+        }
+    });
+}
+
 /* =========================================================
    6.5 FLOATING PILL PAGINATION FOR DATATABLES
    ========================================================= */
@@ -4931,7 +4991,7 @@ function handleNovaPageLoad() {
         });
 
         if (window.jQuery) {
-            window.jQuery(document).on('init.dt', function (e, settings) {
+            window.jQuery(document).on('preInit.dt init.dt', function (e, settings) {
                 const api = new window.jQuery.fn.dataTable.Api(settings);
                 bindDataTablePagination(api, settings.nTable);
             });
@@ -4996,6 +5056,7 @@ window.NovaUI = {
     updateSortButtonUI,
     bindSearchInput,
     datatableLanguage,
+    renderDataTableError,
     bindDataTablePagination,
     reloadDataTableAfterDelete,
     extractErrorMessage,

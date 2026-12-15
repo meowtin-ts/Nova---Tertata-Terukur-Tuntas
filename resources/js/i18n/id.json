@@ -66,6 +66,8 @@
     "session_expired_csrf": "Sesi kedaluwarsa (CSRF). Silakan muat ulang halaman.",
     "forbidden_action": "Anda tidak memiliki izin untuk melakukan aksi ini.",
     "load_failed": "Gagal memuat data",
+    "load_failed_desc": "Terjadi kesalahan saat memuat data dari server. Silakan coba lagi.",
+    "retry": "Coba lagi",
     "close_toast": "Tutup notifikasi",
     "toast_region": "Notifikasi"
   },

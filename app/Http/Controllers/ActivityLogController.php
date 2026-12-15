@@ -66,24 +66,36 @@ class ActivityLogController extends Controller
         $locale = $this->resolveActiveLocale($user);
 
         $query = ActivityLog::query()
+            ->select('activity_logs.*')
             ->with('user:id,name,role,photo,photo_pos_x,photo_pos_y,photo_zoom')
             ->visibleTo($user);
 
         $search = $this->resolveSearchQuery($request);
         if ($search !== '') {
-            $like = $this->likeOperator();
-            $query->where(function (Builder $q) use ($search, $like) {
-                $q->where('actor_name', $like, "%{$search}%")
-                    ->orWhere('actor_role', $like, "%{$search}%")
-                    ->orWhere('action', $like, "%{$search}%")
-                    ->orWhere('subject_label', $like, "%{$search}%")
-                    ->orWhere('description', $like, "%{$search}%")
-                    ->orWhere('ip', $like, "%{$search}%");
+            $isPgsql = $query->getConnection()->getDriverName() === 'pgsql';
+            $like = $isPgsql ? 'ilike' : 'like';
+            $pattern = "%{$search}%";
+
+            $query->where(function (Builder $q) use ($pattern, $like, $isPgsql) {
+                $q->where('activity_logs.actor_name', $like, $pattern)
+                    ->orWhere('activity_logs.actor_role', $like, $pattern)
+                    ->orWhere('activity_logs.action', $like, $pattern)
+                    ->orWhere('activity_logs.subject_label', $like, $pattern)
+                    ->orWhere('activity_logs.description', $like, $pattern)
+                    ->orWhere('activity_logs.ip', $like, $pattern);
+
+                if ($isPgsql) {
+                    $q->orWhereRaw('activity_logs.old_values::text ILIKE ?', [$pattern])
+                        ->orWhereRaw('activity_logs.new_values::text ILIKE ?', [$pattern]);
+                } else {
+                    $q->orWhereRaw('CAST(activity_logs.old_values AS TEXT) LIKE ?', [$pattern])
+                        ->orWhereRaw('CAST(activity_logs.new_values AS TEXT) LIKE ?', [$pattern]);
+                }
             });
         }
 
         if ($request->filled('user_id')) {
-            $query->where('user_id', (int) $request->input('user_id'));
+            $query->where('activity_logs.user_id', (int) $request->input('user_id'));
         }
 
         if ($request->filled('module')) {
@@ -91,14 +103,15 @@ class ActivityLogController extends Controller
         }
 
         if ($request->filled('action')) {
-            $query->where('action', (string) $request->input('action'));
+            $query->where('activity_logs.action', (string) $request->input('action'));
         }
 
         $this->applyWibDateRangeFilter($query, $request->input('date_range'));
 
         $sortDir = $this->resolveSortDir($request, 'sort_dir', 'desc');
         if (empty($request->input('order'))) {
-            $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
+            $query->orderBy('activity_logs.created_at', $sortDir)
+                ->orderBy('activity_logs.id', $sortDir);
         }
 
         return DataTables::of($query)
@@ -207,15 +220,15 @@ class ActivityLogController extends Controller
     private function applyModuleFilter(Builder $query, string $module): void
     {
         match ($module) {
-            'project' => $query->where('subject_type', Project::class),
-            'client' => $query->where('subject_type', Client::class),
-            'mom' => $query->where('subject_type', MinutesOfMeeting::class),
-            'task' => $query->where('subject_type', ProjectTask::class),
-            'document' => $query->where('subject_type', ProjectDocument::class),
-            'user' => $query->where('subject_type', User::class)->whereNotIn('action', ['login', 'logout']),
-            'audio' => $query->where('subject_type', AudioTrack::class),
-            'setting' => $query->whereIn('subject_type', [AppSetting::class, UserSetting::class]),
-            'auth' => $query->whereIn('action', ['login', 'logout']),
+            'project' => $query->where('activity_logs.subject_type', Project::class),
+            'client' => $query->where('activity_logs.subject_type', Client::class),
+            'mom' => $query->where('activity_logs.subject_type', MinutesOfMeeting::class),
+            'task' => $query->where('activity_logs.subject_type', ProjectTask::class),
+            'document' => $query->where('activity_logs.subject_type', ProjectDocument::class),
+            'user' => $query->where('activity_logs.subject_type', User::class)->whereNotIn('activity_logs.action', ['login', 'logout']),
+            'audio' => $query->where('activity_logs.subject_type', AudioTrack::class),
+            'setting' => $query->whereIn('activity_logs.subject_type', [AppSetting::class, UserSetting::class]),
+            'auth' => $query->whereIn('activity_logs.action', ['login', 'logout']),
             default => null,
         };
     }
@@ -240,9 +253,10 @@ class ActivityLogController extends Controller
         }
 
         $startUtc = Carbon::createFromFormat('Y-m-d', $start, 'Asia/Jakarta')->startOfDay()->utc();
-        $endUtc = Carbon::createFromFormat('Y-m-d', $end, 'Asia/Jakarta')->endOfDay()->utc();
+        $endExclusiveUtc = Carbon::createFromFormat('Y-m-d', $end, 'Asia/Jakarta')->addDay()->startOfDay()->utc();
 
-        $query->whereBetween('created_at', [$startUtc, $endUtc]);
+        $query->where('activity_logs.created_at', '>=', $startUtc)
+            ->where('activity_logs.created_at', '<', $endExclusiveUtc);
     }
 
     private function resolveActiveLocale(?User $user): string

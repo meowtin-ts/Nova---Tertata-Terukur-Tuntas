@@ -129,29 +129,29 @@ class ActivityLog extends Model
 
         return $query
             // Manager cannot see system settings, clients, or user-management logs.
-            ->where('action', '!=', 'setting_change')
+            ->where('activity_logs.action', '!=', 'setting_change')
             ->where(function (Builder $q) {
-                $q->whereNull('subject_type')
-                    ->orWhereNotIn('subject_type', [AppSetting::class, Client::class]);
+                $q->whereNull('activity_logs.subject_type')
+                    ->orWhereNotIn('activity_logs.subject_type', [AppSetting::class, Client::class]);
             })
             ->where(function (Builder $q) {
-                $q->whereNull('subject_type')
-                    ->orWhere('subject_type', '!=', User::class)
+                $q->whereNull('activity_logs.subject_type')
+                    ->orWhere('activity_logs.subject_type', '!=', User::class)
                     ->orWhere(function (Builder $uq) {
-                        $uq->where('subject_type', User::class)
-                            ->whereNotIn('action', ['create', 'delete'])
-                            ->whereColumn('user_id', 'subject_id');
+                        $uq->where('activity_logs.subject_type', User::class)
+                            ->whereNotIn('activity_logs.action', ['create', 'delete'])
+                            ->whereColumn('activity_logs.user_id', 'activity_logs.subject_id');
                     });
             })
             ->where(function (Builder $q) use ($scopedProjectIds, $teamIds) {
                 if ($scopedProjectIds !== []) {
-                    $q->whereIn('project_id', $scopedProjectIds);
+                    $q->whereIn('activity_logs.project_id', $scopedProjectIds);
                 }
 
                 $q->orWhere(function (Builder $teamQ) use ($teamIds) {
-                    $teamQ->whereNull('project_id')
-                        ->whereIn('user_id', $teamIds)
-                        ->whereIn('subject_type', [
+                    $teamQ->whereNull('activity_logs.project_id')
+                        ->whereIn('activity_logs.user_id', $teamIds)
+                        ->whereIn('activity_logs.subject_type', [
                             AudioTrack::class,
                             User::class,
                             UserSetting::class,

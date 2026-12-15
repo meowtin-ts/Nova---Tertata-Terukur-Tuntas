@@ -66,6 +66,8 @@
     "session_expired_csrf": "セッションが期限切れです (CSRF)。ページを再読み込みしてください。",
     "forbidden_action": "この操作を実行する権限がありません。",
     "load_failed": "データの読み込みに失敗しました",
+    "load_failed_desc": "サーバーからのデータ読み込み中にエラーが発生しました。もう一度お試しください。",
+    "retry": "再試行",
     "close_toast": "通知を閉じる",
     "toast_region": "通知"
   },

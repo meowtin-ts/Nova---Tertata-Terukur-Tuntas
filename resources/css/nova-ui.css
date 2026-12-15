@@ -2602,6 +2602,11 @@ select.view-field:focus {
     justify-content: center;
 }
 
+.nova-empty-state__icon--error {
+    background: var(--nova-badge-danger-bg);
+    color: var(--nova-badge-danger-fg);
+}
+
 /* =========================================================
    12. RESPONSIVE FULL-BLEED SHELL
    ========================================================= */

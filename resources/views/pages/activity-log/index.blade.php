@@ -345,6 +345,7 @@
                 serverSide: true,
                 responsive: true,
                 searching: false,
+                lengthChange: false,
                 order: [],
                 language: NovaUI.datatableLanguage(
                     t('activity_log.empty_title'),
@@ -362,7 +363,15 @@
                         d.sort_dir = state.sort;
                     },
                     error: function(xhr) {
-                        window.mandalaToast(NovaUI.extractErrorMessage(xhr, t('common.load_failed')), 'error');
+                        const toastMsg = NovaUI.extractErrorMessage(xhr, t('common.load_failed'));
+                        const detailMsg = NovaUI.extractErrorMessage(xhr, t('common.load_failed_desc'));
+                        NovaUI.renderDataTableError(tableEl, {
+                            message: detailMsg,
+                            onRetry: function() {
+                                $('#activityLogTable').DataTable().ajax.reload();
+                            }
+                        });
+                        window.mandalaToast(toastMsg, 'error');
                     }
                 },
                 columns: [
@@ -377,6 +386,10 @@
                     if (window.NovaI18n) window.NovaI18n.apply(tableEl);
                     refreshVisibleTimestamps(tableEl);
                 }
+            });
+
+            $(tableEl).off('preXhr.activityError').on('preXhr.activityError', function() {
+                tableEl.querySelectorAll('tbody .nova-dt-error-row').forEach((row) => row.remove());
             });
 
             function syncAndReload() {

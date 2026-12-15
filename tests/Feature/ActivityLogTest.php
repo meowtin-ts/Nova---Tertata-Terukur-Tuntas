@@ -483,4 +483,178 @@ class ActivityLogTest extends TestCase
         $this->assertSame('2026年12月14日 23:45:00 WIB', $jaText);
         $this->assertSame($initialTz, config('app.timezone'));
     }
+
+    public function test_activity_log_datatable_filters_by_search_user_module_action_and_wib_date_range(): void
+    {
+        $projectA = Project::factory()->create([
+            'client_id' => $this->client->id,
+            'created_by' => $this->managerA->id,
+            'project_name' => 'Portal Filter Alpha',
+        ]);
+
+        $projectLog = ActivityLog::create([
+            'user_id' => $this->managerA->id,
+            'actor_name' => $this->managerA->name,
+            'actor_role' => 'manager',
+            'action' => 'update',
+            'subject_type' => Project::class,
+            'subject_id' => $projectA->id,
+            'subject_label' => 'Portal Filter Alpha',
+            'project_id' => $projectA->id,
+            'description' => 'Memperbarui target proyek filter',
+            'old_values' => ['milestone' => 'Fase Lama'],
+            'new_values' => ['milestone' => 'Fase JSON Khusus'],
+            'ip' => '10.20.30.40',
+            'created_at' => Carbon::parse('2026-12-14 16:30:00', 'UTC'), // 2026-12-14 23:30:00 WIB
+        ]);
+
+        $loginLog = ActivityLog::create([
+            'user_id' => $this->admin->id,
+            'actor_name' => $this->admin->name,
+            'actor_role' => 'admin',
+            'action' => 'login',
+            'subject_type' => User::class,
+            'subject_id' => $this->admin->id,
+            'subject_label' => $this->admin->name,
+            'description' => 'Masuk ke sistem',
+            'ip' => '192.168.1.10',
+            'created_at' => Carbon::parse('2026-12-14 17:30:00', 'UTC'), // 2026-12-15 00:30:00 WIB
+        ]);
+
+        $settingLog = ActivityLog::create([
+            'user_id' => $this->admin->id,
+            'actor_name' => $this->admin->name,
+            'actor_role' => 'admin',
+            'action' => 'setting_change',
+            'subject_type' => AppSetting::class,
+            'subject_id' => 1,
+            'subject_label' => 'Tema Default',
+            'description' => 'Mengubah pengaturan sistem',
+            'created_at' => Carbon::parse('2026-12-13 05:00:00', 'UTC'), // 2026-12-13 12:00:00 WIB
+        ]);
+
+        // Admin unfiltered: 200 and contains data
+        $allRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable'));
+        $allRes->assertStatus(200);
+        $allIds = collect($allRes->json('data'))->pluck('id')->all();
+        $this->assertNotEmpty($allIds);
+        $this->assertContains($projectLog->id, $allIds);
+        $this->assertContains($loginLog->id, $allIds);
+        $this->assertContains($settingLog->id, $allIds);
+
+        // Search filter matching JSON new_values
+        $jsonSearchRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'search_query' => 'Fase JSON Khusus',
+        ]));
+        $jsonSearchRes->assertStatus(200);
+        $this->assertSame([$projectLog->id], collect($jsonSearchRes->json('data'))->pluck('id')->all());
+
+        // Search filter matching IP
+        $ipSearchRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'search_query' => '10.20.30.40',
+        ]));
+        $ipSearchRes->assertStatus(200);
+        $this->assertSame([$projectLog->id], collect($ipSearchRes->json('data'))->pluck('id')->all());
+
+        // Filter by user_id
+        $userRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'user_id' => $this->managerA->id,
+        ]));
+        $userRes->assertStatus(200);
+        $userIds = collect($userRes->json('data'))->pluck('id')->all();
+        $this->assertContains($projectLog->id, $userIds);
+        $this->assertNotContains($loginLog->id, $userIds);
+        $this->assertNotContains($settingLog->id, $userIds);
+
+        // Filter by module (auth & setting)
+        $authModuleRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'module' => 'auth',
+        ]));
+        $authModuleRes->assertStatus(200);
+        $authModuleIds = collect($authModuleRes->json('data'))->pluck('id')->all();
+        $this->assertContains($loginLog->id, $authModuleIds);
+        $this->assertNotContains($projectLog->id, $authModuleIds);
+
+        $settingModuleRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'module' => 'setting',
+        ]));
+        $settingModuleRes->assertStatus(200);
+        $this->assertSame([$settingLog->id], collect($settingModuleRes->json('data'))->pluck('id')->all());
+
+        // Filter by action
+        $actionRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'action' => 'update',
+        ]));
+        $actionRes->assertStatus(200);
+        $actionIds = collect($actionRes->json('data'))->pluck('id')->all();
+        $this->assertContains($projectLog->id, $actionIds);
+        $this->assertNotContains($loginLog->id, $actionIds);
+
+        // Filter by WIB date range (2026-12-14 WIB includes 16:30 UTC, excludes 17:30 UTC)
+        $dateRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'date_range' => '2026-12-14 to 2026-12-14',
+        ]));
+        $dateRes->assertStatus(200);
+        $dateIds = collect($dateRes->json('data'))->pluck('id')->all();
+        $this->assertContains($projectLog->id, $dateIds);
+        $this->assertNotContains($loginLog->id, $dateIds);
+        $this->assertNotContains($settingLog->id, $dateIds);
+
+        // Combined filter (search + user + module + action + date_range)
+        $combinedRes = $this->actingAs($this->admin)->getJson(route('activity-logs.datatable', [
+            'search_query' => 'Portal Filter Alpha',
+            'user_id' => $this->managerA->id,
+            'module' => 'project',
+            'action' => 'update',
+            'date_range' => '2026-12-14',
+        ]));
+        $combinedRes->assertStatus(200);
+        $this->assertSame([$projectLog->id], collect($combinedRes->json('data'))->pluck('id')->all());
+    }
+
+    public function test_activity_log_datatable_enforces_manager_scope_with_filters_and_denies_staff(): void
+    {
+        $projectA = Project::factory()->create([
+            'client_id' => $this->client->id,
+            'created_by' => $this->managerA->id,
+            'project_name' => 'Proyek Tim Manager A',
+        ]);
+        $projectB = Project::factory()->create([
+            'client_id' => $this->client->id,
+            'created_by' => $this->managerB->id,
+            'project_name' => 'Proyek Rahasia Manager B',
+        ]);
+
+        $logA = ActivityLog::where('subject_type', Project::class)->where('subject_id', $projectA->id)->firstOrFail();
+        $logB = ActivityLog::where('subject_type', Project::class)->where('subject_id', $projectB->id)->firstOrFail();
+
+        $this->actingAs($this->staffA)->getJson(route('activity-logs.datatable'))->assertStatus(403);
+
+        $managerRes = $this->actingAs($this->managerA)->getJson(route('activity-logs.datatable', [
+            'module' => 'project',
+            'action' => 'create',
+            'date_range' => now('Asia/Jakarta')->format('Y-m-d'),
+        ]));
+        $managerRes->assertStatus(200);
+        $managerIds = collect($managerRes->json('data'))->pluck('id')->all();
+        $this->assertContains($logA->id, $managerIds);
+        $this->assertNotContains($logB->id, $managerIds);
+
+        // Searching for Manager B's project must still return empty for Manager A
+        $managerCrossSearch = $this->actingAs($this->managerA)->getJson(route('activity-logs.datatable', [
+            'search_query' => 'Proyek Rahasia Manager B',
+        ]));
+        $managerCrossSearch->assertStatus(200);
+        $this->assertSame([], collect($managerCrossSearch->json('data'))->pluck('id')->all());
+    }
+
+    public function test_activity_log_view_renders_single_floating_pagination_and_error_retry_hooks(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('activity-logs.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('data-nova-pagination-for="activityLogTable"', false);
+        $response->assertSee('lengthChange: false', false);
+        $response->assertSee('NovaUI.renderDataTableError', false);
+    }
 }
