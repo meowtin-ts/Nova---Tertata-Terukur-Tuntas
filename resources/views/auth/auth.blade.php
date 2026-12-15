@@ -31,29 +31,21 @@
             {{-- Panel Ilustrasi 3D (kiri saat login, kanan saat sign up) --}}
             <figure class="nova-auth-panel nova-auth-panel--art mb-0" aria-hidden="true">
                 <div class="nova-login-art w-100 h-100">
-                    @if (file_exists(public_path('media/auth/login-3d.png')))
-                        <img
-                            src="{{ asset('media/auth/login-3d.png') }}"
-                            alt=""
-                            style="width: 100%; height: 100%; object-fit: cover;"
-                        />
-                    @else
-                        <span class="nova-art-orb nova-art-orb--stripe"></span>
-                        <span class="nova-art-orb nova-art-orb--blue"></span>
-                        <span class="nova-art-orb nova-art-orb--violet"></span>
-                        <span class="nova-art-donut"></span>
-                        <span class="nova-art-pill--yellow"></span>
-                        <span class="nova-art-bubble nova-art-bubble--top"></span>
-                        <span class="nova-art-bubble nova-art-bubble--bottom"></span>
+                    <span class="nova-art-orb nova-art-orb--stripe"></span>
+                    <span class="nova-art-orb nova-art-orb--blue"></span>
+                    <span class="nova-art-orb nova-art-orb--violet"></span>
+                    <span class="nova-art-donut"></span>
+                    <span class="nova-art-pill--yellow"></span>
+                    <span class="nova-art-bubble nova-art-bubble--top"></span>
+                    <span class="nova-art-bubble nova-art-bubble--bottom"></span>
 
-                        <div class="nova-art-mascot">
-                            <div class="nova-art-mascot__eyes">
-                                <span class="nova-art-mascot__eye"></span>
-                                <span class="nova-art-mascot__eye"></span>
-                            </div>
-                            <span class="nova-art-mascot__mouth"></span>
+                    <div class="nova-art-mascot">
+                        <div class="nova-art-mascot__eyes">
+                            <span class="nova-art-mascot__eye"></span>
+                            <span class="nova-art-mascot__eye"></span>
                         </div>
-                    @endif
+                        <span class="nova-art-mascot__mouth"></span>
+                    </div>
                 </div>
             </figure>
 
