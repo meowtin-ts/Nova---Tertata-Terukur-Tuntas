@@ -25,12 +25,23 @@ class DatabaseSeeder extends Seeder
         $defaultPassword = Hash::make('12341234');
 
         $admin = User::updateOrCreate(
-            ['email' => 'savioradmin@gmail.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Savior Admin',
                 'password' => $defaultPassword,
                 'role' => 'admin',
-                'pic_user' => 'SVR-ADM',
+                'pic_user' => 'ADM-001',
+                'manager_id' => null,
+            ]
+        );
+
+        $manager = User::updateOrCreate(
+            ['email' => 'kabayan@gmail.com'],
+            [
+                'name' => 'Kabayan',
+                'password' => $defaultPassword,
+                'role' => 'manager',
+                'pic_user' => 'ADM-002',
                 'manager_id' => null,
             ]
         );
@@ -41,18 +52,95 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Savior Manager',
                 'password' => $defaultPassword,
                 'role' => 'manager',
-                'pic_user' => 'SVR-MGR',
+                'pic_user' => 'MGR-001',
+                'manager_id' => null,
+            ]
+        );
+
+        $manager = User::updateOrCreate(
+            ['email' => 'fikri@gmail.com'],
+            [
+                'name' => 'Fiqri Firdaus',
+                'password' => $defaultPassword,
+                'role' => 'manager',
+                'pic_user' => 'MGR-002',
                 'manager_id' => null,
             ]
         );
 
         $staff = User::updateOrCreate(
-            ['email' => 'saviorstaff@gmail.com'],
+            ['email' => 'dava@gmail.com'],
             [
-                'name' => 'Savior Staff',
+                'name' => 'Dava Ardiansyah',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'SVR-STF',
+                'pic_user' => 'STF-001',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'radit@gmail.com'],
+            [
+                'name' => 'Radit Putra Rahmadam',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-002',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'waqqir@gmail.com'],
+            [
+                'name' => 'Waqqir Humaid Al Qais',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-003',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'radit@gmail.com'],
+            [
+                'name' => 'Radit Putra Rahmadam',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-001',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'arka@gmail.com'],
+            [
+                'name' => 'Arka alrino arrafi',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-004',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'rafly@gmail.com'],
+            [
+                'name' => 'Rafly Sodri',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-005',
+                'manager_id' => $manager->id,
+            ]
+        );
+
+        $staff = User::updateOrCreate(
+            ['email' => 'matinu@gmail.com'],
+            [
+                'name' => 'Ahmad Matiinu Solihin',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'STF-006',
                 'manager_id' => $manager->id,
             ]
         );
