@@ -104,7 +104,7 @@
                 <span data-i18n="nav.chatbot">Chatbot</span>
             </a>
 
-            @can('viewAny', App\Models\ActivityLog::class)
+            @can('view-activity-logs')
                 <a href="{{ $sidebarNav['activity_log']['url'] }}"
                     class="nova-nav-link {{ $sidebarNav['activity_log']['active'] ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.activity_log"

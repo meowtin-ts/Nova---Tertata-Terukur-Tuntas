@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user): bool => $user->role === 'admin');
         Gate::define('view-users', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
         Gate::define('view-manager-report', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
+        Gate::define('view-activity-logs', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
         Gate::define('send-manager-report', fn (User $user): bool => $user->role === 'manager');
         Gate::define('submit-manager-report', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
 
