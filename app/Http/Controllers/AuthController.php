@@ -184,6 +184,22 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
+    public function refreshCsrf()
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'message' => 'Sesi berakhir. Silakan login kembali.',
+                'session_expired' => true,
+                'redirect_url' => route('login'),
+            ], 419);
+        }
+
+        return response()->json([
+            'csrf_token' => csrf_token(),
+            'user_id' => Auth::id(),
+        ]);
+    }
+
     private function redirectAfterAuth(Request $request)
     {
         $intended = $request->input('intended') ?: session()->pull('url.intended');

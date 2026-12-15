@@ -5,13 +5,16 @@ use App\Http\Controllers\AudioTrackController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ManagerReportController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MinutesOfMeetingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserManagementController;
-use App\Support\MediaStorage;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes (Guest)
@@ -22,38 +25,15 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/refresh-csrf', function () {
-    if (!auth()->check()) {
-        return response()->json([
-            'message' => 'Sesi berakhir. Silakan login kembali.',
-            'session_expired' => true,
-            'redirect_url' => route('login')
-        ], 419);
-    }
-    
-    return response()->json([
-        'csrf_token' => csrf_token(),
-        'user_id' => auth()->id(),
-    ]);
-})->middleware('web');
+Route::get('/refresh-csrf', [AuthController::class, 'refreshCsrf'])->middleware('web');
 Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
-Route::get('/media-audio/{filename}', function ($filename) {
-    $safeName = basename($filename);
-    abort_unless(preg_match('/\.(mp3|ogg|wav|m4a|webm)$/i', $safeName) === 1, 404);
-    $path = public_path('media/audio/' . $safeName);
-    abort_unless(is_file($path), 404);
-    $response = response()->file($path);
-    $response->setPublic();
-    $response->setMaxAge(31536000);
-    $response->setImmutable();
-    return $response;
-})->name('media.audio');
+Route::get('/media-audio/{filename}', [MediaController::class, 'mediaAudio'])->name('media.audio');
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
 
     // Dashboard
-    Route::controller('App\Http\Controllers\DashboardController')->group(function () {
+    Route::controller(DashboardController::class)->group(function () {
         Route::get('/', 'index')->name('dashboard');
         Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
@@ -90,11 +70,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', 'destroy')->name('audio-tracks.destroy');
     });
 
-    Route::get('/audio/{filename}', function ($filename) {
-        $response = MediaStorage::serveFile(basename($filename), 'audio', null, 0);
-        abort_unless($response !== null, 404);
-        return $response;
-    })->name('audio.file');
+    Route::get('/audio/{filename}', [MediaController::class, 'audio'])->name('audio.file');
 
     // Settings (Pengaturan) Routes
     Route::controller(SettingController::class)->prefix('settings')->group(function () {
@@ -114,17 +90,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // User Photo & Banner Routes
-    Route::get('/user-photo/{filename}', function ($filename) {
-        $response = MediaStorage::serveFile(basename($filename), 'users', null, 86400);
-        abort_unless($response !== null, 404);
-        return $response;
-    });
-
-    Route::get('/user-banner/{filename}', function ($filename) {
-        $response = MediaStorage::serveFile(basename($filename), 'banners', null, 86400);
-        abort_unless($response !== null, 404);
-        return $response;
-    });
+    Route::get('/user-photo/{filename}', [MediaController::class, 'userPhoto']);
+    Route::get('/user-banner/{filename}', [MediaController::class, 'userBanner']);
 
     Route::middleware('role:admin,manager')->group(function () {
         // Project Write Routes (admin, manager only)
@@ -172,11 +139,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
-            Route::get('/file/{filename}', function ($filename) {
-                $response = MediaStorage::serveFile(basename($filename), 'minutes-of-meeting', null, 3600);
-                abort_unless($response !== null, 404);
-                return $response;
-            })->name('minutes-of-meeting.file');
+            Route::get('/file/{filename}', 'file')->name('minutes-of-meeting.file');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
             Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
@@ -187,7 +150,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin,manager')->group(function () {
         // Manager Report Routes
-        Route::controller('App\Http\Controllers\ManagerReportController')->prefix('manager-report')->group(function () {
+        Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
             Route::post('/send', 'sendToAdmin')->name('manager-report.send');
         });
@@ -207,7 +170,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Notification Routes (Modal & Bell Dropdown for all roles)
-    Route::controller('App\Http\Controllers\NotificationController')->prefix('notifications')->group(function () {
+    Route::controller(NotificationController::class)->prefix('notifications')->group(function () {
         Route::get('/unread', 'unread')->name('notifications.unread');
         Route::put('/{id}/read', 'markAsRead')->name('notifications.read');
         Route::put('/read-all', 'markAllAsRead')->name('notifications.read-all');

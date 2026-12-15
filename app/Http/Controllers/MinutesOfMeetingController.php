@@ -462,6 +462,14 @@ class MinutesOfMeetingController extends Controller
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
     }
 
+    public function file(string $filename)
+    {
+        $response = MediaStorage::serveFile(basename($filename), 'minutes-of-meeting', null, 3600);
+        abort_unless($response !== null, 404);
+
+        return $response;
+    }
+
     /** Hapus lampiran yang sudah terunggah pada submit yang gagal, agar tidak tertinggal di bucket. */
     private function discardStoredAttachments(array $filenames): void
     {
