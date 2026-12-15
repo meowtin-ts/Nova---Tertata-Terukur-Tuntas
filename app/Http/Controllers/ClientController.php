@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Project;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Yajra\DataTables\DataTables;
 
 class ClientController extends Controller
@@ -201,7 +201,7 @@ class ClientController extends Controller
         $client = Client::findOrFail($id);
 
         // Check only non-soft-deleted projects
-        $projectCount = \App\Models\Project::where('client_id', $client->id)->count();
+        $projectCount = Project::where('client_id', $client->id)->count();
         if ($projectCount > 0) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
@@ -214,7 +214,7 @@ class ClientController extends Controller
 
         // Hard-delete soft-deleted projects related to this client
         // Ini perlu karena constraint cascadeOnDelete masih enforce pada soft-deleted rows
-        \App\Models\Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
+        Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
 
         $client->delete();
 
