@@ -50,7 +50,10 @@ class UserManagementController extends Controller
             ],
         ];
 
-        return view('pages.user-management.index', compact('breadcrumb', 'managers', 'userFilters'));
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
+
+        return view('pages.user-management.index', compact('breadcrumb', 'managers', 'userFilters', 'searchValue', 'sortDir'));
     }
 
     public function datatable(Request $request)

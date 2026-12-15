@@ -51,13 +51,17 @@ class ActivityLogController extends Controller
             : array_values(array_filter(ActivityLog::ACTIONS, fn ($a) => $a !== 'setting_change'));
 
         $activityFilters = $this->buildIndexFilters($request, $users, $modules, $actions);
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'desc');
 
         return view('pages.activity-log.index', compact(
             'breadcrumb',
             'users',
             'modules',
             'actions',
-            'activityFilters'
+            'activityFilters',
+            'searchValue',
+            'sortDir'
         ));
     }
 

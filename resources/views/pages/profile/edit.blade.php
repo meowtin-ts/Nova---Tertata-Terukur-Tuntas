@@ -10,16 +10,6 @@
 @endsection
 
 @section('content')
-    @php
-        $photoUrl = $user->photo
-            ? url('/user-photo/' . basename($user->photo))
-            : asset('media/avatars/blank.png');
-        $defaultPhotoUrl = asset('media/avatars/blank.png');
-        $bannerUrl = $user->banner
-            ? url('/user-banner/' . basename($user->banner))
-            : null;
-    @endphp
-
     <form id="profileEditForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
         @csrf
         @method('PUT')

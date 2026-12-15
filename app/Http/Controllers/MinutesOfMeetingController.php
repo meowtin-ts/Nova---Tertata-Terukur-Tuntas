@@ -101,6 +101,7 @@ class MinutesOfMeetingController extends Controller
             'items' => $items,
             'timelineItems' => $timelineItems,
             'projects' => $projects,
+            'searchValue' => (string) $request->input('search', ''),
             'sortDir' => $sortDir,
             'activeCategory' => $activeCategory,
             'momFilters' => $momFilters,
@@ -162,6 +163,8 @@ class MinutesOfMeetingController extends Controller
         $developerTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
         $meetingDateFormatted = $mom->meeting_date ? Carbon::parse($mom->meeting_date)->format('Y-m-d') : '';
         $meetingTimeFormatted = $mom->meeting_time ? Carbon::parse($mom->meeting_time)->format('H:i') : '';
+        $dt = trim($meetingDateFormatted . ' ' . ($mom->meeting_time ?? '09:00'));
+        $formattedDt = $dt ? date('Y-m-d\TH:i', strtotime($dt)) : '';
 
         $breadcrumb = [
             'main' => 'MoM',
@@ -178,6 +181,7 @@ class MinutesOfMeetingController extends Controller
             'developerTasks',
             'meetingDateFormatted',
             'meetingTimeFormatted',
+            'formattedDt',
             'breadcrumb'
         ));
     }
@@ -298,15 +302,21 @@ class MinutesOfMeetingController extends Controller
     {
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
         $participantIds = $momService->parseParticipantIds($mom);
-        $pdfParticipants = !empty($participantIds)
+        $participantsText = !empty($participantIds)
             ? implode(', ', User::whereIn('id', $participantIds)->pluck('name')->all())
-            : (is_string($mom->participants) ? $mom->participants : '-');
-        $pdfClientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
-        $pdfDeveloperTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+            : (is_array($mom->participants)
+                ? implode(', ', $mom->participants)
+                : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n"));
+
+        $discussionText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->discussion_result ?? ''))));
+        $noteText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->note ?? ''))));
+        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
+        $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+        $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
 
         $pdf = Pdf::loadView(
             'pages.minutes-of-meeting.pdf.minutes-of-meeting',
-            compact('mom', 'pdfParticipants', 'pdfClientTasks', 'pdfDeveloperTasks')
+            compact('mom', 'participantsText', 'discussionText', 'noteText', 'clientTasks', 'devTasks', 'attachmentList')
         )->setPaper('A4', 'portrait');
 
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');

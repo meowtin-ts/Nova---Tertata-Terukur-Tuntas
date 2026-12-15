@@ -1,13 +1,4 @@
 {{-- STAFF DASHBOARD: Tugas Saya, Tenggat Mendatang, Target Proyek & Catatan Rapat --}}
-@php
-    $myTotalTasks = $targetTasks->count();
-    $myCompletedTasks = $targetTasks->where('status', 'completed')->count();
-    $myRunningTasks = $targetTasks->where('status', 'running')->count();
-    $myPlanningTasks = $targetTasks->where('status', 'planning')->count();
-    $myTaskPct = $myTotalTasks > 0 ? (int) round(($myCompletedTasks / $myTotalTasks) * 100) : 0;
-    $upcomingDeadlines = $targetTasks->where('status', '!=', 'completed')->take(4);
-@endphp
-
 <div class="d-flex flex-column gap-4" data-role-dashboard="staff">
     {{-- BARIS 1: Ringkasan Tugas Saya (Dark Glass), Progres Mingguan (Klik Modal), Status Tugas Saya --}}
     <div class="nova-dash-row">
@@ -27,11 +18,11 @@
 
                         <div class="nova-big-metrics">
                             <div class="nova-big-metric">
-                                <span class="nova-big-metric__num">{{ $myTotalTasks }}</span>
+                                <span class="nova-big-metric__num">{{ $staffSummary['total'] }}</span>
                                 <span class="nova-big-metric__label">Total Tugas Ditugaskan</span>
                             </div>
                             <div class="nova-big-metric">
-                                <span class="nova-big-metric__num">{{ $myCompletedTasks }}</span>
+                                <span class="nova-big-metric__num">{{ $staffSummary['completed'] }}</span>
                                 <span class="nova-big-metric__label">Tugas Telah Selesai</span>
                             </div>
                         </div>
@@ -55,7 +46,7 @@
                         <div class="col-4">
                             <a href="#novaTargetCardTrigger" class="nova-stat-chip">
                                 <i class="ki-outline ki-check-square fs-4" aria-hidden="true"></i>
-                                <div class="nova-stat-chip__num">{{ $myTotalTasks - $myCompletedTasks }}</div>
+                                <div class="nova-stat-chip__num">{{ $staffSummary['pending'] }}</div>
                                 <div class="nova-stat-chip__label">Belum Selesai</div>
                             </a>
                         </div>
@@ -66,24 +57,10 @@
 
         @include('pages.dashboard.partials.weekly-progress-card')
 
-        @include('pages.dashboard.partials.month-progress-card', [
-            'title' => 'Penyelesaian Tugas Saya',
-            'titleI18n' => null,
-            'badgeLabel' => 'Personal',
-            'badgeClass' => 'badge-light-primary',
-            'subtitleHtml' => '<strong class="text-gray-900">' . e($myCompletedTasks) . ' dari ' . e($myTotalTasks) . '</strong> tugas selesai',
-            'legendItems' => [
-                ['dotClass' => 'nova-legend-dot--finished', 'i18n' => 'dashboard.legend_finished', 'label' => 'Selesai', 'count' => $myCompletedTasks],
-                ['dotClass' => 'nova-legend-dot--active', 'i18n' => 'dashboard.legend_running', 'label' => 'Berjalan', 'count' => $myRunningTasks],
-                ['dotClass' => 'nova-legend-dot--pending', 'i18n' => 'dashboard.legend_planning', 'label' => 'Perencanaan', 'count' => $myPlanningTasks],
-            ],
-            'pct' => $myTaskPct,
-            'pctLabel' => 'selesai',
-            'pctLabelI18n' => 'dashboard.done_label',
-            'ringColor' => 'var(--nova-legend-finished)',
+        @include('pages.dashboard.partials.month-progress-card', array_merge($monthCard, [
             'actionsHtml' => '<a href="' . e(route('project.index')) . '" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px"><span data-i18n="dashboard.view_all_projects">Lihat Semua Project</span></a>'
                 . '<a href="' . e(route('chatbot.index')) . '" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px"><span>AI Support</span></a>',
-        ])
+        ]))
     </div>
 
     {{-- BARIS 2: Target Proyek Saya + Tenggat Waktu Mendatang --}}
@@ -105,7 +82,7 @@
                     </div>
 
                     <div class="d-flex flex-column gap-2">
-                        @forelse ($upcomingDeadlines as $uTask)
+                        @forelse ($staffSummary['upcomingDeadlines'] as $uTask)
                             <a href="{{ $uTask->project ? route('project.show', $uTask->project->id) : route('project.index') }}"
                                class="nova-list-row text-decoration-none px-3 rounded-3"
                                style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">

@@ -54,24 +54,10 @@
 
         @include('pages.dashboard.partials.weekly-progress-card')
 
-        @include('pages.dashboard.partials.month-progress-card', [
-            'title' => 'Progres Bulan Ini',
-            'titleI18n' => 'dashboard.month_progress',
-            'badgeLabel' => 'Tim & Proyek',
-            'badgeClass' => 'badge-light-success',
-            'subtitleHtml' => '<strong class="text-gray-900">' . e($momCountDisplay) . ' MoM</strong> pada ' . e(now()->format('F Y')),
-            'legendItems' => [
-                ['dotClass' => 'nova-legend-dot--active', 'i18n' => 'dashboard.legend_active', 'label' => 'Aktif', 'count' => $activeCount],
-                ['dotClass' => 'nova-legend-dot--finished', 'i18n' => 'dashboard.legend_finished', 'label' => 'Selesai', 'count' => $finishedCount],
-                ['dotClass' => 'nova-legend-dot--pending', 'i18n' => 'dashboard.legend_pending', 'label' => 'Tertunda', 'count' => $planningCount],
-            ],
-            'pct' => $activePct,
-            'pctLabel' => 'aktif',
-            'pctLabelI18n' => 'dashboard.active_label',
-            'ringColor' => 'var(--nova-legend-active)',
+        @include('pages.dashboard.partials.month-progress-card', array_merge($monthCard, [
             'actionsHtml' => '<a href="' . e(route('minutes-of-meeting.index')) . '" class="nova-icon-circle text-decoration-none" style="background: var(--nova-surface-dark) !important; color: #fff !important;" title="Lihat Semua MoM" aria-label="Lihat Semua MoM"><i class="ki-outline ki-message-edit fs-4 text-white" aria-hidden="true"></i></a>'
                 . '<a href="' . e(route('manager-report')) . '" class="btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px"><span data-i18n="nav.manager_report">Manager Report</span></a>',
-        ])
+        ]))
     </div>
 
     {{-- BARIS 2: Ringkasan Client (sebelum Project) + Beban Kerja Anggota Tim --}}
@@ -93,18 +79,13 @@
 
                         <div class="d-flex flex-column gap-3">
                             @forelse ($teamMembers as $member)
-                                @php
-                                    $mTotal = (int) $member->total_tasks;
-                                    $mDone = (int) $member->completed_tasks;
-                                    $mPct = $mTotal > 0 ? (int) round(($mDone / $mTotal) * 100) : 0;
-                                @endphp
                                 <a href="{{ route('profile.show', $member->id) }}" class="text-decoration-none p-3 rounded-4 d-block" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
                                         <span class="fw-semibold text-gray-900">{{ $member->name }}</span>
-                                        <span class="fs-8 fw-semibold text-primary">{{ $mDone }}/{{ $mTotal }} tugas ({{ $mPct }}%)</span>
+                                        <span class="fs-8 fw-semibold text-primary">{{ $member->completed_tasks }}/{{ $member->total_tasks }} tugas ({{ $member->completion_pct }}%)</span>
                                     </div>
                                     <div class="progress h-6px">
-                                        <div class="progress-bar bg-primary" style="width: {{ $mPct }}%;"></div>
+                                        <div class="progress-bar bg-primary" style="width: {{ $member->completion_pct }}%;"></div>
                                     </div>
                                 </a>
                             @empty

@@ -55,7 +55,10 @@ class ClientController extends Controller
             ],
         ];
 
-        return view('pages.client.index', compact('breadcrumb', 'clientFilters'));
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
+
+        return view('pages.client.index', compact('breadcrumb', 'clientFilters', 'searchValue', 'sortDir'));
     }
 
     public function datatable(Request $request)

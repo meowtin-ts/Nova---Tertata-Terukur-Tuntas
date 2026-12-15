@@ -8,26 +8,18 @@
             </svg>
             <span data-i18n="common.back">Kembali</span>
         </a>
-        @if (auth()->user()->role !== 'staff')
+        @can('manage-projects')
             <a href="{{ route('project.edit', $project->id) }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                 </svg>
                 <span data-i18n="project.edit">Edit Project</span>
             </a>
-        @endif
+        @endcan
     </div>
 @endsection
 
 @section('content')
-@php
-    $statusColor = [
-        'planning' => 'primary',
-        'running' => 'info',
-        'completed' => 'success',
-        'cancelled' => 'danger',
-    ][$project->status] ?? 'secondary';
-@endphp
 <div class="card">
     <div class="card-body p-6">
         <div class="nova-detail-stack">
@@ -150,23 +142,14 @@
                     </div>
 
                     <div class="nova-kanban-grid d-none" id="projectTasksKanbanView">
-                        @php
-                            $kanbanColumns = [
-                                'planning'  => ['label' => 'Perencanaan', 'badge' => 'badge-light-primary'],
-                                'running'   => ['label' => 'Berjalan', 'badge' => 'badge-light-info'],
-                                'completed' => ['label' => 'Selesai (Done)', 'badge' => 'badge-light-success'],
-                                'cancelled' => ['label' => 'Dibatalkan', 'badge' => 'badge-light-danger'],
-                            ];
-                        @endphp
                         @foreach ($kanbanColumns as $colKey => $colMeta)
-                            @php $colTasks = $tasks->where('status', $colKey); @endphp
                             <div class="nova-kanban-col" data-kanban-col="{{ $colKey }}">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <span class="fw-bold fs-7">{{ $colMeta['label'] }}</span>
-                                    <span class="badge {{ $colMeta['badge'] }} js-kanban-col-count">{{ $colTasks->count() }}</span>
+                                    <span class="badge {{ $colMeta['badge'] }} js-kanban-col-count">{{ $colMeta['count'] }}</span>
                                 </div>
                                 <div class="js-kanban-col-body">
-                                    @forelse ($colTasks as $kTask)
+                                    @forelse ($colMeta['tasks'] as $kTask)
                                         <div class="nova-kanban-card" data-task-id="{{ $kTask->id }}">
                                             <div class="fw-semibold fs-7 mb-1 js-kanban-card-title {{ $colKey === 'completed' ? 'text-decoration-line-through text-muted' : '' }}">{{ $kTask->nama }}</div>
                                             <div class="text-muted fs-9">{{ $kTask->user->name ?? '-' }} &bull; {{ format_localized_date($kTask->deadline) }}</div>

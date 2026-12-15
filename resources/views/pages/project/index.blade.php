@@ -1,72 +1,17 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (auth()->user()->role !== 'staff')
+    @can('manage-projects')
         <a href="{{ route('project.create') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14"/><path d="M5 12h14"/>
             </svg>
             <span data-i18n="project.add">Tambah Project</span>
         </a>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
-    @php
-        $projectFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterProjectStatus',
-                'name' => 'status',
-                'placeholder' => 'Semua Status',
-                'placeholderI18n' => 'project.all_status',
-                'searchPlaceholder' => 'Cari status...',
-                'value' => request('status', ''),
-                'options' => [
-                    ['value' => 'planning', 'label' => 'Perencanaan', 'i18n' => 'project.status_planning'],
-                    ['value' => 'running', 'label' => 'Berjalan', 'i18n' => 'project.status_running'],
-                    ['value' => 'completed', 'label' => 'Selesai', 'i18n' => 'project.status_completed'],
-                    ['value' => 'cancelled', 'label' => 'Dibatalkan', 'i18n' => 'project.status_cancelled'],
-                ],
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterProjectPhase',
-                'name' => 'phase',
-                'placeholder' => 'Semua Phase',
-                'placeholderI18n' => 'project.all_phase',
-                'searchPlaceholder' => 'Cari phase...',
-                'value' => request('phase', ''),
-                'options' => [
-                    ['value' => 'pra', 'label' => 'Pra Proyek', 'i18n' => 'project.phase_pra'],
-                    ['value' => 'pelaksanaan', 'label' => 'Pelaksanaan', 'i18n' => 'project.phase_pelaksanaan'],
-                    ['value' => 'pasca', 'label' => 'Pasca Proyek', 'i18n' => 'project.phase_pasca'],
-                ],
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterProjectClient',
-                'name' => 'client_id',
-                'placeholder' => 'Semua Client',
-                'placeholderI18n' => 'project.all_client',
-                'searchPlaceholder' => 'Cari client...',
-                'value' => (string) request('client_id', ''),
-                'options' => $clients->map(fn ($c) => [
-                    'value' => (string) $c->id,
-                    'label' => $c->client_name,
-                ])->values()->all(),
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterProjectDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
@@ -77,11 +22,11 @@
         <div class="card-body pt-0">
             <x-ui.filter-bar
                 search-id="projectSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari nama, kode, klien, status..."
                 search-placeholder-i18n="project.search_placeholder"
                 sort-id="projectSortBtn"
-                :sort-dir="request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="projectResetBtn"
                 :filters="$projectFilters"
             />

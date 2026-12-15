@@ -233,10 +233,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Deadline</label>
-                                                    @php
-                                                        $taskDeadline = $task->deadline ? \Carbon\Carbon::parse($task->deadline)->format('Y-m-d') : '';
-                                                    @endphp
-                                                    <input type="text" name="deadline" value="{{ $taskDeadline }}" data-nova-datepicker data-placeholder="Pilih deadline..."
+                                                    <input type="text" name="deadline" value="{{ $task->deadline_formatted ?? '' }}" data-nova-datepicker data-placeholder="Pilih deadline..."
                                                         class="form-control form-control-solid">
                                                 </div>
                                                 <div class="col-md-4">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
+    @can('manage-settings')
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
             data-bs-toggle="modal" data-bs-target="#modalAddSetting">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,7 +9,7 @@
             </svg>
             <span data-i18n="settings.add">Tambah Pengaturan</span>
         </button>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
@@ -165,27 +165,7 @@
     </div>
 
     {{-- ROW 2: WORKSPACE / APP SETTINGS CRUD TABLE (ADMIN & MANAGER) --}}
-    @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
-        @php
-            $settingFilters = [
-                [
-                    'type' => 'select',
-                    'id' => 'filterSettingGroup',
-                    'name' => 'setting_group',
-                    'placeholder' => 'Semua Grup',
-                    'placeholderI18n' => 'settings.all_groups',
-                    'searchPlaceholder' => 'Cari grup...',
-                    'value' => '',
-                    'options' => [
-                        ['value' => 'general', 'label' => 'General'],
-                        ['value' => 'project', 'label' => 'Project'],
-                        ['value' => 'notification', 'label' => 'Notification'],
-                        ['value' => 'supabase', 'label' => 'Supabase'],
-                    ],
-                ],
-            ];
-        @endphp
-
+    @can('manage-settings')
         <div class="card nova-datatable-card">
             <div class="card-header border-0 pt-6">
                 <div class="card-title">
@@ -225,7 +205,7 @@
                 <x-ui.floating-pagination table-id="settingsTable" />
             </div>
         </div>
-    @endif
+    @endcan
 </div>
 @endsection
 

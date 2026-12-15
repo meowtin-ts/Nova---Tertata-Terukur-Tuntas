@@ -2,35 +2,22 @@
     @forelse ($items as $mom)
         {{-- GRID CARD PER MoM --}}
         <div class="col-12 col-md-6 col-lg-4">
-            @php
-                $creatorPhoto = $mom->creator && $mom->creator->photo
-                    ? url('/user-photo/' . basename($mom->creator->photo))
-                    : (auth()->user()->photo ? url('/user-photo/' . basename(auth()->user()->photo)) : asset('media/avatars/blank.png'));
-                $catLabels = [
-                    'notulensi' => ['Notulensi Rapat', 'mom.cat_minutes'],
-                    'berita_acara' => ['Berita Acara', 'mom.cat_ba'],
-                    'surat' => ['Surat', 'mom.cat_letter'],
-                    'lainnya' => ['Dokumen Lain', 'mom.cat_other'],
-                ];
-                $catInfo = $catLabels[$mom->category ?? 'notulensi'] ?? $catLabels['notulensi'];
-                $isExpired = $mom->isExpired();
-            @endphp
-            <div class="card shadow-sm h-100 d-flex flex-column {{ $isExpired ? 'opacity-75' : '' }}">
+            <div class="card shadow-sm h-100 d-flex flex-column {{ $mom->is_expired ? 'opacity-75' : '' }}">
                 <div class="card-body d-flex flex-column">
                     {{-- HEADER: Avatar, Date, Badges --}}
                     <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                         <div class="symbol symbol-circle symbol-35px flex-shrink-0">
                             <div class="symbol-label p-0 overflow-hidden">
                                 <img
-                                    src="{{ $creatorPhoto }}"
+                                    src="{{ $mom->creator_photo_url }}"
                                     alt="{{ $mom->creator->name ?? 'Avatar' }}"
                                     class="w-100 h-100 object-fit-cover"
                                 >
                             </div>
                         </div>
                         <div class="d-flex flex-column gap-2">
-                            <span class="badge badge-light-primary fs-8" data-i18n="{{ $catInfo[1] }}">{{ $catInfo[0] }}</span>
-                            @if ($isExpired)
+                            <span class="badge badge-light-primary fs-8" data-i18n="{{ $mom->category_i18n }}">{{ $mom->category_label }}</span>
+                            @if ($mom->is_expired)
                                 <span class="badge badge-light-danger fs-8">Expired</span>
                             @endif
                         </div>
@@ -42,7 +29,7 @@
                             {{ format_localized_date($mom->meeting_date) }}
                         </div>
                         <span class="fw-semibold fs-7 view-text">
-                            {{ $mom->meeting_time ? \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') . ' WIB' : '-' }}
+                            {{ $mom->meeting_time_label }}
                         </span>
                     </div>
 
@@ -65,7 +52,7 @@
                     @if ($mom->expiry_date)
                         <div class="fs-7 mb-3 view-text">
                             <span class="text-muted">Berlaku hingga:</span>
-                            <span class="fw-semibold {{ $isExpired ? 'text-danger' : 'text-success' }}">
+                            <span class="fw-semibold {{ $mom->is_expired ? 'text-danger' : 'text-success' }}">
                                 {{ format_localized_date($mom->expiry_date) }}
                             </span>
                         </div>

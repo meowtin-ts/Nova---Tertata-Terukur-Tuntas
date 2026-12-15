@@ -64,6 +64,9 @@ class ManagerReportController extends Controller
             ],
         ];
 
+        $data['searchValue'] = (string) $request->input('search', '');
+        $data['sortDir'] = $this->resolveSortDir($request, 'sort', 'asc');
+
         return view('pages.manager-report.index', $data);
     }
 

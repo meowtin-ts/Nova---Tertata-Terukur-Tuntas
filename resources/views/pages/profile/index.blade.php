@@ -23,15 +23,6 @@
 @endsection
 
 @section('content')
-    @php
-        $photoUrl = $user->photo
-            ? url('/user-photo/' . basename($user->photo))
-            : asset('media/avatars/blank.png');
-        $bannerUrl = $user->banner
-            ? url('/user-banner/' . basename($user->banner))
-            : null;
-    @endphp
-
     <div class="nova-profile-page d-flex flex-column gap-4">
         {{-- HERO PROFILE CARD WITH BANNER --}}
         <div class="card nova-profile-hero overflow-hidden">

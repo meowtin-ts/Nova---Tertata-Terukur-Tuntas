@@ -86,6 +86,8 @@ class ProjectController extends Controller
             'planing' => $indexData['planing'],
             'clients' => $clients,
             'projectFilters' => $projectFilters,
+            'searchValue' => (string) $request->input('search', ''),
+            'sortDir' => $this->resolveSortDir($request, 'sort', 'asc'),
         ]);
     }
 
@@ -292,6 +294,13 @@ class ProjectController extends Controller
             'sub' => 'Detail',
         ];
 
+        $statusColor = [
+            'planning' => 'primary',
+            'running' => 'info',
+            'completed' => 'success',
+            'cancelled' => 'danger',
+        ][$project->status] ?? 'secondary';
+
         $kanbanColumns = collect([
             'planning' => ['label' => 'Perencanaan', 'badge' => 'badge-light-primary'],
             'running' => ['label' => 'Berjalan', 'badge' => 'badge-light-info'],
@@ -309,7 +318,7 @@ class ProjectController extends Controller
             ];
         })->all();
 
-        return view('pages.project.show', compact('project', 'tasks', 'breadcrumb', 'kanbanColumns'));
+        return view('pages.project.show', compact('project', 'tasks', 'breadcrumb', 'kanbanColumns', 'statusColor'));
     }
 
     public function update(UpdateProjectRequest $request, $id, ProjectService $projectService)

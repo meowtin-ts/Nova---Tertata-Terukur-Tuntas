@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (auth()->user()->role !== 'staff')
+    @can('manage-clients')
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
             data-bs-target="#modalAddClient">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,49 +9,10 @@
             </svg>
             <span data-i18n="client.add">Tambah Client</span>
         </button>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
-    @php
-        $clientFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterClientType',
-                'name' => 'client_type',
-                'placeholder' => 'Semua Tipe',
-                'placeholderI18n' => 'client.all_type',
-                'searchPlaceholder' => 'Cari tipe client...',
-                'value' => request('client_type', ''),
-                'options' => [
-                    ['value' => 'Pemerintah', 'label' => 'Pemerintah', 'i18n' => 'client.type_gov'],
-                    ['value' => 'Swasta', 'label' => 'Swasta', 'i18n' => 'client.type_private'],
-                ],
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterClientStatus',
-                'name' => 'status',
-                'placeholder' => 'Semua Status',
-                'placeholderI18n' => 'client.all_status',
-                'searchPlaceholder' => 'Cari status...',
-                'value' => request('status', ''),
-                'options' => [
-                    ['value' => 'active', 'label' => 'Aktif', 'i18n' => 'common.active'],
-                    ['value' => 'inactive', 'label' => 'Nonaktif', 'i18n' => 'common.inactive'],
-                ],
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterClientDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
@@ -62,11 +23,11 @@
         <div class="card-body pt-0">
             <x-ui.filter-bar
                 search-id="clientSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari kode, nama client, PIC, email, telepon..."
                 search-placeholder-i18n="client.search_placeholder"
                 sort-id="clientSortBtn"
-                :sort-dir="request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="clientResetBtn"
                 :filters="$clientFilters"
             />

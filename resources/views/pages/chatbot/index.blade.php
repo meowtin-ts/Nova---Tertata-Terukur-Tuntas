@@ -10,21 +10,6 @@
 @endsection
 
 @section('content')
-@php
-    $initConversations = $conversations->map(fn ($c) => [
-        'id' => $c->id,
-        'title' => $c->title,
-        'messages_count' => (int) ($c->messages_count ?? 0),
-        'updated_human' => $c->updated_at?->diffForHumans() ?? '',
-    ])->values();
-
-    $initMessages = $activeMessages->map(fn ($m) => [
-        'id' => $m->id,
-        'role' => $m->role,
-        'text' => $m->content,
-    ])->values();
-@endphp
-
 <div class="row g-4">
     {{-- RIWAYAT CHAT PER AKUN (DATABASE) --}}
     <div class="col-lg-4 col-xl-3 order-2 order-lg-1 nova-chat-history-col" id="novaChatHistoryCol">
@@ -57,9 +42,8 @@
                 </div>
             </div>
             <div class="card-body pt-0 d-flex flex-column gap-2 nova-chat-history-list" id="novaChatHistoryList">
-                @forelse ($initConversations as $conv)
-                    @php $isActive = $activeConversation && $activeConversation->id === $conv['id']; @endphp
-                    <div class="nova-chat-history-item {{ $isActive ? 'is-active' : '' }}" data-conversation-id="{{ $conv['id'] }}">
+                @forelse ($serializedConversations as $conv)
+                    <div class="nova-chat-history-item {{ ($activeConversation && $activeConversation->id === $conv['id']) ? 'is-active' : '' }}" data-conversation-id="{{ $conv['id'] }}">
                         <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="{{ $conv['id'] }}" title="{{ $conv['title'] }}">
                             <span class="nova-chat-history-item__badge" aria-hidden="true">{{ mb_strtoupper(mb_substr($conv['title'] ?: 'P', 0, 1)) }}</span>
                             <span class="nova-chat-history-item__title text-truncate">{{ $conv['title'] }}</span>
@@ -98,7 +82,7 @@
             </div>
 
             <div class="nova-chat-messages" id="novaChatMessages" role="log" aria-live="polite">
-                @if ($initMessages->isEmpty())
+                @if (empty($serializedMessages))
                     <div class="nova-chat-bubble nova-chat-bubble--assistant">
                         <div class="fw-semibold mb-1">Halo, {{ $user->name }}!</div>
                         <div>Saya asisten AI Nova Support. Tanyakan apa saja tentang analisis risiko, komunikasi klien, checklist serah terima proyek, atau penyusunan dokumen operasional.</div>
@@ -132,23 +116,6 @@
 @endsection
 
 @push('scripts')
-@php
-    $chatbotInitPayload = [
-        'userName' => $user->name,
-        'activeConversationId' => $activeConversation?->id,
-        'conversations' => $conversations->map(fn ($c) => [
-            'id' => $c->id,
-            'title' => $c->title,
-            'messages_count' => (int) ($c->messages_count ?? 0),
-            'updated_human' => $c->updated_at?->diffForHumans() ?? '',
-        ])->values(),
-        'messages' => $activeMessages->map(fn ($m) => [
-            'id' => $m->id,
-            'role' => $m->role,
-            'text' => $m->content,
-        ])->values(),
-    ];
-@endphp
 <div class="d-none" data-nova-page="chatbot-index"></div>
 <script id="novaChatbotInitData" type="application/json">@json($chatbotInitPayload)</script>
 <script>

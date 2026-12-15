@@ -8,87 +8,6 @@
 @endsection
 
 @section('content')
-    @php
-        $userOptions = $users->map(function ($u) {
-            return [
-                'value' => (string) $u->id,
-                'label' => $u->name . ' (' . ucfirst((string) $u->role) . ')',
-            ];
-        })->values()->all();
-
-        $moduleOptions = collect($modules)->map(function ($mod) {
-            return [
-                'value' => $mod,
-                'label' => ucfirst($mod),
-                'i18n' => 'activity_log.module_' . $mod,
-            ];
-        })->values()->all();
-
-        $actionFallbackLabels = [
-            'create' => 'Buat',
-            'update' => 'Ubah',
-            'delete' => 'Hapus',
-            'upload' => 'Unggah File',
-            'replace_file' => 'Ganti File',
-            'delete_file' => 'Hapus File',
-            'login' => 'Login',
-            'logout' => 'Logout',
-            'setting_change' => 'Ubah Pengaturan',
-        ];
-
-        $actionOptions = collect($actions)->map(function ($act) use ($actionFallbackLabels) {
-            return [
-                'value' => $act,
-                'label' => $actionFallbackLabels[$act] ?? ucfirst($act),
-                'i18n' => 'activity_log.action_' . $act,
-            ];
-        })->values()->all();
-
-        $activityFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterActivityUser',
-                'name' => 'user_id',
-                'placeholder' => 'Semua Pengguna',
-                'placeholderI18n' => 'activity_log.all_users',
-                'searchPlaceholder' => 'Cari pengguna...',
-                'searchPlaceholderI18n' => 'activity_log.search_user',
-                'value' => request('user_id', ''),
-                'options' => $userOptions,
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterActivityModule',
-                'name' => 'module',
-                'placeholder' => 'Semua Modul',
-                'placeholderI18n' => 'activity_log.all_modules',
-                'searchPlaceholder' => 'Cari modul...',
-                'searchPlaceholderI18n' => 'activity_log.search_module',
-                'value' => request('module', ''),
-                'options' => $moduleOptions,
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterActivityAction',
-                'name' => 'action',
-                'placeholder' => 'Semua Aksi',
-                'placeholderI18n' => 'activity_log.all_actions',
-                'searchPlaceholder' => 'Cari aksi...',
-                'searchPlaceholderI18n' => 'activity_log.search_action',
-                'value' => request('action', ''),
-                'options' => $actionOptions,
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterActivityDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title flex-column align-items-start gap-1">
@@ -102,11 +21,11 @@
         <div class="card-body pt-0">
             <x-ui.filter-bar
                 search-id="activityLogSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari pelaku, objek, keterangan, atau IP..."
                 search-placeholder-i18n="activity_log.search_placeholder"
                 sort-id="activityLogSortBtn"
-                :sort-dir="request('sort', 'desc')"
+                :sort-dir="$sortDir"
                 reset-id="activityLogResetBtn"
                 :filters="$activityFilters"
             />

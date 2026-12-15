@@ -1,15 +1,8 @@
-@php
-    $mode = ($initialMode ?? 'login') === 'register' ? 'register' : 'login';
-    $pageTitle = $mode === 'register' ? 'Sign Up — Nova' : 'Log in — Nova';
-    $loginErrorMessage = $mode === 'login'
-        ? (session('error') ?: ($errors->any() ? $errors->first() : null))
-        : null;
-@endphp
 <!DOCTYPE html>
 <html lang="id" data-theme="light" data-bs-theme="light">
 
 <head>
-    @include('layouts.head', ['title' => $pageTitle, 'isAuthLayout' => true])
+    @include('layouts.head', ['title' => $pageTitle ?? 'Log in — Nova', 'isAuthLayout' => true])
 </head>
 
 <body class="nova-login-body">
@@ -358,12 +351,12 @@
     {{-- Glassmorphism Login Error Popup Modal (Zero Layout Shift) --}}
     <div
         id="novaAuthErrorModal"
-        class="nova-auth-modal {{ $loginErrorMessage ? 'is-open' : '' }}"
+        class="nova-auth-modal {{ ($mode === 'login' && (session('error') || $errors->any())) ? 'is-open' : '' }}"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="novaAuthErrorTitle"
         aria-describedby="novaAuthErrorMessage"
-        aria-hidden="{{ $loginErrorMessage ? 'false' : 'true' }}"
+        aria-hidden="{{ ($mode === 'login' && (session('error') || $errors->any())) ? 'false' : 'true' }}"
     >
         <div class="nova-auth-modal__backdrop" data-auth-modal-close></div>
         <div class="nova-auth-modal__dialog" role="document">
@@ -389,7 +382,7 @@
             </div>
 
             <h2 id="novaAuthErrorTitle" class="nova-auth-modal__title" data-i18n="auth.login_failed_title">Login Gagal</h2>
-            <p id="novaAuthErrorMessage" class="nova-auth-modal__desc">{{ $loginErrorMessage ?? '' }}</p>
+            <p id="novaAuthErrorMessage" class="nova-auth-modal__desc">{{ $mode === 'login' ? (session('error') ?: $errors->first()) : '' }}</p>
 
             <button
                 type="button"

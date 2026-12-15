@@ -11,41 +11,15 @@
 @endsection
 
 @section('content')
-    @php
-        $momFilters = [
-            [
-                'type' => 'date-range',
-                'id' => 'momDateRangePicker',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-            [
-                'type' => 'select',
-                'id' => 'momProjectFilter',
-                'name' => 'project_id',
-                'placeholder' => 'Semua Pekerjaan',
-                'placeholderI18n' => 'mom.all_projects',
-                'searchPlaceholder' => 'Cari project...',
-                'value' => (string) request('project_id', ''),
-                'options' => $projects->map(fn ($p) => [
-                    'value' => (string) $p->id,
-                    'label' => $p->project_name,
-                ])->values()->all(),
-            ],
-        ];
-    @endphp
-
     <div class="card mb-5">
         <div class="card-body pb-4">
             <x-ui.filter-bar
                 search-id="momSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari topik, project, lokasi, peserta..."
                 search-placeholder-i18n="mom.search_placeholder"
                 sort-id="momSortBtn"
-                :sort-dir="$sortDir ?? request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="momResetBtn"
                 :filters="$momFilters"
                 class="mb-4"
@@ -54,12 +28,11 @@
             {{-- CATEGORY CHIPS --}}
             <div class="d-flex flex-wrap align-items-center gap-2" id="momCategoryChips">
                 <span class="text-muted fs-8 fw-semibold me-1" data-i18n="mom.category">Kategori:</span>
-                @php $activeCat = request('category', 'all'); @endphp
-                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'notulensi' ? 'badge-light-dark' : 'badge-light-primary' }}" data-mom-category="notulensi" data-i18n="mom.cat_minutes">Notulensi Rapat</button>
-                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'berita_acara' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="berita_acara" data-i18n="mom.cat_ba">Berita Acara</button>
-                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'surat' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="surat" data-i18n="mom.cat_letter">Surat</button>
-                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'lainnya' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="lainnya" data-i18n="mom.cat_other">Dokumen Lain</button>
-                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCat === 'all' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="all" data-i18n="mom.cat_all">Semua</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCategory === 'notulensi' ? 'badge-light-dark' : 'badge-light-primary' }}" data-mom-category="notulensi" data-i18n="mom.cat_minutes">Notulensi Rapat</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCategory === 'berita_acara' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="berita_acara" data-i18n="mom.cat_ba">Berita Acara</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCategory === 'surat' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="surat" data-i18n="mom.cat_letter">Surat</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCategory === 'lainnya' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="lainnya" data-i18n="mom.cat_other">Dokumen Lain</button>
+                <button type="button" class="btn btn-sm badge px-3 py-2 border-0 {{ $activeCategory === 'all' ? 'badge-light-dark' : 'badge-light' }}" data-mom-category="all" data-i18n="mom.cat_all">Semua</button>
             </div>
         </div>
     </div>
@@ -74,7 +47,7 @@
         </div>
 
         <div id="momTimelineContainer" class="card-body overflow-auto">
-            @include('pages.minutes-of-meeting.partials.timeline', ['items' => $items->items()])
+            @include('pages.minutes-of-meeting.partials.timeline', ['items' => $timelineItems])
         </div>
 
         <x-ui.floating-pagination table-id="momGrid" :paginator="$items" />

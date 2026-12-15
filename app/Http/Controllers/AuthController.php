@@ -23,7 +23,10 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        return view('auth.login', [
+            'mode' => 'login',
+            'pageTitle' => 'Log in — Nova',
+        ]);
     }
 
     public function login(LoginRequest $request)
@@ -121,7 +124,10 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.register');
+        return view('auth.register', [
+            'mode' => 'register',
+            'pageTitle' => 'Sign Up — Nova',
+        ]);
     }
 
     public function register(RegisterRequest $request)

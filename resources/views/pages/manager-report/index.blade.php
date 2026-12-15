@@ -2,7 +2,7 @@
 
 @section('action')
     <div class="d-flex flex-wrap align-items-center gap-2">
-        @if (auth()->user()->role === 'manager')
+        @can('send-manager-report')
             <button type="button" class="btn btn-light-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
                 data-bs-toggle="modal" data-bs-target="#modalSendReportToAdmin">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -10,7 +10,7 @@
                 </svg>
                 <span data-i18n="report.send_to_admin">Kirim Report ke Admin</span>
             </button>
-        @endif
+        @endcan
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" onclick="window.print()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
@@ -21,60 +21,6 @@
 @endsection
 
 @section('content')
-    @php
-        $reportFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterReportStatus',
-                'name' => 'status',
-                'placeholder' => 'Semua Status Project',
-                'placeholderI18n' => 'report.all_project_status',
-                'searchPlaceholder' => 'Cari status...',
-                'value' => request('status', ''),
-                'options' => [
-                    ['value' => 'planning', 'label' => 'Perencanaan', 'i18n' => 'report.planning'],
-                    ['value' => 'running', 'label' => 'Berjalan', 'i18n' => 'report.running'],
-                    ['value' => 'completed', 'label' => 'Selesai', 'i18n' => 'report.completed'],
-                    ['value' => 'cancelled', 'label' => 'Dibatalkan', 'i18n' => 'report.cancelled'],
-                ],
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterReportProject',
-                'name' => 'project_id',
-                'placeholder' => 'Semua Project',
-                'placeholderI18n' => 'report.all_project',
-                'searchPlaceholder' => 'Cari project...',
-                'value' => (string) request('project_id', ''),
-                'options' => $projects->map(fn ($p) => [
-                    'value' => (string) $p->id,
-                    'label' => $p->project_name,
-                ])->values()->all(),
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterReportClient',
-                'name' => 'client_id',
-                'placeholder' => 'Semua Client',
-                'placeholderI18n' => 'report.all_client',
-                'searchPlaceholder' => 'Cari client...',
-                'value' => (string) request('client_id', ''),
-                'options' => $clients->map(fn ($c) => [
-                    'value' => (string) $c->id,
-                    'label' => $c->client_name,
-                ])->values()->all(),
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterReportDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     {{-- =========================
     SEARCH, FILTER & SORTING TOOLBAR
     ========================= --}}
@@ -82,11 +28,11 @@
         <div class="card-body">
             <x-ui.filter-bar
                 search-id="reportSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari project, klien, topik MoM, lokasi..."
                 search-placeholder-i18n="report.search_placeholder"
                 sort-id="reportSortBtn"
-                :sort-dir="request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="reportResetBtn"
                 :filters="$reportFilters"
                 class="mb-0"
@@ -271,7 +217,7 @@
         </div>
     </div>
 
-    @if (auth()->user()->role === 'manager')
+    @can('send-manager-report')
         <div class="modal fade" id="modalSendReportToAdmin" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
@@ -312,7 +258,7 @@
                 </div>
             </div>
         </div>
-    @endif
+    @endcan
 @endpush
 
 @push('scripts')
