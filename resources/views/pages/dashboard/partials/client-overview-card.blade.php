@@ -3,8 +3,7 @@
         <div>
             <div class="nova-card-head mb-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                        style="width: 34px; height: 34px; background: var(--nova-surface-subtle); color: var(--nova-primary);">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle nova-dash-icon-box">
                         <i class="ki-outline ki-address-book fs-4" aria-hidden="true"></i>
                     </span>
                     <h2 class="nova-card-title">Ringkasan Client</h2>
@@ -15,11 +14,11 @@
             </div>
 
             <div class="d-flex align-items-center gap-3 mb-3">
-                <div class="px-3 py-2 rounded-3 flex-fill" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                <div class="px-3 py-2 rounded-3 flex-fill nova-glass-tile">
                     <div class="fs-9 text-muted">Total Client</div>
                     <div class="fs-4 fw-bold">{{ $totalClients }}</div>
                 </div>
-                <div class="px-3 py-2 rounded-3 flex-fill" style="background: var(--nova-glass-surface-soft); border: 1px solid var(--nova-glass-border);">
+                <div class="px-3 py-2 rounded-3 flex-fill nova-glass-tile">
                     <div class="fs-9 text-muted">Client Aktif</div>
                     <div class="fs-4 fw-bold text-success">{{ $activeClients }}</div>
                 </div>

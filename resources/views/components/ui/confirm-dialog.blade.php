@@ -7,7 +7,7 @@
     aria-labelledby="novaAlertDialogTitle"
     aria-describedby="novaAlertDialogDesc"
 >
-    <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 440px;">
+    <div class="modal-dialog modal-dialog-centered modal-sm nova-confirm-dialog__modal">
         <div class="modal-content p-2">
             <div class="modal-body p-6">
                 <div class="d-flex align-items-start gap-4">

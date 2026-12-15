@@ -1,19 +1,3 @@
-@php
-    $headerPhoto = auth()->check() && auth()->user()->photo
-        ? url('/user-photo/' . basename(auth()->user()->photo))
-        : asset('media/avatars/blank.png');
-    $isDashboard = Request::routeIs('dashboard', 'dashboard.*');
-
-    // Load user's audio playlist from database
-    $audioPlaylist = [];
-    if (auth()->check()) {
-        $tracks = auth()->user()->audioTracks()->orderBy('sort_order')->get(['filename']);
-        foreach ($tracks as $track) {
-            $audioPlaylist[] = url('/audio/' . basename($track->filename));
-        }
-    }
-@endphp
-
 <header class="nova-topbar">
     <div class="nova-topbar__left">
         <button
@@ -31,8 +15,8 @@
                 <h1
                     class="nova-page-title"
                     data-i18n="header.greeting"
-                    data-i18n-params='@json(["name" => auth()->user()->name ?? "User"])'
-                >Hi, {{ auth()->user()->name ?? 'User' }}!</h1>
+                    data-i18n-params='@json(["name" => $shellUser->name ?? "User"])'
+                >Hi, {{ $shellUser->name ?? 'User' }}!</h1>
                 <div class="nova-breadcrumb-sub" data-i18n="header.dashboard_sub">
                     Ringkasan progres proyek dan aktivitas tim Anda
                 </div>
@@ -72,28 +56,28 @@
                     <span data-i18n="common.create">Buat</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2">
-                    @if (auth()->check() && auth()->user()->role !== 'staff')
+                    @can('manage-projects')
                         <li>
                             <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('project.create') }}">
                                 <i class="ki-outline ki-financial-schedule me-2" aria-hidden="true"></i>
                                 <span data-i18n="header.new_project">Project Baru</span>
                             </a>
                         </li>
-                    @endif
+                    @endcan
                     <li>
                         <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('minutes-of-meeting.create') }}">
                             <i class="ki-outline ki-message-edit me-2" aria-hidden="true"></i>
                             <span data-i18n="header.new_mom">Minutes of Meeting</span>
                         </a>
                     </li>
-                    @if (auth()->check() && auth()->user()->role === 'admin')
+                    @can('manage-users')
                         <li>
                             <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('user-management.create') }}">
                                 <i class="ki-outline ki-user-square me-2" aria-hidden="true"></i>
                                 <span data-i18n="header.new_user">User Baru</span>
                             </a>
                         </li>
-                    @endif
+                    @endcan
                 </ul>
             </div>
         @endif
@@ -164,14 +148,14 @@
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                 </svg>
-                <span class="nova-icon-circle__badge" data-notification-count="0" style="display: none;"></span>
+                <span class="nova-icon-circle__badge is-initially-hidden" data-notification-count="0"></span>
             </button>
-            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown shadow-sm border-0 rounded-4 p-0" style="width: 360px; max-width: calc(100vw - 24px); max-height: 500px;">
+            <div class="dropdown-menu dropdown-menu-end nova-notification-dropdown nova-notification-dropdown--panel shadow-sm border-0 rounded-4 p-0">
                 <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
                     <h6 class="mb-0 fw-semibold" data-i18n="notifications.title">Notifikasi</h6>
                     <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="novaMarkAllRead" data-i18n="notifications.mark_all_read">Tandai semua dibaca</button>
                 </div>
-                <div id="novaNotificationList" class="overflow-auto" style="max-height: 360px;">
+                <div id="novaNotificationList" class="overflow-auto nova-notification-list">
                     <div class="text-center py-5 text-muted" data-i18n="notifications.empty">Tidak ada notifikasi</div>
                 </div>
             </div>
@@ -184,7 +168,7 @@
             aria-label="Profil Saya"
             data-i18n-aria="header.my_profile"
         >
-            <img src="{{ $headerPhoto }}" alt="{{ auth()->user()->name ?? 'Avatar' }}" style="{{ auth()->user()?->photoStyle() ?? '' }}">
+            <img src="{{ $headerPhoto }}" alt="{{ $shellUser->name ?? 'Avatar' }}" style="{{ $shellUserPhotoStyle }}">
         </a>
     </div>
 </header>

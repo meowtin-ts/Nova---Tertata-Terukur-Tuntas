@@ -41,4 +41,22 @@ class ProjectTask extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
+    {
+        if ($user->role === 'staff') {
+            return $query->where('user_id', $user->id);
+        }
+
+        if ($user->role === 'manager') {
+            $teamIds ??= $user->teamMemberIdsWithSelf();
+
+            return $query->where(function ($q) use ($user, $teamIds) {
+                $q->whereIn('user_id', $teamIds)
+                    ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id));
+            });
+        }
+
+        return $query;
+    }
 }

@@ -2,21 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Client\StoreClientRequest;
+use App\Http\Requests\Client\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\Project;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Yajra\DataTables\DataTables;
 
 class ClientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'Client',
             'sub'  => 'Index'
         ];
 
-        return view('pages.client.index', compact('breadcrumb'));
+        $clientFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterClientType',
+                'name' => 'client_type',
+                'placeholder' => 'Semua Tipe',
+                'placeholderI18n' => 'client.all_type',
+                'searchPlaceholder' => 'Cari tipe client...',
+                'value' => $request->input('client_type', ''),
+                'options' => [
+                    ['value' => 'Pemerintah', 'label' => 'Pemerintah', 'i18n' => 'client.type_gov'],
+                    ['value' => 'Swasta', 'label' => 'Swasta', 'i18n' => 'client.type_private'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterClientStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status',
+                'placeholderI18n' => 'client.all_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => $request->input('status', ''),
+                'options' => [
+                    ['value' => 'active', 'label' => 'Aktif', 'i18n' => 'common.active'],
+                    ['value' => 'inactive', 'label' => 'Nonaktif', 'i18n' => 'common.inactive'],
+                ],
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterClientDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => $request->input('date_range', ''),
+            ],
+        ];
+
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
+
+        return view('pages.client.index', compact('breadcrumb', 'clientFilters', 'searchValue', 'sortDir'));
     }
 
     public function datatable(Request $request)
@@ -97,18 +139,9 @@ class ClientController extends Controller
             ->make(true);
     }
 
-    public function store(Request $request)
+    public function store(StoreClientRequest $request)
     {
-        $validated = $request->validate([
-            'client_code' => 'nullable|string|max:50|unique:clients,client_code',
-            'client_name' => 'required|string|max:255',
-            'client_type' => 'nullable|string|max:100',
-            'pic_name'    => 'nullable|string|max:255',
-            'email'       => 'nullable|email|max:255',
-            'phone'       => 'nullable|string|max:50',
-            'address'     => 'nullable|string|max:1000',
-            'status'      => 'nullable|in:active,inactive',
-        ]);
+        $validated = $request->validated();
 
         if (!empty($validated['client_code'])) {
             $clientCode = $validated['client_code'];
@@ -153,17 +186,9 @@ class ClientController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateClientRequest $request, $id)
     {
-        $validated = $request->validate([
-            'client_name' => 'required|string|max:255',
-            'client_type' => 'nullable|string|max:100',
-            'pic_name'    => 'nullable|string|max:255',
-            'email'       => 'nullable|email|max:255',
-            'phone'       => 'nullable|string|max:50',
-            'address'     => 'nullable|string|max:1000',
-            'status'      => 'nullable|in:active,inactive',
-        ]);
+        $validated = $request->validated();
 
         $client = Client::findOrFail($id);
         $client->update([
@@ -201,7 +226,7 @@ class ClientController extends Controller
         $client = Client::findOrFail($id);
 
         // Check only non-soft-deleted projects
-        $projectCount = \App\Models\Project::where('client_id', $client->id)->count();
+        $projectCount = Project::where('client_id', $client->id)->count();
         if ($projectCount > 0) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
@@ -214,7 +239,7 @@ class ClientController extends Controller
 
         // Hard-delete soft-deleted projects related to this client
         // Ini perlu karena constraint cascadeOnDelete masih enforce pada soft-deleted rows
-        \App\Models\Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
+        Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
 
         $client->delete();
 

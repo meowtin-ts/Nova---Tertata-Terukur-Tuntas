@@ -2,23 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Project\UpdateProjectTaskStatusRequest;
 use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Services\NotificationService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProjectTaskController extends Controller
 {
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(UpdateProjectTaskStatusRequest $request, $id)
     {
-        $request->validate([
-            'status' => 'required|string|in:planning,running,completed,cancelled',
-        ]);
-
         $currentUser = Auth::user();
         $task = ProjectTask::findOrFail($id);
-        $nextStatus = (string) $request->status;
+        $nextStatus = (string) $request->validated('status');
 
         $previousStatus = null;
         if ($nextStatus === 'completed') {

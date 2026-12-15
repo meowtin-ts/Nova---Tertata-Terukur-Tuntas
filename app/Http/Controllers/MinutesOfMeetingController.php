@@ -2,25 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MinutesOfMeeting\StoreMinutesOfMeetingRequest;
+use App\Http\Requests\MinutesOfMeeting\UpdateMinutesOfMeetingRequest;
 use App\Models\MinutesOfMeeting;
 use App\Models\Project;
 use App\Models\User;
-use App\Services\NotificationService;
+use App\Services\MinutesOfMeetingService;
 use App\Support\MediaStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 
 class MinutesOfMeetingController extends Controller
 {
+    private const CATEGORY_LABELS = [
+        'notulensi' => ['Notulensi Rapat', 'mom.cat_minutes'],
+        'berita_acara' => ['Berita Acara', 'mom.cat_ba'],
+        'surat' => ['Surat', 'mom.cat_letter'],
+        'lainnya' => ['Dokumen Lain', 'mom.cat_other'],
+    ];
+
     public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Minutes of Meeting',
+            'sub' => 'Minutes of Meeting',
         ];
 
         $query = MinutesOfMeeting::with(['project', 'creator']);
@@ -55,25 +63,56 @@ class MinutesOfMeetingController extends Controller
             ->orderBy('id', $sortDir)
             ->paginate(12);
 
+        $timelineItems = $this->presentTimelineItems($items->items());
+
         if ($request->ajax() || $request->boolean('partial')) {
-            return view('pages.minutes-of-meeting.partials.timeline', ['items' => $items->items()]);
+            return view('pages.minutes-of-meeting.partials.timeline', ['items' => $timelineItems]);
         }
 
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
+        $activeCategory = (string) $request->input('category', 'all');
 
-        return view('pages.minutes-of-meeting.index', compact(
-            'breadcrumb',
-            'items',
-            'projects',
-            'sortDir'
-        ));
+        $momFilters = [
+            [
+                'type' => 'date-range',
+                'id' => 'momDateRangePicker',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => $request->input('date_range', ''),
+            ],
+            [
+                'type' => 'select',
+                'id' => 'momProjectFilter',
+                'name' => 'project_id',
+                'placeholder' => 'Semua Pekerjaan',
+                'placeholderI18n' => 'mom.all_projects',
+                'searchPlaceholder' => 'Cari project...',
+                'value' => (string) $request->input('project_id', ''),
+                'options' => $projects->map(fn ($p) => [
+                    'value' => (string) $p->id,
+                    'label' => $p->project_name,
+                ])->values()->all(),
+            ],
+        ];
+
+        return view('pages.minutes-of-meeting.index', [
+            'breadcrumb' => $breadcrumb,
+            'items' => $items,
+            'timelineItems' => $timelineItems,
+            'projects' => $projects,
+            'searchValue' => (string) $request->input('search', ''),
+            'sortDir' => $sortDir,
+            'activeCategory' => $activeCategory,
+            'momFilters' => $momFilters,
+        ]);
     }
 
     public function create()
     {
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Create Minutes of Meeting',
+            'sub' => 'Create Minutes of Meeting',
         ];
 
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
@@ -82,266 +121,75 @@ class MinutesOfMeetingController extends Controller
         return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users'));
     }
 
-    public function store(Request $request)
+    public function store(StoreMinutesOfMeetingRequest $request, MinutesOfMeetingService $momService)
     {
-        $rules = [
-            'project_id' => 'required|exists:projects,id',
-            'topic'      => 'required|string|max:255',
-            'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
-            'participant_ids' => 'nullable|array',
-            'participant_ids.*' => 'integer|exists:users,id',
-        ];
-
-        if ($request->filled('meeting_datetime')) {
-            $rules['meeting_datetime'] = 'required|date';
-        } else {
-            $rules['meeting_date'] = 'required|date';
-            $rules['meeting_time'] = 'nullable|string';
-        }
-
-        $request->validate($rules);
-
-        DB::transaction(function () use ($request) {
-            if ($request->filled('meeting_datetime')) {
-                $ts = strtotime((string) $request->meeting_datetime);
-                $meetingDate = date('Y-m-d', $ts);
-                $meetingTime = date('H:i:s', $ts);
-            } else {
-                $meetingDate = date('Y-m-d', strtotime((string) $request->meeting_date));
-                $meetingTime = $request->filled('meeting_time')
-                    ? date('H:i:s', strtotime((string) $request->meeting_time))
-                    : '09:00:00';
-            }
-
-            $participantIds = array_filter(array_map('intval', $request->input('participant_ids', [])));
-            $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
-            $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
-
-            $cleanDevTasks = $this->cleanTasks($request->input('developer_tasks', []));
-            $cleanClientTasks = $this->cleanTasks($request->input('client_tasks', []));
-
-            $attachmentFiles = [];
-            try {
-                if ($request->hasFile('attachments')) {
-                    $files = $request->file('attachments');
-                    $files = is_array($files) ? $files : [$files];
-                    foreach ($files as $file) {
-                        if (!$file) continue;
-                        $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                        $this->storeAttachmentOrFail($file, $filename);
-                        $attachmentFiles[] = $filename;
-                    }
-                } elseif ($request->hasFile('attachment')) {
-                    $file = $request->file('attachment');
-                    $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                    $this->storeAttachmentOrFail($file, $filename);
-                    $attachmentFiles[] = $filename;
-                }
-            } catch (ValidationException $e) {
-                // Submit gagal di tengah jalan: buang lampiran yang sudah terunggah agar tidak yatim di bucket.
-                $this->discardStoredAttachments($attachmentFiles);
-                throw $e;
-            }
-
-            $mom = MinutesOfMeeting::create([
-                'project_id'        => $request->project_id,
-                'meeting_date'      => $meetingDate,
-                'meeting_time'      => $meetingTime,
-                'location'          => $request->location,
-                'topic'             => $request->topic,
-                'category'          => $request->input('category', 'notulensi'),
-                'participants'      => json_encode($participantIds),
-                'discussion_result' => $discussion,
-                'developer_tasks'   => $cleanDevTasks,
-                'client_tasks'      => $cleanClientTasks,
-                'attachments'       => $attachmentFiles,
-                'note'              => $note,
-                'created_by'        => auth()->id(),
-            ]);
-
-            NotificationService::notifyMomCreated($mom, auth()->id(), $participantIds);
-            if (!empty($participantIds)) {
-                NotificationService::notifyMomParticipantsTagged($mom, auth()->id(), $participantIds);
-            }
-        });
+        $momService->createMom($request, (int) Auth::id());
 
         return redirect()
             ->route('minutes-of-meeting.index')
             ->with('success', 'Minutes of Meeting berhasil disimpan');
     }
 
-    public function show(Request $request, $id)
+    public function show(Request $request, $id, MinutesOfMeetingService $momService)
     {
         $mom = MinutesOfMeeting::with('project.client')->findOrFail($id);
-
-        $meetingDateIso = $mom->meeting_date
-            ? \Carbon\Carbon::parse($mom->meeting_date)->format('Y-m-d')
-            : null;
-
-        // Parse participant IDs and fetch user names
-        $participantIds = [];
-        $participantNames = [];
-        if (is_array($mom->participants)) {
-            $participantIds = array_filter(array_map('intval', $mom->participants));
-        } elseif (is_string($mom->participants)) {
-            $decoded = json_decode($mom->participants, true);
-            if (is_array($decoded)) {
-                $participantIds = array_filter(array_map('intval', $decoded));
-            }
-        }
-        
-        if (!empty($participantIds)) {
-            $participantUsers = User::whereIn('id', $participantIds)->pluck('name')->all();
-            $participantNames = implode(', ', $participantUsers);
-        }
-
-        $momData = [
-            'id'                => $mom->id,
-            'project_name'      => $mom->project->project_name ?? '-',
-            'client_name'       => $mom->project->client->client_name ?? '-',
-            'meeting_date'      => $meetingDateIso,
-            'meeting_date_iso'  => $meetingDateIso,
-            'meeting_time'      => $mom->meeting_time,
-            'location'          => $mom->location,
-            'topic'             => $mom->topic,
-            'category'          => $mom->category ?? 'notulensi',
-            'participants'      => $participantNames ?: '-',
-            'discussion_result' => $mom->discussion_result,
-            'client_tasks'      => $mom->client_tasks ?? [],
-            'developer_tasks'   => $mom->developer_tasks ?? [],
-            'note'              => $mom->note,
-            'attachments'       => $mom->attachments ?? [],
-            'file_base_url'     => url('/minutes-of-meeting/file'),
-            'edit_url'          => route('minutes-of-meeting.edit', $mom->id),
-        ];
+        $momData = $momService->buildDetailPayload($mom);
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'status' => true,
-                'data'   => $momData,
+                'data' => $momData,
             ]);
         }
 
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Detail Minutes of Meeting',
+            'sub' => 'Detail Minutes of Meeting',
         ];
 
         return view('pages.minutes-of-meeting.show', compact('mom', 'momData', 'breadcrumb'));
     }
 
-    public function edit($id)
+    public function edit($id, MinutesOfMeetingService $momService)
     {
         $mom = MinutesOfMeeting::findOrFail($id);
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
         $users = User::orderBy('name')->get(['id', 'name']);
-        
-        // Parse participant IDs from JSON if they exist
-        $participantIds = [];
-        if (is_array($mom->participants)) {
-            $participantIds = array_filter(array_map('intval', $mom->participants));
-        } elseif (is_string($mom->participants)) {
-            $decoded = json_decode($mom->participants, true);
-            if (is_array($decoded)) {
-                $participantIds = array_filter(array_map('intval', $decoded));
-            }
-        }
-        
+        $participantIds = $momService->parseParticipantIds($mom);
+
+        $files = is_array($mom->attachments) ? $mom->attachments : json_decode((string) $mom->attachments, true);
+        $existingAttachmentFile = is_array($files) ? ($files[0] ?? null) : $files;
+        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
+        $developerTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+        $meetingDateFormatted = $mom->meeting_date ? Carbon::parse($mom->meeting_date)->format('Y-m-d') : '';
+        $meetingTimeFormatted = $mom->meeting_time ? Carbon::parse($mom->meeting_time)->format('H:i') : '';
+        $dt = trim($meetingDateFormatted . ' ' . ($mom->meeting_time ?? '09:00'));
+        $formattedDt = $dt ? date('Y-m-d\TH:i', strtotime($dt)) : '';
+
         $breadcrumb = [
             'main' => 'MoM',
-            'sub'  => 'Edit Minutes of Meeting',
+            'sub' => 'Edit Minutes of Meeting',
         ];
 
-        return view('pages.minutes-of-meeting.edit', compact('mom', 'projects', 'users', 'participantIds', 'breadcrumb'));
+        return view('pages.minutes-of-meeting.edit', compact(
+            'mom',
+            'projects',
+            'users',
+            'participantIds',
+            'existingAttachmentFile',
+            'clientTasks',
+            'developerTasks',
+            'meetingDateFormatted',
+            'meetingTimeFormatted',
+            'formattedDt',
+            'breadcrumb'
+        ));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateMinutesOfMeetingRequest $request, $id, MinutesOfMeetingService $momService)
     {
-        $rules = [
-            'project_id' => 'required|exists:projects,id',
-            'topic'      => 'required|string|max:255',
-            'category'   => 'nullable|in:notulensi,berita_acara,surat,lainnya',
-            'attachment' => 'nullable|file|mimes:' . MediaStorage::MEETING_ATTACHMENT_EXTENSIONS . '|max:10240',
-            'participant_ids' => 'nullable|array',
-            'participant_ids.*' => 'integer|exists:users,id',
-        ];
-
-        if ($request->filled('meeting_datetime')) {
-            $rules['meeting_datetime'] = 'required|date';
-        } else {
-            $rules['meeting_date'] = 'required|date';
-            $rules['meeting_time'] = 'nullable|string';
-        }
-
-        $request->validate($rules);
-
         $mom = MinutesOfMeeting::findOrFail($id);
-
-        DB::transaction(function () use ($request, $mom) {
-            if ($request->filled('meeting_datetime')) {
-                $ts = strtotime((string) $request->meeting_datetime);
-                $meetingDate = date('Y-m-d', $ts);
-                $meetingTime = date('H:i:s', $ts);
-            } else {
-                $meetingDate = date('Y-m-d', strtotime((string) $request->meeting_date));
-                $meetingTime = $request->filled('meeting_time')
-                    ? date('H:i:s', strtotime((string) $request->meeting_time))
-                    : ($mom->meeting_time ?? '09:00:00');
-            }
-
-            $newParticipantIds = array_filter(array_map('intval', $request->input('participant_ids', [])));
-            $discussion   = $this->sanitizeRichHtml($request->input('discussion_result'));
-            $note         = $this->sanitizeRichHtml($request->input('attachments_note', $request->input('note')));
-
-            $cleanDevTasks = $this->cleanTasks($request->input('developer_tasks', []));
-            $cleanClientTasks = $this->cleanTasks($request->input('client_tasks', []));
-
-            $attachmentFiles = $mom->attachments;
-            if ($request->hasFile('attachments')) {
-                $uploaded = [];
-                $files = $request->file('attachments');
-                $files = is_array($files) ? $files : [$files];
-                try {
-                    foreach ($files as $file) {
-                        if (!$file) continue;
-                        $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                        $this->storeAttachmentOrFail($file, $filename);
-                        $uploaded[] = $filename;
-                    }
-                } catch (ValidationException $e) {
-                    // Submit gagal di tengah jalan: buang lampiran baru agar tidak yatim di bucket.
-                    $this->discardStoredAttachments($uploaded);
-                    throw $e;
-                }
-                if (!empty($uploaded)) {
-                    $attachmentFiles = $uploaded;
-                }
-            } elseif ($request->hasFile('attachment')) {
-                $file = $request->file('attachment');
-                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-                $this->storeAttachmentOrFail($file, $filename);
-                $attachmentFiles = [$filename];
-            }
-
-            $mom->update([
-                'project_id'        => $request->project_id,
-                'meeting_date'      => $meetingDate,
-                'meeting_time'      => $meetingTime,
-                'location'          => $request->location,
-                'topic'             => $request->topic,
-                'category'          => $request->input('category', $mom->category ?? 'notulensi'),
-                'participants'      => json_encode($newParticipantIds),
-                'discussion_result' => $discussion,
-                'developer_tasks'   => $cleanDevTasks,
-                'client_tasks'      => $cleanClientTasks,
-                'attachments'       => $attachmentFiles,
-                'note'              => $note,
-            ]);
-
-            if (!empty($newParticipantIds)) {
-                NotificationService::notifyMomParticipantsTagged($mom, auth()->id(), $newParticipantIds, true);
-            }
-        });
+        $momService->updateMom($request, $mom, (int) Auth::id());
 
         return redirect()->route('minutes-of-meeting.index')->with('success', 'MoM berhasil diperbarui');
     }
@@ -353,7 +201,7 @@ class MinutesOfMeetingController extends Controller
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => true,
+                'status' => true,
                 'message' => 'Minutes of Meeting berhasil dihapus',
             ]);
         }
@@ -450,78 +298,62 @@ class MinutesOfMeetingController extends Controller
             ->make(true);
     }
 
-    public function generatePdf($id)
+    public function generatePdf($id, MinutesOfMeetingService $momService)
     {
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
+        $participantIds = $momService->parseParticipantIds($mom);
+        $participantsText = !empty($participantIds)
+            ? implode(', ', User::whereIn('id', $participantIds)->pluck('name')->all())
+            : (is_array($mom->participants)
+                ? implode(', ', $mom->participants)
+                : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n"));
+
+        $discussionText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->discussion_result ?? ''))));
+        $noteText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->note ?? ''))));
+        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
+        $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+        $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
 
         $pdf = Pdf::loadView(
             'pages.minutes-of-meeting.pdf.minutes-of-meeting',
-            compact('mom')
+            compact('mom', 'participantsText', 'discussionText', 'noteText', 'clientTasks', 'devTasks', 'attachmentList')
         )->setPaper('A4', 'portrait');
 
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
     }
 
-    /** Hapus lampiran yang sudah terunggah pada submit yang gagal, agar tidak tertinggal di bucket. */
-    private function discardStoredAttachments(array $filenames): void
+    public function file(string $filename)
     {
-        foreach ($filenames as $filename) {
-            if (is_string($filename) && $filename !== '') {
-                MediaStorage::deleteStored($filename, 'minutes-of-meeting');
-            }
-        }
+        $response = MediaStorage::serveFile(basename($filename), 'minutes-of-meeting', null, 3600);
+        abort_unless($response !== null, 404);
+
+        return $response;
     }
 
-    /**
-     * Simpan lampiran MoM; bila gagal, lempar error yang menyebut alasan asli dari storage
-     * supaya lampiran tidak hilang diam-diam dari form.
-     */
-    private function storeAttachmentOrFail(UploadedFile $file, string $filename): void
+    private function presentTimelineItems(array $rawItems): array
     {
-        if (MediaStorage::storeUploaded($file, 'minutes-of-meeting', $filename)) {
-            return;
-        }
+        $viewer = Auth::user();
+        $fallbackPhoto = $viewer ? $viewer->photoUrl() : asset('media/avatars/blank.png');
 
-        throw ValidationException::withMessages([
-            'attachments' => MediaStorage::uploadFailureMessage(
-                'Lampiran "' . $file->getClientOriginalName() . '" gagal diunggah ke storage, jadi Minutes of Meeting tidak disimpan'
-            ),
-        ]);
-    }
+        return array_map(function (MinutesOfMeeting $mom) use ($viewer, $fallbackPhoto) {
+            $creatorPhoto = $mom->creator && $mom->creator->photo
+                ? url('/user-photo/' . basename($mom->creator->photo))
+                : $fallbackPhoto;
+            $catInfo = self::CATEGORY_LABELS[$mom->category ?? 'notulensi'] ?? self::CATEGORY_LABELS['notulensi'];
+            $isExpired = $mom->isExpired();
+            $canManage = $viewer && (
+                in_array($viewer->role, ['admin', 'manager'], true)
+                || ($mom->created_by && (int) $mom->created_by === (int) $viewer->id)
+            );
 
-    private function sanitizeRichHtml(?string $html): ?string
-    {
-        if ($html === null) {
-            return null;
-        }
-        $clean = trim($html);
-        if ($clean === '') {
-            return '';
-        }
-        // Decode entities once if double-escaped from editor, while removing dangerous tags/attrs
-        $clean = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
-        $clean = preg_replace('/<iframe\b[^>]*>[\s\S]*?<\/iframe>/i', '', $clean);
-        $clean = preg_replace('/\son\w+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean);
-        $clean = preg_replace('/href\s*=\s*(["\'])\s*javascript:[\s\S]*?\1/i', 'href="#"', $clean);
-        return strip_tags($clean, '<p><br><ul><ol><li><strong><b><em><i><u><s><blockquote><h1><h2><h3><h4><a>');
-    }
+            $mom->creator_photo_url = $creatorPhoto;
+            $mom->category_label = $catInfo[0];
+            $mom->category_i18n = $catInfo[1];
+            $mom->is_expired = $isExpired;
+            $mom->meeting_time_label = $mom->meeting_time ? Carbon::parse($mom->meeting_time)->format('H:i') . ' WIB' : '-';
+            $mom->can_manage = $canManage;
 
-    private function cleanTasks($rawTasks): array
-    {
-        if (!is_array($rawTasks)) {
-            return [];
-        }
-
-        $result = [];
-        foreach ($rawTasks as $task) {
-            if (!is_array($task)) {
-                continue;
-            }
-            $cleaned = array_map(fn ($v) => is_string($v) ? trim(strip_tags($v)) : $v, $task);
-            if (!empty($cleaned['task']) || !empty($cleaned['deadline']) || !empty($cleaned['case_code'])) {
-                $result[] = $cleaned;
-            }
-        }
-        return $result;
+            return $mom;
+        }, $rawItems);
     }
 }

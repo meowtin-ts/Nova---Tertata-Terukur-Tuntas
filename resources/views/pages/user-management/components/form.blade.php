@@ -42,7 +42,7 @@
                     @enderror
                 </div>
 
-                @if (Auth::user()->role === 'admin')
+                @can('manage-users')
                     <div class="col-md-6">
                         <label class="required form-label">Role</label>
                         <select name="role" id="roleSelect" class="form-select form-select-solid"
@@ -66,7 +66,7 @@
                         </select>
                         <div class="text-muted fs-7 mt-2">Pilih manager jika role yang dibuat adalah Staff.</div>
                     </div>
-                @endif
+                @endcan
 
                 <div class="col-md-6">
                     <label class="form-label">Photo</label>

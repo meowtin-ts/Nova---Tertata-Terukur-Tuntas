@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AudioTrack\StoreAudioTrackRequest;
+use App\Http\Requests\AudioTrack\UpdateAudioTrackOrderRequest;
+use App\Http\Requests\AudioTrack\UpdateAudioTrackRequest;
 use App\Models\AudioTrack;
 use App\Support\MediaStorage;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AudioTrackController extends Controller
@@ -25,12 +27,9 @@ class AudioTrackController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreAudioTrackRequest $request)
     {
-        $validated = $request->validate([
-            'audio' => 'required|file|mimes:' . MediaStorage::AUDIO_EXTENSIONS . '|max:10240', // 10MB
-            'title' => 'nullable|string|max:255',
-        ]);
+        $validated = $request->validated();
 
         $file = $request->file('audio');
         $safeBase = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
@@ -66,13 +65,9 @@ class AudioTrackController extends Controller
         ]);
     }
 
-    public function updateOrder(Request $request)
+    public function updateOrder(UpdateAudioTrackOrderRequest $request)
     {
-        $validated = $request->validate([
-            'tracks' => 'required|array',
-            'tracks.*.id' => 'required|exists:audio_tracks,id',
-            'tracks.*.order' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         foreach ($validated['tracks'] as $item) {
             AudioTrack::where('id', $item['id'])
@@ -83,13 +78,10 @@ class AudioTrackController extends Controller
         return response()->json(['status' => true, 'message' => 'Urutan diperbarui']);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateAudioTrackRequest $request, $id)
     {
         $track = Auth::user()->audioTracks()->findOrFail($id);
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $request->validated();
 
         $track->update($validated);
 

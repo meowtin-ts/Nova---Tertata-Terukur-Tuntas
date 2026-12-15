@@ -1,20 +1,3 @@
-@props([
-    'tracks' => collect(),
-    'prefix' => 'settings',
-    'titleI18n' => 'settings.playlist_dnd_title',
-    'titleText' => 'DND Playlist Musik',
-    'subI18n' => 'settings.playlist_dnd_sub',
-    'subText' => 'Seret & lepas file musik atau seret urutan lagu untuk mengatur playlist musik latar akun Anda (maksimal 10 MB per file)',
-])
-
-@php
-    $inputId = $prefix . 'AudioInput';
-    $dropzoneId = $prefix . 'MusicDropzone';
-    $containerId = $prefix . 'PlaylistContainer';
-    $emptyId = $prefix . 'PlaylistEmpty';
-    $listId = $prefix . 'PlaylistItems';
-@endphp
-
 <div
     class="nova-music-dnd"
     data-nova-music-dnd

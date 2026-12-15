@@ -22,7 +22,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ActivityLogController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         Gate::authorize('viewAny', ActivityLog::class);
 
@@ -50,11 +50,18 @@ class ActivityLogController extends Controller
             ? ActivityLog::ACTIONS
             : array_values(array_filter(ActivityLog::ACTIONS, fn ($a) => $a !== 'setting_change'));
 
+        $activityFilters = $this->buildIndexFilters($request, $users, $modules, $actions);
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'desc');
+
         return view('pages.activity-log.index', compact(
             'breadcrumb',
             'users',
             'modules',
-            'actions'
+            'actions',
+            'activityFilters',
+            'searchValue',
+            'sortDir'
         ));
     }
 
@@ -318,5 +325,69 @@ class ActivityLogController extends Controller
         };
 
         return "{$browser} · {$os}";
+    }
+
+    private function buildIndexFilters(Request $request, $users, array $modules, array $actions): array
+    {
+        $userOptions = $users->map(fn ($u) => [
+            'value' => (string) $u->id,
+            'label' => $u->name . ' (' . ucfirst((string) $u->role) . ')',
+        ])->values()->all();
+
+        $moduleOptions = collect($modules)->map(fn ($mod) => [
+            'value' => $mod,
+            'label' => ucfirst($mod),
+            'i18n' => 'activity_log.module_' . $mod,
+        ])->values()->all();
+
+        $actionOptions = collect($actions)->map(fn ($act) => [
+            'value' => $act,
+            'label' => $this->actionFallbackLabel($act),
+            'i18n' => 'activity_log.action_' . $act,
+        ])->values()->all();
+
+        return [
+            [
+                'type' => 'select',
+                'id' => 'filterActivityUser',
+                'name' => 'user_id',
+                'placeholder' => 'Semua Pengguna',
+                'placeholderI18n' => 'activity_log.all_users',
+                'searchPlaceholder' => 'Cari pengguna...',
+                'searchPlaceholderI18n' => 'activity_log.search_user',
+                'value' => $request->input('user_id', ''),
+                'options' => $userOptions,
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterActivityModule',
+                'name' => 'module',
+                'placeholder' => 'Semua Modul',
+                'placeholderI18n' => 'activity_log.all_modules',
+                'searchPlaceholder' => 'Cari modul...',
+                'searchPlaceholderI18n' => 'activity_log.search_module',
+                'value' => $request->input('module', ''),
+                'options' => $moduleOptions,
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterActivityAction',
+                'name' => 'action',
+                'placeholder' => 'Semua Aksi',
+                'placeholderI18n' => 'activity_log.all_actions',
+                'searchPlaceholder' => 'Cari aksi...',
+                'searchPlaceholderI18n' => 'activity_log.search_action',
+                'value' => $request->input('action', ''),
+                'options' => $actionOptions,
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterActivityDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal (WIB)...',
+                'placeholderI18n' => 'activity_log.date_range_wib',
+                'value' => $request->input('date_range', ''),
+            ],
+        ];
     }
 }

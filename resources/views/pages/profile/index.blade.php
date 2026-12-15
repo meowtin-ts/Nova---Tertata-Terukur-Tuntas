@@ -23,15 +23,6 @@
 @endsection
 
 @section('content')
-    @php
-        $photoUrl = $user->photo
-            ? url('/user-photo/' . basename($user->photo))
-            : asset('media/avatars/blank.png');
-        $bannerUrl = $user->banner
-            ? url('/user-banner/' . basename($user->banner))
-            : null;
-    @endphp
-
     <div class="nova-profile-page d-flex flex-column gap-4">
         {{-- HERO PROFILE CARD WITH BANNER --}}
         <div class="card nova-profile-hero overflow-hidden">
@@ -265,39 +256,15 @@
 @endsection
 
 @push('scripts')
-    <div class="d-none" data-nova-page="profile-index"></div>
+    <div
+        class="d-none"
+        data-nova-page="profile-index"
+        data-nova-config="{{ json_encode(['preferencesUrl' => route('settings.preferences.update')]) }}"
+    ></div>
     @if (session('success'))
         <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
     @endif
     @if (session('error'))
         <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
     @endif
-    <script>
-        window.__novaPageHandlers = window.__novaPageHandlers || {};
-        window.__novaPageHandlers['profile-index'] = function(pageEl) {
-            if (!pageEl || pageEl.dataset.novaPageInit === 'true') return;
-            pageEl.dataset.novaPageInit = 'true';
-            const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
-
-            document.querySelectorAll('[data-nova-set-theme]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    fetch("{{ route('settings.preferences.update') }}", {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                        body: JSON.stringify({ theme: btn.getAttribute('data-nova-set-theme') })
-                    }).catch(() => {});
-                });
-            });
-
-            document.querySelectorAll('[data-nova-set-lang]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    fetch("{{ route('settings.preferences.update') }}", {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                        body: JSON.stringify({ language: btn.getAttribute('data-nova-set-lang') })
-                    }).catch(() => {});
-                });
-            });
-        };
-    </script>
 @endpush

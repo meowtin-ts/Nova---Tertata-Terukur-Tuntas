@@ -2,38 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UserManagement\StoreUserRequest;
+use App\Http\Requests\UserManagement\UpdateUserRequest;
 use App\Models\Client;
 use App\Models\User;
-use App\Support\MediaStorage;
+use App\Services\UserManagementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Gate;
 
 class UserManagementController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'User Management',
-            'sub'  => 'Index',
+            'sub' => 'Index',
         ];
         $auth = Auth::user();
-        $managers = [];
+        $managers = in_array($auth->role, ['admin', 'manager'], true)
+            ? User::where('role', 'manager')->get()
+            : collect();
 
-        if (in_array($auth->role, ['admin', 'manager'], true)) {
-            $managers = User::where('role', 'manager')->get();
-        }
+        $userFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterUserRole',
+                'name' => 'role',
+                'placeholder' => 'Semua Role',
+                'placeholderI18n' => 'users.all_role',
+                'searchPlaceholder' => 'Cari role...',
+                'value' => $request->input('role', ''),
+                'options' => [
+                    ['value' => 'admin', 'label' => 'Admin'],
+                    ['value' => 'manager', 'label' => 'Manager'],
+                    ['value' => 'staff', 'label' => 'Staff'],
+                    ['value' => 'manager_staff', 'label' => 'Manager & Staff', 'i18n' => 'users.role_manager_staff'],
+                ],
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterUserDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => $request->input('date_range', ''),
+            ],
+        ];
 
-        return view('pages.user-management.index', compact('breadcrumb', 'managers'));
+        $searchValue = (string) $request->input('search', '');
+        $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
+
+        return view('pages.user-management.index', compact('breadcrumb', 'managers', 'userFilters', 'searchValue', 'sortDir'));
     }
 
     public function datatable(Request $request)
     {
         $user = Auth::user();
-
-        // Both Admin and Manager can view all accounts across all roles
         $query = User::query();
 
         $search = $this->resolveSearchQuery($request);
@@ -68,24 +93,21 @@ class UserManagementController extends Controller
             ->addIndexColumn()
             ->addColumn('role', function ($row) {
                 $class = [
-                    'admin'   => 'badge-light-warning',
+                    'admin' => 'badge-light-warning',
                     'manager' => 'badge-light-success',
-                    'staff'   => 'badge-light-primary',
+                    'staff' => 'badge-light-primary',
                 ][$row->role] ?? 'badge-light-dark';
 
                 return '<span class="badge ' . $class . '">' . strtoupper($row->role) . '</span>';
             })
             ->addColumn('photo', function ($row) {
-                $photoUrl = $row->photo
-                    ? url('/user-photo/' . basename($row->photo))
-                    : asset('media/avatars/blank.png');
+                $photoUrl = $row->photoUrl();
 
                 return '<div style="width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid #eee;display:inline-block;"><img src="' . e($photoUrl) . '" alt="' . e($row->name) . '" style="width:100%;height:100%;object-fit:cover;display:block;' . e($row->photoStyle()) . '"></div>';
             })
             ->addColumn('action', function ($row) use ($user) {
                 $buttons = [
                     [
-                        // Detail user membuka halaman profil (bukan modal), mode baca-saja.
                         'type' => 'view',
                         'tag' => 'a',
                         'href' => route('profile.show', $row->id),
@@ -94,11 +116,7 @@ class UserManagementController extends Controller
                     ],
                 ];
 
-                // Admin can ONLY edit/delete roles below Admin (never fellow Admin accounts).
-                // Manager is strictly read-only across all roles.
-                $canManageTarget = $user->role === 'admin' && $row->role !== 'admin';
-
-                if ($canManageTarget) {
+                if (Gate::forUser($user)->allows('update', $row)) {
                     $buttons[] = [
                         'type' => 'edit',
                         'class' => 'btn-edit',
@@ -123,14 +141,14 @@ class UserManagementController extends Controller
 
     public function create()
     {
-        $auth = Auth::user();
-        if ($auth->role !== 'admin') {
-            abort(403, 'Role Anda hanya memiliki akses baca pada User Management.');
+        $response = Gate::inspect('create', User::class);
+        if ($response->denied()) {
+            abort(403, $response->message());
         }
 
         $breadcrumb = [
             'main' => 'User Management',
-            'sub'  => 'Create User',
+            'sub' => 'Create User',
         ];
 
         $managers = User::where('role', 'manager')->get();
@@ -139,57 +157,26 @@ class UserManagementController extends Controller
         return view('pages.user-management.create', compact('breadcrumb', 'clients', 'managers'));
     }
 
-    public function store(Request $request)
+    public function store(StoreUserRequest $request, UserManagementService $userService)
     {
-        $currentUser = Auth::user();
-        if ($currentUser->role !== 'admin') {
-            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
-        }
+        $result = $userService->createUser($request->validated(), $request->file('photo'));
 
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-
-        $rules = [
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => $request->has('password_confirmation') ? 'required|min:8|confirmed' : 'required|min:8',
-            'photo'    => 'nullable|image|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
-            'pic_user' => 'nullable|string|max:255',
-            'role'     => 'required|in:admin,manager,staff',
-            'manager_id' => 'nullable|exists:users,id',
-        ];
-
-        $validated = $request->validate($rules);
-
-        if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-
-            if (!MediaStorage::storeUploaded($file, 'users', $filename)) {
-                $message = MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi user tidak disimpan');
-
-                if ($request->expectsJson() || $request->ajax()) {
-                    return response()->json(['status' => 'error', 'message' => $message], 422);
-                }
-
-                return back()->withErrors(['photo' => $message])->withInput();
+        if (!$result['ok']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['status' => 'error', 'message' => $result['error']], 422);
             }
 
-            $validated['photo'] = $filename;
+            return back()->withErrors(['photo' => $result['error']])->withInput();
         }
 
-        $validated['role'] = $request->role;
-        $validated['manager_id'] = $validated['role'] === 'staff' ? $request->manager_id : null;
-        $validated['password'] = Hash::make($validated['password']);
-        $validated['pic_user'] = $validated['pic_user'] ?? strtoupper(substr(preg_replace('/\s+/', '', $validated['name']), 0, 6));
-
-        $newUser = User::create($validated);
+        $newUser = $result['user'];
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => 'success',
-                'title'   => 'Berhasil',
+                'status' => 'success',
+                'title' => 'Berhasil',
                 'message' => 'User ' . $newUser->name . ' berhasil ditambahkan ke sistem.',
-                'data'    => $newUser,
+                'data' => $newUser,
             ]);
         }
 
@@ -201,7 +188,7 @@ class UserManagementController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if (Auth::user()->role !== 'admin') {
+        if (Gate::denies('releaseStaff', User::class)) {
             return response()->json(['message' => 'Tidak diizinkan'], 403);
         }
 
@@ -210,72 +197,29 @@ class UserManagementController extends Controller
         return response()->json(['message' => 'Staff berhasil dilepaskan dari tim Manager']);
     }
 
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, $id, UserManagementService $userService)
     {
         $user = User::findOrFail($id);
-        $currentUser = Auth::user();
+        $response = Gate::inspect('delete', $user);
 
-        if ($currentUser->role !== 'admin') {
-            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
-        }
+        if ($response->denied()) {
+            if ((int) $user->id === (int) Auth::id()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $response->message(),
+                ], 422);
+            }
 
-        if ($user->role === 'admin') {
-            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat dihapus.');
-        }
-
-        if ($user->id === $currentUser->id) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Anda tidak bisa menghapus akun Anda sendiri.',
-            ], 422);
+            return $this->denyAccess($request, $response->message());
         }
 
         $userName = $user->name;
-
-        DB::transaction(function () use ($user) {
-            $userId = $user->id;
-
-            // Lepaskan/nullify referensi opsional agar penghapusan user tidak terhalang FK RESTRICT/NO ACTION
-            $nullableRefs = [
-                ['users', 'manager_id'],
-                ['minutes_of_meetings', 'created_by'],
-                ['projects', 'created_by'],
-                ['projects', 'updated_by'],
-                ['project_tasks', 'updated_by'],
-                ['notifications', 'actor_id'],
-                ['audio_tracks', 'uploaded_by'],
-                ['app_settings', 'updated_by'],
-            ];
-
-            foreach ($nullableRefs as [$table, $column]) {
-                if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
-                    DB::table($table)->where($column, $userId)->update([$column => null]);
-                }
-            }
-
-            // Hapus baris milik user yang memiliki FK wajib/cascade
-            $ownedRows = [
-                ['project_tasks', 'user_id'],
-                ['notifications', 'user_id'],
-                ['user_settings', 'user_id'],
-                ['chatbot_messages', 'user_id'],
-                ['chatbot_conversations', 'user_id'],
-                ['sessions', 'user_id'],
-            ];
-
-            foreach ($ownedRows as [$table, $column]) {
-                if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
-                    DB::table($table)->where($column, $userId)->delete();
-                }
-            }
-
-            $user->delete();
-        });
+        $userService->deleteUser($user);
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => 'success',
-                'title'   => 'Berhasil',
+                'status' => 'success',
+                'title' => 'Berhasil',
                 'message' => 'User ' . $userName . ' telah dihapus dari sistem.',
             ]);
         }
@@ -286,8 +230,7 @@ class UserManagementController extends Controller
 
     public function show(Request $request, $id)
     {
-        // Detail user kini berupa halaman profil (baca-saja), bukan modal.
-        if (! $request->ajax() && ! $request->expectsJson()) {
+        if (!$request->ajax() && !$request->expectsJson()) {
             return redirect()->route('profile.show', $id);
         }
 
@@ -302,15 +245,11 @@ class UserManagementController extends Controller
 
     public function edit(Request $request, $id)
     {
-        $auth = Auth::user();
         $user = User::findOrFail($id);
+        $response = Gate::inspect('update', $user);
 
-        if ($auth->role !== 'admin') {
-            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
-        }
-
-        if ($user->role === 'admin') {
-            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat diedit.');
+        if ($response->denied()) {
+            return $this->denyAccess($request, $response->message());
         }
 
         $managers = User::where('role', 'manager')->get();
@@ -318,79 +257,41 @@ class UserManagementController extends Controller
         return view('pages.user-management.edit', compact('user', 'managers'));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateUserRequest $request, $id, UserManagementService $userService)
     {
-        $user = User::findOrFail($id);
-        $currentUser = Auth::user();
+        $result = $userService->updateUser(
+            $request->targetUser(),
+            $request->validated(),
+            $request->file('photo')
+        );
 
-        if ($currentUser->role !== 'admin') {
-            return $this->denyAccess($request, 'Role Anda hanya memiliki akses baca pada User Management.');
-        }
-
-        if ($user->role === 'admin') {
-            return $this->denyAccess($request, 'Sesama akun Admin tidak dapat diedit.');
-        }
-
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-
-        $rules = [
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email,' . $user->id,
-            'password' => 'nullable|min:8',
-            'photo'    => 'nullable|image|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
-            'pic_user' => 'nullable|string|max:255',
-            'role'     => 'required|in:admin,manager,staff',
-            'manager_id' => 'nullable|exists:users,id',
-        ];
-
-        $validated = $request->validate($rules);
-
-        if ($request->hasFile('photo')) {
-            // Unggah dulu, baru hapus foto lama: kalau unggah gagal, foto lama tetap utuh.
-            $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
-
-            if (!$stored) {
-                $message = MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi perubahan tidak disimpan');
-
-                if ($request->expectsJson() || $request->ajax()) {
-                    return response()->json(['status' => 'error', 'message' => $message], 422);
-                }
-
-                return back()->withErrors(['photo' => $message])->withInput();
+        if (!$result['ok']) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['status' => 'error', 'message' => $result['error']], 422);
             }
 
-            $validated['photo'] = basename($stored);
+            return back()->withErrors(['photo' => $result['error']])->withInput();
         }
 
-        if (!empty($validated['password'])) {
-            $validated['password'] = Hash::make($validated['password']);
-        } else {
-            unset($validated['password']);
-        }
-
-        if ($validated['role'] !== 'staff') {
-            $validated['manager_id'] = null;
-        }
-
-        $user->update($validated);
+        $updatedUser = $result['user'];
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => 'success',
-                'message' => 'User ' . $user->name . ' berhasil diperbarui',
-                'data'    => $user->fresh(),
+                'status' => 'success',
+                'message' => 'User ' . $updatedUser->name . ' berhasil diperbarui',
+                'data' => $updatedUser,
             ]);
         }
 
         return redirect()->route('user-management')
-            ->with('success', 'User ' . $user->name . ' berhasil diperbarui');
+            ->with('success', 'User ' . $updatedUser->name . ' berhasil diperbarui');
     }
 
     private function denyAccess(Request $request, string $message)
     {
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $message,
             ], 403);
         }
