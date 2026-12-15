@@ -271,6 +271,27 @@
                                 <span class="text-muted">-</span>
                             </div>
                         </section>
+
+                        <section class="nova-detail-section">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <h6 class="nova-detail-section__title mb-0" data-i18n="client.projects_section">Daftar Project</h6>
+                                    <span class="badge badge-light-primary" id="show_client_projects_count">0</span>
+                                </div>
+                                <button type="button" id="show_client_projects_toggle" class="btn btn-sm btn-light d-none" aria-expanded="false">
+                                    <span id="show_client_projects_toggle_label">Lihat Semua</span>
+                                </button>
+                            </div>
+                            <div id="show_client_projects_dropdown_wrap" class="mb-3 d-none">
+                                <select id="show_client_projects_select" class="form-select form-select-sm form-select-solid" aria-label="Pilih project client">
+                                    <option value="">-- Pilih / Cari Project --</option>
+                                </select>
+                            </div>
+                            <div id="show_client_projects_list">
+                                <span class="text-muted" data-i18n="client.no_projects">Belum ada project untuk client ini.</span>
+                            </div>
+                            <div id="show_client_projects_extra" class="mt-2 d-none"></div>
+                        </section>
                     </div>
                 </div>
 
@@ -289,6 +310,7 @@
         data-nova-config="{{ json_encode([
             'datatableUrl' => route('client.datatable'),
             'baseUrl' => url('client'),
+            'projectBaseUrl' => url('project'),
         ]) }}"
     ></div>
     @if (session('success'))

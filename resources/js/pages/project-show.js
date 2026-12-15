@@ -8,19 +8,28 @@ export function initProjectShowPage(pageEl) {
 
     const listView = document.getElementById('projectTasksListView');
     const kanbanView = document.getElementById('projectTasksKanbanView');
+    const setActiveTaskView = (viewName) => {
+        const isKanban = viewName === 'kanban';
+        document.querySelectorAll('.js-task-view-btn').forEach((b) => {
+            const active = b.dataset.view === viewName;
+            b.classList.toggle('btn-primary', active);
+            b.classList.toggle('btn-light', !active);
+        });
+        listView?.classList.toggle('d-none', isKanban);
+        kanbanView?.classList.toggle('d-none', !isKanban);
+    };
+
     document.querySelectorAll('.js-task-view-btn').forEach((btn) => {
         if (btn.dataset.bound === 'true') return;
         btn.dataset.bound = 'true';
         btn.addEventListener('click', function () {
-            const isKanban = this.dataset.view === 'kanban';
-            document.querySelectorAll('.js-task-view-btn').forEach((b) => {
-                b.classList.toggle('btn-primary', b === this);
-                b.classList.toggle('btn-light', b !== this);
-            });
-            listView?.classList.toggle('d-none', isKanban);
-            kanbanView?.classList.toggle('d-none', !isKanban);
+            setActiveTaskView(this.dataset.view || 'list');
         });
     });
+
+    if (new URLSearchParams(window.location.search).get('view') === 'kanban') {
+        setActiveTaskView('kanban');
+    }
 
     function syncKanbanCard(taskId, status) {
         if (!kanbanView) return;

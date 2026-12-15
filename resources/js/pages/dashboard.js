@@ -252,6 +252,37 @@ export function initDashboardPage(pageEl) {
         }
     }
 
+    function syncProjectTileProgress(projectId, progress, projectStatus) {
+        if (!projectId) return;
+        const tile = document.querySelector(`.nova-project-tile[data-project-id="${CSS.escape(String(projectId))}"]`);
+        if (!tile) return;
+
+        const pct = Math.max(0, Math.min(100, parseInt(progress ?? 0, 10) || 0));
+        const pctEl = tile.querySelector('.js-tile-progress-text');
+        if (pctEl) pctEl.textContent = `• ${pct}%`;
+
+        const ringCircle = tile.querySelector('.js-tile-ring-circle');
+        if (ringCircle) {
+            const circ = 2 * 3.14159 * 14;
+            const dash = circ * (pct / 100);
+            ringCircle.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${circ.toFixed(2)}`);
+        }
+
+        if (projectStatus) {
+            const dot = tile.querySelector('.js-tile-status-dot');
+            const label = tile.querySelector('.js-tile-status-label');
+            if (dot) {
+                dot.style.background = projectStatus === 'completed'
+                    ? '#34d399'
+                    : (projectStatus === 'running' ? '#60a5fa' : '#fbbf24');
+            }
+            if (label) {
+                label.setAttribute('data-i18n', `project.status_${projectStatus}`);
+                label.textContent = window.NovaI18n?.t(`project.status_${projectStatus}`) || projectStatus;
+            }
+        }
+    }
+
     async function toggleTargetTask(taskId) {
         if (!previewContainer || !taskId) return;
         const row = previewContainer.querySelector(`.nova-goal-item[data-task-id="${CSS.escape(String(taskId))}"]`);
@@ -298,6 +329,10 @@ export function initDashboardPage(pageEl) {
             }
             applyGoalItemState(row, serverStatus);
             syncTargetCardOrderAndCounter();
+            syncProjectTileProgress(data.project_id, data.project_progress, data.project_status);
+            if (nextCompleted && Number(data.project_progress) === 100 && typeof window.mandalaToast === 'function') {
+                window.mandalaToast('Progres project mencapai 100% dan siap di alur Kanban Selesai Manager Report.', 'success');
+            }
         } catch (_) {
             applyGoalItemState(row, prevStatus);
             syncTargetCardOrderAndCounter();

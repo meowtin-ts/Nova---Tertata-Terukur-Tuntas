@@ -15,6 +15,7 @@
                             data-task-status="{{ $task['status'] }}"
                             data-prev-status="{{ $task['prev_status'] }}"
                             data-task-name="{{ $task['nama'] }}"
+                            data-project-id="{{ $task['project_id'] }}"
                             data-project-code="{{ $task['project_code'] }}"
                         >
                             <button
@@ -33,7 +34,15 @@
                                 </span>
                             </button>
                             <span class="nova-goal-title text-truncate fw-medium flex-grow-1">{{ $task['nama'] }}</span>
-                            <span class="fs-9 text-muted flex-shrink-0">{{ $task['project_code'] }}</span>
+                            @if (!empty($task['project_id']))
+                                <a href="{{ route('project.show', ['id' => $task['project_id'], 'view' => 'kanban']) }}"
+                                   class="badge badge-light-primary text-decoration-none fs-9 flex-shrink-0"
+                                   title="Buka Kanban: {{ $task['project_name'] }}">
+                                    {{ $task['project_code'] ?: 'Kanban' }}
+                                </a>
+                            @else
+                                <span class="fs-9 text-muted flex-shrink-0">{{ $task['project_code'] }}</span>
+                            @endif
                         </div>
                     @empty
                         <div class="nova-empty-state py-4">

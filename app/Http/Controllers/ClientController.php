@@ -212,12 +212,18 @@ class ClientController extends Controller
         return redirect()->back()->with('success', 'Client berhasil diperbarui');
     }
 
-    public function show($id) {
-        $client = Client::findOrFail($id);
+    public function show($id)
+    {
+        $client = Client::with([
+            'projects' => fn ($q) => $q
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->select(['id', 'client_id', 'project_code', 'project_name', 'status', 'phase', 'progress', 'start_date', 'end_date']),
+        ])->findOrFail($id);
 
         return response()->json([
             'status' => true,
-            'data' => $client
+            'data' => $client,
         ]);
     }
 

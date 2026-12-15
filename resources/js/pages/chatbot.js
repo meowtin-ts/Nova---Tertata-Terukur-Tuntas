@@ -231,10 +231,13 @@ export function initChatbotPage(pageEl) {
         if (delBtn) {
             const id = delBtn.dataset.conversationId;
             if (!id) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
                 const res = await fetch(`${conversationsBaseUrl}/${id}`, {
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+                    signal: controller.signal,
                 });
                 const data = await res.json();
                 if (!res.ok || !data.status) return;
@@ -249,7 +252,10 @@ export function initChatbotPage(pageEl) {
                     renderMessages([]);
                 }
                 renderHistoryList();
-            } catch (_) {}
+            } catch (_) {
+            } finally {
+                clearTimeout(timer);
+            }
             return;
         }
 

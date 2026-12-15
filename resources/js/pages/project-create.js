@@ -10,8 +10,12 @@ export function initProjectCreatePage() {
         initEmpty: false,
         show: function () {
             $(this).slideDown();
+            $(this).find('.nova-select, .nova-datepicker').remove();
             $(this).find('input[type="text"]').val('');
-            $(this).find('select').val('');
+            $(this).find('select').each(function () {
+                this.selectedIndex = -1;
+                Array.from(this.options).forEach((opt) => { opt.selected = false; });
+            });
             NovaUI.initAll(this);
             NovaUI.syncRepeaterDeleteButtons(document.getElementById('repeater_task'));
         },

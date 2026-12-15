@@ -60,26 +60,36 @@ class NotificationService
         }
     }
 
-    public static function notifyTaskAssigned($task, $assignerId)
+    public static function notifyTaskAssigned($task, $assignerId, ?array $targetUserIds = null)
     {
-        if (!$task->user_id) return;
+        $recipientIds = $targetUserIds !== null
+            ? array_values(array_unique(array_filter(array_map('intval', $targetUserIds))))
+            : ($task->user_id ? [(int) $task->user_id] : []);
+
+        if ($recipientIds === []) {
+            return;
+        }
 
         $assigner = User::find($assignerId);
         $assignerName = $assigner?->name ?? 'User';
-        $assignee = User::find($task->user_id);
+        $assignees = User::whereIn('id', $recipientIds)->get(['id']);
 
-        if (!$assignee || $assignee->id === $assignerId) return;
+        foreach ($assignees as $assignee) {
+            if ((int) $assignee->id === (int) $assignerId) {
+                continue;
+            }
 
-        Notification::create([
-            'user_id' => $assignee->id,
-            'actor_id' => $assignerId,
-            'type' => 'task.assigned',
-            'title' => 'Tugas Baru Ditugaskan',
-            'body' => "{$assignerName} menugaskan Anda: {$task->nama}",
-            'url' => route('project.show', $task->project_id),
-            'notifiable_type' => 'App\Models\ProjectTask',
-            'notifiable_id' => $task->id,
-        ]);
+            Notification::create([
+                'user_id' => $assignee->id,
+                'actor_id' => $assignerId,
+                'type' => 'task.assigned',
+                'title' => 'Tugas Baru Ditugaskan',
+                'body' => "{$assignerName} menugaskan Anda: {$task->nama}",
+                'url' => route('project.show', $task->project_id),
+                'notifiable_type' => 'App\Models\ProjectTask',
+                'notifiable_id' => $task->id,
+            ]);
+        }
     }
 
     public static function notifyTaskStatusChanged($task, $changerId)

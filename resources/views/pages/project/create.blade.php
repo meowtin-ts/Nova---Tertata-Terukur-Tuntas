@@ -73,12 +73,22 @@
                         <input type="text" class="form-control form-control-solid view-field" value="Planning" readonly>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label" for="create_project_progress">Progress (%)</label>
+                        <input type="number" id="create_project_progress" name="progress" min="0" max="100"
+                            class="form-control form-control-solid @error('progress') is-invalid @enderror"
+                            value="{{ old('progress', 0) }}">
+                        @error('progress')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-4">
                         <label class="form-label">Start Date</label>
                         <x-ui.date-picker name="start_date" :value="old('start_date', '')" placeholder="Pilih tanggal mulai..." />
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">End Date</label>
                         <x-ui.date-picker name="end_date" :value="old('end_date', '')" placeholder="Pilih tanggal selesai..." />
                     </div>
@@ -170,19 +180,17 @@
 
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Deadline Tugas</label>
-                                            <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..."
-                                                class="form-control form-control-solid">
+                                            <x-ui.date-picker name="deadline" placeholder="Pilih deadline..." />
                                         </div>
 
                                         <div class="col-md-6">
                                             <label class="form-label">Assign Staff</label>
-                                            <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
+                                            <select name="user_ids" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                 class="form-select form-select-solid @error('user_id') is-invalid @enderror">
-                                                <option value="">-- Pilih staff --</option>
                                                 @foreach ($staffs as $staff)
                                                     <option value="{{ $staff->id }}"
-                                                        {{ old('user_id') == $staff->id ? 'selected' : '' }}>
-                                                        {{ $staff->name }}
+                                                        {{ in_array($staff->id, (array) old('user_ids', old('user_id') ? [old('user_id')] : [])) ? 'selected' : '' }}>
+                                                        {{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})
                                                     </option>
                                                 @endforeach
                                             </select>

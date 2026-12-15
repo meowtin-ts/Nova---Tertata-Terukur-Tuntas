@@ -213,7 +213,7 @@ class ProjectController extends Controller
         ];
 
         $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
-        $staffs = User::orderBy('name')->get(['id', 'name']);
+        $staffs = User::orderBy('name')->get(['id', 'name', 'role']);
 
         return view('pages.project.create', compact('breadcrumb', 'clients', 'staffs'));
     }
@@ -229,17 +229,20 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $clients = Client::active()->orderBy('client_name')->get(['id', 'client_name']);
-        $tasks = ProjectTask::where('project_id', $id)->get()->map(function ($task) {
-            $task->deadline_formatted = $task->deadline ? Carbon::parse($task->deadline)->format('Y-m-d') : '';
+        $tasks = ProjectTask::with('assignees:id,name,role')
+            ->where('project_id', $id)
+            ->get()
+            ->map(function ($task) {
+                $task->deadline_formatted = $task->deadline ? Carbon::parse($task->deadline)->format('Y-m-d') : '';
 
-            return $task;
-        });
+                return $task;
+            });
         $documents = ProjectDocument::where('project_id', $id)->get();
         $breadcrumb = [
             'main' => 'Project',
             'sub' => 'Edit',
         ];
-        $staffs = User::orderBy('name')->get(['id', 'name']);
+        $staffs = User::orderBy('name')->get(['id', 'name', 'role']);
 
         return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents', 'staffs'));
     }
@@ -275,9 +278,12 @@ class ProjectController extends Controller
             'documents',
         ])->findOrFail($id);
 
-        $tasksQuery = ProjectTask::with(['user', 'updater'])->where('project_id', $id);
+        $tasksQuery = ProjectTask::with(['user', 'assignees:id,name,role', 'updater'])->where('project_id', $id);
         if (!in_array($currentUser->role, ['manager', 'admin'], true)) {
-            $tasksQuery->where('user_id', $currentUser->id);
+            $tasksQuery->where(function ($q) use ($currentUser) {
+                $q->where('user_id', $currentUser->id)
+                    ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $currentUser->id));
+            });
         }
         $tasks = $tasksQuery->get();
 

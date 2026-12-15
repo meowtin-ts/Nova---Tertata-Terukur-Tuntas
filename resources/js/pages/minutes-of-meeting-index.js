@@ -174,6 +174,7 @@ export function initMomIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     method: 'DELETE',
+                    timeout: 15000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',

@@ -15,9 +15,13 @@ export function initProjectEditPage(pageEl) {
         initEmpty: false,
         show: function () {
             $(this).slideDown();
+            $(this).find('.nova-select, .nova-datepicker').remove();
             $(this).find('input[name*="[id]"]').val('');
             $(this).find('input[type="text"]').val('');
-            $(this).find('select').val('');
+            $(this).find('select').each(function () {
+                this.selectedIndex = -1;
+                Array.from(this.options).forEach((opt) => { opt.selected = false; });
+            });
             NovaUI.initAll(this);
             NovaUI.syncRepeaterDeleteButtons(document.getElementById('repeater_task'));
         },
@@ -36,6 +40,7 @@ export function initProjectEditPage(pageEl) {
                         $.ajax({
                             url: `${taskDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
+                            timeout: 15000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {
@@ -94,6 +99,7 @@ export function initProjectEditPage(pageEl) {
                         $.ajax({
                             url: `${fileDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
+                            timeout: 15000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {

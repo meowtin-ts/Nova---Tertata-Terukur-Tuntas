@@ -125,7 +125,7 @@
                                             <div class="text-muted fs-8">{{ $task->note }}</div>
                                         @endif
                                     </td>
-                                    <td>{{ $task->user->name ?? '-' }}</td>
+                                    <td>{{ $task->assigneeNamesLabel() }}</td>
                                     <td>{{ format_localized_date($task->deadline) }}</td>
                                     <td>
                                         <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
@@ -152,7 +152,7 @@
                                     @forelse ($colMeta['tasks'] as $kTask)
                                         <div class="nova-kanban-card" data-task-id="{{ $kTask->id }}">
                                             <div class="fw-semibold fs-7 mb-1 js-kanban-card-title {{ $colKey === 'completed' ? 'text-decoration-line-through text-muted' : '' }}">{{ $kTask->nama }}</div>
-                                            <div class="text-muted fs-9">{{ $kTask->user->name ?? '-' }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
+                                            <div class="text-muted fs-9">{{ $kTask->assigneeNamesLabel() }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
                                         </div>
                                     @empty
                                         <div class="text-muted fs-9 text-center py-4 js-kanban-empty">Kosong</div>

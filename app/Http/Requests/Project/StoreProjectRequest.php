@@ -17,6 +17,7 @@ class StoreProjectRequest extends FormRequest
         return [
             'project_name' => ['required'],
             'client_id' => ['required'],
+            'progress' => ['nullable', 'integer', 'min:0', 'max:100'],
             'client_documents.*.project_file' => ['nullable', 'file', 'mimes:' . MediaStorage::DOCUMENT_EXTENSIONS, 'max:10240'],
             'client_documents.*.document_name' => ['nullable', 'string', 'max:255'],
             'client_documents.*.document_description' => ['nullable', 'string', 'max:255'],

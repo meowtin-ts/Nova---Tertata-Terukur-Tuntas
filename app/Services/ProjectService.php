@@ -58,7 +58,7 @@ class ProjectService
                 'priority' => $request->priority ?? 'medium',
                 'status' => $request->input('status', 'planning'),
                 'phase' => $request->input('phase', 'pra'),
-                'progress' => (int) $request->input('progress', 0),
+                'progress' => max(0, min(100, (int) $request->input('progress', 0))),
                 'created_by' => $actor->id,
                 'pic_client' => $client->pic_name,
                 'pic_internal' => $actor->pic_user,
@@ -89,8 +89,12 @@ class ProjectService
                 'description',
             ]);
 
-            if (array_key_exists('progress', $updateData) && ($updateData['progress'] === null || $updateData['progress'] === '')) {
-                unset($updateData['progress']);
+            if (array_key_exists('progress', $updateData)) {
+                if ($updateData['progress'] === null || $updateData['progress'] === '') {
+                    unset($updateData['progress']);
+                } else {
+                    $updateData['progress'] = max(0, min(100, (int) $updateData['progress']));
+                }
             }
             $updateData['updated_by'] = $actor->id;
 
@@ -122,6 +126,30 @@ class ProjectService
         return 'PRJ-' . $year . '-' . str_pad($lastNum + 1, 3, '0', STR_PAD_LEFT);
     }
 
+    private function resolveTaskAssigneeIds(array $item, ?ProjectTask $existingTask, User $actor): array
+    {
+        $rawIds = [];
+        if (isset($item['user_ids']) && is_array($item['user_ids'])) {
+            $rawIds = $item['user_ids'];
+        } elseif (!empty($item['user_id'])) {
+            $rawIds = is_array($item['user_id']) ? $item['user_id'] : [$item['user_id']];
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $rawIds), fn (int $id) => $id > 0)));
+        if ($ids !== []) {
+            return $ids;
+        }
+
+        if ($existingTask) {
+            $existingIds = $existingTask->assigneeIds();
+            if ($existingIds !== []) {
+                return $existingIds;
+            }
+        }
+
+        return [(int) $actor->id];
+    }
+
     private function syncTasksOnCreate(Project $project, mixed $rawTasks, User $actor): void
     {
         if (!is_array($rawTasks)) {
@@ -130,6 +158,7 @@ class ProjectService
 
         foreach ($rawTasks as $item) {
             if (!empty($item['nama']) || !empty($item['note'])) {
+                $assigneeIds = $this->resolveTaskAssigneeIds($item, null, $actor);
                 $task = ProjectTask::create([
                     'project_id' => $project->id,
                     'note' => $item['note'] ?: ($item['nama'] ?? '-'),
@@ -137,10 +166,11 @@ class ProjectService
                     'status' => 'planning',
                     'nama' => $item['nama'] ?: ($item['note'] ?? '-'),
                     'updated_by' => $actor->id,
-                    'user_id' => !empty($item['user_id']) ? $item['user_id'] : $actor->id,
+                    'user_id' => $assigneeIds[0],
                 ]);
+                $task->assignees()->sync($assigneeIds);
 
-                NotificationService::notifyTaskAssigned($task, $actor->id);
+                NotificationService::notifyTaskAssigned($task, $actor->id, $assigneeIds);
             }
         }
     }
@@ -246,7 +276,7 @@ class ProjectService
                 continue;
             }
 
-            $existingTask = !empty($taskItem['id']) ? ProjectTask::find($taskItem['id']) : null;
+            $existingTask = !empty($taskItem['id']) ? ProjectTask::with('assignees:id')->find($taskItem['id']) : null;
             $nextTaskStatus = $taskItem['status'] ?? ($existingTask->status ?? 'planning');
             $prevTaskStatus = null;
 
@@ -256,6 +286,8 @@ class ProjectService
                     : (in_array($existingTask?->previous_status, ['planning', 'running'], true) ? $existingTask->previous_status : 'running');
             }
 
+            $assigneeIds = $this->resolveTaskAssigneeIds($taskItem, $existingTask, $actor);
+
             $taskPayload = [
                 'project_id' => $project->id,
                 'note' => !empty($taskItem['note']) ? $taskItem['note'] : ($taskItem['nama'] ?? ($existingTask->note ?? '-')),
@@ -264,19 +296,22 @@ class ProjectService
                 'previous_status' => $prevTaskStatus,
                 'nama' => !empty($taskItem['nama']) ? $taskItem['nama'] : ($taskItem['note'] ?? ($existingTask->nama ?? '-')),
                 'updated_by' => $actor->id,
-                'user_id' => !empty($taskItem['user_id']) ? $taskItem['user_id'] : ($existingTask->user_id ?? $actor->id),
+                'user_id' => $assigneeIds[0],
             ];
 
             if (!empty($taskItem['id'])) {
-                $oldUserId = $existingTask?->user_id;
+                $oldIds = $existingTask ? $existingTask->assigneeIds() : [];
                 $task = ProjectTask::updateOrCreate(['id' => $taskItem['id']], $taskPayload);
+                $task->assignees()->sync($assigneeIds);
 
-                if ($task->user_id && $task->user_id != $oldUserId) {
-                    NotificationService::notifyTaskAssigned($task, $actor->id);
+                $addedIds = array_values(array_diff($assigneeIds, $oldIds));
+                if ($addedIds !== []) {
+                    NotificationService::notifyTaskAssigned($task, $actor->id, $addedIds);
                 }
             } else {
                 $task = ProjectTask::create($taskPayload);
-                NotificationService::notifyTaskAssigned($task, $actor->id);
+                $task->assignees()->sync($assigneeIds);
+                NotificationService::notifyTaskAssigned($task, $actor->id, $assigneeIds);
             }
         }
     }

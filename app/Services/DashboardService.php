@@ -157,10 +157,26 @@ class DashboardService
         $completedTasks = ProjectTask::where('project_id', $projectId)->where('status', 'completed')->count();
         $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
 
-        Project::where('id', $projectId)->update([
+        $project = Project::find($projectId);
+        $nextProjectStatus = $project?->status ?? 'planning';
+        $projectUpdate = [
             'progress' => $progress,
             'updated_by' => $actor->id,
-        ]);
+        ];
+
+        if ($project && $totalTasks > 0) {
+            if ($progress === 100 && $project->status !== 'cancelled') {
+                $nextProjectStatus = 'completed';
+                $projectUpdate['status'] = 'completed';
+            } elseif ($progress < 100 && $project->status === 'completed') {
+                $nextProjectStatus = 'running';
+                $projectUpdate['status'] = 'running';
+            }
+        }
+
+        if ($project) {
+            $project->update($projectUpdate);
+        }
 
         NotificationService::notifyTaskStatusChanged($task, $actor->id);
 
@@ -178,6 +194,7 @@ class DashboardService
             'kanban_column' => $kanbanColumn,
             'project_id' => $projectId,
             'project_progress' => $progress,
+            'project_status' => $nextProjectStatus,
             'message' => $completed
                 ? 'Target proyek ditandai selesai.'
                 : 'Target proyek dibuka kembali.',
@@ -308,9 +325,7 @@ class DashboardService
     private function presentFeaturedProject(Project $project): array
     {
         $isFinished = $project->status === 'completed';
-        $ringPct = $project->progress > 0
-            ? (int) $project->progress
-            : ($isFinished ? 100 : ($project->status === 'running' ? 65 : 25));
+        $ringPct = max(0, min(100, (int) ($project->progress ?? 0)));
         $ringCirc = 2 * 3.14159 * 14;
         $ringDash = $ringCirc * ($ringPct / 100);
 
@@ -355,7 +370,11 @@ class DashboardService
                 'status' => $task->status,
                 'prev_status' => $prevStatus,
                 'is_done' => $isDone,
+                'project_id' => $task->project_id,
                 'project_code' => $task->project?->project_code ?? '',
+                'project_name' => $task->project?->project_name ?? '-',
+                'project_progress' => max(0, min(100, (int) ($task->project?->progress ?? 0))),
+                'project_status' => $task->project?->status ?? 'planning',
             ];
         })->values();
 

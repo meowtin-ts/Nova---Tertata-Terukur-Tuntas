@@ -41,7 +41,10 @@ class ProfileService
                 $projectQuery->where('created_by', $user->id);
             } elseif ($user->role !== 'admin') {
                 $projectQuery->where(function ($q) use ($user) {
-                    $q->whereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                    $q->whereHas('project_task', function ($tq) use ($user) {
+                        $tq->where('user_id', $user->id)
+                            ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $user->id));
+                    });
                     if ($user->manager_id) {
                         $q->orWhere('created_by', $user->manager_id);
                     }
@@ -50,7 +53,10 @@ class ProfileService
         } else {
             $projectQuery->where(function ($q) use ($user) {
                 $q->where('created_by', $user->id)
-                    ->orWhereHas('project_task', fn ($tq) => $tq->where('user_id', $user->id));
+                    ->orWhereHas('project_task', function ($tq) use ($user) {
+                        $tq->where('user_id', $user->id)
+                            ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $user->id));
+                    });
             });
         }
 

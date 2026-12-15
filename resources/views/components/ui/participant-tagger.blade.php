@@ -19,7 +19,7 @@
     @forelse ($users as $user)
         <option value="{{ $user->id }}" 
             {{ in_array($user->id, (array) $selectedIds) ? 'selected' : '' }}>
-            {{ $user->name }} ({{ ucfirst($user->role) }})
+            {{ $user->name }} ({{ ucfirst($user->role ?? 'staff') }})
         </option>
     @empty
         <option disabled>Tidak ada user tersedia</option>

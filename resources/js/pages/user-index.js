@@ -184,6 +184,7 @@ export function initUserIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     type: 'DELETE',
+                    timeout: 15000,
                     data: { _token: getCsrfToken() },
                     headers: { Accept: 'application/json' },
                     success: (res) => {
