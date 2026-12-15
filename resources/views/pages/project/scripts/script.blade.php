@@ -1,11 +1,16 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
-
-export function initProjectIndexPage(pageEl) {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['project-index'] = function (pageEl) {
     const tableEl = document.getElementById('tableProject');
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
 
-    const config = readPageConfig(pageEl);
+    let config = {};
+    try {
+        config = JSON.parse(pageEl?.dataset?.novaConfig || '{}');
+    } catch {
+        config = {};
+    }
     const datatableUrl = config.datatableUrl || '/project/datatable';
     const baseUrl = config.baseUrl || '/project';
     const documentDownloadBaseUrl = config.documentDownloadBaseUrl || '/project/document/download';
@@ -152,7 +157,7 @@ export function initProjectIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     type: 'DELETE',
-                    data: { _token: getCsrfToken() },
+                    data: { _token: (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') },
                     headers: { Accept: 'application/json' },
                     success: (res) => {
                         NovaUI.reloadDataTableAfterDelete(table);
@@ -292,7 +297,7 @@ export function initProjectIndexPage(pageEl) {
         return $.ajax({
             url: `${progressBaseUrl}/${taskId}`,
             type: 'PUT',
-            data: { _token: getCsrfToken() },
+            data: { _token: (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') },
             error: () => {
                 window.mandalaToast(t('project.progress_sync_error'), 'error');
             },
@@ -304,7 +309,7 @@ export function initProjectIndexPage(pageEl) {
         const taskId = selectEl.data('id');
         const statusValue = selectEl.val();
         const prevValue = selectEl.data('prev') ?? '';
-        const csrfToken = getCsrfToken();
+        const csrfToken = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '');
 
         const sendUpdate = () => new Promise((resolve, reject) => {
             $.ajax({
@@ -361,4 +366,5 @@ export function initProjectIndexPage(pageEl) {
             variant: 'danger',
         });
     }
-}
+};
+</script>
