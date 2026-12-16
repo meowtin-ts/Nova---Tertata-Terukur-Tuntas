@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Report;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 use Illuminate\Support\Facades\Gate;
 
-class SendManagerReportRequest extends FormRequest
+class SendManagerReportRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

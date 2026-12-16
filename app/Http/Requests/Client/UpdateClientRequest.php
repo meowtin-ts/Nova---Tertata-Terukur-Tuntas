@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Client;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class UpdateClientRequest extends FormRequest
+class UpdateClientRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

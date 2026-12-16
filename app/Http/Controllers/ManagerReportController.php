@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Project\UpdateProjectStatusRequest;
 use App\Http\Requests\Report\SendManagerReportRequest;
 use App\Models\Project;
 use App\Services\ManagerReportService;
@@ -89,12 +90,9 @@ class ManagerReportController extends Controller
         ]);
     }
 
-    public function updateProjectStatus(Request $request, $id, ManagerReportService $reportService)
+    public function updateProjectStatus(UpdateProjectStatusRequest $request, $id, ManagerReportService $reportService)
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:planning,running,completed,cancelled'],
-            'force' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $project = Project::findOrFail($id);
         $result = $reportService->updateProjectStatus(

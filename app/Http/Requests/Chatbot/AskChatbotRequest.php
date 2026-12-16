@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Chatbot;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class AskChatbotRequest extends FormRequest
+class AskChatbotRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {
@@ -24,9 +24,9 @@ class AskChatbotRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge(parent::messages(), [
             'message.required' => 'Pesan tidak boleh kosong.',
             'message.max' => 'Pesan maksimal 4000 karakter.',
-        ];
+        ]);
     }
 }

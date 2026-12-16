@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\AudioTrack;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class UpdateAudioTrackOrderRequest extends FormRequest
+class UpdateAudioTrackOrderRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

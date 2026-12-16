@@ -3,9 +3,9 @@
 namespace App\Http\Requests\AudioTrack;
 
 use App\Support\MediaStorage;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class StoreAudioTrackRequest extends FormRequest
+class StoreAudioTrackRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

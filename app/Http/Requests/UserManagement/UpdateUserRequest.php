@@ -4,11 +4,11 @@ namespace App\Http\Requests\UserManagement;
 
 use App\Models\User;
 use App\Support\MediaStorage;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Gate;
 
-class UpdateUserRequest extends FormRequest
+class UpdateUserRequest extends LocalizedFormRequest
 {
     private ?User $targetUser = null;
 
