@@ -5,7 +5,7 @@
 @endsection
 
 @push('modals')
-    @include('pages.dashboard.partials.modals')
+    @include('pages.dashboard.modals.weekly-performance-modal')
 @endpush
 
 @push('scripts')

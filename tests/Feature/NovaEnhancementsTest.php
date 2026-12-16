@@ -629,7 +629,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="client-index"', false);
 
-        $clientScript = file_get_contents(resource_path('js/pages/client.js')) ?: '';
+        $clientScript = file_get_contents(resource_path('views/pages/client/scripts/script.blade.php')) ?: '';
         $this->assertStringContainsString("$('#clientTable').on('click', '.btn-delete'", $clientScript);
         $this->assertStringContainsString('NovaUI.confirm', $clientScript);
 
@@ -647,7 +647,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="manager-report-index"', false);
 
-        $managerReportScript = file_get_contents(resource_path('js/pages/manager-report.js')) ?: '';
+        $managerReportScript = file_get_contents(resource_path('views/pages/manager-report/scripts/script.blade.php')) ?: '';
         $this->assertStringContainsString("$('#MomTable').on('click', '.btn-delete'", $managerReportScript);
         $this->assertStringContainsString('NovaUI.confirm', $managerReportScript);
 

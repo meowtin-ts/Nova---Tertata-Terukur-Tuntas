@@ -66,7 +66,7 @@
     @include('pages.client.modals.add-client-modal')
 
     {{-- MODAL UPDATE CLIENT --}}
-    @include('pages.client.modals.update-modal-client')
+    @include('pages.client.modals.update-client-modal')
 
     {{-- MODAL SHOW CLIENT (READ-ONLY) --}}
     @include('pages.client.modals.show-client-modal')
