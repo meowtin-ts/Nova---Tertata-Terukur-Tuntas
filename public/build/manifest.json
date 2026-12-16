@@ -1,6 +1,6 @@
 {
   "resources/css/nova-ui.css": {
-    "file": "assets/nova-ui-D1GlJRkZ.css",
+    "file": "assets/nova-ui-5AaGxOsT.css",
     "src": "resources/css/nova-ui.css",
     "isEntry": true,
     "name": "nova-ui",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/js/nova-ui.js": {
-    "file": "assets/nova-ui-D-J-Lvzu.js",
+    "file": "assets/nova-ui-DFOJrU_P.js",
     "name": "nova-ui",
     "src": "resources/js/nova-ui.js",
     "isEntry": true

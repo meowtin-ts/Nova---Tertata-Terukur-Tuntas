@@ -31,37 +31,5 @@
 @endsection
 
 @push('scripts')
-    <div class="d-none" data-nova-page="user-create"></div>
-    @if ($errors->any())
-        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>
-    @endif
-    <script>
-        window.__novaPageHandlers = window.__novaPageHandlers || {};
-        window.__novaPageHandlers['user-create'] = function() {
-            const formEl = document.getElementById('userForm');
-            if (!formEl || formEl.dataset.novaPageInit === 'true') return;
-            formEl.dataset.novaPageInit = 'true';
-
-            function toggleManagerInput() {
-                const roleEl = document.getElementById('roleSelect');
-                if (!roleEl) return;
-                if (roleEl.value === 'staff') {
-                    $('#managerWrapper').slideDown();
-                } else {
-                    $('#managerWrapper').slideUp();
-                    $('[name="manager_id"]', '#userForm').val('').trigger('change');
-                }
-            }
-            $('#userForm').on('change', '#roleSelect', toggleManagerInput);
-            toggleManagerInput();
-
-            NovaUI.initDirtyFormGuard('#userForm', {
-                cancelSelector: '[data-nova-cancel]',
-                confirmSave: true,
-                saveTitle: 'Simpan User Baru?',
-                saveDescription: 'Apakah Anda yakin data user baru sudah sesuai?',
-                saveConfirmText: 'Ya, Simpan'
-            });
-        };
-    </script>
+    @include('pages.user-management.scripts.create-script')
 @endpush

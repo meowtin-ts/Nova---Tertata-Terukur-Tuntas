@@ -55,6 +55,34 @@ class MinutesOfMeeting extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
+    {
+        if ($user->role === 'staff') {
+            return $query->where(function ($q) use ($user) {
+                $q->where('created_by', $user->id)
+                    ->orWhereHas('project.project_task', function ($tq) use ($user) {
+                        $tq->where('user_id', $user->id)
+                            ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $user->id));
+                    });
+            });
+        }
+
+        if ($user->role === 'manager') {
+            $teamIds ??= $user->teamMemberIdsWithSelf();
+
+            return $query->where(function ($q) use ($user, $teamIds) {
+                $q->whereIn('created_by', $teamIds)
+                    ->orWhereHas('project', fn ($pq) => $pq->where('created_by', $user->id))
+                    ->orWhereHas('project.project_task', function ($tq) use ($teamIds) {
+                        $tq->whereIn('user_id', $teamIds)
+                            ->orWhereHas('assignees', fn ($aq) => $aq->whereIn('users.id', $teamIds));
+                    });
+            });
+        }
+
+        return $query;
+    }
+
     /**
      * Safely decode possibly double-encoded JSON arrays (legacy records).
      */

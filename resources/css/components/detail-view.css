@@ -1,0 +1,135 @@
+﻿/* =========================================================
+   17. READ-ONLY DETAIL VIEW (MoM & Manager Report)
+   ========================================================= */
+.nova-detail-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.nova-detail-section {
+    background: var(--nova-glass-surface-soft);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid var(--nova-glass-border);
+    border-radius: var(--nova-radius-inner);
+    padding: 1.15rem 1.25rem;
+}
+
+.nova-detail-section__title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--nova-text-primary);
+    margin: 0 0 0.85rem;
+    letter-spacing: -0.01em;
+}
+
+.nova-detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.nova-detail-field__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--nova-text-muted);
+}
+
+.nova-detail-field__value {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    word-break: break-word;
+}
+
+.nova-detail-rich {
+    background: var(--nova-glass-surface-strong);
+    border: 1px solid var(--nova-glass-border);
+    border-radius: var(--nova-radius-control);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--nova-text-primary);
+    word-break: break-word;
+}
+
+.nova-detail-rich p:last-child {
+    margin-bottom: 0;
+}
+
+.nova-detail-rich ul,
+.nova-detail-rich ol,
+.nova-detail-list {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.nova-detail-list li {
+    margin-bottom: 0.25rem;
+}
+
+.nova-detail-list li:last-child {
+    margin-bottom: 0;
+}
+
+.nova-detail-task-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.nova-detail-task-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    background: var(--nova-glass-surface-strong);
+    border: 1px solid var(--nova-glass-border);
+    border-radius: var(--nova-radius-control);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.88rem;
+    color: var(--nova-text-primary);
+}
+
+.nova-detail-task-item__main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-weight: 500;
+}
+
+.nova-detail-task-item__meta {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--nova-text-muted);
+    white-space: nowrap;
+}
+
+.nova-detail-file-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--nova-radius-control);
+    background: var(--nova-glass-surface-strong);
+    border: 1px solid var(--nova-glass-border);
+    color: var(--nova-text-primary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.nova-detail-file-link:hover {
+    border-color: var(--nova-primary-hover);
+    background: var(--nova-surface-subtle);
+    color: var(--nova-text-primary);
+    transform: translateY(-1px);
+}
+

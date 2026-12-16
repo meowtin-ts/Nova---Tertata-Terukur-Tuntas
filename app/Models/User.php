@@ -134,6 +134,31 @@ class User extends Authenticatable
         ];
     }
 
+    public function photoUrl(): string
+    {
+        return $this->photo
+            ? url('/user-photo/' . basename($this->photo))
+            : asset('media/avatars/blank.png');
+    }
+
+    public function bannerUrl(): ?string
+    {
+        return $this->banner
+            ? url('/user-banner/' . basename($this->banner))
+            : null;
+    }
+
+    /**
+     * Resolve IDs of the manager and all staff members reporting to them.
+     */
+    public function teamMemberIdsWithSelf(): \Illuminate\Support\Collection
+    {
+        return static::query()
+            ->where('manager_id', $this->id)
+            ->pluck('id')
+            ->push($this->id);
+    }
+
     public function photoStyle(): string
     {
         return $this->buildMediaStyle($this->photo_pos_x, $this->photo_pos_y, $this->photo_zoom);

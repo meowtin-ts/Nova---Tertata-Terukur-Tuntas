@@ -145,7 +145,18 @@ class Notification extends Model
 
         if (preg_match('#^/minutes-of-meeting/file/([^/]+)$#', $path, $m)) {
             $filename = basename($m[1]);
-            $mom = MinutesOfMeeting::where('attachment', 'like', '%' . $filename)->first();
+            $mom = MinutesOfMeeting::query()
+                ->where('attachments', 'like', '%' . $filename . '%')
+                ->get()
+                ->first(function (MinutesOfMeeting $candidate) use ($filename) {
+                    foreach ($candidate->attachments as $attachment) {
+                        if (is_string($attachment) && basename($attachment) === $filename) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                });
 
             return $mom
                 ? ['has_target' => true, 'target_available' => true, 'url' => route('minutes-of-meeting.file', $filename)]

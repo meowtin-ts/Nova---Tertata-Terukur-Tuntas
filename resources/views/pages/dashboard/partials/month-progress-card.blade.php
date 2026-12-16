@@ -1,8 +1,3 @@
-@php
-    $circumference = 2 * 3.14159 * 38;
-    $strokeDash = $circumference * (($pct ?? 0) / 100);
-@endphp
-
 <div class="nova-col-month">
     <div class="card h-100">
         <div class="card-body d-flex flex-column justify-content-between">
@@ -12,7 +7,7 @@
                     <span class="badge {{ $badgeClass }} fs-9">{{ $badgeLabel }}</span>
                 </div>
                 <p class="text-muted fs-8 mb-3">
-                    {!! $subtitleHtml !!}
+                    <strong class="text-gray-900">{{ $subtitleStrong }}</strong> {{ $subtitleRest }}
                 </p>
             </div>
 
@@ -26,18 +21,18 @@
                     @endforeach
                 </div>
 
-                <div class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 104px; height: 104px;">
+                <div class="position-relative d-inline-flex align-items-center justify-content-center nova-ring-104">
                     <svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true">
                         <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-surface-subtle)" stroke-width="7"/>
                         <circle cx="50" cy="50" r="29" fill="none" stroke="var(--nova-surface-muted)" stroke-width="5"/>
                         <circle cx="50" cy="50" r="38" fill="none" stroke="{{ $ringColor ?? 'var(--nova-legend-active)' }}" stroke-width="7"
                             stroke-linecap="round"
-                            stroke-dasharray="{{ number_format($strokeDash, 2, '.', '') }} {{ number_format($circumference, 2, '.', '') }}"
+                            stroke-dasharray="{{ $strokeDasharray }}"
                             transform="rotate(-90 50 50)"/>
                     </svg>
                     <div class="position-absolute text-center">
                         <div class="fw-bold text-gray-900 fs-5 lh-1">{{ $pct }}%</div>
-                        <div class="text-muted" style="font-size: 0.65rem;" data-i18n="{{ $pctLabelI18n }}">{{ $pctLabel }}</div>
+                        <div class="text-muted nova-fs-2xs" data-i18n="{{ $pctLabelI18n }}">{{ $pctLabel }}</div>
                     </div>
                 </div>
             </div>

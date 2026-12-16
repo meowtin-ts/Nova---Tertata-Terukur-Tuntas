@@ -1,0 +1,128 @@
+/* =========================================================
+   403 ACCESS DENIED PAGE (Scoped to .nova-403-body)
+   ========================================================= */
+body.nova-403-body {
+    --nova-403-glass-surface: rgba(255, 255, 255, 0.72);
+    --nova-403-glass-surface-soft: rgba(241, 246, 252, 0.74);
+    --nova-403-glass-edge: rgba(255, 255, 255, 0.82);
+    --nova-403-glass-border: rgba(28, 77, 141, 0.16);
+    --nova-403-shadow-card: 0 24px 64px rgba(15, 40, 84, 0.14);
+
+    margin: 0;
+    min-height: 100vh;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--nova-font-sans, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+    color: var(--nova-text-primary);
+    background:
+        radial-gradient(circle at 14% 18%, rgba(73, 136, 196, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 86% 82%, rgba(28, 77, 141, 0.2) 0%, transparent 48%),
+        linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) fixed;
+}
+
+[data-theme="dark"] body.nova-403-body {
+    --nova-403-glass-surface: rgba(16, 32, 59, 0.76);
+    --nova-403-glass-surface-soft: rgba(21, 40, 71, 0.72);
+    --nova-403-glass-edge: rgba(143, 174, 210, 0.18);
+    --nova-403-glass-border: rgba(73, 136, 196, 0.28);
+    --nova-403-shadow-card: 0 28px 72px rgba(0, 0, 0, 0.48);
+}
+
+.nova-403-card {
+    width: min(520px, 100%);
+    padding: 2.5rem 2.25rem;
+    text-align: center;
+    border-radius: 28px;
+    background: var(--nova-403-glass-surface);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1.5px solid var(--nova-403-glass-edge);
+    box-shadow:
+        var(--nova-403-shadow-card),
+        inset 0 1px 0 var(--nova-403-glass-edge);
+}
+
+.nova-403-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.85rem;
+    border-radius: 999px;
+    background: var(--nova-403-glass-surface-soft);
+    border: 1px solid var(--nova-403-glass-border);
+    color: var(--nova-primary-hover);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+}
+
+.nova-403-card h1 {
+    font-size: clamp(4rem, 11vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--nova-primary);
+    margin: 0;
+    font-weight: 800;
+}
+
+[data-theme="dark"] .nova-403-card h1 {
+    color: var(--nova-primary-hover);
+}
+
+.nova-403-card h2 {
+    margin: 0.65rem 0 0.75rem;
+    color: var(--nova-text-primary);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.nova-403-card p {
+    color: var(--nova-text-secondary);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin: 0 0 1.5rem;
+}
+
+.nova-403-card img {
+    max-width: 240px;
+    width: 100%;
+    margin: 1rem auto 1.75rem;
+    display: block;
+    border-radius: 16px;
+}
+
+.nova-403-card .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.85rem;
+    background: var(--nova-primary);
+    color: var(--nova-text-on-primary);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(28, 77, 141, 0.25);
+    transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.nova-403-card .btn:hover {
+    background: var(--nova-primary-hover);
+    transform: translateY(-1px);
+}
+
+.nova-403-card .btn:focus-visible {
+    outline: 2px solid var(--nova-primary-hover);
+    outline-offset: 2px;
+}
+
+.nova-403-card .footer {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: var(--nova-text-muted);
+}

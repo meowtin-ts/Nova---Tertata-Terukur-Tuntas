@@ -36,9 +36,19 @@ class NotificationService
         $updaterName = $updater?->name ?? 'User';
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
 
-        $staffIds = method_exists($project, 'project_task')
-            ? $project->project_task()->pluck('user_id')->filter()->unique()->all()
-            : [];
+        $staffIds = [];
+        if (method_exists($project, 'project_task')) {
+            $tasks = $project->project_task()->with('assignees:id')->get(['id', 'user_id']);
+            foreach ($tasks as $t) {
+                if ($t->user_id) {
+                    $staffIds[] = (int) $t->user_id;
+                }
+                foreach ($t->assignees as $assignee) {
+                    $staffIds[] = (int) $assignee->id;
+                }
+            }
+            $staffIds = array_values(array_unique(array_filter($staffIds)));
+        }
         if (!empty($staffIds)) {
             $staffUsers = User::whereIn('id', $staffIds)->get();
             $recipients = $recipients->merge($staffUsers)->unique('id');
@@ -60,26 +70,36 @@ class NotificationService
         }
     }
 
-    public static function notifyTaskAssigned($task, $assignerId)
+    public static function notifyTaskAssigned($task, $assignerId, ?array $targetUserIds = null)
     {
-        if (!$task->user_id) return;
+        $recipientIds = $targetUserIds !== null
+            ? array_values(array_unique(array_filter(array_map('intval', $targetUserIds))))
+            : ($task->user_id ? [(int) $task->user_id] : []);
+
+        if ($recipientIds === []) {
+            return;
+        }
 
         $assigner = User::find($assignerId);
         $assignerName = $assigner?->name ?? 'User';
-        $assignee = User::find($task->user_id);
+        $assignees = User::whereIn('id', $recipientIds)->get(['id']);
 
-        if (!$assignee || $assignee->id === $assignerId) return;
+        foreach ($assignees as $assignee) {
+            if ((int) $assignee->id === (int) $assignerId) {
+                continue;
+            }
 
-        Notification::create([
-            'user_id' => $assignee->id,
-            'actor_id' => $assignerId,
-            'type' => 'task.assigned',
-            'title' => 'Tugas Baru Ditugaskan',
-            'body' => "{$assignerName} menugaskan Anda: {$task->nama}",
-            'url' => route('project.show', $task->project_id),
-            'notifiable_type' => 'App\Models\ProjectTask',
-            'notifiable_id' => $task->id,
-        ]);
+            Notification::create([
+                'user_id' => $assignee->id,
+                'actor_id' => $assignerId,
+                'type' => 'task.assigned',
+                'title' => 'Tugas Baru Ditugaskan',
+                'body' => "{$assignerName} menugaskan Anda: {$task->nama}",
+                'url' => route('project.show', $task->project_id),
+                'notifiable_type' => 'App\Models\ProjectTask',
+                'notifiable_id' => $task->id,
+            ]);
+        }
     }
 
     public static function notifyTaskStatusChanged($task, $changerId)
@@ -87,13 +107,14 @@ class NotificationService
         $changer = User::find($changerId);
         $changerName = $changer?->name ?? 'User';
 
-        // Notify manager, admin, and the assigned staff (if changed by someone else)
+        // Notify manager, admin, and all assigned staff (if changed by someone else)
         $recipients = self::getRecipientsByRole(['admin', 'manager']);
-        if ($task->user_id) {
-            $assignee = User::find($task->user_id);
-            if ($assignee) {
-                $recipients = $recipients->push($assignee)->unique('id');
-            }
+        $assigneeIds = method_exists($task, 'assigneeIds')
+            ? $task->assigneeIds()
+            : ($task->user_id ? [(int) $task->user_id] : []);
+        if (!empty($assigneeIds)) {
+            $assignees = User::whereIn('id', $assigneeIds)->get();
+            $recipients = $recipients->merge($assignees)->unique('id');
         }
 
         foreach ($recipients as $user) {

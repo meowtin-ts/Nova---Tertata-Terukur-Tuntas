@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (auth()->user()->role !== 'staff')
+    @can('manage-clients')
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
             data-bs-target="#modalAddClient">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,49 +9,10 @@
             </svg>
             <span data-i18n="client.add">Tambah Client</span>
         </button>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
-    @php
-        $clientFilters = [
-            [
-                'type' => 'select',
-                'id' => 'filterClientType',
-                'name' => 'client_type',
-                'placeholder' => 'Semua Tipe',
-                'placeholderI18n' => 'client.all_type',
-                'searchPlaceholder' => 'Cari tipe client...',
-                'value' => request('client_type', ''),
-                'options' => [
-                    ['value' => 'Pemerintah', 'label' => 'Pemerintah', 'i18n' => 'client.type_gov'],
-                    ['value' => 'Swasta', 'label' => 'Swasta', 'i18n' => 'client.type_private'],
-                ],
-            ],
-            [
-                'type' => 'select',
-                'id' => 'filterClientStatus',
-                'name' => 'status',
-                'placeholder' => 'Semua Status',
-                'placeholderI18n' => 'client.all_status',
-                'searchPlaceholder' => 'Cari status...',
-                'value' => request('status', ''),
-                'options' => [
-                    ['value' => 'active', 'label' => 'Aktif', 'i18n' => 'common.active'],
-                    ['value' => 'inactive', 'label' => 'Nonaktif', 'i18n' => 'common.inactive'],
-                ],
-            ],
-            [
-                'type' => 'date-range',
-                'id' => 'filterClientDateRange',
-                'name' => 'date_range',
-                'placeholder' => 'Rentang tanggal...',
-                'placeholderI18n' => 'common.date_range_placeholder',
-                'value' => request('date_range', ''),
-            ],
-        ];
-    @endphp
-
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title">
@@ -62,11 +23,11 @@
         <div class="card-body pt-0">
             <x-ui.filter-bar
                 search-id="clientSearch"
-                :search-value="request('search', '')"
+                :search-value="$searchValue"
                 search-placeholder="Cari kode, nama client, PIC, email, telepon..."
                 search-placeholder-i18n="client.search_placeholder"
                 sort-id="clientSortBtn"
-                :sort-dir="request('sort', 'asc')"
+                :sort-dir="$sortDir"
                 reset-id="clientResetBtn"
                 :filters="$clientFilters"
             />
@@ -310,6 +271,27 @@
                                 <span class="text-muted">-</span>
                             </div>
                         </section>
+
+                        <section class="nova-detail-section">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <h6 class="nova-detail-section__title mb-0" data-i18n="client.projects_section">Daftar Project</h6>
+                                    <span class="badge badge-light-primary" id="show_client_projects_count">0</span>
+                                </div>
+                                <button type="button" id="show_client_projects_toggle" class="btn btn-sm btn-light d-none" aria-expanded="false">
+                                    <span id="show_client_projects_toggle_label">Lihat Semua</span>
+                                </button>
+                            </div>
+                            <div id="show_client_projects_dropdown_wrap" class="mb-3 d-none">
+                                <select id="show_client_projects_select" class="form-select form-select-sm form-select-solid" aria-label="Pilih project client">
+                                    <option value="">-- Pilih / Cari Project --</option>
+                                </select>
+                            </div>
+                            <div id="show_client_projects_list">
+                                <span class="text-muted" data-i18n="client.no_projects">Belum ada project untuk client ini.</span>
+                            </div>
+                            <div id="show_client_projects_extra" class="mt-2 d-none"></div>
+                        </section>
                     </div>
                 </div>
 
@@ -322,325 +304,7 @@
 @endpush
 
 @push('scripts')
-    <div class="d-none" data-nova-page="client-index"></div>
-    @if (session('success'))
-        <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>
-    @endif
-    @if (session('error'))
-        <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ session('error') }}"></div>
-    @endif
-    <script>
-        window.__novaPageHandlers = window.__novaPageHandlers || {};
-        window.__novaPageHandlers['client-index'] = function() {
-            if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
-                console.warn('NovaUI dependencies not ready');
-                return;
-            }
-            const tableEl = document.getElementById('clientTable');
-            if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
-            tableEl.dataset.novaPageInit = 'true';
-
-            const state = {
-                search: NovaUI.queryParams.get('search', $('#clientSearch').val() || ''),
-                client_type: NovaUI.queryParams.get('client_type', $('#filterClientType').val() || ''),
-                status: NovaUI.queryParams.get('status', $('#filterClientStatus').val() || ''),
-                date_range: NovaUI.queryParams.get('date_range', $('#filterClientDateRange').val() || ''),
-                sort: NovaUI.queryParams.get('sort', 'asc') === 'desc' ? 'desc' : 'asc',
-            };
-
-            $('#clientSearch').val(state.search);
-            $('#filterClientType').val(state.client_type).trigger('change');
-            $('#filterClientStatus').val(state.status).trigger('change');
-            if (state.date_range) {
-                $('#filterClientDateRange').val(state.date_range);
-                NovaUI.initDatePicker(document.getElementById('filterClientDateRange'));
-            }
-
-            let table = $('#clientTable').DataTable({
-                bDestroy: true,
-                processing: true,
-                serverSide: true,
-                responsive: true,
-                searching: false,
-                order: [],
-                language: NovaUI.datatableLanguage('Client tidak ditemukan', 'Coba ubah kata kunci pencarian atau filter Anda.'),
-                ajax: {
-                    url: "{{ route('client.datatable') }}",
-                    type: "GET",
-                    data: function(d) {
-                        d.search_query = state.search;
-                        d.client_type = state.client_type;
-                        d.status = state.status;
-                        d.date_range = state.date_range;
-                        d.sort_dir = state.sort;
-                    }
-                },
-                columns: [
-                    { data: 'DT_RowIndex', orderable: false, searchable: false },
-                    { data: 'client_code' },
-                    { data: 'client_name' },
-                    { data: 'pic_name', defaultContent: '-' },
-                    { data: 'email', defaultContent: '-' },
-                    { data: 'phone', defaultContent: '-' },
-                    { data: 'address', defaultContent: '-' },
-                    { data: 'status', orderable: false, searchable: false },
-                    { data: 'action', orderable: false, searchable: false, className: 'text-center' }
-                ],
-                drawCallback: function() {
-                    if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('clientTable'));
-                    $('[data-bs-toggle="tooltip"]').tooltip();
-                }
-            });
-
-            function syncAndReload() {
-                NovaUI.queryParams.set({
-                    search: state.search,
-                    client_type: state.client_type,
-                    status: state.status,
-                    date_range: state.date_range,
-                    sort: state.sort === 'asc' ? '' : state.sort,
-                });
-                table.ajax.reload();
-            }
-
-            NovaUI.bindSearchInput('#clientSearch', function(val) {
-                state.search = val;
-                syncAndReload();
-            }, 300);
-
-            const sortCtrl = NovaUI.bindSortButton('#clientSortBtn', state.sort, function(nextDir) {
-                state.sort = nextDir;
-                table.order([]);
-                syncAndReload();
-            });
-
-            $('#filterClientType').on('change', function() {
-                state.client_type = $(this).val();
-                syncAndReload();
-            });
-
-            $('#filterClientStatus').on('change', function() {
-                state.status = $(this).val();
-                syncAndReload();
-            });
-
-            $('#filterClientDateRange').on('change', function() {
-                state.date_range = $(this).val();
-                syncAndReload();
-            });
-
-            $('#clientResetBtn').on('click', function() {
-                state.search = '';
-                state.client_type = '';
-                state.status = '';
-                state.date_range = '';
-                state.sort = 'asc';
-
-                $('#clientSearch').val('');
-                document.querySelector('.nova-search-box__clear')?.classList.add('d-none');
-                $('#filterClientType').val('').trigger('change');
-                $('#filterClientStatus').val('').trigger('change');
-
-                const dateEl = document.getElementById('filterClientDateRange');
-                if (dateEl) {
-                    dateEl.value = '';
-                    NovaUI.initDatePicker(dateEl);
-                }
-
-                sortCtrl?.setDir('asc');
-                table.order([]);
-                NovaUI.queryParams.clear(['search', 'client_type', 'status', 'date_range', 'sort']);
-                table.ajax.reload();
-            });
-
-            const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
-
-            const addGuard = NovaUI.initDirtyFormGuard('#formAddClient', {
-                modalSelector: '#modalAddClient',
-                confirmSave: true,
-                saveTitleKey: 'client.save_title',
-                saveDescriptionKey: 'client.save_desc',
-                saveConfirmTextKey: 'common.confirm_save',
-                onConfirmedSubmit: function(form) {
-                    NovaUI.clearServerValidationErrors(form);
-                    return new Promise((resolve, reject) => {
-                        $.ajax({
-                            url: $(form).attr('action'),
-                            method: 'POST',
-                            data: $(form).serialize(),
-                            headers: { 'Accept': 'application/json' },
-                        })
-                        .done(function(res) {
-                            form.reset();
-                            $(form).find('select').val('').trigger('change');
-                            NovaUI.clearServerValidationErrors(form);
-                            NovaUI.closeModalSafely('#modalAddClient', addGuard);
-                            table.ajax.reload(null, false);
-                            mandalaToast(res.message ?? t('client.saved_toast'), 'success');
-                            resolve(res);
-                        })
-                        .fail(function(xhr) {
-                            NovaUI.applyServerValidationErrors(form, xhr);
-                            const msg = NovaUI.extractErrorMessage(xhr, t('client.save_error'));
-                            mandalaToast(msg, 'error');
-                            const err = new Error(msg);
-                            err.handled = true;
-                            reject(err);
-                        });
-                    });
-                }
-            });
-
-            document.getElementById('modalAddClient')?.addEventListener('show.bs.modal', () => {
-                NovaUI.clearServerValidationErrors(document.getElementById('formAddClient'));
-            });
-
-            const editGuard = NovaUI.initDirtyFormGuard('#formEditClient', {
-                modalSelector: '#modalEditClient',
-                confirmSave: true,
-                saveTitleKey: 'client.update_title',
-                saveDescriptionKey: 'client.update_desc',
-                saveConfirmTextKey: 'common.confirm_update',
-                onConfirmedSubmit: function(form) {
-                    NovaUI.clearServerValidationErrors(form);
-                    return new Promise((resolve, reject) => {
-                        let id = $('#edit_id').val();
-                        if (!id) {
-                            const err = new Error(t('client.id_missing'));
-                            mandalaToast(err.message, 'error');
-                            err.handled = true;
-                            reject(err);
-                            return;
-                        }
-
-                        $.ajax({
-                            url: `{{ url('client') }}/${id}`,
-                            method: 'PUT',
-                            data: $(form).serialize(),
-                            headers: { 'Accept': 'application/json' },
-                        })
-                        .done(function(res) {
-                            NovaUI.clearServerValidationErrors(form);
-                            NovaUI.closeModalSafely('#modalEditClient', editGuard);
-                            table.ajax.reload(null, false);
-                            mandalaToast(res.message ?? t('client.updated_toast'), 'success');
-                            resolve(res);
-                        })
-                        .fail(function(xhr) {
-                            NovaUI.applyServerValidationErrors(form, xhr);
-                            const msg = NovaUI.extractErrorMessage(xhr, t('client.update_error'));
-                            mandalaToast(msg, 'error');
-                            const err = new Error(msg);
-                            err.handled = true;
-                            reject(err);
-                        });
-                    });
-                }
-            });
-
-            // SHOW CLIENT (OPEN MODAL)
-            $('#clientTable').on('click', '.btn-show', function() {
-                let id = $(this).data('id');
-                if (!id) {
-                    mandalaToast(t('client.id_missing'), 'error');
-                    return;
-                }
-
-                $.get(`{{ url('client') }}/${id}`)
-                    .done(function(res) {
-                        const data = res.data || {};
-                        const isActive = (data.status || 'active') === 'active';
-                        $('#show_id').val(data.id);
-                        $('#show_client_code').text(data.client_code || '-');
-                        $('#show_client_name').text(data.client_name || '-');
-                        $('#show_client_type').text(data.client_type || '-');
-                        $('#show_pic_name').text(data.pic_name || '-');
-                        $('#show_email').text(data.email || '-');
-                        $('#show_phone').text(data.phone || '-');
-                        $('#show_status')
-                            .attr('class', `badge text-capitalize ${isActive ? 'badge-light-success' : 'badge-light-danger'}`)
-                            .text(data.status || 'active');
-                        $('#show_address').text(data.address || '-');
-
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
-                    })
-                    .fail(function() {
-                        mandalaToast(t('client.load_error'), 'error');
-                    });
-            });
-
-            // EDIT CLIENT (OPEN MODAL)
-            $('#clientTable').on('click', '.btn-edit', function() {
-                let id = $(this).data('id');
-                if (!id) {
-                    mandalaToast(t('client.id_missing'), 'error');
-                    return;
-                }
-
-                $.get(`{{ url('client') }}/${id}/edit`)
-                    .done(function(res) {
-                        let data = res.data;
-                        NovaUI.clearServerValidationErrors(document.getElementById('formEditClient'));
-
-                        $('#edit_id').val(data.id);
-                        $('#edit_client_name').val(data.client_name);
-                        $('#edit_client_type').val(data.client_type || '').trigger('change');
-                        $('#edit_pic_name').val(data.pic_name);
-                        $('#edit_email').val(data.email);
-                        $('#edit_phone').val(data.phone);
-                        $('#edit_address').val(data.address);
-                        $('#edit_status').val(data.status || 'active').trigger('change');
-
-                        editGuard?.resetDirty();
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditClient')).show();
-                    })
-                    .fail(function() {
-                        mandalaToast(t('client.load_error'), 'error');
-                    });
-            });
-
-            // DELETE CLIENT
-            $('#clientTable').on('click', '.btn-delete', async function() {
-                let id = $(this).data('id');
-                if (!id) {
-                    mandalaToast(t('client.id_missing'), 'error');
-                    return;
-                }
-
-                await NovaUI.confirm({
-                    title: t('client.delete_title'),
-                    description: t('client.delete_desc'),
-                    confirmText: t('common.confirm_delete'),
-                    cancelText: t('common.cancel'),
-                    variant: 'danger',
-                    onConfirm: () => new Promise((resolve, reject) => {
-                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
-                        $.ajax({
-                            url: `{{ url('client') }}/${id}`,
-                            method: 'DELETE',
-                            data: { _token: csrfToken },
-                            headers: {
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': csrfToken,
-                            },
-                        })
-                        .done(function(res) {
-                            NovaUI.reloadDataTableAfterDelete(table);
-                            mandalaToast(res.message ?? t('client.deleted_toast'), 'success');
-                            resolve(res);
-                        })
-                        .fail(function(xhr) {
-                            const msg = NovaUI.extractErrorMessage(xhr, t('client.delete_error'));
-                            mandalaToast(msg, 'error');
-                            const err = new Error(msg);
-                            err.handled = true;
-                            reject(err);
-                        });
-                    })
-                });
-            });
-        };
-    </script>
+    @include('pages.client.scripts.script')
 @endpush
 
 

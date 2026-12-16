@@ -1,0 +1,354 @@
+﻿/* =========================================================
+   13. LOGIN PAGE (Kreative Split Layout)
+   ========================================================= */
+body.nova-login-body {
+    font-family: var(--nova-font-sans);
+    background-color: var(--nova-login-bg);
+    color: var(--nova-login-text);
+    min-height: 100vh;
+    margin: 0;
+}
+
+.nova-login-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    background: radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.65) 0%, transparent 40%),
+                var(--nova-login-bg);
+}
+
+.nova-login-art {
+    position: relative;
+    border-radius: var(--nova-login-radius-art);
+    background: linear-gradient(160deg, var(--nova-surface-muted) 0%, var(--nova-surface-subtle) 100%);
+    min-height: 520px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* CSS 3D Floating Placeholder Composition */
+.nova-art-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.nova-art-orb--stripe {
+    width: 210px;
+    height: 210px;
+    top: -36px;
+    left: -18px;
+    background: repeating-linear-gradient(
+        135deg,
+        #f2c230 0px,
+        #f2c230 14px,
+        #f8e6a8 14px,
+        #f8e6a8 26px
+    );
+    box-shadow: inset -18px -22px 35px rgba(0, 0, 0, 0.14), 0 18px 36px rgba(242, 194, 48, 0.25);
+}
+
+.nova-art-orb--blue {
+    width: 220px;
+    height: 220px;
+    top: 42px;
+    right: -46px;
+    background: radial-gradient(circle at 32% 30%, #a6c8eb 0%, #4988C4 58%, #1C4D8D 100%);
+    box-shadow: inset -14px -18px 32px rgba(11, 31, 58, 0.24), 0 18px 36px rgba(28, 77, 141, 0.28);
+}
+
+.nova-art-orb--violet {
+    width: 170px;
+    height: 170px;
+    bottom: -24px;
+    right: -28px;
+    background: radial-gradient(circle at 35% 30%, #dce8f5 0%, #79afe3 65%, #1C4D8D 100%);
+    box-shadow: inset -10px -14px 28px rgba(15, 40, 84, 0.2);
+}
+
+.nova-art-pill--yellow {
+    position: absolute;
+    width: 120px;
+    height: 155px;
+    bottom: -28px;
+    left: 26%;
+    border-radius: 60px 60px 44px 44px;
+    transform: rotate(-16deg);
+    background: radial-gradient(circle at 35% 28%, #ffe169 0%, #f2c230 65%, #c79a12 100%);
+    box-shadow: inset -10px -14px 24px rgba(15, 40, 84, 0.14);
+}
+
+.nova-art-donut {
+    position: absolute;
+    width: 96px;
+    height: 140px;
+    bottom: 65px;
+    left: 24px;
+    border-radius: 999px;
+    border: 26px solid #4988C4;
+    transform: rotate(-18deg);
+    box-shadow: inset 4px 6px 12px rgba(255, 255, 255, 0.35), 0 14px 24px rgba(28, 77, 141, 0.28);
+}
+
+.nova-art-bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(143, 174, 210, 0.35) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(6px);
+}
+
+.nova-art-bubble--top {
+    width: 110px;
+    height: 110px;
+    top: 22px;
+    left: 52%;
+}
+
+.nova-art-bubble--bottom {
+    width: 150px;
+    height: 150px;
+    bottom: 18px;
+    right: 68px;
+}
+
+.nova-art-mascot {
+    position: relative;
+    z-index: 2;
+    width: 184px;
+    height: 184px;
+    border-radius: 44% 56% 52% 48% / 48% 46% 54% 52%;
+    background: radial-gradient(circle at 36% 30%, #a6c8eb 0%, #4988C4 58%, #1C4D8D 100%);
+    box-shadow:
+        inset -16px -20px 30px rgba(15, 40, 84, 0.32),
+        inset 12px 14px 24px rgba(255, 255, 255, 0.45),
+        0 26px 48px rgba(15, 40, 84, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: novaLoginFloat 6s ease-in-out infinite;
+}
+
+.nova-art-mascot__eyes {
+    display: flex;
+    gap: 24px;
+}
+
+.nova-art-mascot__eye {
+    width: 16px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0b1f3a;
+    position: relative;
+}
+
+.nova-art-mascot__eye::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.nova-art-mascot__mouth {
+    width: 12px;
+    height: 9px;
+    border-radius: 50%;
+    background: #0b1f3a;
+}
+
+@keyframes novaLoginFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.nova-login-form-inner {
+    width: min(330px, 100%);
+    text-align: center;
+}
+
+.nova-login-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--nova-login-text);
+    margin-bottom: 2.25rem;
+}
+
+.nova-login-title {
+    font-size: 2.15rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--nova-login-text);
+    margin: 0 0 0.4rem;
+}
+
+.nova-login-subtitle {
+    font-size: 0.75rem;
+    color: var(--nova-login-muted);
+    margin: 0 0 2.25rem;
+}
+
+.nova-login-field {
+    position: relative;
+    text-align: left;
+    margin-bottom: 1.6rem;
+}
+
+.nova-login-field label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--nova-login-muted);
+    margin-bottom: 0.25rem;
+}
+
+.nova-login-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--nova-login-line);
+    background: transparent;
+    padding: 0.5rem 2.2rem 0.5rem 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--nova-login-text);
+    outline: none;
+    border-radius: 0;
+    transition: border-color 0.16s ease;
+}
+
+.nova-login-input:focus {
+    border-bottom-color: var(--nova-login-text);
+}
+
+.nova-login-input.is-invalid {
+    border-bottom-color: var(--nova-danger);
+}
+
+.nova-login-eye {
+    position: absolute;
+    right: 0;
+    bottom: 0.45rem;
+    border: 0;
+    background: transparent;
+    color: var(--nova-login-muted);
+    padding: 0.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nova-login-eye:hover {
+    color: var(--nova-login-text);
+}
+
+.nova-login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin: -0.35rem 0 1.6rem;
+}
+
+.nova-login-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--nova-login-text);
+    cursor: pointer;
+}
+
+.nova-login-check input {
+    accent-color: var(--nova-login-btn-primary);
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.nova-login-muted-link {
+    color: var(--nova-login-muted);
+    text-decoration: none;
+}
+
+.nova-login-muted-link:hover {
+    color: var(--nova-login-text);
+    text-decoration: underline;
+}
+
+.nova-login-btn {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: var(--nova-radius-pill);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.nova-login-btn--primary {
+    background: var(--nova-login-btn-primary);
+    color: var(--nova-text-on-primary);
+}
+
+.nova-login-btn--primary:hover {
+    background: var(--nova-login-btn-primary-hover);
+    color: var(--nova-text-on-primary);
+    transform: translateY(-1px);
+}
+
+.nova-login-btn--google {
+    background: var(--nova-login-btn-secondary);
+    color: var(--nova-login-text);
+    margin-top: 0.75rem;
+}
+
+.nova-login-btn--google:hover {
+    background: var(--nova-login-btn-secondary-hover);
+}
+
+.nova-login-footer {
+    margin-top: 2.5rem;
+    font-size: 0.75rem;
+    color: var(--nova-login-muted);
+}
+
+.nova-login-footer a {
+    color: var(--nova-login-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nova-login-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 1023.98px) {
+    .nova-login-art {
+        min-height: 440px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .nova-login-art {
+        display: none;
+    }
+}
+

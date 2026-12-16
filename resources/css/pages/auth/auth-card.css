@@ -1,0 +1,232 @@
+﻿/* =========================================================
+   16. UNIFIED ANIMATED LOGIN & SIGN UP CARD (550ms Slide)
+   ========================================================= */
+.nova-auth-card {
+    width: 100%;
+    max-width: 1060px;
+    background: var(--nova-login-card-bg);
+    border-radius: var(--nova-login-radius-card);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    position: relative;
+}
+
+.nova-auth-panel {
+    width: 50%;
+    flex: 0 0 50%;
+    transition: transform 550ms ease-in-out;
+    will-change: transform;
+}
+
+.nova-auth-panel--art {
+    padding: 36px 20px 36px 36px;
+    z-index: 2;
+}
+
+.nova-auth-panel--form {
+    padding: 40px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
+.nova-auth-card[data-auth-mode="register"] .nova-auth-panel--art {
+    transform: translateX(100%);
+    padding: 36px 36px 36px 20px;
+}
+
+.nova-auth-card[data-auth-mode="register"] .nova-auth-panel--form {
+    transform: translateX(-100%);
+}
+
+.nova-auth-views {
+    position: relative;
+    width: 100%;
+    display: grid;
+    align-items: center;
+}
+
+.nova-auth-view {
+    grid-area: 1 / 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    transition: opacity 320ms ease-in-out, transform 360ms ease-in-out, visibility 320ms ease-in-out;
+}
+
+.nova-auth-card[data-auth-mode="login"] .nova-auth-view--login,
+.nova-auth-card[data-auth-mode="register"] .nova-auth-view--register {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    position: relative;
+}
+
+.nova-auth-card[data-auth-mode="login"] .nova-auth-view--register,
+.nova-auth-card[data-auth-mode="register"] .nova-auth-view--login {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    pointer-events: none;
+}
+
+.nova-auth-error {
+    color: var(--nova-danger);
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 0.3rem;
+}
+
+.nova-auth-notice {
+    text-align: left;
+    border-radius: var(--nova-radius-control);
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+    background: var(--nova-surface-muted);
+    color: var(--nova-text-secondary);
+}
+
+[data-theme="dark"] .nova-login-btn--primary {
+    color: var(--nova-text-on-primary);
+}
+
+[data-theme="dark"] .nova-login-art {
+    background: linear-gradient(160deg, var(--nova-surface-subtle) 0%, var(--nova-surface-muted) 100%);
+}
+
+@media (max-width: 1023.98px) {
+    .nova-auth-card {
+        border-radius: 36px;
+    }
+
+    .nova-auth-panel--art {
+        padding: 24px 12px 24px 24px;
+    }
+
+    .nova-auth-card[data-auth-mode="register"] .nova-auth-panel--art {
+        padding: 24px 24px 24px 12px;
+    }
+
+    .nova-auth-panel--form {
+        padding: 28px 24px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .nova-auth-card {
+        border-radius: 28px;
+        display: block;
+    }
+
+    .nova-auth-panel--art {
+        display: none;
+    }
+
+    .nova-auth-panel--form {
+        width: 100%;
+        padding: 28px 22px;
+        transform: none !important;
+    }
+
+    .nova-auth-card[data-auth-mode="register"] .nova-auth-panel--form {
+        transform: none !important;
+    }
+
+    .nova-auth-card[data-auth-mode="login"] .nova-auth-view--register {
+        transform: translateX(18px);
+    }
+
+    .nova-auth-card[data-auth-mode="register"] .nova-auth-view--login {
+        transform: translateX(-18px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-auth-panel,
+    .nova-auth-view,
+    .nova-art-mascot {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Light & Dark-mode text & Metronic utility overrides (WCAG AA) */
+body.nova-app-body .text-gray-900,
+body.nova-app-body .text-gray-800,
+body.nova-app-body .text-gray-700,
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-gray-800,
+[data-theme="dark"] .text-gray-700 {
+    color: var(--nova-text-primary) !important;
+}
+
+body.nova-app-body .text-gray-600,
+body.nova-app-body .text-secondary,
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-secondary {
+    color: var(--nova-text-secondary) !important;
+}
+
+body.nova-app-body .text-gray-500,
+body.nova-app-body .text-gray-400,
+body.nova-app-body .text-muted,
+body.nova-app-body .text-black-50,
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-gray-400,
+[data-theme="dark"] .text-muted {
+    color: var(--nova-text-muted) !important;
+}
+
+body.nova-app-body .text-white-50 {
+    color: var(--nova-text-on-dark-muted) !important;
+}
+
+body.nova-app-body .form-control::placeholder,
+body.nova-app-body textarea::placeholder,
+body.nova-app-body .nova-search-box__input::placeholder {
+    color: var(--nova-text-muted) !important;
+    opacity: 1;
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background-color: var(--nova-surface-white);
+    border: 1px solid var(--nova-border-subtle) !important;
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: var(--nova-text-primary);
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+    background-color: var(--nova-surface-muted);
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    color: var(--nova-text-primary);
+}
+
+/* Table dark mode overrides */
+[data-theme="dark"] .table {
+    color: var(--nova-text-primary);
+}
+
+[data-theme="dark"] .table thead th {
+    color: var(--nova-text-muted);
+    background-color: var(--nova-surface-muted);
+}
+
+[data-theme="dark"] .table tbody td {
+    color: var(--nova-text-primary);
+    border-color: var(--nova-border-subtle);
+}
+
+[data-theme="dark"] .table tbody tr:hover {
+    background-color: var(--nova-surface-muted);
+}
+

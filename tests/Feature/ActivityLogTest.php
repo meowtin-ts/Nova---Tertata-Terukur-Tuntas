@@ -654,7 +654,10 @@ class ActivityLogTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('data-nova-pagination-for="activityLogTable"', false);
-        $response->assertSee('lengthChange: false', false);
-        $response->assertSee('NovaUI.renderDataTableError', false);
+        $response->assertSee('data-nova-page="activity-log-index"', false);
+
+        $pageScript = file_get_contents(resource_path('js/pages/activity-log/index.js')) ?: '';
+        $this->assertStringContainsString('lengthChange: false', $pageScript);
+        $this->assertStringContainsString('NovaUI.renderDataTableError', $pageScript);
     }
 }

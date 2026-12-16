@@ -47,6 +47,26 @@ return Application::configure(basePath: dirname(__DIR__))
             return null;
         });
         
+        // JSON 404 untuk permintaan AJAX/fetch (CRUD) supaya tidak memuat halaman error HTML.
+        $handleNotFoundJson = function (Request $request) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Data tidak ditemukan atau sudah dihapus.',
+                ], 404);
+            }
+
+            return null;
+        };
+
+        $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, Request $request) use ($handleNotFoundJson) {
+            return $handleNotFoundJson($request);
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $request) use ($handleNotFoundJson) {
+            return $handleNotFoundJson($request);
+        });
+
         $exceptions->render(function (PostTooLargeException $e, Request $request) {
             $message = 'Ukuran total file unggahan melebihi batas server. Pastikan banner maksimal 8 MB dan foto maksimal 5 MB.';
             if ($request->expectsJson()) {

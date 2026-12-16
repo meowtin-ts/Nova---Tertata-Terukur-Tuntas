@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
-use App\Support\MediaStorage;
 use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,19 +22,15 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        return view('auth.login', [
+            'mode' => 'login',
+            'pageTitle' => 'Log in — Nova',
+        ]);
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ], [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid. Contoh: nama@domain.com.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
+        $credentials = $request->validated();
 
         // PostgreSQL membandingkan string secara case-sensitive, jadi email harus
         // dicocokkan tanpa melihat huruf besar/kecil agar login tidak gagal.
@@ -126,44 +123,15 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.register');
+        return view('auth.register', [
+            'mode' => 'register',
+            'pageTitle' => 'Sign Up — Nova',
+        ]);
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
-
-        $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed',
-            'terms'    => 'accepted',
-            'photo'    => 'nullable|file|mimes:' . MediaStorage::IMAGE_EXTENSIONS . '|max:5120',
-        ], [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain atau masuk.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'terms.accepted' => 'Anda harus menyetujui Terms of Service dan Privacy Policy.',
-        ]);
-
-        if ($request->hasFile('photo')) {
-            $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
-
-            if (!$stored) {
-                // Jangan buat akun tanpa foto yang diminta: tampilkan alasan asli dari storage.
-                return back()
-                    ->withErrors([
-                        'photo' => MediaStorage::uploadFailureMessage('Foto profil gagal diunggah ke storage, jadi akun belum dibuat'),
-                    ])
-                    ->withInput($request->except(['password', 'password_confirmation', 'terms']));
-            }
-
-            $validated['photo'] = $stored;
-        }
+        $validated = $request->validated();
 
         $validated['password'] = Hash::make($validated['password']);
         $validated['role'] = 'staff';
@@ -171,7 +139,7 @@ class AuthController extends Controller
 
         User::create($validated);
 
-        return redirect('/login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
+        return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
     }
 
     public function logout(Request $request)
@@ -182,6 +150,22 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login');
+    }
+
+    public function refreshCsrf()
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'message' => 'Sesi berakhir. Silakan login kembali.',
+                'session_expired' => true,
+                'redirect_url' => route('login'),
+            ], 419);
+        }
+
+        return response()->json([
+            'csrf_token' => csrf_token(),
+            'user_id' => Auth::id(),
+        ]);
     }
 
     private function redirectAfterAuth(Request $request)
@@ -195,21 +179,5 @@ class AuthController extends Controller
         }
 
         return redirect()->intended('/');
-    }
-
-    public function refreshCsrf()
-    {
-        if (!auth()->check()) {
-            return response()->json([
-                'message' => 'Sesi berakhir. Silakan login kembali.',
-                'session_expired' => true,
-                'redirect_url' => route('login')
-            ], 419);
-        }
-
-        return response()->json([
-            'csrf_token' => csrf_token(),
-            'user_id' => auth()->id(),
-        ]);
     }
 }

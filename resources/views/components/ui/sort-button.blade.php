@@ -1,13 +1,3 @@
-@props([
-    'id' => 'novaSortBtn',
-    'dir' => 'asc',
-])
-
-@php
-    $normalizedDir = $dir === 'desc' ? 'desc' : 'asc';
-    $label = $normalizedDir === 'asc' ? 'Lama → Baru' : 'Baru → Lama';
-@endphp
-
 <button
     type="button"
     id="{{ $id }}"

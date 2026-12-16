@@ -1,0 +1,426 @@
+﻿/* =========================================================
+   15. PROFILE PAGE (Banner, GIF/Avatar, Theme & Lang Toggle)
+   ========================================================= */
+.nova-profile-banner {
+    height: 210px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f2854 0%, #1C4D8D 55%, #4988C4 100%);
+}
+
+[data-theme="dark"] .nova-profile-banner {
+    background: linear-gradient(135deg, #081224 0%, #0f2854 55%, #1C4D8D 100%);
+}
+
+.nova-profile-banner__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nova-profile-banner__pattern {
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(circle at 20% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 65%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+}
+
+.nova-profile-banner-preview {
+    height: 210px;
+    position: relative;
+    border-radius: var(--nova-radius-inner);
+    overflow: hidden;
+    border: 1px solid var(--nova-border-subtle);
+    background: linear-gradient(135deg, #0f2854 0%, #1C4D8D 55%, #4988C4 100%);
+}
+
+.nova-profile-hero__body {
+    padding: 1.75rem !important;
+}
+
+.nova-profile-identity {
+    margin-top: -78px;
+    position: relative;
+    z-index: 2;
+}
+
+.nova-profile-avatar-wrap {
+    position: relative;
+    display: inline-block;
+}
+
+.nova-profile-avatar-frame {
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--nova-surface-white);
+    box-shadow: var(--nova-shadow-card);
+    background: var(--nova-surface-muted);
+}
+
+.nova-profile-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.nova-media-stage {
+    user-select: none;
+    touch-action: none;
+}
+
+.nova-media-stage.is-draggable {
+    cursor: grab;
+}
+
+.nova-media-stage.is-draggable.is-dragging {
+    cursor: grabbing;
+}
+
+.nova-media-stage:focus-visible {
+    outline: 2px solid var(--nova-primary-hover);
+    outline-offset: 3px;
+}
+
+.nova-media-hint {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--nova-radius-pill);
+    background: rgba(11, 31, 58, 0.78);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+.nova-media-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--nova-radius-control);
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+    backdrop-filter: blur(10px);
+}
+
+.nova-media-controls.is-disabled {
+    opacity: 0.55;
+}
+
+.nova-media-controls__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nova-text-secondary);
+    margin: 0;
+}
+
+.nova-media-controls__val {
+    display: inline-block;
+    min-width: 2.6rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--nova-text-primary);
+}
+
+.nova-zoom-slider {
+    flex: 1 1 160px;
+    min-width: 120px;
+    accent-color: var(--nova-primary);
+    cursor: pointer;
+}
+
+/* =========================================================
+   15.1 CIRCULAR PHOTO & BANNER CROPPER MODAL
+   ========================================================= */
+.nova-cropper-dialog {
+    max-width: 720px;
+}
+
+.nova-cropper-stage {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    border-radius: var(--nova-radius-inner);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nova-surface-dark);
+    border: 1px solid var(--nova-glass-border);
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+}
+
+.nova-cropper-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.nova-cropper-stage:focus-visible {
+    outline: 2px solid var(--nova-primary-hover);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .nova-cropper-stage:focus-visible {
+    outline-color: var(--nova-primary-hover);
+}
+
+.nova-cropper-viewport {
+    position: relative;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.nova-cropper-viewport--circle {
+    width: 224px;
+    height: 224px;
+}
+
+.nova-cropper-viewport--banner {
+    width: min(88%, 580px);
+    aspect-ratio: 4.4 / 1;
+}
+
+.nova-cropper-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+
+.nova-cropper-mask {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 9999px rgba(11, 24, 48, 0.68);
+}
+
+.nova-cropper-viewport--circle .nova-cropper-mask {
+    border-radius: 50%;
+}
+
+.nova-cropper-viewport--banner .nova-cropper-mask {
+    border-radius: var(--nova-radius-control);
+}
+
+.nova-cropper-live-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.nova-cropper-live-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nova-cropper-live-thumb {
+    overflow: hidden;
+    border: 2px solid var(--nova-border-strong);
+    background: var(--nova-surface-muted);
+    flex-shrink: 0;
+}
+
+.nova-cropper-live-thumb--circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.nova-cropper-live-thumb--banner {
+    width: 132px;
+    height: 30px;
+    border-radius: var(--nova-radius-pill);
+}
+
+.nova-cropper-live-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 575.98px) {
+    .nova-cropper-stage {
+        height: 270px;
+    }
+
+    .nova-cropper-viewport--circle {
+        width: 186px;
+        height: 186px;
+    }
+}
+
+.nova-profile-status-dot {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--nova-success);
+    border: 3px solid var(--nova-surface-white);
+}
+
+.nova-profile-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--nova-text-primary);
+}
+
+.nova-profile-email {
+    font-size: 13px;
+    color: var(--nova-text-secondary);
+}
+
+.nova-profile-stat {
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+    backdrop-filter: blur(10px);
+    border-radius: var(--nova-radius-inner);
+    padding: 1rem 1.1rem;
+    height: 100%;
+}
+
+.nova-profile-stat--dark {
+    background: var(--nova-glass-dark);
+    color: var(--nova-text-on-dark);
+    border-color: rgba(166, 200, 235, 0.22);
+}
+
+[data-theme="dark"] .nova-profile-stat--dark {
+    background: var(--nova-glass-dark);
+    color: var(--nova-text-on-dark);
+    border: 1px solid var(--nova-glass-border);
+}
+
+.nova-profile-stat__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--nova-text-muted);
+}
+
+.nova-profile-stat--dark .nova-profile-stat__label {
+    color: var(--nova-text-on-dark-muted);
+}
+
+[data-theme="dark"] .nova-profile-stat--dark .nova-profile-stat__label {
+    color: var(--nova-text-on-dark-muted);
+}
+
+.nova-profile-stat__num {
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+    line-height: 1.15;
+}
+
+.nova-profile-info-box {
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+    backdrop-filter: blur(10px);
+    border-radius: var(--nova-radius-inner);
+    padding: 1.25rem;
+}
+
+.nova-profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.nova-profile-field__label {
+    font-size: 12px;
+    color: var(--nova-text-muted);
+}
+
+.nova-profile-field__val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    word-break: break-word;
+}
+
+.nova-pref-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--nova-radius-inner);
+    background: var(--nova-glass-surface-soft);
+    border: 1px solid var(--nova-glass-border);
+    backdrop-filter: blur(10px);
+}
+
+.nova-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--nova-radius-pill);
+    background: var(--nova-glass-surface-strong);
+    border: 1px solid var(--nova-glass-border);
+}
+
+.nova-segmented__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 34px;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: var(--nova-radius-pill);
+    background: transparent;
+    color: var(--nova-text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.nova-segmented__btn:hover:not(.is-active) {
+    color: var(--nova-text-primary);
+    background: var(--nova-surface-muted);
+}
+
+.nova-segmented__btn.is-active {
+    background: var(--nova-primary);
+    color: var(--nova-text-on-primary);
+}
+
+.nova-stat-chip--dark {
+    background: var(--nova-surface-dark);
+    color: var(--nova-text-on-dark);
+}
+
+.nova-stat-chip--muted {
+    background: var(--nova-surface-muted);
+}
+
+.nova-loading-overlay {
+    background: rgba(255, 255, 255, 0.75);
+}
+
+[data-theme="dark"] .nova-loading-overlay {
+    background: rgba(11, 24, 48, 0.78);
+}
+

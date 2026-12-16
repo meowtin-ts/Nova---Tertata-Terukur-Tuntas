@@ -28,6 +28,17 @@ class ActivityLogger
         'remember_token',
     ];
 
+    private const USER_COSMETIC_ATTRIBUTES = [
+        'photo',
+        'photo_pos_x',
+        'photo_pos_y',
+        'photo_zoom',
+        'banner',
+        'banner_pos_x',
+        'banner_pos_y',
+        'banner_zoom',
+    ];
+
     private const SENSITIVE_KEY_PATTERN = '/password|remember_token|token|api_?key|secret|credential|authorization|private_?key/i';
 
     public static function registerAuthListeners(): void
@@ -105,12 +116,17 @@ class ActivityLogger
         }
     }
 
-    public static function filterChangedAttributes(array $attributes): array
+    public static function filterChangedAttributes(array $attributes, ?Model $subject = null): array
     {
+        $ignored = self::IGNORED_ATTRIBUTES;
+        if ($subject instanceof User) {
+            $ignored = array_merge($ignored, self::USER_COSMETIC_ATTRIBUTES);
+        }
+
         $filtered = [];
 
         foreach ($attributes as $key => $value) {
-            if (in_array($key, self::IGNORED_ATTRIBUTES, true)) {
+            if (in_array($key, $ignored, true)) {
                 continue;
             }
             $filtered[$key] = $value;

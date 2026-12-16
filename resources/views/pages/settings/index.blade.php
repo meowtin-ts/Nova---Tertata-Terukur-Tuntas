@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('action')
-    @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
+    @can('manage-settings')
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
             data-bs-toggle="modal" data-bs-target="#modalAddSetting">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,7 +9,7 @@
             </svg>
             <span data-i18n="settings.add">Tambah Pengaturan</span>
         </button>
-    @endif
+    @endcan
 @endsection
 
 @section('content')
@@ -107,7 +107,7 @@
                         </div>
                     </form>
 
-                    <hr class="my-5" style="border-color: var(--nova-glass-border);">
+                    <hr class="my-5 nova-glass-divider">
 
                     {{-- DND PLAYLIST MUSIK (TERINTEGRASI DALAM PREFERENSI) --}}
                     <x-music-dnd-panel :tracks="$tracks" prefix="settings" />
@@ -126,29 +126,29 @@
                                 {{ $dbStatus['connected'] ? 'Connected' : 'Disconnected' }}
                             </span>
                         </div>
-                        <p class="fs-8 mb-4" style="color: var(--nova-text-on-dark-muted);" data-i18n="settings.supabase_sub">
+                        <p class="fs-8 mb-4 nova-text-on-dark-muted" data-i18n="settings.supabase_sub">
                             Status database PostgreSQL pooler &amp; endpoint API Supabase
                         </p>
 
                         <div class="d-flex flex-column gap-2 fs-8">
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Host</span>
+                                <span class="nova-text-on-dark-muted">Host</span>
                                 <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['host'] ?? '-' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Port / Database</span>
+                                <span class="nova-text-on-dark-muted">Port / Database</span>
                                 <span class="text-white fw-medium">{{ ($dbStatus['port'] ?? '-') . ' / ' . ($dbStatus['database'] ?? '-') }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">Username</span>
+                                <span class="nova-text-on-dark-muted">Username</span>
                                 <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['username'] ?? '-' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span style="color: var(--nova-text-on-dark-muted);">REST API</span>
+                                <span class="nova-text-on-dark-muted">REST API</span>
                                 <span id="supabaseRestState" class="text-white fw-medium">{{ $restStatus['configured'] ? 'Configured' : 'Not Configured' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2">
-                                <span style="color: var(--nova-text-on-dark-muted);">Latency</span>
+                                <span class="nova-text-on-dark-muted">Latency</span>
                                 <span id="supabaseLatency" class="text-white fw-medium">{{ $dbStatus['latency_ms'] ?? '-' }} ms</span>
                             </div>
                         </div>
@@ -165,27 +165,7 @@
     </div>
 
     {{-- ROW 2: WORKSPACE / APP SETTINGS CRUD TABLE (ADMIN & MANAGER) --}}
-    @if (in_array(auth()->user()->role, ['admin', 'manager'], true))
-        @php
-            $settingFilters = [
-                [
-                    'type' => 'select',
-                    'id' => 'filterSettingGroup',
-                    'name' => 'setting_group',
-                    'placeholder' => 'Semua Grup',
-                    'placeholderI18n' => 'settings.all_groups',
-                    'searchPlaceholder' => 'Cari grup...',
-                    'value' => '',
-                    'options' => [
-                        ['value' => 'general', 'label' => 'General'],
-                        ['value' => 'project', 'label' => 'Project'],
-                        ['value' => 'notification', 'label' => 'Notification'],
-                        ['value' => 'supabase', 'label' => 'Supabase'],
-                    ],
-                ],
-            ];
-        @endphp
-
+    @can('manage-settings')
         <div class="card nova-datatable-card">
             <div class="card-header border-0 pt-6">
                 <div class="card-title">
@@ -225,7 +205,7 @@
                 <x-ui.floating-pagination table-id="settingsTable" />
             </div>
         </div>
-    @endif
+    @endcan
 </div>
 @endsection
 
@@ -381,260 +361,5 @@
 @endpush
 
 @push('scripts')
-<div class="d-none" data-nova-page="settings-index"></div>
-<script>
-window.__novaPageHandlers = window.__novaPageHandlers || {};
-window.__novaPageHandlers['settings-index'] = function() {
-    const prefForm = document.getElementById('formUserPreferences');
-    if (!prefForm || prefForm.dataset.novaPageInit === 'true') return;
-    prefForm.dataset.novaPageInit = 'true';
-
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "{{ csrf_token() }}";
-
-    // Sync theme & lang buttons into hidden inputs
-    document.querySelectorAll('[data-pref-theme]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.getElementById('prefThemeInput').value = btn.dataset.prefTheme;
-        });
-    });
-    document.querySelectorAll('[data-pref-lang]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.getElementById('prefLangInput').value = btn.dataset.prefLang;
-        });
-    });
-
-    // Save preferences via AJAX
-    prefForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const payload = {
-            theme: document.getElementById('prefThemeInput').value,
-            language: document.getElementById('prefLangInput').value,
-            timezone: document.getElementById('prefTimezone').value,
-            items_per_page: parseInt(document.getElementById('prefItemsPerPage').value, 10) || 10,
-            notifications_enabled: document.getElementById('prefNotifEnabled').checked ? 1 : 0,
-            email_notifications: document.getElementById('prefEmailNotif').checked ? 1 : 0,
-        };
-        fetch("{{ route('settings.preferences.update') }}", {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrf
-            },
-            body: JSON.stringify(payload)
-        })
-        .then(r => r.json())
-        .then(res => {
-            if (res.status) {
-                mandalaToast(res.message || 'Preferensi disimpan', 'success');
-            } else {
-                mandalaToast(res.message || 'Gagal menyimpan preferensi', 'error');
-            }
-        })
-        .catch(() => mandalaToast('Gagal menyimpan preferensi', 'error'));
-    });
-
-    // Reset preferences
-    document.getElementById('btnResetPreferences')?.addEventListener('click', async () => {
-        const ok = await NovaUI.confirm({
-            title: 'Reset Preferensi?',
-            description: 'Semua preferensi pribadi Anda akan dikembalikan ke default.',
-            confirmText: 'Ya, Reset',
-            cancelText: 'Batal',
-            variant: 'warning'
-        });
-        if (!ok) return;
-
-        fetch("{{ route('settings.preferences.reset') }}", {
-            method: 'DELETE',
-            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
-        })
-        .then(r => r.json())
-        .then(res => {
-            if (res.status && res.data) {
-                NovaTheme.setTheme(res.data.theme || 'light');
-                NovaI18n.setLang(res.data.language || 'id');
-                document.getElementById('prefThemeInput').value = res.data.theme || 'light';
-                document.getElementById('prefLangInput').value = res.data.language || 'id';
-                $('#prefTimezone').val(res.data.timezone || 'Asia/Jakarta').trigger('change');
-                $('#prefItemsPerPage').val(String(res.data.items_per_page || 10)).trigger('change');
-                document.getElementById('prefNotifEnabled').checked = !!res.data.notifications_enabled;
-                document.getElementById('prefEmailNotif').checked = !!res.data.email_notifications;
-                mandalaToast(res.message || 'Preferensi direset', 'success');
-            }
-        });
-    });
-
-    // Test Supabase connection
-    document.getElementById('btnTestSupabase')?.addEventListener('click', function() {
-        const btn = this;
-        btn.disabled = true;
-        fetch("{{ route('settings.supabase.status') }}", { headers: { 'Accept': 'application/json' } })
-            .then(r => r.json())
-            .then(res => {
-                const dbOk = !!res.database?.connected;
-                const restOk = !!res.rest_api?.reachable;
-                const badge = document.getElementById('supabaseStatusBadge');
-                const restEl = document.getElementById('supabaseRestState');
-                const latEl = document.getElementById('supabaseLatency');
-                if (badge) {
-                    badge.className = 'badge ' + (dbOk ? 'badge-light-success' : 'badge-light-danger');
-                    badge.textContent = dbOk ? 'Connected' : 'Disconnected';
-                }
-                if (restEl) {
-                    restEl.textContent = restOk ? `Reachable (${res.rest_api.status})` : (res.rest_api?.configured ? 'Unreachable' : 'Not Configured');
-                }
-                if (latEl) {
-                    latEl.textContent = (res.database?.latency_ms ?? '-') + ' ms';
-                }
-                mandalaToast(dbOk ? 'Koneksi Supabase aktif!' : ('Koneksi gagal: ' + (res.database?.error || '')), dbOk ? 'success' : 'error');
-            })
-            .catch(() => mandalaToast('Gagal menguji koneksi Supabase', 'error'))
-            .finally(() => { btn.disabled = false; });
-    });
-
-    // App Settings DataTable (if present for admin/manager)
-    const tableEl = document.getElementById('settingsTable');
-    if (tableEl) {
-        const state = {
-            search: '',
-            setting_group: '',
-            sort: 'asc',
-        };
-
-        const table = $('#settingsTable').DataTable({
-            bDestroy: true,
-            processing: true,
-            serverSide: true,
-            responsive: true,
-            searching: false,
-            order: [],
-            language: NovaUI.datatableLanguage('Pengaturan tidak ditemukan', 'Coba ubah kata kunci pencarian.'),
-            ajax: {
-                url: "{{ route('settings.datatable') }}",
-                data: function(d) {
-                    d.search_query = state.search;
-                    d.setting_group = state.setting_group;
-                    d.sort_dir = state.sort;
-                }
-            },
-            columns: [
-                { data: 'DT_RowIndex', orderable: false, searchable: false },
-                { data: 'setting_key' },
-                { data: 'setting_label' },
-                { data: 'setting_value', defaultContent: '-' },
-                { data: 'setting_group', orderable: false, searchable: false },
-                { data: 'updated_by_name', orderable: false, searchable: false },
-                { data: 'action', orderable: false, searchable: false, className: 'text-end' }
-            ],
-            drawCallback: function() {
-                if (window.NovaI18n) window.NovaI18n.apply(tableEl);
-            }
-        });
-
-        NovaUI.bindSearchInput('#settingSearch', (val) => { state.search = val; table.ajax.reload(); }, 300);
-        const sortCtrl = NovaUI.bindSortButton('#settingSortBtn', state.sort, (dir) => { state.sort = dir; table.ajax.reload(); });
-        $('#filterSettingGroup').on('change', function() { state.setting_group = $(this).val(); table.ajax.reload(); });
-        $('#settingResetBtn').on('click', () => {
-            state.search = ''; state.setting_group = ''; state.sort = 'asc';
-            $('#settingSearch').val('');
-            $('#filterSettingGroup').val('').trigger('change');
-            sortCtrl?.setDir('asc');
-            table.ajax.reload();
-        });
-
-        // Create Setting
-        $('#formAddSetting').on('submit', function(e) {
-            e.preventDefault();
-            $.ajax({
-                url: $(this).attr('action'),
-                method: 'POST',
-                data: $(this).serialize(),
-                headers: { 'Accept': 'application/json' }
-            }).done((res) => {
-                this.reset();
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAddSetting')).hide();
-                table.ajax.reload(null, false);
-                mandalaToast(res.message || 'Pengaturan ditambahkan', 'success');
-            }).fail((xhr) => {
-                mandalaToast(NovaUI.extractErrorMessage(xhr, 'Gagal menambah pengaturan'), 'error');
-            });
-        });
-
-        // Show Setting
-        $('#settingsTable').on('click', '.btn-show-setting', function() {
-            const id = $(this).data('id');
-            $.get(`{{ url('settings/app') }}/${id}`).done((res) => {
-                const d = res.data || {};
-                $('#show_setting_key').text(d.setting_key || '-');
-                $('#show_setting_group').text(d.setting_group || '-');
-                $('#show_setting_label').text(d.setting_label || '-');
-                $('#show_setting_value').text(d.setting_value || '-');
-                $('#show_setting_desc').text(d.description || '-');
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowSetting')).show();
-            });
-        });
-
-        // Edit Setting
-        $('#settingsTable').on('click', '.btn-edit-setting', function() {
-            const id = $(this).data('id');
-            $.get(`{{ url('settings/app') }}/${id}`).done((res) => {
-                const d = res.data || {};
-                $('#edit_setting_id').val(d.id);
-                $('#edit_setting_key').val(d.setting_key || '');
-                $('#edit_setting_group').val(d.setting_group || 'general').trigger('change');
-                $('#edit_setting_label').val(d.setting_label || '');
-                $('#edit_setting_value').val(d.setting_value || '');
-                $('#edit_setting_desc').val(d.description || '');
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSetting')).show();
-            });
-        });
-
-        $('#formEditSetting').on('submit', function(e) {
-            e.preventDefault();
-            const id = $('#edit_setting_id').val();
-            $.ajax({
-                url: `{{ url('settings/app') }}/${id}`,
-                method: 'PUT',
-                data: $(this).serialize(),
-                headers: { 'Accept': 'application/json' }
-            }).done((res) => {
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSetting')).hide();
-                table.ajax.reload(null, false);
-                mandalaToast(res.message || 'Pengaturan diperbarui', 'success');
-            }).fail((xhr) => {
-                mandalaToast(NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui pengaturan'), 'error');
-            });
-        });
-
-        // Delete Setting
-        $('#settingsTable').on('click', '.btn-delete-setting', async function() {
-            const id = $(this).data('id');
-            await NovaUI.confirm({
-                title: 'Hapus Pengaturan?',
-                description: 'Pengaturan ini akan dihapus dari database.',
-                confirmText: 'Ya, Hapus',
-                cancelText: 'Batal',
-                variant: 'danger',
-                onConfirm: () => new Promise((resolve, reject) => {
-                    $.ajax({
-                        url: `{{ url('settings/app') }}/${id}`,
-                        method: 'DELETE',
-                        data: { _token: csrf },
-                        headers: { 'Accept': 'application/json' }
-                    }).done((res) => {
-                        NovaUI.reloadDataTableAfterDelete(table);
-                        mandalaToast(res.message || 'Pengaturan dihapus', 'success');
-                        resolve(res);
-                    }).fail((xhr) => {
-                        const msg = NovaUI.extractErrorMessage(xhr, 'Gagal menghapus pengaturan');
-                        mandalaToast(msg, 'error');
-                        reject(new Error(msg));
-                    });
-                })
-            });
-        });
-    }
-};
-</script>
+    @include('pages.settings.scripts.script')
 @endpush

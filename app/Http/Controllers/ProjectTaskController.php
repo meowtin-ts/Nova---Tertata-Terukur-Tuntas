@@ -2,23 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Project\UpdateProjectTaskStatusRequest;
 use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Services\NotificationService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProjectTaskController extends Controller
 {
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(UpdateProjectTaskStatusRequest $request, $id)
     {
-        $request->validate([
-            'status' => 'required|string|in:planning,running,completed,cancelled',
-        ]);
-
         $currentUser = Auth::user();
         $task = ProjectTask::findOrFail($id);
-        $nextStatus = (string) $request->status;
+        $nextStatus = (string) $request->validated('status');
 
         $previousStatus = null;
         if ($nextStatus === 'completed') {
@@ -52,17 +48,31 @@ class ProjectTaskController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        $progres = ($totalTasks > 0) ? ($completedTasks / $totalTasks) * 100 : 0;
+        $progres = ($totalTasks > 0) ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
 
         $project = Project::find($projectId);
-        $project?->update([
-            'progress'   => $progres,
-            'updated_by' => $currentUser->id
-        ]);
+        if ($project) {
+            $updateData = [
+                'progress'   => $progres,
+                'updated_by' => $currentUser->id,
+            ];
+
+            if ($totalTasks > 0) {
+                if ($progres === 100 && $project->status !== 'cancelled') {
+                    $updateData['status'] = 'completed';
+                } elseif ($progres < 100 && $project->status === 'completed') {
+                    $updateData['status'] = 'running';
+                }
+            }
+
+            $project->update($updateData);
+        }
 
         return response()->json([
             'status' => true,
-            'message' => 'Progres project diperbarui: ' . round($progres) . '%'
+            'progress' => $progres,
+            'project_status' => $project?->status,
+            'message' => 'Progres project diperbarui: ' . $progres . '%'
         ]);
     }
 }
