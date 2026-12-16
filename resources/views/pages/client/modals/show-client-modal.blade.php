@@ -70,6 +70,25 @@
                             <span class="text-muted">-</span>
                         </div>
                     </section>
+
+                    <section class="nova-detail-section">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="nova-detail-section__title mb-0" data-i18n="client.projects_section">Daftar Project</h6>
+                            <span class="badge badge-light-primary" id="show_client_projects_count">0</span>
+                        </div>
+                        <div id="show_client_projects_list">
+                            <span class="text-muted">-</span>
+                        </div>
+                        <div id="show_client_projects_extra" class="d-none mt-3"></div>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-sm btn-light fw-semibold d-none" id="show_client_projects_toggle" aria-expanded="false">
+                                <span id="show_client_projects_toggle_label" data-i18n="client.show_all_projects">Lihat Semua</span>
+                            </button>
+                        </div>
+                        <div id="show_client_projects_dropdown_wrap" class="d-none mt-3">
+                            <select id="show_client_projects_select" class="form-select form-select-solid" data-placeholder="Pilih project..." data-search-placeholder="Cari project..."></select>
+                        </div>
+                    </section>
                 </div>
             </div>
 

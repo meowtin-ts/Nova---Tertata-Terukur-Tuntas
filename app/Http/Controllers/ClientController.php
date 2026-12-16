@@ -62,6 +62,7 @@ class ClientController extends Controller
         $clientConfigJson = json_encode([
             'datatableUrl' => route('client.datatable'),
             'baseUrl' => url('client'),
+            'projectBaseUrl' => url('project'),
         ]);
 
         return view('pages.client.index', compact('breadcrumb', 'clientFilters', 'searchValue', 'sortDir', 'clientConfigJson'));
