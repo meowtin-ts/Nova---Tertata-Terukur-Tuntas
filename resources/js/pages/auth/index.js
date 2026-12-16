@@ -201,38 +201,6 @@ export function initAuthPage(pageEl) {
         setMode(mode, false);
     });
 
-    const regPhotoInput = document.getElementById('reg_photo');
-    const regPhotoImg = document.querySelector('[data-photo-preview-img]');
-    const regPhotoPlaceholder = document.querySelector('[data-photo-preview-placeholder]');
-    let regPhotoUrl = null;
-
-    function resetRegPhotoPreview() {
-        if (regPhotoUrl) {
-            URL.revokeObjectURL(regPhotoUrl);
-            regPhotoUrl = null;
-        }
-        if (regPhotoImg) {
-            regPhotoImg.removeAttribute('src');
-            regPhotoImg.classList.add('d-none');
-        }
-        regPhotoPlaceholder?.classList.remove('d-none');
-    }
-
-    regPhotoInput?.addEventListener('change', function () {
-        const file = this.files && this.files[0];
-        if (!file || !file.type.startsWith('image/')) {
-            resetRegPhotoPreview();
-            return;
-        }
-        if (regPhotoUrl) URL.revokeObjectURL(regPhotoUrl);
-        regPhotoUrl = URL.createObjectURL(file);
-        if (regPhotoImg) {
-            regPhotoImg.src = regPhotoUrl;
-            regPhotoImg.classList.remove('d-none');
-        }
-        regPhotoPlaceholder?.classList.add('d-none');
-    });
-
     document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
         btn.addEventListener('click', function () {
             const input = document.getElementById(this.dataset.togglePw);

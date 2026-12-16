@@ -12,7 +12,6 @@ use App\Models\ProjectTask;
 use App\Models\User;
 use App\Models\UserSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -54,17 +53,14 @@ class CharacterizationFlowsTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_register_creates_staff_account_with_uploaded_photo(): void
+    public function test_register_creates_staff_account_without_photo(): void
     {
-        $photo = UploadedFile::fake()->image('avatar.png', 100, 100);
-
         $response = $this->post('/register', [
             'name' => 'New Member',
             'email' => 'New.Member@Example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'terms' => '1',
-            'photo' => $photo,
         ]);
 
         $response->assertRedirect('/login');
@@ -72,8 +68,28 @@ class CharacterizationFlowsTest extends TestCase
         $user = User::where('email', 'new.member@example.com')->first();
         $this->assertNotNull($user);
         $this->assertSame('staff', $user->role);
-        $this->assertNotNull($user->photo);
-        Storage::disk('public')->assertExists($user->photo);
+        $this->assertNull($user->photo);
+    }
+
+    public function test_registered_user_can_login_and_open_dashboard(): void
+    {
+        $this->get('/register')->assertOk()->assertDontSee('Foto Profil (Opsional)');
+
+        $this->post('/register', [
+            'name' => 'Fresh Staff',
+            'email' => 'fresh.staff@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'terms' => '1',
+        ])->assertRedirect('/login');
+
+        $this->post('/login', [
+            'email' => 'fresh.staff@example.com',
+            'password' => 'password123',
+        ])->assertRedirect('/');
+
+        $this->assertAuthenticated();
+        $this->followingRedirects()->get('/')->assertOk();
     }
 
     public function test_project_task_status_progress_and_document_lifecycle(): void

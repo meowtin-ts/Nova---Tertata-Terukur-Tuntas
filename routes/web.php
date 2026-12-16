@@ -26,7 +26,6 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/refresh-csrf', [AuthController::class, 'refreshCsrf'])->middleware('web');
-Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
 Route::get('/media-audio/{filename}', [MediaController::class, 'mediaAudio'])->name('media.audio');
 
 // Authenticated Routes
@@ -109,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,manager,staff')->group(function () {
         // Project Read Routes (all roles)
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
+            Route::get('/document/download/{id}', 'downloadDocument')->name('project.document.download');
             Route::get('/', 'index')->name('project.index');
             Route::get('/datatable', 'datatable')->name('project.datatable');
             Route::get('/{id}', 'show')->name('project.show');
