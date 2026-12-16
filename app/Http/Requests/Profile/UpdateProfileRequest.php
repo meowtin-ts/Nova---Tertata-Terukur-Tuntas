@@ -43,17 +43,5 @@ class UpdateProfileRequest extends LocalizedFormRequest
             'banner_zoom' => ['nullable', 'numeric', 'min:1', 'max:3'],
             'pic_user' => ['nullable', 'string', 'max:255'],
         ];
-    }
-
-    public function messages(): array
-    {
-        return array_merge(parent::messages(), [
-            'photo.uploaded' => 'Foto gagal diunggah (kemungkinan melebihi batas upload server PHP/web server).',
-            'photo.mimes' => 'Format foto harus JPG, PNG, WEBP, atau GIF.',
-            'photo.max' => 'Ukuran foto maksimal 5 MB.',
-            'banner.uploaded' => 'Banner gagal diunggah (periksa batas upload_max_filesize / post_max_size di server).',
-            'banner.mimes' => 'Format banner harus JPG, PNG, WEBP, atau GIF.',
-            'banner.max' => 'Ukuran banner maksimal 8 MB.',
-        ]);
-    }
+    } 
 }
