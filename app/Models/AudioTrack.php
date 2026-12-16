@@ -40,4 +40,22 @@ class AudioTrack extends Model
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
+
+    public function toApiArray(bool $includeActive = false): array
+    {
+        $data = [
+            'id' => $this->id,
+            'title' => $this->title,
+            'filename' => $this->filename,
+            'sort_order' => $this->sort_order,
+        ];
+
+        if ($includeActive) {
+            $data['is_active'] = $this->is_active;
+        }
+
+        $data['url'] = url('/audio/' . basename($this->filename));
+
+        return $data;
+    }
 }
