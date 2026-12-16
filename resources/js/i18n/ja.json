@@ -440,7 +440,14 @@
     "col_action": "操作",
     "phase_pra": "プロジェクト前",
     "phase_pelaksanaan": "実施中",
-    "phase_pasca": "プロジェクト後"
+    "phase_pasca": "プロジェクト後",
+    "send_to_admin": "管理者にレポートを送信",
+    "summary_label": "現在のレポート概要：",
+    "target_admin": "送信先の管理者",
+    "send_note": "レポートのメモ",
+    "send_note_placeholder": "管理者向けにメモや進捗のハイライトを追加...",
+    "all_admin": "すべての管理者",
+    "send_btn": "レポートを送信"
   },
   "users": {
     "title": "ユーザー管理",

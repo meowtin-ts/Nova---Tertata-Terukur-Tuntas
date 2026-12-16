@@ -19,7 +19,7 @@
                         <div>
                             <label class="form-label fw-semibold required" for="reportTargetAdmin" data-i18n="report.target_admin">Admin Tujuan</label>
                             <select id="reportTargetAdmin" name="admin_id" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
-                                <option value="all">Semua Admin</option>
+                                <option value="all" data-i18n="report.all_admin">Semua Admin</option>
                                 @foreach ($admins as $adm)
                                     <option value="{{ $adm->id }}">{{ $adm->name }} ({{ $adm->email }})</option>
                                 @endforeach
@@ -28,7 +28,7 @@
 
                         <div>
                             <label class="form-label fw-semibold" for="reportSendNote" data-i18n="report.send_note">Catatan Laporan</label>
-                            <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tambahkan catatan atau highlight progres untuk Admin..."></textarea>
+                            <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tambahkan catatan atau highlight progres untuk Admin..." data-i18n-placeholder="report.send_note_placeholder"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-0">

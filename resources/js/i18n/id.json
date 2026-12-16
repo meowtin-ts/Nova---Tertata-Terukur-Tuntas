@@ -440,7 +440,14 @@
     "col_action": "Aksi",
     "phase_pra": "Pra Proyek",
     "phase_pelaksanaan": "Pelaksanaan",
-    "phase_pasca": "Pasca Proyek"
+    "phase_pasca": "Pasca Proyek",
+    "send_to_admin": "Kirim Report ke Admin",
+    "summary_label": "Ringkasan Laporan Saat Ini:",
+    "target_admin": "Admin Tujuan",
+    "send_note": "Catatan Laporan",
+    "send_note_placeholder": "Tambahkan catatan atau highlight progres untuk Admin...",
+    "all_admin": "Semua Admin",
+    "send_btn": "Kirim Report"
   },
   "users": {
     "title": "Manajemen User",
