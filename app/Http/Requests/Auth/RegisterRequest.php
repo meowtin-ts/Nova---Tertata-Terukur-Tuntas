@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Http\Requests\LocalizedFormRequest;
-use App\Support\MediaStorage;
+use App\Http\Requests\LocalizedFormRequest; 
 
 class RegisterRequest extends LocalizedFormRequest
 {
@@ -26,7 +25,6 @@ class RegisterRequest extends LocalizedFormRequest
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'min:8', 'confirmed'],
             'terms' => ['accepted'],
-            'photo' => ['nullable', 'file', 'mimes:' . MediaStorage::IMAGE_EXTENSIONS, 'max:5120'],
         ];
     }
 

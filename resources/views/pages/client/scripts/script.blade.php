@@ -1,6 +1,12 @@
+<<<<<<<< HEAD:resources/views/pages/client/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['client-index'] = function (pageEl) {
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+
+export function initClientPage(pageEl) {
+>>>>>>>> origin/main:resources/js/pages/client/index.js
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;
@@ -401,7 +407,7 @@ window.__novaPageHandlers['client-index'] = function (pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     method: 'DELETE',
-                    timeout: 15000,
+                    timeout: 10000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',

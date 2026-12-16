@@ -141,11 +141,11 @@ class User extends Authenticatable
             : asset('media/avatars/blank.png');
     }
 
-    public function bannerUrl(): string
+    public function bannerUrl(): ?string
     {
         return $this->banner
             ? url('/user-banner/' . basename($this->banner))
-            : asset('media/misc/auth-bg.png');
+            : null;
     }
 
     /**

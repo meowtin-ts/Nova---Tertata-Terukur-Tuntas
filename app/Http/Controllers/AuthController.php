@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
-use App\Support\MediaStorage;
 use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -134,28 +133,13 @@ class AuthController extends Controller
     {
         $validated = $request->validated();
 
-        if ($request->hasFile('photo')) {
-            $stored = MediaStorage::storeUploaded($request->file('photo'), 'users');
-
-            if (!$stored) {
-                // Jangan buat akun tanpa foto yang diminta: tampilkan alasan asli dari storage.
-                return back()
-                    ->withErrors([
-                        'photo' => MediaStorage::uploadFailureMessage('Foto profil gagal diunggah ke storage, jadi akun belum dibuat'),
-                    ])
-                    ->withInput($request->except(['password', 'password_confirmation', 'terms']));
-            }
-
-            $validated['photo'] = $stored;
-        }
-
         $validated['password'] = Hash::make($validated['password']);
         $validated['role'] = 'staff';
         unset($validated['terms']);
 
         User::create($validated);
 
-        return redirect('/login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
+        return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
     }
 
     public function logout(Request $request)

@@ -21,23 +21,34 @@ class DatabaseSeeder extends Seeder
         $defaultPassword = Hash::make('12341234');
 
         $admin = User::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
+            ['email' => 'savioradmin@gmail.com'],
             [
-                'name' => 'Savior Admin',
+                'name' => 'SAVIOR ADMIN',
                 'password' => $defaultPassword,
                 'role' => 'admin',
-                'pic_user' => 'ADM-001',
+                'pic_user' => 'SAVIOR ADMIN',
                 'manager_id' => null,
             ]
         );
 
-        $kabayan = User::updateOrCreate(
-            ['email' => 'kabayan@gmail.com'],
+        $meowtin = User::updateOrCreate(
+            ['email' => 'meowtin@gmail.com'],
             [
-                'name' => 'Kabayan',
+                'name' => 'MEOWTIN -TS',
+                'password' => $defaultPassword,
+                'role' => 'admin',
+                'pic_user' => 'MEOWTIN -TS',
+                'manager_id' => null,
+            ]
+        );
+
+        $fikri = User::updateOrCreate(
+            ['email' => 'fiqri@gmail.com'],
+            [
+                'name' => 'Fiqri Firdaus',
                 'password' => $defaultPassword,
                 'role' => 'manager',
-                'pic_user' => 'ADM-002',
+                'pic_user' => 'Fiqri Firdaus',
                 'manager_id' => null,
             ]
         );
@@ -48,23 +59,10 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Savior Manager',
                 'password' => $defaultPassword,
                 'role' => 'manager',
-                'pic_user' => 'MGR-001',
+                'pic_user' => 'Savior Manager',
                 'manager_id' => null,
             ]
         );
-
-        $fikri = User::updateOrCreate(
-            ['email' => 'fikri@gmail.com'],
-            [
-                'name' => 'Fiqri Firdaus',
-                'password' => $defaultPassword,
-                'role' => 'manager',
-                'pic_user' => 'MGR-002',
-                'manager_id' => null,
-            ]
-        );
-
-        $manager = $fikri;
 
         $dava = User::updateOrCreate(
             ['email' => 'dava@gmail.com'],
@@ -72,8 +70,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Dava Ardiansyah',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-001',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Dava Ardiansyah',
+                'manager_id' => $fikri->id,
             ]
         );
 
@@ -83,8 +81,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Radit Putra Rahmadam',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-002',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Radit Putra Rahmadam',
+                'manager_id' => $saviorManager->id,
             ]
         );
 
@@ -94,8 +92,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Waqqir Humaid Al Qais',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-003',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Waqqir Humaid Al Qais',
+                'manager_id' => $fikri->id,
             ]
         );
 
@@ -105,8 +103,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Arka alrino arrafi',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-004',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Arka alrino arrafi',
+                'manager_id' => $saviorManager->id,
             ]
         );
 
@@ -116,35 +114,45 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Rafly Sodri',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-005',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Rafly Sodri',
+                'manager_id' => $fikri->id,
             ]
         );
 
         $matinu = User::updateOrCreate(
-            ['email' => 'matinu@gmail.com'],
+            ['email' => 'matiinu@gmail.com'],
             [
                 'name' => 'Ahmad Matiinu Solihin',
                 'password' => $defaultPassword,
                 'role' => 'staff',
-                'pic_user' => 'STF-006',
-                'manager_id' => $manager->id,
+                'pic_user' => 'Ahmad Matiinu Solihin',
+                'manager_id' => $saviorManager->id,
             ]
         );
 
-        $staff = $dava;
+        $arfa = User::updateOrCreate(
+            ['email' => 'arfa@gmail.com'],
+            [
+                'name' => 'Muhammad Arfa Nurhalim',
+                'password' => $defaultPassword,
+                'role' => 'staff',
+                'pic_user' => 'Muhammad Arfa Nurhalim',
+                'manager_id' => $fikri->id,
+            ]
+        );
 
         $users = [
-            $admin,
-            $kabayan,
-            $saviorManager,
             $fikri,
+            $saviorManager,
             $dava,
             $radit,
             $waqqir,
             $arka,
             $rafly,
             $matinu,
+            $arfa,
+            $admin,
+            $meowtin,
         ];
 
         foreach ($users as $u) {

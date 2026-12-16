@@ -237,8 +237,18 @@ export function showDialog({
 
                 setBusy(true);
                 let result = false;
+                let timedOut = false;
+                let watchdogTimer = null;
                 try {
-                    const ret = await onConfirm();
+                    const ret = await Promise.race([
+                        Promise.resolve().then(() => onConfirm()),
+                        new Promise((resolve) => {
+                            watchdogTimer = setTimeout(() => {
+                                timedOut = true;
+                                resolve(false);
+                            }, 10000);
+                        }),
+                    ]);
                     result = ret !== false;
                 } catch (err) {
                     result = false;
@@ -246,7 +256,19 @@ export function showDialog({
                         window.mandalaToast(err?.message || NovaI18n.t('common.request_failed'), 'error');
                     }
                 } finally {
+                    if (watchdogTimer) clearTimeout(watchdogTimer);
                     setBusy(false);
+                }
+
+                if (timedOut) {
+                    // Never leave the dialog/backdrop locking the screen when a request hangs.
+                    isBusy = false;
+                    requestHide();
+                    finish(false);
+                    if (typeof window.mandalaToast === 'function') {
+                        window.mandalaToast(NovaI18n.t('common.request_failed'), 'error');
+                    }
+                    return;
                 }
 
                 requestHide();

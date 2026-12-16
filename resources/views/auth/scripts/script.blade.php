@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:resources/views/auth/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['auth'] = function (pageEl) {
@@ -6,6 +7,9 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
         if (!raw) return {};
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
+========
+import { readPageConfig } from '../../modules/state.js';
+>>>>>>>> origin/main:resources/js/pages/auth/index.js
 
     const config = readPageConfig(pageEl);
     const canvas = document.getElementById('novaLoginCanvas');
@@ -205,38 +209,6 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
         const path = window.location.pathname;
         const mode = e.state?.authMode || (path.includes('register') ? 'register' : 'login');
         setMode(mode, false);
-    });
-
-    const regPhotoInput = document.getElementById('reg_photo');
-    const regPhotoImg = document.querySelector('[data-photo-preview-img]');
-    const regPhotoPlaceholder = document.querySelector('[data-photo-preview-placeholder]');
-    let regPhotoUrl = null;
-
-    function resetRegPhotoPreview() {
-        if (regPhotoUrl) {
-            URL.revokeObjectURL(regPhotoUrl);
-            regPhotoUrl = null;
-        }
-        if (regPhotoImg) {
-            regPhotoImg.removeAttribute('src');
-            regPhotoImg.classList.add('d-none');
-        }
-        regPhotoPlaceholder?.classList.remove('d-none');
-    }
-
-    regPhotoInput?.addEventListener('change', function () {
-        const file = this.files && this.files[0];
-        if (!file || !file.type.startsWith('image/')) {
-            resetRegPhotoPreview();
-            return;
-        }
-        if (regPhotoUrl) URL.revokeObjectURL(regPhotoUrl);
-        regPhotoUrl = URL.createObjectURL(file);
-        if (regPhotoImg) {
-            regPhotoImg.src = regPhotoUrl;
-            regPhotoImg.classList.remove('d-none');
-        }
-        regPhotoPlaceholder?.classList.add('d-none');
     });
 
     document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {

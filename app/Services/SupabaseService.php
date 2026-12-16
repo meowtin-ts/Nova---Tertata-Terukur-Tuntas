@@ -29,8 +29,9 @@ class SupabaseService
     {
         $startedAt = microtime(true);
         try {
+            $driver = DB::connection()->getDriverName();
             $pdo = DB::connection()->getPdo();
-            $versionRow = DB::selectOne('SELECT version() AS version, current_database() AS database, current_user AS username');
+            $versionRow = $this->databaseInfo($driver);
             $latencyMs = round((microtime(true) - $startedAt) * 1000, 1);
 
             return [
@@ -56,6 +57,29 @@ class SupabaseService
                 'latency_ms' => round((microtime(true) - $startedAt) * 1000, 1),
                 'error' => $e->getMessage(),
             ];
+        }
+    }
+
+    /**
+     * Read driver-specific server metadata so the status check also works on local SQLite/MySQL.
+     */
+    private function databaseInfo(string $driver): ?object
+    {
+        $sql = match ($driver) {
+            'pgsql' => 'SELECT version() AS version, current_database() AS database, current_user AS username',
+            'sqlite' => 'SELECT sqlite_version() AS version, NULL AS database, NULL AS username',
+            'mysql', 'mariadb' => 'SELECT VERSION() AS version, DATABASE() AS database, CURRENT_USER() AS username',
+            default => null,
+        };
+
+        if ($sql === null) {
+            return null;
+        }
+
+        try {
+            return DB::selectOne($sql);
+        } catch (\Throwable $e) {
+            return null;
         }
     }
 

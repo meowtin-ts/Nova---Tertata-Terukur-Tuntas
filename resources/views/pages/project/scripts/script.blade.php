@@ -1,6 +1,12 @@
+<<<<<<<< HEAD:resources/views/pages/project/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['project-index'] = function (pageEl) {
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+
+export function initProjectIndexPage(pageEl) {
+>>>>>>>> origin/main:resources/js/pages/project/index.js
     const tableEl = document.getElementById('tableProject');
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
@@ -157,7 +163,12 @@ window.__novaPageHandlers['project-index'] = function (pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     type: 'DELETE',
+<<<<<<<< HEAD:resources/views/pages/project/scripts/script.blade.php
                     data: { _token: (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') },
+========
+                    timeout: 10000,
+                    data: { _token: getCsrfToken() },
+>>>>>>>> origin/main:resources/js/pages/project/index.js
                     headers: { Accept: 'application/json' },
                     success: (res) => {
                         NovaUI.reloadDataTableAfterDelete(table);

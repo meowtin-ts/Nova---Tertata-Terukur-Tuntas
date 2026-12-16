@@ -23,7 +23,6 @@ class ProfileController extends Controller
             'bannerUrl' => $user->bannerUrl(),
             'photoUrl' => $user->photoUrl(),
             'defaultPhotoUrl' => asset('media/avatars/blank.png'),
-            'defaultBannerUrl' => asset('media/misc/auth-bg.png'),
         ]);
     }
 

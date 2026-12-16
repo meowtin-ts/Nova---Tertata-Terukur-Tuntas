@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:resources/views/pages/project/scripts/show.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['project-show'] = function (pageEl) {
@@ -7,6 +8,9 @@ window.__novaPageHandlers['project-show'] = function (pageEl) {
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
     const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+>>>>>>>> origin/main:resources/js/pages/project/show.js
 
     const config = readPageConfig(pageEl);
     const csrf = getCsrfToken();

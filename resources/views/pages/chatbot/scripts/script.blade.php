@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:resources/views/pages/chatbot/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
@@ -7,6 +8,9 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
     const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+>>>>>>>> origin/main:resources/js/pages/chatbot/index.js
 
     if (!pageEl || pageEl.dataset.novaPageInit === 'true') return;
     pageEl.dataset.novaPageInit = 'true';
@@ -21,6 +25,13 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
     const historyListEl = document.getElementById('novaChatHistoryList');
     const historyToggleBtn = document.getElementById('novaChatHistoryToggle');
     const HISTORY_COLLAPSED_STORAGE_KEY = 'nova_chat_history_collapsed';
+    const attachmentInput = document.getElementById('novaChatAttachment');
+    const attachmentInfo = document.getElementById('novaChatAttachmentInfo');
+    const attachmentClearBtn = document.getElementById('novaChatAttachmentClear');
+    const pageContextEl = document.getElementById('novaChatPageContext');
+    const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+    const ALLOWED_ATTACHMENT_EXTS = ['.pdf', '.docx', '.txt', '.csv', '.md', '.json'];
+    let attachmentFile = null;
 
     const askUrl = initState.askUrl || '/support/chatbot/ask';
     const clearUrl = initState.clearUrl || initState.clearHistoryUrl || '/support/chatbot/history';
@@ -31,6 +42,85 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
     let messages = Array.isArray(initState.messages)
         ? initState.messages
         : (Array.isArray(initState.activeMessages) ? initState.activeMessages : []);
+
+    function resolvePageContext() {
+        const configured = initState.pageContext || {};
+        let path = configured.path || '';
+        if (!path) {
+            const marker = document.querySelector('[data-nova-page]')?.getAttribute('data-nova-page') || '';
+            if (marker && marker !== 'chatbot-index') {
+                path = window.location.pathname;
+            } else {
+                try {
+                    const stored = sessionStorage.getItem('nova_last_page_path') || '';
+                    if (stored && !/^\/support\/chatbot(\/|$)/.test(stored)) path = stored;
+                } catch (_) {}
+            }
+        }
+        return {
+            path,
+            label: configured.label || '',
+            module: configured.module || '',
+        };
+    }
+
+    const pageContext = resolvePageContext();
+    if (pageContextEl && pageContext.path) {
+        pageContextEl.textContent = `Konteks halaman: ${pageContext.label || pageContext.path}`;
+        pageContextEl.classList.remove('d-none');
+    }
+
+    function refreshAttachmentInfo() {
+        if (!attachmentInfo) return;
+        if (attachmentFile) {
+            const kb = Math.max(1, Math.round(attachmentFile.size / 1024));
+            attachmentInfo.textContent = `${attachmentFile.name} (${kb} KB)`;
+            attachmentInfo.classList.remove('text-danger');
+            attachmentClearBtn?.classList.remove('d-none');
+        } else {
+            attachmentInfo.textContent = '';
+            attachmentInfo.classList.remove('text-danger');
+            attachmentClearBtn?.classList.add('d-none');
+        }
+    }
+
+    function showAttachmentError(message) {
+        if (!attachmentInfo) return;
+        attachmentInfo.textContent = message;
+        attachmentInfo.classList.add('text-danger');
+        attachmentFile = null;
+        if (attachmentInput) attachmentInput.value = '';
+        attachmentClearBtn?.classList.add('d-none');
+    }
+
+    function clearAttachment() {
+        attachmentFile = null;
+        if (attachmentInput) attachmentInput.value = '';
+        refreshAttachmentInfo();
+    }
+
+    attachmentInput?.addEventListener('change', () => {
+        const file = attachmentInput.files?.[0] || null;
+        if (!file) {
+            clearAttachment();
+            return;
+        }
+        const lower = file.name.toLowerCase();
+        if (!ALLOWED_ATTACHMENT_EXTS.some((ext) => lower.endsWith(ext))) {
+            showAttachmentError('Tipe berkas belum didukung. Gunakan PDF, DOCX, TXT, CSV, MD, atau JSON.');
+            return;
+        }
+        if (file.size > MAX_ATTACHMENT_BYTES) {
+            showAttachmentError('Ukuran berkas melebihi 10 MB.');
+            return;
+        }
+        attachmentFile = file;
+        refreshAttachmentInfo();
+    });
+
+    attachmentClearBtn?.addEventListener('click', () => {
+        clearAttachment();
+    });
 
     function escapeHtml(str) {
         return String(str ?? '')
@@ -169,44 +259,73 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
             messagesEl.innerHTML = '';
         }
 
-        appendBubble('user', clean);
+        const sentAttachment = attachmentFile;
+        appendBubble('user', sentAttachment ? `${clean}\n\n[Dokumen: ${sentAttachment.name}]` : clean);
         input.value = '';
+        clearAttachment();
         input.disabled = true;
         sendBtn.disabled = true;
 
-        const typingEl = appendBubble('assistant', 'Sedang memproses jawaban...');
+        const typingEl = appendBubble('assistant', sentAttachment ? 'Membaca dokumen dan menyusun jawaban...' : 'Sedang memproses jawaban...');
         typingEl.classList.add('is-typing');
 
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 70000);
+
         try {
+            const formData = new FormData();
+            formData.append('message', clean);
+            if (activeConversationId) formData.append('conversation_id', String(activeConversationId));
+            formData.append('history', JSON.stringify(messages.slice(-10).map((m) => ({ role: m.role, text: m.text }))));
+            formData.append('page_context', JSON.stringify(pageContext));
+            if (sentAttachment) formData.append('attachment', sentAttachment);
+
             const res = await fetch(askUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     Accept: 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),
                 },
-                body: JSON.stringify({
-                    message: clean,
-                    conversation_id: activeConversationId,
-                    history: messages.slice(-10).map((m) => ({ role: m.role, text: m.text })),
-                }),
+                body: formData,
+                signal: controller.signal,
             });
 
-            const data = await res.json();
+            let data = null;
+            try {
+                data = await res.json();
+            } catch (_) {
+                data = null;
+            }
             typingEl.remove();
+
+            if (!res.ok || !data) {
+                appendBubble('assistant', data?.message || 'Permintaan gagal diproses. Coba kirim ulang atau periksa ukuran dokumen.');
+                return;
+            }
 
             const reply = data.reply || 'Maaf, tidak ada respons dari asisten.';
             appendBubble('assistant', reply);
+
+            const docErrors = Array.isArray(data.meta?.document_errors) ? data.meta.document_errors : [];
+            if (docErrors.length > 0) {
+                const note = docErrors.map((e) => `${e.name || 'Dokumen'}: ${e.error || 'gagal dibaca'}`).join('; ');
+                appendBubble('assistant', `Catatan dokumen: ${note}`);
+            }
 
             messages.push({ role: 'user', text: clean });
             messages.push({ role: 'assistant', text: reply });
             if (data.conversation) {
                 upsertConversation(data.conversation);
             }
-        } catch (_) {
+        } catch (err) {
             typingEl.remove();
-            appendBubble('assistant', 'Terjadi gangguan jaringan saat menghubungi server Chatbot.');
+            if (err?.name === 'AbortError') {
+                appendBubble('assistant', 'Permintaan memakan waktu terlalu lama. Coba kirim ulang atau gunakan dokumen yang lebih kecil.');
+            } else {
+                appendBubble('assistant', 'Terjadi gangguan jaringan saat menghubungi server Chatbot.');
+            }
         } finally {
+            clearTimeout(timer);
             input.disabled = false;
             sendBtn.disabled = false;
             input.focus();

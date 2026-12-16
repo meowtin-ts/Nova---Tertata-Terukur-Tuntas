@@ -327,7 +327,7 @@ class WorkflowAndUiFixesTest extends TestCase
         $this->assertStringContainsString('_novaCancelPendingHide', $confirmDialog);
         $this->assertStringContainsString('syncBackdropAndBody', $confirmDialog);
 
-        $momForm = file_get_contents(resource_path('js/pages/minutes-of-meeting-form.js')) ?: '';
+        $momForm = file_get_contents(resource_path('js/pages/minutes-of-meeting/form.js')) ?: '';
         $this->assertStringContainsString('.nova-datepicker', $momForm);
     }
 }

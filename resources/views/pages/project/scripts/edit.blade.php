@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:resources/views/pages/project/scripts/edit.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['project-edit'] = function (pageEl) {
@@ -7,6 +8,9 @@ window.__novaPageHandlers['project-edit'] = function (pageEl) {
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
     const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+>>>>>>>> origin/main:resources/js/pages/project/edit.js
 
     const formEl = document.getElementById('projectEditForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
@@ -48,7 +52,7 @@ window.__novaPageHandlers['project-edit'] = function (pageEl) {
                         $.ajax({
                             url: `${taskDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
-                            timeout: 15000,
+                            timeout: 10000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {
@@ -107,7 +111,7 @@ window.__novaPageHandlers['project-edit'] = function (pageEl) {
                         $.ajax({
                             url: `${fileDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
-                            timeout: 15000,
+                            timeout: 10000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {

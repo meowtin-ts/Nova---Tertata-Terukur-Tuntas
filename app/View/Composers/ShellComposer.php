@@ -29,6 +29,12 @@ class ShellComposer
         }
 
         $activeUrl = SidebarState::activeUrl();
+        $currentPath = '/' . trim(Request::path(), '/');
+        $chatbotUrl = route('chatbot.index');
+        if (!SidebarState::is($chatbotUrl, 'chatbot.index') && $currentPath !== '/support/chatbot') {
+            // Carry the source page so the chatbot can answer with page-aware context.
+            $chatbotUrl .= '?from=' . rawurlencode($currentPath);
+        }
         $navItems = [
             'dashboard' => ['url' => route('dashboard'), 'active' => SidebarState::is(route('dashboard'))],
             'client' => ['url' => route('client'), 'active' => SidebarState::is(route('client'))],
@@ -36,7 +42,7 @@ class ShellComposer
             'mom' => ['url' => route('minutes-of-meeting.index'), 'active' => SidebarState::is(route('minutes-of-meeting.index'))],
             'manager_report' => ['url' => route('manager-report'), 'active' => SidebarState::is(route('manager-report'))],
             'user_management' => ['url' => route('user-management'), 'active' => SidebarState::is(route('user-management'))],
-            'chatbot' => ['url' => route('chatbot.index'), 'active' => SidebarState::is(route('chatbot.index'))],
+            'chatbot' => ['url' => $chatbotUrl, 'active' => SidebarState::is(route('chatbot.index'))],
             'activity_log' => ['url' => route('activity-logs.index'), 'active' => SidebarState::is(route('activity-logs.index'))],
             'profile' => ['url' => route('profile.index'), 'active' => SidebarState::is(route('profile.index'))],
         ];

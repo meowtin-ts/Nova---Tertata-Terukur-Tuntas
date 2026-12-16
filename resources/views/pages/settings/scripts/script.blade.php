@@ -1,6 +1,12 @@
+<<<<<<<< HEAD:resources/views/pages/settings/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['settings-index'] = function (pageEl) {
+========
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
+
+export function initSettingsPage(pageEl) {
+>>>>>>>> origin/main:resources/js/pages/settings/index.js
     const prefForm = document.getElementById('formUserPreferences');
     if (!prefForm || prefForm.dataset.novaPageInit === 'true') return;
     prefForm.dataset.novaPageInit = 'true';
@@ -200,18 +206,27 @@ window.__novaPageHandlers['settings-index'] = function (pageEl) {
 
         $('#formAddSetting').on('submit', function (e) {
             e.preventDefault();
+            const form = this;
+            const submitBtn = form.querySelector('[type="submit"]');
+            if (submitBtn?.disabled) return;
+            if (submitBtn) submitBtn.disabled = true;
+            window.NovaUI.clearServerValidationErrors(form);
             $.ajax({
-                url: $(this).attr('action'),
+                url: $(form).attr('action'),
                 method: 'POST',
-                data: $(this).serialize(),
+                timeout: 10000,
+                data: $(form).serialize(),
                 headers: { Accept: 'application/json' },
             }).done((res) => {
-                this.reset();
-                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAddSetting')).hide();
+                form.reset();
+                window.NovaUI.closeModalSafely('#modalAddSetting');
                 table.ajax.reload(null, false);
                 window.mandalaToast(res.message || 'Pengaturan ditambahkan', 'success');
             }).fail((xhr) => {
+                window.NovaUI.applyServerValidationErrors(form, xhr);
                 window.mandalaToast(window.NovaUI.extractErrorMessage(xhr, 'Gagal menambah pengaturan'), 'error');
+            }).always(() => {
+                if (submitBtn) submitBtn.disabled = false;
             });
         });
 
@@ -244,18 +259,31 @@ window.__novaPageHandlers['settings-index'] = function (pageEl) {
 
         $('#formEditSetting').on('submit', function (e) {
             e.preventDefault();
+            const form = this;
+            const submitBtn = form.querySelector('[type="submit"]');
+            if (submitBtn?.disabled) return;
             const id = $('#edit_setting_id').val();
+            if (!id) {
+                window.mandalaToast('ID pengaturan tidak ditemukan', 'error');
+                return;
+            }
+            if (submitBtn) submitBtn.disabled = true;
+            window.NovaUI.clearServerValidationErrors(form);
             $.ajax({
                 url: `${appSettingsBaseUrl}/${id}`,
                 method: 'PUT',
-                data: $(this).serialize(),
+                timeout: 10000,
+                data: $(form).serialize(),
                 headers: { Accept: 'application/json' },
             }).done((res) => {
-                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditSetting')).hide();
+                window.NovaUI.closeModalSafely('#modalEditSetting');
                 table.ajax.reload(null, false);
                 window.mandalaToast(res.message || 'Pengaturan diperbarui', 'success');
             }).fail((xhr) => {
+                window.NovaUI.applyServerValidationErrors(form, xhr);
                 window.mandalaToast(window.NovaUI.extractErrorMessage(xhr, 'Gagal memperbarui pengaturan'), 'error');
+            }).always(() => {
+                if (submitBtn) submitBtn.disabled = false;
             });
         });
 
@@ -271,7 +299,7 @@ window.__novaPageHandlers['settings-index'] = function (pageEl) {
                     $.ajax({
                         url: `${appSettingsBaseUrl}/${id}`,
                         method: 'DELETE',
-                        timeout: 15000,
+                        timeout: 10000,
                         data: { _token: csrf },
                         headers: { Accept: 'application/json' },
                     }).done((res) => {
