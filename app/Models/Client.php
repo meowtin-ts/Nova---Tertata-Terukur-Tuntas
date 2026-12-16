@@ -48,4 +48,31 @@ class Client extends Model
     {
         return $query->where('status', 'active');
     }
+
+    public function scopeSearch(Builder $query, string $search, string $like = 'LIKE'): Builder
+    {
+        if ($search === '') {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($search, $like) {
+            $q->where('client_code', $like, "%{$search}%")
+                ->orWhere('client_name', $like, "%{$search}%")
+                ->orWhere('client_type', $like, "%{$search}%")
+                ->orWhere('pic_name', $like, "%{$search}%")
+                ->orWhere('email', $like, "%{$search}%")
+                ->orWhere('phone', $like, "%{$search}%")
+                ->orWhere('address', $like, "%{$search}%");
+        });
+    }
+
+    public function hasActiveProjects(): bool
+    {
+        return Project::where('client_id', $this->id)->exists();
+    }
+
+    public function forceDeleteTrashedProjects(): void
+    {
+        Project::onlyTrashed()->where('client_id', $this->id)->forceDelete();
+    }
 }

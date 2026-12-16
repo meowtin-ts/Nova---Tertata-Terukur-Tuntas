@@ -192,5 +192,13 @@
 @endsection
 
 @push('scripts')
-    @include('pages.project.scripts.show-script')
+    @include('pages.project.scripts.show')
+<div
+    class="d-none"
+    data-nova-page="project-show"
+    data-nova-config="{{ json_encode([
+        'taskBaseUrl' => url('project-task'),
+        'progressBaseUrl' => url('project-progress'),
+    ]) }}"
+></div>
 @endpush

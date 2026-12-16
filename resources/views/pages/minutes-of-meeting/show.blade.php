@@ -35,5 +35,6 @@
 @endsection
 
 @push('scripts')
-    @include('pages.minutes-of-meeting.scripts.show-script')
+    @include('pages.minutes-of-meeting.scripts.show')
+    <div class="d-none" data-nova-page="mom-show" data-mom-json="{{ json_encode($momData) }}"></div>
 @endpush

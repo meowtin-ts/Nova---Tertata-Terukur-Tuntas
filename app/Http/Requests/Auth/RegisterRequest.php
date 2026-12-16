@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest; 
 
-class RegisterRequest extends FormRequest
+class RegisterRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {
@@ -30,7 +30,7 @@ class RegisterRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge(parent::messages(), [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
@@ -39,6 +39,6 @@ class RegisterRequest extends FormRequest
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'terms.accepted' => 'Anda harus menyetujui Terms of Service dan Privacy Policy.',
-        ];
+        ]);
     }
 }

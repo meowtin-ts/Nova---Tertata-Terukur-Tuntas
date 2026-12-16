@@ -17,13 +17,7 @@ class AudioTrackController extends Controller
         
         return response()->json([
             'status' => true,
-            'tracks' => $tracks->map(fn($t) => [
-                'id' => $t->id,
-                'title' => $t->title,
-                'filename' => $t->filename,
-                'sort_order' => $t->sort_order,
-                'url' => url('/audio/' . $t->filename),
-            ])
+            'tracks' => $tracks->map(fn ($t) => $t->toApiArray()),
         ]);
     }
 
@@ -55,13 +49,7 @@ class AudioTrackController extends Controller
 
         return response()->json([
             'status' => true,
-            'track' => [
-                'id' => $track->id,
-                'title' => $track->title,
-                'filename' => $track->filename,
-                'sort_order' => $track->sort_order,
-                'url' => url('/audio/' . $track->filename),
-            ]
+            'track' => $track->toApiArray(),
         ]);
     }
 
@@ -88,14 +76,7 @@ class AudioTrackController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Lagu diperbarui',
-            'track' => [
-                'id' => $track->id,
-                'title' => $track->title,
-                'filename' => $track->filename,
-                'sort_order' => $track->sort_order,
-                'is_active' => $track->is_active,
-                'url' => url('/audio/' . basename($track->filename)),
-            ],
+            'track' => $track->toApiArray(true),
         ]);
     }
 

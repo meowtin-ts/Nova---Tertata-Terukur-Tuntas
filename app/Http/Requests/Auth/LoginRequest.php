@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class LoginRequest extends FormRequest
+class LoginRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {
@@ -21,10 +21,10 @@ class LoginRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge(parent::messages(), [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid. Contoh: nama@domain.com.',
             'password.required' => 'Password wajib diisi.',
-        ];
+        ]);
     }
 }

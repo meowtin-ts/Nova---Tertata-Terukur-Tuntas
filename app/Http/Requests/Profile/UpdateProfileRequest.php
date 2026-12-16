@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Profile;
 
+use App\Http\Requests\LocalizedFormRequest;
 use App\Support\MediaStorage;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class UpdateProfileRequest extends FormRequest
+class UpdateProfileRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {
@@ -47,13 +47,13 @@ class UpdateProfileRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return array_merge(parent::messages(), [
             'photo.uploaded' => 'Foto gagal diunggah (kemungkinan melebihi batas upload server PHP/web server).',
             'photo.mimes' => 'Format foto harus JPG, PNG, WEBP, atau GIF.',
             'photo.max' => 'Ukuran foto maksimal 5 MB.',
             'banner.uploaded' => 'Banner gagal diunggah (periksa batas upload_max_filesize / post_max_size di server).',
             'banner.mimes' => 'Format banner harus JPG, PNG, WEBP, atau GIF.',
             'banner.max' => 'Ukuran banner maksimal 8 MB.',
-        ];
+        ]);
     }
 }

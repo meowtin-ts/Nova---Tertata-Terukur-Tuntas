@@ -404,7 +404,7 @@ class MinutesOfMeetingController extends Controller
             ->addColumn('project_name', fn ($row) => $row->project ? $row->project->project_name : '-')
             ->editColumn('status', fn () => '<span class="badge badge-light-success">Active</span>')
             ->addColumn('action', function ($row) {
-                $user = auth()->user();
+                $user = Auth::user();
                 $canManage = $user && (
                     in_array($user->role, ['admin', 'manager'], true)
                     || ($row->created_by && (int) $row->created_by === (int) $user->id)

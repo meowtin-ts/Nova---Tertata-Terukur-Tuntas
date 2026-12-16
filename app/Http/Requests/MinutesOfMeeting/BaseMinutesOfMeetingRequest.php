@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\MinutesOfMeeting;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-abstract class BaseMinutesOfMeetingRequest extends FormRequest
+abstract class BaseMinutesOfMeetingRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

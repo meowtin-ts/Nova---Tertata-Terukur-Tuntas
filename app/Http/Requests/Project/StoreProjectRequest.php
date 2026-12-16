@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Project;
 
 use App\Support\MediaStorage;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 
-class StoreProjectRequest extends FormRequest
+class StoreProjectRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Settings;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\LocalizedFormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateAppSettingRequest extends FormRequest
+class UpdateAppSettingRequest extends LocalizedFormRequest
 {
     public function authorize(): bool
     {

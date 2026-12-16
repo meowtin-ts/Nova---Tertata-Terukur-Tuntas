@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Notification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class NotificationController extends Controller
 {
     public function unread(Request $request)
     {
-        $userId = auth()->id();
+        $userId = Auth::id();
         $limit = max(1, min(50, (int) $request->query('limit', 15)));
         $onlyUnread = $request->boolean('only_unread', false);
 
@@ -68,7 +69,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'status' => true,
-            'unread_count' => Notification::forUser(auth()->id())->unread()->count(),
+            'unread_count' => Notification::forUser(Auth::id())->unread()->count(),
             'url' => $target['url'],
             'has_target' => $target['has_target'],
             'target_available' => $target['target_available'],
@@ -77,7 +78,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead()
     {
-        Notification::forUser(auth()->id())->unread()->update(['read_at' => now()]);
+        Notification::forUser(Auth::id())->unread()->update(['read_at' => now()]);
 
         return response()->json([
             'status' => true,
@@ -94,7 +95,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'status' => true,
-            'unread_count' => Notification::forUser(auth()->id())->unread()->count(),
+            'unread_count' => Notification::forUser(Auth::id())->unread()->count(),
         ]);
     }
 }

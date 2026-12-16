@@ -210,156 +210,23 @@
 @endsection
 
 @push('modals')
-    {{-- MODAL ADD APP SETTING --}}
-    <div class="modal fade" id="modalAddSetting" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form id="formAddSetting" method="POST" action="{{ route('settings.app.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title" data-i18n="settings.add">Tambah Pengaturan</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="required fw-semibold" for="add_setting_key" data-i18n="settings.col_key">Key</label>
-                            <input id="add_setting_key" name="setting_key" class="form-control form-control-solid" placeholder="contoh: max_upload_mb" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="required fw-semibold" for="add_setting_group" data-i18n="settings.col_group">Grup</label>
-                            <select id="add_setting_group" name="setting_group" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
-                                <option value="general">General</option>
-                                <option value="project">Project</option>
-                                <option value="notification">Notification</option>
-                                <option value="supabase">Supabase</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="required fw-semibold" for="add_setting_label" data-i18n="settings.col_label">Label</label>
-                            <input id="add_setting_label" name="setting_label" class="form-control form-control-solid" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="add_setting_value" data-i18n="settings.col_value">Nilai</label>
-                            <input id="add_setting_value" name="setting_value" class="form-control form-control-solid">
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-semibold" for="add_setting_desc" data-i18n="project.field_description">Deskripsi</label>
-                            <textarea id="add_setting_desc" name="description" rows="3" class="form-control form-control-solid"></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">Batal</button>
-                    <button type="submit" class="btn btn-primary" data-i18n="common.save">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    {{-- MODAL EDIT APP SETTING --}}
-    <div class="modal fade" id="modalEditSetting" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form id="formEditSetting" class="modal-content">
-                @csrf
-                @method('PUT')
-                <input type="hidden" id="edit_setting_id">
-                <div class="modal-header">
-                    <h5 class="modal-title" data-i18n="settings.edit">Edit Pengaturan</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="edit_setting_key" data-i18n="settings.col_key">Key</label>
-                            <input id="edit_setting_key" class="form-control form-control-solid view-field" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="required fw-semibold" for="edit_setting_group" data-i18n="settings.col_group">Grup</label>
-                            <select id="edit_setting_group" name="setting_group" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
-                                <option value="general">General</option>
-                                <option value="project">Project</option>
-                                <option value="notification">Notification</option>
-                                <option value="supabase">Supabase</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="required fw-semibold" for="edit_setting_label" data-i18n="settings.col_label">Label</label>
-                            <input id="edit_setting_label" name="setting_label" class="form-control form-control-solid" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="fw-semibold" for="edit_setting_value" data-i18n="settings.col_value">Nilai</label>
-                            <input id="edit_setting_value" name="setting_value" class="form-control form-control-solid">
-                        </div>
-                        <div class="col-12">
-                            <label class="fw-semibold" for="edit_setting_desc" data-i18n="project.field_description">Deskripsi</label>
-                            <textarea id="edit_setting_desc" name="description" rows="3" class="form-control form-control-solid"></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" data-i18n="common.cancel">Batal</button>
-                    <button type="submit" class="btn btn-primary" data-i18n="common.update">Perbarui</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    {{-- MODAL SHOW APP SETTING --}}
-    <div class="modal fade" id="modalShowSetting" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fs-3 fw-bold" data-i18n="settings.detail">Detail Pengaturan</h5>
-                    <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup">✕</button>
-                </div>
-                <div class="modal-body py-6">
-                    <div class="nova-detail-stack">
-                        <section class="nova-detail-section">
-                            <h6 class="nova-detail-section__title" data-i18n="settings.info_section">Informasi Pengaturan</h6>
-                            <div class="row g-4">
-                                <div class="col-md-6">
-                                    <div class="nova-detail-field">
-                                        <span class="nova-detail-field__label" data-i18n="settings.col_key">Key</span>
-                                        <span class="nova-detail-field__value font-monospace" id="show_setting_key">-</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="nova-detail-field">
-                                        <span class="nova-detail-field__label" data-i18n="settings.col_group">Grup</span>
-                                        <div><span class="badge badge-light-primary text-capitalize" id="show_setting_group">-</span></div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="nova-detail-field">
-                                        <span class="nova-detail-field__label" data-i18n="settings.col_label">Label</span>
-                                        <span class="nova-detail-field__value" id="show_setting_label">-</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="nova-detail-field">
-                                        <span class="nova-detail-field__label" data-i18n="settings.col_value">Nilai</span>
-                                        <span class="nova-detail-field__value" id="show_setting_value">-</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="nova-detail-section">
-                            <h6 class="nova-detail-section__title" data-i18n="project.field_description">Deskripsi</h6>
-                            <div class="nova-detail-rich" id="show_setting_desc">
-                                <span class="text-muted">-</span>
-                            </div>
-                        </section>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 d-flex justify-content-end">
-                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" data-i18n="common.close">Tutup</button>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('pages.settings.modals.add-setting-modal')
+    @include('pages.settings.modals.edit-setting-modal')
+    @include('pages.settings.modals.show-setting-modal')
 @endpush
 
 @push('scripts')
-    @include('pages.settings.scripts.script')
+@include('pages.settings.scripts.script')
+
+<div
+    class="d-none"
+    data-nova-page="settings-index"
+    data-nova-config="{{ json_encode([
+        'preferencesUpdateUrl' => route('settings.preferences.update'),
+        'preferencesResetUrl' => route('settings.preferences.reset'),
+        'supabaseStatusUrl' => route('settings.supabase.status'),
+        'datatableUrl' => route('settings.datatable'),
+        'appSettingsBaseUrl' => url('settings/app'),
+    ]) }}"
+></div>
 @endpush
