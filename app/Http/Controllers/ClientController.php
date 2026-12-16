@@ -67,18 +67,7 @@ class ClientController extends Controller
         $query = Client::query();
 
         $search = $this->resolveSearchQuery($request);
-        if ($search !== '') {
-            $like = $this->likeOperator();
-            $query->where(function ($q) use ($search, $like) {
-                $q->where('client_code', $like, "%{$search}%")
-                    ->orWhere('client_name', $like, "%{$search}%")
-                    ->orWhere('client_type', $like, "%{$search}%")
-                    ->orWhere('pic_name', $like, "%{$search}%")
-                    ->orWhere('email', $like, "%{$search}%")
-                    ->orWhere('phone', $like, "%{$search}%")
-                    ->orWhere('address', $like, "%{$search}%");
-            });
-        }
+        $query->search($search, $this->likeOperator());
 
         if ($request->filled('client_type')) {
             $query->where('client_type', $request->input('client_type'));
@@ -233,8 +222,7 @@ class ClientController extends Controller
         $client = Client::findOrFail($id);
 
         // Check only non-soft-deleted projects
-        $projectCount = Project::where('client_id', $client->id)->count();
-        if ($projectCount > 0) {
+        if ($client->hasActiveProjects()) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'status'  => false,
@@ -246,7 +234,7 @@ class ClientController extends Controller
 
         // Hard-delete soft-deleted projects related to this client
         // Ini perlu karena constraint cascadeOnDelete masih enforce pada soft-deleted rows
-        Project::onlyTrashed()->where('client_id', $client->id)->forceDelete();
+        $client->forceDeleteTrashedProjects();
 
         $client->delete();
 
