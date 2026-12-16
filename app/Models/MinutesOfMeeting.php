@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\CleansUpMediaFiles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class MinutesOfMeeting extends Model
 {
@@ -55,7 +56,7 @@ class MinutesOfMeeting extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
+    public function scopeVisibleTo($query, User $user, ?Collection $teamIds = null)
     {
         if ($user->role === 'staff') {
             return $query->where(function ($q) use ($user) {

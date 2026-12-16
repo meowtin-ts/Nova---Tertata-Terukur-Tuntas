@@ -7,7 +7,8 @@ use App\Http\Requests\Client\UpdateClientRequest;
 use App\Models\Client;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class ClientController extends Controller
 {
@@ -103,7 +104,7 @@ class ClientController extends Controller
                 return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
             })
             ->addColumn('action', function ($row) {
-                $user = auth()->user();
+                $user = Auth::user();
                 $canManage = $user && in_array($user->role, ['admin', 'manager'], true);
 
                 $buttons = [
