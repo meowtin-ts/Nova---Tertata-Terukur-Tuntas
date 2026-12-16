@@ -10,12 +10,12 @@
                     </div>
                     <div class="modal-body d-flex flex-column gap-4">
                         <div class="p-3 rounded-3 border fs-8 nova-report-note-box">
-                            <div class="fw-semibold mb-1" data-i18n="report.summary_label">Ringkasan laporan saat ini</div>
+                            <div class="fw-semibold mb-1" data-i18n="report.summary_label">Ringkasan Laporan</div>
                             <div class="text-muted" data-i18n="report.summary_text" data-i18n-params='{{ json_encode(["total" => $stats['total'], "running" => $stats['running'], "completed" => $stats['completed'], "mom" => $stats['total_mom']]) }}'>Total {{ $stats['total'] }} proyek: {{ $stats['running'] }} berjalan, {{ $stats['completed'] }} selesai, dan {{ $stats['total_mom'] }} MoM bulan ini.</div>
                         </div>
 
                         <div>
-                            <label class="form-label fw-semibold required" for="reportTargetAdmin" data-i18n="report.target_admin">Kirim ke Admin</label>
+                            <label class="form-label fw-semibold required" for="reportTargetAdmin" data-i18n="report.target_admin">Pilih Admin Tujuan</label>
                             <select id="reportTargetAdmin" name="admin_id" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
                                 <option value="all" data-i18n="report.all_admin">Semua Admin</option>
                                 @foreach ($admins as $adm)
@@ -25,7 +25,7 @@
                         </div>
 
                         <div>
-                            <label class="form-label fw-semibold" for="reportSendNote" data-i18n="report.send_note">Catatan tambahan</label>
+                            <label class="form-label fw-semibold" for="reportSendNote" data-i18n="report.send_note">Catatan Tambahan</label>
                             <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tulis catatan atau progres penting untuk Admin..." data-i18n-placeholder="report.send_note_placeholder"></textarea>
                         </div>
                     </div>
