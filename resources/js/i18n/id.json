@@ -441,13 +441,14 @@
     "phase_pra": "Pra Proyek",
     "phase_pelaksanaan": "Pelaksanaan",
     "phase_pasca": "Pasca Proyek",
-    "send_to_admin": "Kirim Report ke Admin",
-    "summary_label": "Ringkasan Laporan Saat Ini:",
-    "target_admin": "Admin Tujuan",
-    "send_note": "Catatan Laporan",
-    "send_note_placeholder": "Tambahkan catatan atau highlight progres untuk Admin...",
+    "send_to_admin": "Kirim Laporan ke Admin",
+    "summary_label": "Ringkasan laporan saat ini",
+    "summary_text": "Total {total} proyek: {running} berjalan, {completed} selesai, dan {mom} MoM bulan ini.",
+    "target_admin": "Kirim ke Admin",
+    "send_note": "Catatan tambahan",
+    "send_note_placeholder": "Tulis catatan atau progres penting untuk Admin...",
     "all_admin": "Semua Admin",
-    "send_btn": "Kirim Report"
+    "send_btn": "Kirim Laporan"
   },
   "users": {
     "title": "Manajemen User",
