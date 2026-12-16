@@ -31,7 +31,7 @@
                         <h2 class="fw-bold mb-2">{{ $project->project_name }}</h2>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge badge-light-{{ $statusColor }}" data-i18n="project.status_{{ $project->status }}">
+                        <span id="projectShowStatusBadge" class="badge badge-light-{{ $statusColor }}" data-i18n="project.status_{{ $project->status }}">
                             {{ ucfirst($project->status) }}
                         </span>
                         <span class="badge badge-light-dark" data-i18n="project.phase_{{ $project->phase }}">
@@ -75,7 +75,7 @@
                         <div class="nova-detail-field">
                             <span class="nova-detail-field__label" data-i18n="report.col_progress">Progres</span>
                             <div class="progress h-20px mt-1">
-                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ $project->progress }}%" aria-valuenow="{{ $project->progress }}" aria-valuemin="0" aria-valuemax="100">{{ $project->progress }}%</div>
+                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ (int) ($project->progress ?? 0) }}%" aria-valuenow="{{ (int) ($project->progress ?? 0) }}" aria-valuemin="0" aria-valuemax="100">{{ (int) ($project->progress ?? 0) }}%</div>
                             </div>
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                                             <div class="text-muted fs-8">{{ $task->note }}</div>
                                         @endif
                                     </td>
-                                    <td>{{ $task->user->name ?? '-' }}</td>
+                                    <td>{{ $task->assigneeNamesLabel() }}</td>
                                     <td>{{ format_localized_date($task->deadline) }}</td>
                                     <td>
                                         <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
@@ -152,7 +152,7 @@
                                     @forelse ($colMeta['tasks'] as $kTask)
                                         <div class="nova-kanban-card" data-task-id="{{ $kTask->id }}">
                                             <div class="fw-semibold fs-7 mb-1 js-kanban-card-title {{ $colKey === 'completed' ? 'text-decoration-line-through text-muted' : '' }}">{{ $kTask->nama }}</div>
-                                            <div class="text-muted fs-9">{{ $kTask->user->name ?? '-' }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
+                                            <div class="text-muted fs-9">{{ $kTask->assigneeNamesLabel() }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
                                         </div>
                                     @empty
                                         <div class="text-muted fs-9 text-center py-4 js-kanban-empty">Kosong</div>

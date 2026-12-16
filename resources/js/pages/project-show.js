@@ -8,19 +8,28 @@ export function initProjectShowPage(pageEl) {
 
     const listView = document.getElementById('projectTasksListView');
     const kanbanView = document.getElementById('projectTasksKanbanView');
+    const setActiveTaskView = (viewName) => {
+        const isKanban = viewName === 'kanban';
+        document.querySelectorAll('.js-task-view-btn').forEach((b) => {
+            const active = b.dataset.view === viewName;
+            b.classList.toggle('btn-primary', active);
+            b.classList.toggle('btn-light', !active);
+        });
+        listView?.classList.toggle('d-none', isKanban);
+        kanbanView?.classList.toggle('d-none', !isKanban);
+    };
+
     document.querySelectorAll('.js-task-view-btn').forEach((btn) => {
         if (btn.dataset.bound === 'true') return;
         btn.dataset.bound = 'true';
         btn.addEventListener('click', function () {
-            const isKanban = this.dataset.view === 'kanban';
-            document.querySelectorAll('.js-task-view-btn').forEach((b) => {
-                b.classList.toggle('btn-primary', b === this);
-                b.classList.toggle('btn-light', b !== this);
-            });
-            listView?.classList.toggle('d-none', isKanban);
-            kanbanView?.classList.toggle('d-none', !isKanban);
+            setActiveTaskView(this.dataset.view || 'list');
         });
     });
+
+    if (new URLSearchParams(window.location.search).get('view') === 'kanban') {
+        setActiveTaskView('kanban');
+    }
 
     function syncKanbanCard(taskId, status) {
         if (!kanbanView) return;
@@ -69,13 +78,32 @@ export function initProjectShowPage(pageEl) {
                         })
                             .then((r) => r.json())
                             .then((pRes) => {
-                                const match = String(pRes.message || '').match(/(\d+)%/);
-                                if (match) {
+                                const nextPct = typeof pRes.progress === 'number'
+                                    ? pRes.progress
+                                    : (() => {
+                                        const m = String(pRes.message || '').match(/(\d+)%/);
+                                        return m ? parseInt(m[1], 10) : null;
+                                    })();
+                                if (nextPct !== null && !Number.isNaN(nextPct)) {
                                     const bar = document.getElementById('projectShowProgressBar');
                                     if (bar) {
-                                        bar.style.width = `${match[1]}%`;
-                                        bar.setAttribute('aria-valuenow', match[1]);
-                                        bar.textContent = `${match[1]}%`;
+                                        bar.style.width = `${nextPct}%`;
+                                        bar.setAttribute('aria-valuenow', String(nextPct));
+                                        bar.textContent = `${nextPct}%`;
+                                    }
+                                }
+                                if (pRes.project_status) {
+                                    const badge = document.getElementById('projectShowStatusBadge');
+                                    if (badge) {
+                                        const colorMap = {
+                                            planning: 'primary',
+                                            running: 'info',
+                                            completed: 'success',
+                                            cancelled: 'danger',
+                                        };
+                                        badge.className = `badge badge-light-${colorMap[pRes.project_status] || 'secondary'}`;
+                                        badge.setAttribute('data-i18n', `project.status_${pRes.project_status}`);
+                                        badge.textContent = window.NovaI18n?.t(`project.status_${pRes.project_status}`) || pRes.project_status;
                                     }
                                 }
                             });

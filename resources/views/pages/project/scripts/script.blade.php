@@ -263,7 +263,9 @@ window.__novaPageHandlers['project-index'] = function (pageEl) {
                     taskList.innerHTML = `<ul class="nova-detail-task-list">${tasks.map((task) => {
                         const taskMeta = statusMap[task.status] || { label: task.status || '-', cls: 'badge-light' };
                         const formattedDeadline = task.deadline ? window.moment(task.deadline).format('DD MMM YYYY') : '-';
-                        const picName = task.user ? task.user.name : '-';
+                        const picName = Array.isArray(task.assignees) && task.assignees.length > 0
+                            ? task.assignees.map((u) => u.name).join(', ')
+                            : (task.user ? task.user.name : '-');
                         const updaterName = task.updater ? ` • Update: ${task.updater.name}` : '';
                         const noteHtml = task.note ? `<div class="fs-8 text-muted w-100">${escapeHtml(task.note)}</div>` : '';
                         return `

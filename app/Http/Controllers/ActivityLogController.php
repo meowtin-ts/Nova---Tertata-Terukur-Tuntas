@@ -43,8 +43,8 @@ class ActivityLogController extends Controller
         $users = $usersQuery->get(['id', 'name', 'role']);
 
         $modules = $user->role === 'admin'
-            ? ['project', 'client', 'mom', 'task', 'document', 'user', 'audio', 'setting', 'auth']
-            : ['project', 'mom', 'task', 'document', 'user', 'audio', 'auth'];
+            ? ['project', 'client', 'mom', 'task', 'document', 'user', 'setting', 'auth']
+            : ['project', 'mom', 'task', 'document', 'user', 'auth'];
 
         $actions = $user->role === 'admin'
             ? ActivityLog::ACTIONS

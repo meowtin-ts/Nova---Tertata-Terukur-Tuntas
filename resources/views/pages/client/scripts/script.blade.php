@@ -17,6 +17,7 @@ window.__novaPageHandlers['client-index'] = function (pageEl) {
     }
     const datatableUrl = config.datatableUrl || '/client/datatable';
     const baseUrl = config.baseUrl || '/client';
+    const projectBaseUrl = config.projectBaseUrl || '/project';
     const $ = window.jQuery;
 
     const state = {
@@ -132,7 +133,112 @@ window.__novaPageHandlers['client-index'] = function (pageEl) {
         table.ajax.reload();
     });
 
-    const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
+    const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function renderClientProjects(projects) {
+        const listEl = document.getElementById('show_client_projects_list');
+        const extraEl = document.getElementById('show_client_projects_extra');
+        const countEl = document.getElementById('show_client_projects_count');
+        const toggleBtn = document.getElementById('show_client_projects_toggle');
+        const toggleLabel = document.getElementById('show_client_projects_toggle_label');
+        const dropdownWrap = document.getElementById('show_client_projects_dropdown_wrap');
+        const selectEl = document.getElementById('show_client_projects_select');
+        if (!listEl || !extraEl) return;
+
+        const items = Array.isArray(projects) ? projects : [];
+        if (countEl) countEl.textContent = String(items.length);
+
+        const statusMap = {
+            planning: { label: t('project.status_planning') || 'Perencanaan', cls: 'badge-light-primary' },
+            running: { label: t('project.status_running') || 'Berjalan', cls: 'badge-light-info' },
+            completed: { label: t('project.status_completed') || 'Selesai', cls: 'badge-light-success' },
+            cancelled: { label: t('project.status_cancelled') || 'Dibatalkan', cls: 'badge-light-danger' },
+        };
+
+        const renderRows = (rows) => `<ul class="nova-detail-task-list">${rows.map((proj) => {
+            const meta = statusMap[proj.status] || { label: proj.status || '-', cls: 'badge-light' };
+            const pct = Math.max(0, Math.min(100, parseInt(proj.progress ?? 0, 10) || 0));
+            return `
+                <li class="nova-detail-task-item">
+                    <a href="${projectBaseUrl}/${proj.id}" class="nova-detail-task-item__main text-decoration-none text-reset flex-grow-1">
+                        <span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>
+                        <span class="fw-semibold">${escapeHtml(proj.project_name || '-')}</span>
+                        <span class="fs-8 text-muted">(${escapeHtml(proj.project_code || '-')})</span>
+                    </a>
+                    <div class="nova-detail-task-item__meta">${pct}%</div>
+                </li>
+            `;
+        }).join('')}</ul>`;
+
+        extraEl.classList.add('d-none');
+        extraEl.innerHTML = '';
+
+        if (items.length === 0) {
+            listEl.innerHTML = `<span class="text-muted">${escapeHtml(t('client.no_projects') || 'Belum ada project untuk client ini.')}</span>`;
+            toggleBtn?.classList.add('d-none');
+            dropdownWrap?.classList.add('d-none');
+            return;
+        }
+
+        const previewCount = 3;
+        const previewItems = items.slice(0, previewCount);
+        const remainingItems = items.slice(previewCount);
+
+        listEl.innerHTML = renderRows(previewItems);
+
+        if (remainingItems.length > 0) {
+            extraEl.innerHTML = renderRows(remainingItems);
+            if (toggleBtn && toggleLabel) {
+                toggleBtn.classList.remove('d-none');
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                toggleLabel.textContent = `${t('client.show_all_projects') || 'Lihat Semua'} (${items.length})`;
+                toggleBtn.onclick = () => {
+                    const expanded = !extraEl.classList.contains('d-none');
+                    extraEl.classList.toggle('d-none', expanded);
+                    toggleBtn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+                    toggleLabel.textContent = expanded
+                        ? `${t('client.show_all_projects') || 'Lihat Semua'} (${items.length})`
+                        : (t('client.collapse_projects') || 'Ciutkan');
+                };
+            }
+
+            if (dropdownWrap && selectEl) {
+                dropdownWrap.classList.remove('d-none');
+                selectEl.innerHTML = `<option value="">${escapeHtml(t('client.select_project_jump') || '-- Pilih / Cari Project --')}</option>`
+                    + items.map((proj) => {
+                        const pct = Math.max(0, Math.min(100, parseInt(proj.progress ?? 0, 10) || 0));
+                        return `<option value="${proj.id}">${escapeHtml(proj.project_code || '')} — ${escapeHtml(proj.project_name || '')} (${pct}%)</option>`;
+                    }).join('');
+                selectEl.value = '';
+                selectEl.setAttribute('data-nova-select', '');
+                selectEl.setAttribute('data-search-placeholder', t('client.search_project') || 'Cari project...');
+                window.NovaUI.initSearchableSelect(selectEl);
+                selectEl.onchange = () => {
+                    const targetId = selectEl.value;
+                    if (!targetId) return;
+                    const targetUrl = `${projectBaseUrl}/${targetId}`;
+                    window.NovaUI.closeModalSafely('#modalShowClient');
+                    if (window.Turbo?.visit) {
+                        window.Turbo.visit(targetUrl);
+                    } else {
+                        window.location.href = targetUrl;
+                    }
+                };
+            }
+        } else {
+            toggleBtn?.classList.add('d-none');
+            dropdownWrap?.classList.add('d-none');
+        }
+    }
 
     const addGuard = NovaUI.initDirtyFormGuard('#formAddClient', {
         modalSelector: '#modalAddClient',
@@ -239,6 +345,7 @@ window.__novaPageHandlers['client-index'] = function (pageEl) {
                     .attr('class', `badge text-capitalize ${isActive ? 'badge-light-success' : 'badge-light-danger'}`)
                     .text(data.status || 'active');
                 $('#show_address').text(data.address || '-');
+                renderClientProjects(data.projects || []);
 
                 window.bootstrap.Modal.getOrCreateInstance(document.getElementById('modalShowClient')).show();
             })
@@ -294,6 +401,7 @@ window.__novaPageHandlers['client-index'] = function (pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     method: 'DELETE',
+                    timeout: 15000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',

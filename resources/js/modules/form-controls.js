@@ -1,3 +1,4 @@
+import { Calendar, time, months } from 'vanilla-calendar-pro';
 import { NovaI18n } from './i18n.js';
 import { NovaTheme } from './theme.js';
 import { confirm } from './confirm-dialog.js';
@@ -339,13 +340,19 @@ export function initSearchableSelect(selectEl) {
 
     const selectValue = (value) => {
         if (selectEl.multiple) {
-            // Multi-select: toggle selected property directly
-            const option = Array.from(selectEl.options).find(o => o.value === value);
-            if (option) {
-                option.selected = !option.selected;
+            if (value === '') {
+                Array.from(selectEl.options).forEach((o) => { o.selected = false; });
+                syncFromNative();
+                if (isOpen) renderOptions(searchInput.value);
+            } else {
+                // Multi-select: toggle selected property directly
+                const option = Array.from(selectEl.options).find(o => o.value === value);
+                if (option) {
+                    option.selected = !option.selected;
+                }
+                renderOptions(searchInput.value);
+                searchInput.focus();
             }
-            renderOptions(searchInput.value);
-            searchInput.focus();
         } else {
             // Single select: close after selection
             const changed = selectEl.value !== value;
@@ -489,6 +496,42 @@ export function initSearchableSelect(selectEl) {
 /* =========================================================
    4. VANILLA CALENDAR PRO DATEPICKER ([data-nova-datepicker])
    ========================================================= */
+let cleanupScheduled = false;
+let cleanupObserverActive = false;
+
+function cleanupDetachedCalendars() {
+    activeCalendars.forEach(({ inputEl, calendar }, wrapper) => {
+        if (!document.body.contains(wrapper) || !document.body.contains(inputEl)) {
+            try {
+                if (calendar && !calendar.context?.isDestroyed) {
+                    calendar.destroy();
+                }
+            } catch (_) {}
+            activeCalendars.delete(wrapper);
+            datePickerInstances.delete(inputEl);
+        }
+    });
+    if (activeCalendars.size === 0 && cleanupObserverActive) {
+        cleanupObserver.disconnect();
+        cleanupObserverActive = false;
+    }
+}
+
+const cleanupObserver = new MutationObserver(() => {
+    if (activeCalendars.size === 0 || cleanupScheduled) return;
+    cleanupScheduled = true;
+    requestAnimationFrame(() => {
+        cleanupScheduled = false;
+        cleanupDetachedCalendars();
+    });
+});
+
+export function ensureCalendarCleanupObserver() {
+    if (cleanupObserverActive || !document.documentElement) return;
+    cleanupObserver.observe(document.documentElement, { childList: true, subtree: true });
+    cleanupObserverActive = true;
+}
+
 export function destroyDatePicker(inputEl) {
     const inst = datePickerInstances.get(inputEl);
     if (!inst) return;
@@ -663,7 +706,7 @@ export function initDatePicker(inputEl) {
                     ...(nextParsed.selectedYear !== undefined ? { selectedYear: nextParsed.selectedYear } : {}),
                     ...(enableTime && nextParsed.selectedTime ? { selectedTime: nextParsed.selectedTime } : {}),
                 },
-                { dates: nextParsed.selectedDates.length === 0 }
+                { dates: true }
             );
         }
     };
@@ -898,13 +941,25 @@ export function closeModalSafely(modalOrSelector, guardApi = null) {
     modalEl.addEventListener('hidden.bs.modal', cleanupBackdrop, { once: true });
 
     if (typeof bootstrap !== 'undefined') {
-        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        const inst = bootstrap.Modal.getOrCreateInstance(modalEl);
+        if (inst) {
+            inst._isTransitioning = false;
+            inst.hide();
+        }
     } else {
         modalEl.classList.remove('show');
         modalEl.style.display = 'none';
     }
 
-    setTimeout(cleanupBackdrop, 420);
+    setTimeout(() => {
+        if (modalEl.classList.contains('show')) {
+            modalEl.classList.remove('show');
+            modalEl.removeAttribute('aria-modal');
+            modalEl.setAttribute('aria-hidden', 'true');
+            modalEl.style.display = 'none';
+        }
+        cleanupBackdrop();
+    }, 380);
 }
 
 export function initMediaPositioner({

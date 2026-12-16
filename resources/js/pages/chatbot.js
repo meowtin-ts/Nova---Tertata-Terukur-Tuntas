@@ -231,10 +231,13 @@ export function initChatbotPage(pageEl) {
         if (delBtn) {
             const id = delBtn.dataset.conversationId;
             if (!id) return;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
                 const res = await fetch(`${conversationsBaseUrl}/${id}`, {
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+                    signal: controller.signal,
                 });
                 const data = await res.json();
                 if (!res.ok || !data.status) return;
@@ -249,7 +252,10 @@ export function initChatbotPage(pageEl) {
                     renderMessages([]);
                 }
                 renderHistoryList();
-            } catch (_) {}
+            } catch (_) {
+            } finally {
+                clearTimeout(timer);
+            }
             return;
         }
 
@@ -263,10 +269,13 @@ export function initChatbotPage(pageEl) {
     });
 
     clearBtn?.addEventListener('click', async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
         try {
             const res = await fetch(clearUrl, {
                 method: 'DELETE',
                 headers: { Accept: 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+                signal: controller.signal,
             });
             const data = await res.json();
             if (!res.ok || !data.status) return;
@@ -275,6 +284,9 @@ export function initChatbotPage(pageEl) {
             messages = [];
             renderHistoryList();
             renderMessages([], 'Riwayat chat akun Anda telah dibersihkan. Silakan ajukan pertanyaan baru.');
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+            clearTimeout(timer);
+        }
     });
 }

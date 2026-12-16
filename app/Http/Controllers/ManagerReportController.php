@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Report\SendManagerReportRequest;
+use App\Models\Project;
 use App\Services\ManagerReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -85,6 +86,41 @@ class ManagerReportController extends Controller
             'message' => $sentCount > 0
                 ? "Report berhasil dikirim ke {$sentCount} Admin."
                 : 'Tidak ada Admin tujuan lain yang menerima notifikasi.',
+        ]);
+    }
+
+    public function updateProjectStatus(Request $request, $id, ManagerReportService $reportService)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:planning,running,completed,cancelled'],
+            'force' => ['nullable', 'boolean'],
+        ]);
+
+        $project = Project::findOrFail($id);
+        $result = $reportService->updateProjectStatus(
+            Auth::user(),
+            $project,
+            $validated['status'],
+            (bool) ($validated['force'] ?? false)
+        );
+
+        if (!$result['ok']) {
+            return response()->json([
+                'status' => false,
+                'requires_confirmation' => $result['requires_confirmation'] ?? false,
+                'progress' => $result['progress'] ?? 0,
+                'current_status' => $result['current_status'] ?? $project->status,
+                'message' => $result['message'],
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => $result['message'],
+            'project_id' => $project->id,
+            'project_status' => $result['project']->status,
+            'progress' => $result['progress'],
+            'stats' => $result['stats'],
         ]);
     }
 }

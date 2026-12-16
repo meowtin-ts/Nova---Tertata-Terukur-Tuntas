@@ -63,8 +63,6 @@ class AppServiceProvider extends ServiceProvider
             ProjectDocument::class,
             User::class,
             AppSetting::class,
-            UserSetting::class,
-            AudioTrack::class,
         ] as $trackedModel) {
             $trackedModel::observe(ActivityLogObserver::class);
         }

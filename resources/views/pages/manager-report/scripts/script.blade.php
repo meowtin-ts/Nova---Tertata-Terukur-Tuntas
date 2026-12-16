@@ -18,7 +18,9 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
     const projectDatatableUrl = config.projectDatatableUrl || '/project/datatable';
     const momDatatableUrl = config.momDatatableUrl || '/minutes-of-meeting/datatable';
     const momBaseUrl = config.momBaseUrl || '/minutes-of-meeting';
+    const projectStatusBaseUrl = config.projectStatusBaseUrl || '/manager-report/projects';
     const $ = window.jQuery;
+    const t = (key, params) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
 
     const state = {
         search: NovaUI.queryParams.get('search', $('#reportSearch').val() || ''),
@@ -277,6 +279,7 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                 $.ajax({
                     url: `${momBaseUrl}/${id}`,
                     method: 'DELETE',
+                    timeout: 15000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',
@@ -297,6 +300,156 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                     });
             }),
         });
+    });
+
+    const kanbanBoard = document.getElementById('managerKanbanBoard');
+
+    function syncKanbanBoardUI(projectId, nextStatus) {
+        if (!kanbanBoard) return;
+        const card = kanbanBoard.querySelector(`.js-report-kanban-card[data-project-id="${CSS.escape(String(projectId))}"]`);
+        const targetBody = kanbanBoard.querySelector(`.nova-kanban-col[data-kanban-col="${CSS.escape(String(nextStatus))}"] .js-report-kanban-body`);
+        if (card && targetBody) {
+            targetBody.querySelector('.js-report-kanban-empty')?.remove();
+            targetBody.prepend(card);
+            card.dataset.projectStatus = nextStatus;
+            const select = card.querySelector('.js-report-kanban-status');
+            if (select) select.value = nextStatus;
+            const completeBtn = card.querySelector('.js-report-complete-btn');
+            if (completeBtn) {
+                completeBtn.classList.toggle('d-none', nextStatus === 'completed');
+            }
+        }
+
+        kanbanBoard.querySelectorAll('.nova-kanban-col').forEach((col) => {
+            const body = col.querySelector('.js-report-kanban-body');
+            const cards = body ? body.querySelectorAll('.js-report-kanban-card') : [];
+            const countBadge = col.querySelector('.js-report-kanban-count');
+            if (countBadge) countBadge.textContent = String(cards.length);
+            if (body && cards.length === 0 && !body.querySelector('.js-report-kanban-empty')) {
+                const empty = document.createElement('div');
+                empty.className = 'text-muted fs-9 text-center py-4 js-report-kanban-empty';
+                empty.textContent = 'Kosong';
+                body.appendChild(empty);
+            }
+        });
+    }
+
+    function syncReportStatsUI(stats) {
+        if (!stats || typeof stats !== 'object') return;
+        ['total', 'planning', 'running', 'completed', 'cancelled'].forEach((key) => {
+            const el = document.querySelector(`[data-report-stat="${key}"]`);
+            if (el && stats[key] !== undefined) {
+                el.textContent = String(stats[key]);
+            }
+        });
+    }
+
+    async function sendProjectStatusUpdate(projectId, nextStatus, force = false) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+            const res = await fetch(`${projectStatusBaseUrl}/${projectId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                },
+                body: JSON.stringify({ status: nextStatus, force }),
+                signal: controller.signal,
+            });
+            const data = await res.json().catch(() => ({}));
+            return { ok: res.ok, statusCode: res.status, data };
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function handleKanbanStatusChange(card, nextStatus) {
+        if (!card || !nextStatus || card.dataset.busy === 'true') return;
+        const projectId = card.dataset.projectId;
+        const prevStatus = card.dataset.projectStatus || 'planning';
+        const progress = Math.max(0, minMax(parseInt(card.dataset.projectProgress || '0', 10) || 0, 0, 100));
+        const projectName = card.dataset.projectName || 'Project';
+        const selectEl = card.querySelector('.js-report-kanban-status');
+
+        if (nextStatus === prevStatus) return;
+
+        let force = false;
+        if (nextStatus === 'completed' && progress < 100) {
+            const confirmMsg = t('report.confirm_incomplete_desc', { name: projectName, progress })
+                || `Progres "${projectName}" masih ${progress}% (di bawah 100%). Yakin tetap melanjutkan penyelesaian ke Kanban Selesai?`;
+            const confirmed = await NovaUI.confirm({
+                title: t('report.confirm_incomplete_title') || 'Progres Belum 100%',
+                description: confirmMsg,
+                confirmText: t('report.confirm_incomplete_btn') || 'Ya, Tandai Selesai',
+                cancelText: t('common.cancel') || 'Batal',
+                variant: 'warning',
+            });
+            if (!confirmed) {
+                if (selectEl) selectEl.value = prevStatus;
+                return;
+            }
+            force = true;
+        }
+
+        card.dataset.busy = 'true';
+        if (selectEl) selectEl.disabled = true;
+
+        try {
+            let result = await sendProjectStatusUpdate(projectId, nextStatus, force);
+
+            if (!result.ok && result.statusCode === 422 && result.data?.requires_confirmation) {
+                const serverPct = result.data.progress ?? progress;
+                const confirmed = await NovaUI.confirm({
+                    title: t('report.confirm_incomplete_title') || 'Progres Belum 100%',
+                    description: result.data.message || `Progres masih ${serverPct}% (di bawah 100%). Lanjutkan penyelesaian?`,
+                    confirmText: t('report.confirm_incomplete_btn') || 'Ya, Tandai Selesai',
+                    cancelText: t('common.cancel') || 'Batal',
+                    variant: 'warning',
+                });
+                if (!confirmed) {
+                    if (selectEl) selectEl.value = prevStatus;
+                    return;
+                }
+                result = await sendProjectStatusUpdate(projectId, nextStatus, true);
+            }
+
+            if (!result.ok || !result.data?.status) {
+                if (selectEl) selectEl.value = prevStatus;
+                window.mandalaToast(result.data?.message || t('report.status_update_error') || 'Gagal memperbarui status project.', 'error');
+                return;
+            }
+
+            syncKanbanBoardUI(projectId, result.data.project_status || nextStatus);
+            syncReportStatsUI(result.data.stats);
+            projectTable.ajax.reload(null, false);
+            window.mandalaToast(result.data.message || 'Status project diperbarui.', 'success');
+        } catch (_) {
+            if (selectEl) selectEl.value = prevStatus;
+            window.mandalaToast(t('report.status_update_error') || 'Gagal memperbarui status project.', 'error');
+        } finally {
+            card.dataset.busy = 'false';
+            if (selectEl) selectEl.disabled = false;
+        }
+    }
+
+    function minMax(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+    }
+
+    kanbanBoard?.addEventListener('change', (e) => {
+        const selectEl = e.target.closest('.js-report-kanban-status');
+        if (!selectEl) return;
+        const card = selectEl.closest('.js-report-kanban-card');
+        handleKanbanStatusChange(card, selectEl.value);
+    });
+
+    kanbanBoard?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.js-report-complete-btn');
+        if (!btn) return;
+        const card = btn.closest('.js-report-kanban-card');
+        handleKanbanStatusChange(card, 'completed');
     });
 
     const sendReportForm = document.getElementById('formSendReportToAdmin');

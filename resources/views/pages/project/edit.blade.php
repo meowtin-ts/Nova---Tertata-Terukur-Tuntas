@@ -233,8 +233,7 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Deadline</label>
-                                                    <input type="text" name="deadline" value="{{ $task->deadline_formatted ?? '' }}" data-nova-datepicker data-placeholder="Pilih deadline..."
-                                                        class="form-control form-control-solid">
+                                                    <x-ui.date-picker name="deadline" :value="$task->deadline_formatted ?? ''" placeholder="Pilih deadline..." />
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Status (tidak bisa diedit)</label>
@@ -242,13 +241,12 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Assign Staff</label>
-                                                    <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
+                                                    <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
                                                             <option value="{{ $staff->id }}"
-                                                                {{ old('user_id', $task->user_id) == $staff->id ? 'selected' : '' }}>
-                                                                {{ $staff->name }}
+                                                                {{ in_array($staff->id, $task->assigneeIds(), true) ? 'selected' : '' }}>
+                                                                {{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -283,16 +281,14 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label fw-bold">Deadline</label>
-                                                    <input type="text" name="deadline" data-nova-datepicker data-placeholder="Pilih deadline..."
-                                                        class="form-control form-control-solid">
+                                                    <x-ui.date-picker name="deadline" placeholder="Pilih deadline..." />
                                                 </div>
                                                 <div class="col-md-6">
                                                     <label class="form-label">Assign Staff</label>
-                                                    <select name="user_id" data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..."
+                                                    <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        <option value="">-- Pilih staff --</option>
                                                         @foreach ($staffs as $staff)
-                                                            <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                                            <option value="{{ $staff->id }}">{{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})</option>
                                                         @endforeach
                                                     </select>
                                                 </div>
