@@ -45,10 +45,9 @@
                         <label class="required form-label">Client</label>
                         <select name="client_id" data-nova-select data-placeholder="-- Pilih Client --" data-search-placeholder="Cari client..."
                             class="form-select form-select-solid @error('client_id') is-invalid @enderror" required>
-                            @foreach ($clients as $client)
-                                <option value="{{ $client->id }}"
-                                    {{ old('client_id', $project->client_id) == $client->id ? 'selected' : '' }}>
-                                    {{ $client->client_name }}
+                            @foreach ($clientOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>
+                                    {{ $option['label'] }}
                                 </option>
                             @endforeach
                         </select>
@@ -66,39 +65,38 @@
                     <div class="col-md-4">
                         <label class="form-label">Priority</label>
                         <select name="priority" data-nova-select data-allow-clear="false" data-placeholder="Pilih priority..." data-search-placeholder="Cari priority..." class="form-select form-select-solid">
-                            <option value="low" {{ old('priority', $project->priority) == 'low' ? 'selected' : '' }}>Low</option>
-                            <option value="medium" {{ old('priority', $project->priority) == 'medium' ? 'selected' : '' }}>Medium</option>
-                            <option value="high" {{ old('priority', $project->priority) == 'high' ? 'selected' : '' }}>High</option>
+                            @foreach ($priorityOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>{{ $option['label'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Status</label>
                         <select name="status" data-nova-select data-placeholder="Pilih status..." data-search-placeholder="Cari status..." class="form-select form-select-solid">
-                            <option value="planning" {{ old('status', $project->status) == 'planning' ? 'selected' : '' }}>Planning</option>
-                            <option value="running" {{ old('status', $project->status) == 'running' ? 'selected' : '' }}>Running</option>
-                            <option value="completed" {{ old('status', $project->status) == 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="cancelled" {{ old('status', $project->status) == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                            @foreach ($statusOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>{{ $option['label'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Phase</label>
                         <select name="phase" data-nova-select data-placeholder="Pilih phase..." data-search-placeholder="Cari phase..." class="form-select form-select-solid">
-                            <option value="pra" {{ old('phase', $project->phase) == 'pra' ? 'selected' : '' }}>Pra Project</option>
-                            <option value="pelaksanaan" {{ old('phase', $project->phase) == 'pelaksanaan' ? 'selected' : '' }}>Pelaksanaan</option>
-                            <option value="pasca" {{ old('phase', $project->phase) == 'pasca' ? 'selected' : '' }}>Pasca Project</option>
+                            @foreach ($phaseOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>{{ $option['label'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Start Date</label>
-                        <x-ui.date-picker name="start_date" :value="old('start_date', optional($project->start_date)->format('Y-m-d'))" placeholder="Pilih tanggal mulai..." />
+                        <x-ui.date-picker name="start_date" :value="$startDateValue" placeholder="Pilih tanggal mulai..." />
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">End Date</label>
-                        <x-ui.date-picker name="end_date" :value="old('end_date', optional($project->end_date)->format('Y-m-d'))" placeholder="Pilih tanggal selesai..." />
+                        <x-ui.date-picker name="end_date" :value="$endDateValue" placeholder="Pilih tanggal selesai..." />
                     </div>
 
                     <div class="col-md-4">
@@ -243,10 +241,9 @@
                                                     <label class="form-label">Assign Staff</label>
                                                     <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        @foreach ($staffs as $staff)
-                                                            <option value="{{ $staff->id }}"
-                                                                {{ in_array($staff->id, $task->assigneeIds(), true) ? 'selected' : '' }}>
-                                                                {{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})
+                                                        @foreach ($task->staff_options as $staff)
+                                                            <option value="{{ $staff['id'] }}" @if ($staff['selected']) selected @endif>
+                                                                {{ $staff['label'] }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -259,7 +256,7 @@
                                     </div>
                                 @endforeach
 
-                                @if ($tasks->isEmpty())
+                                @if (!$hasTasks)
                                     <div data-repeater-item class="card nova-repeater-card mb-5">
                                         <div class="card-header min-h-50px">
                                             <div class="card-title"><span class="badge badge-light-primary">Tugas Baru</span></div>
@@ -287,8 +284,8 @@
                                                     <label class="form-label">Assign Staff</label>
                                                     <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                         class="form-select form-select-solid">
-                                                        @foreach ($staffs as $staff)
-                                                            <option value="{{ $staff->id }}">{{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})</option>
+                                                        @foreach ($staffOptions as $staff)
+                                                            <option value="{{ $staff['id'] }}">{{ $staff['label'] }}</option>
                                                         @endforeach
                                                     </select>
                                                 </div>
@@ -324,10 +321,7 @@
     <div
         class="d-none"
         data-nova-page="project-edit"
-        data-nova-config="{{ json_encode([
-            'taskDeleteBaseUrl' => url('/project/task/delete'),
-            'fileDeleteBaseUrl' => url('project/file'),
-        ]) }}"
+        data-nova-config="{{ $projectEditConfigJson }}"
     ></div>
     @if (session('success'))
         <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>

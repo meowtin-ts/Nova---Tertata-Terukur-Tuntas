@@ -1,12 +1,8 @@
 <div
     class="d-none"
     data-nova-page="mom-index"
-    data-default-sort="{{ $sortDir ?? 'asc' }}"
-    data-nova-config="{{ json_encode([
-        'indexUrl' => route('minutes-of-meeting.index'),
-        'baseUrl' => url('minutes-of-meeting'),
-        'defaultSort' => $sortDir ?? 'asc',
-    ]) }}"
+    data-default-sort="{{ $sortDir }}"
+    data-nova-config="{{ $momIndexConfigJson }}"
 ></div>
 @if (session('success'))
     <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>

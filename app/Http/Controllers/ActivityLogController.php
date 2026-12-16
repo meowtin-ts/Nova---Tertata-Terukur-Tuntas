@@ -54,6 +54,12 @@ class ActivityLogController extends Controller
         $searchValue = (string) $request->input('search', '');
         $sortDir = $this->resolveSortDir($request, 'sort', 'desc');
 
+        $activityLogConfigJson = json_encode([
+            'datatableUrl' => route('activity-logs.datatable'),
+            'baseUrl' => url('activity-logs'),
+            'defaultAvatarUrl' => asset('media/avatars/blank.png'),
+        ]);
+
         return view('pages.activity-log.index', compact(
             'breadcrumb',
             'users',
@@ -61,7 +67,8 @@ class ActivityLogController extends Controller
             'actions',
             'activityFilters',
             'searchValue',
-            'sortDir'
+            'sortDir',
+            'activityLogConfigJson'
         ));
     }
 

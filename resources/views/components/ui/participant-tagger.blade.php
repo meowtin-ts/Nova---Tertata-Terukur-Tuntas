@@ -1,11 +1,3 @@
-@props([
-    'name' => 'participant_ids',
-    'id' => null,
-    'placeholder' => '-- Pilih Peserta --',
-    'users' => [],
-    'selectedIds' => [],
-])
-
 <select
     @if ($id) id="{{ $id }}" @endif
     name="{{ $name }}[]"
@@ -16,10 +8,9 @@
     data-allow-clear="true"
     {{ $attributes->merge(['class' => 'form-select form-select-solid']) }}
 >
-    @forelse ($users as $user)
-        <option value="{{ $user->id }}" 
-            {{ in_array($user->id, (array) $selectedIds) ? 'selected' : '' }}>
-            {{ $user->name }} ({{ ucfirst($user->role ?? 'staff') }})
+    @forelse ($options as $option)
+        <option value="{{ $option['id'] }}" @if ($option['selected']) selected @endif>
+            {{ $option['label'] }}
         </option>
     @empty
         <option disabled>Tidak ada user tersedia</option>

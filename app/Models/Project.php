@@ -195,4 +195,58 @@ class Project extends Model
     /* =========================
        ACCESSORS
     ========================== */
+
+    public function getStatusLabelAttribute(): string
+    {
+        return ucfirst((string) ($this->status ?? 'planning'));
+    }
+
+    public function getPhaseLabelAttribute(): string
+    {
+        return ucfirst((string) ($this->phase ?? 'pra'));
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return match ($this->status ?? 'planning') {
+            'planning' => 'badge-light-primary',
+            'running' => 'badge-light-info',
+            'completed' => 'badge-light-success',
+            'cancelled' => 'badge-light-danger',
+            default => 'badge-light-dark',
+        };
+    }
+
+    public function getStatusColorAttribute(): string
+    {
+        return match ($this->status ?? 'planning') {
+            'planning' => 'primary',
+            'running' => 'info',
+            'completed' => 'success',
+            'cancelled' => 'danger',
+            default => 'secondary',
+        };
+    }
+
+    public function getProgressPercentAttribute(): int
+    {
+        return max(0, min(100, (int) ($this->progress ?? 0)));
+    }
+
+    public function getDescriptionHtmlAttribute(): string
+    {
+        $description = $this->description ?? '';
+
+        return filled($description) ? nl2br(e($description)) : '';
+    }
+
+    public function getStartDateLabelAttribute(): string
+    {
+        return $this->start_date ? format_localized_date($this->start_date) : '-';
+    }
+
+    public function getEndDateLabelAttribute(): string
+    {
+        return $this->end_date ? format_localized_date($this->end_date) : '-';
+    }
 }

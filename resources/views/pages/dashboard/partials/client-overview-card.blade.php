@@ -6,37 +6,46 @@
                     <span class="d-inline-flex align-items-center justify-content-center rounded-circle nova-dash-icon-box">
                         <i class="ki-outline ki-address-book fs-4" aria-hidden="true"></i>
                     </span>
-                    <h2 class="nova-card-title">Ringkasan Client</h2>
+                    <h2 class="nova-card-title" data-i18n="dashboard.client_summary">Ringkasan Client</h2>
                 </div>
                 <a href="{{ route('client') }}" class="text-muted text-decoration-none fw-medium fs-7">
-                    Kelola Client &rsaquo;
+                    <span data-i18n="dashboard.manage_clients">Kelola Client</span> &rsaquo;
                 </a>
             </div>
 
             <div class="d-flex align-items-center gap-3 mb-3">
                 <div class="px-3 py-2 rounded-3 flex-fill nova-glass-tile">
-                    <div class="fs-9 text-muted">Total Client</div>
+                    <div class="fs-9 text-muted" data-i18n="dashboard.total_clients">Total Client</div>
                     <div class="fs-4 fw-bold">{{ $totalClients }}</div>
                 </div>
                 <div class="px-3 py-2 rounded-3 flex-fill nova-glass-tile">
-                    <div class="fs-9 text-muted">Client Aktif</div>
+                    <div class="fs-9 text-muted" data-i18n="dashboard.active_clients">Client Aktif</div>
                     <div class="fs-4 fw-bold text-success">{{ $activeClients }}</div>
                 </div>
             </div>
 
-            <div class="d-flex flex-column">
-                @forelse ($recentClients as $c)
+            <div class="d-flex flex-column nova-client-list">
+                @forelse ($recentClients as $client)
                     <a href="{{ route('client') }}" class="nova-list-row text-decoration-none">
                         <div class="min-w-0">
-                            <div class="fw-semibold text-gray-900 text-truncate fs-7">{{ $c->client_name }}</div>
-                            <div class="text-muted fs-9 text-truncate">{{ $c->pic_name ?: '-' }} &bull; {{ $c->client_type ?: 'Umum' }}</div>
+                            <div class="fw-semibold text-gray-900 text-truncate fs-7">{{ $client['client_name'] }}</div>
+                            <div class="text-muted fs-9 text-truncate">
+                                {{ $client['pic_name'] ?: '-' }} &bull;
+                                @if ($client['client_type_key'])
+                                    <span data-i18n="{{ $client['client_type_key'] }}">{{ $client['client_type'] }}</span>
+                                @elseif ($client['show_general_type'])
+                                    <span data-i18n="dashboard.client_type_general">Umum</span>
+                                @else
+                                    <span>{{ $client['client_type'] }}</span>
+                                @endif
+                            </div>
                         </div>
-                        <span class="badge {{ $c->status === 'active' ? 'badge-light-success' : 'badge-light-danger' }} fs-9">
-                            {{ ucfirst($c->status) }}
+                        <span class="badge {{ $client['status_badge_class'] }} fs-9" data-i18n="{{ $client['status_key'] }}">
+                            {{ $client['status_label'] }}
                         </span>
                     </a>
                 @empty
-                    <div class="text-muted fs-8 py-3">Belum ada client terdaftar.</div>
+                    <div class="text-muted fs-8 py-3" data-i18n="dashboard.no_clients">Belum ada client terdaftar.</div>
                 @endforelse
             </div>
         </div>

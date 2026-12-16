@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Services\DashboardService;
 use Illuminate\Http\Request;
@@ -18,6 +19,26 @@ class DashboardController extends Controller
     public function toggleTargetTask(Request $request, $id, DashboardService $dashboardService)
     {
         $currentUser = Auth::user();
+
+        if ($request->input('target_type') === 'project') {
+            $project = Project::findOrFail($id);
+            $isVisible = Project::query()
+                ->visibleTo($currentUser)
+                ->whereKey($project->id)
+                ->exists();
+
+            if (!$isVisible) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Anda tidak memiliki akses untuk mengubah target project ini.',
+                ], 403);
+            }
+
+            $result = $dashboardService->toggleTargetProject($currentUser, $project, $request->boolean('completed'));
+
+            return response()->json($result, ($result['status'] ?? false) ? 200 : 422);
+        }
+
         $task = ProjectTask::with('project')->findOrFail($id);
 
         if (Gate::denies('toggleTarget', $task)) {
@@ -27,8 +48,8 @@ class DashboardController extends Controller
             ], 403);
         }
 
-        return response()->json(
-            $dashboardService->toggleTargetTask($currentUser, $task, $request->boolean('completed'))
-        );
+        $result = $dashboardService->toggleTargetTask($currentUser, $task, $request->boolean('completed'));
+
+        return response()->json($result, ($result['status'] ?? false) ? 200 : 422);
     }
 }

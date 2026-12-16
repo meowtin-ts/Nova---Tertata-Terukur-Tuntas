@@ -2,7 +2,7 @@
     {{-- BANNER ONLY --}}
     <div class="nova-profile-banner rounded-4 nova-user-detail-banner">
         @if ($user->banner)
-            <img src="{{ url('/user-banner/' . basename($user->banner)) }}" alt="Banner" class="nova-user-detail-banner__img" style="{{ $user->bannerStyle() }}" />
+            <img src="{{ $user->banner_url }}" alt="Banner" class="nova-user-detail-banner__img" style="{{ $user->banner_style }}" />
         @else
             <div class="nova-user-detail-banner__pattern"></div>
         @endif
@@ -12,7 +12,7 @@
     <div class="nova-user-detail-avatar-wrap">
         <div class="nova-profile-avatar-frame nova-user-detail-avatar-frame">
             <img
-                src="{{ $user->photo ? url('/user-photo/' . basename($user->photo)) : asset('media/avatars/blank.png') }}"
+                src="{{ $user->photo_url }}"
                 alt="{{ $user->name }}"
                 class="nova-user-detail-avatar-img">
         </div>
@@ -23,8 +23,8 @@
             <h3 class="fw-bold mb-1 text-start">{{ $user->name }}</h3>
             <div class="text-muted fs-6 mb-2 text-start">{{ $user->email }}</div>
             <div class="d-flex gap-2">
-                <span class="badge {{ ['admin' => 'badge-light-warning', 'manager' => 'badge-light-success', 'staff' => 'badge-light-primary'][$user->role] ?? 'badge-light-dark' }} fs-7 fw-bold">
-                    <span data-i18n="user.role_{{ $user->role }}">{{ ucfirst($user->role) }}</span>
+                <span class="badge {{ $user->role_badge_class }} fs-7 fw-bold">
+                    <span data-i18n="user.role_{{ $user->role }}">{{ $user->role_label }}</span>
                 </span>
                 <span class="badge badge-light-success fs-7 fw-bold">
                     <span data-i18n="user.status_active">Aktif</span>
@@ -51,7 +51,7 @@
                 <div class="col-md-4">
                     <div class="nova-detail-field">
                         <span class="nova-detail-field__label" data-i18n="user.field_created">Tanggal Dibuat</span>
-                        <span class="nova-detail-field__value">{{ format_localized_date($user->created_at) }}</span>
+                        <span class="nova-detail-field__value">{{ $user->created_at_label }}</span>
                     </div>
                 </div>
             </div>
@@ -61,7 +61,7 @@
         @if($user->role === 'manager' || $user->role === 'admin')
         <section class="nova-detail-section mb-5">
             <h6 class="nova-detail-section__title" data-i18n="user.projects_section">Project Terkait</h6>
-            @if($user->createdProjects && $user->createdProjects->count() > 0)
+            @if($hasProjects)
             <div class="table-responsive">
                 <table class="table table-row-bordered align-middle gy-3 mb-0">
                     <thead class="fw-bold text-muted">
@@ -82,15 +82,15 @@
                                 </a>
                             </td>
                             <td>
-                                <span class="badge {{ ['planning' => 'badge-light-primary', 'running' => 'badge-light-info', 'completed' => 'badge-light-success', 'cancelled' => 'badge-light-danger'][$project->status] ?? 'badge-light-dark' }}">
-                                    <span data-i18n="project.status_{{ $project->status }}">{{ ucfirst($project->status) }}</span>
+                                <span class="badge {{ $project->status_badge_class }}">
+                                    <span data-i18n="project.status_{{ $project->status }}">{{ $project->status_label }}</span>
                                 </span>
                             </td>
                             <td>
                                 <div class="d-flex align-items-center">
-                                    <span class="fw-semibold me-2 nova-user-detail-text">{{ $project->progress ?? 0 }}%</span>
+                                    <span class="fw-semibold me-2 nova-user-detail-text">{{ $project->progress_percent }}%</span>
                                     <div class="progress h-6px w-100px">
-                                        <div class="progress-bar bg-primary" style="width: {{ $project->progress ?? 0 }}%"></div>
+                                        <div class="progress-bar bg-primary" style="width: {{ $project->progress_percent }}%"></div>
                                     </div>
                                 </div>
                             </td>
@@ -108,7 +108,7 @@
         {{-- TASKS --}}
         <section class="nova-detail-section">
             <h6 class="nova-detail-section__title" data-i18n="user.tasks_section">Tugas yang Ditugaskan</h6>
-            @if($user->assignedTasks && $user->assignedTasks->count() > 0)
+            @if($hasTasks)
             <div class="table-responsive">
                 <table class="table table-row-bordered align-middle gy-3 mb-0">
                     <thead class="fw-bold text-muted">
@@ -122,7 +122,7 @@
                     <tbody>
                         @foreach($user->assignedTasks as $task)
                         <tr>
-                            <td>{{ $task->nama ?? $task->note ?? '-' }}</td>
+                            <td>{{ $task->display_name }}</td>
                             <td>
                                 @if($task->project)
                                 <a href="{{ route('project.show', $task->project->id) }}" class="text-primary text-hover-primary nova-user-detail-text">
@@ -132,10 +132,10 @@
                                 -
                                 @endif
                             </td>
-                            <td>{{ format_localized_date($task->deadline) }}</td>
+                            <td>{{ $task->deadline_label }}</td>
                             <td>
-                                <span class="badge {{ ['planning' => 'badge-light-primary', 'running' => 'badge-light-info', 'completed' => 'badge-light-success'][$task->status] ?? 'badge-light-dark' }}">
-                                    {{ ucfirst($task->status) }}
+                                <span class="badge {{ $task->status_badge_class }}">
+                                    {{ $task->status_label }}
                                 </span>
                             </td>
                         </tr>

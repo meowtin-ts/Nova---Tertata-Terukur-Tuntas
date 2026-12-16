@@ -23,7 +23,7 @@
         <a href="{{ url('/') }}" class="btn">Kembali</a>
 
         <div class="footer">
-            © {{ date('Y') }} Nova — Tertata, Terukur, Tuntas
+            © {{ $currentYear }} Nova — Tertata, Terukur, Tuntas
         </div>
     </main>
 </body>

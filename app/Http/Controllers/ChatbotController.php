@@ -26,6 +26,7 @@ class ChatbotController extends Controller
             (int) $request->query('conversation_id', 0),
             $pageContext
         );
+        $data['chatbotConfigJson'] = json_encode($data['chatbotInitPayload']);
 
         return view('pages.chatbot.index', $data);
     }

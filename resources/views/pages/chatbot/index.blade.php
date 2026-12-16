@@ -45,7 +45,7 @@
                 @forelse ($serializedConversations as $conv)
                     <div class="nova-chat-history-item {{ ($activeConversation && $activeConversation->id === $conv['id']) ? 'is-active' : '' }}" data-conversation-id="{{ $conv['id'] }}">
                         <button type="button" class="nova-chat-history-item__btn js-select-conversation" data-conversation-id="{{ $conv['id'] }}" title="{{ $conv['title'] }}">
-                            <span class="nova-chat-history-item__badge" aria-hidden="true">{{ mb_strtoupper(mb_substr($conv['title'] ?: 'P', 0, 1)) }}</span>
+                            <span class="nova-chat-history-item__badge" aria-hidden="true">{{ $conv['initial'] }}</span>
                             <span class="nova-chat-history-item__title text-truncate">{{ $conv['title'] }}</span>
                             <span class="nova-chat-history-item__meta">{{ $conv['messages_count'] }} pesan &bull; {{ $conv['updated_human'] }}</span>
                         </button>
@@ -115,5 +115,5 @@
 
 @push('scripts')
 @include('pages.chatbot.scripts.script')
-<div class="d-none" data-nova-page="chatbot-index" data-nova-config="{{ json_encode($chatbotInitPayload) }}"></div>
+<div class="d-none" data-nova-page="chatbot-index" data-nova-config="{{ $chatbotConfigJson }}"></div>
 @endpush

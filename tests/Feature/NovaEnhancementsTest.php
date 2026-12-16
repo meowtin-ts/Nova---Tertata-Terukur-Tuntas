@@ -209,14 +209,33 @@ class NovaEnhancementsTest extends TestCase
         $this->actingAs($manager)->get(route('dashboard'))
             ->assertStatus(200)
             ->assertSee('data-role-dashboard="manager"', false)
-            ->assertSee('Beban Kerja Anggota Tim');
+            ->assertSee('Distribusi Akun & Tata Kelola Role', false)
+            ->assertDontSee('Beban Kerja Anggota Tim');
 
         $this->actingAs($staff)->get(route('dashboard'))
             ->assertStatus(200)
             ->assertSee('data-role-dashboard="staff"', false)
             ->assertSee('Penyelesaian Tugas Saya');
 
-        // Toggle Target Proyek task -> updates DB status to 'completed' (Kanban Done) & project progress
+        // Project below 100% -> target task cannot be checked
+        $blocked = $this->actingAs($staff)->putJson(route('dashboard.targets.toggle', $task->id), [
+            'completed' => true,
+        ]);
+
+        $blocked->assertStatus(422)
+            ->assertJson([
+                'status' => false,
+                'requires_verification' => true,
+                'project_progress' => 0,
+            ]);
+        $this->assertDatabaseHas('project_tasks', [
+            'id' => $task->id,
+            'status' => 'running',
+        ]);
+
+        // Project at exactly 100% -> task can be checked and project becomes Selesai
+        $project->update(['progress' => 100, 'status' => 'running']);
+
         $toggleRes = $this->actingAs($staff)->putJson(route('dashboard.targets.toggle', $task->id), [
             'completed' => true,
         ]);
@@ -224,8 +243,8 @@ class NovaEnhancementsTest extends TestCase
         $toggleRes->assertStatus(200)
             ->assertJsonPath('status', true)
             ->assertJsonPath('task_status', 'completed')
-            ->assertJsonPath('kanban_column', 'Selesai (Done)')
-            ->assertJsonPath('project_progress', 100);
+            ->assertJsonPath('project_progress', 100)
+            ->assertJsonPath('project_status', 'completed');
 
         $this->assertDatabaseHas('project_tasks', [
             'id' => $task->id,
@@ -234,6 +253,7 @@ class NovaEnhancementsTest extends TestCase
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,
             'progress' => 100,
+            'status' => 'completed',
         ]);
     }
 

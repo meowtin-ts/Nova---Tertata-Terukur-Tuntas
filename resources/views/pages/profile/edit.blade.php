@@ -40,7 +40,7 @@
                     data-i18n-aria="profile.position_aria_banner"
                 >
                     @if ($bannerUrl)
-                        <img src="{{ $bannerUrl }}" alt="Banner preview" id="bannerPreviewImg" class="nova-profile-banner__img" style="{{ $user->bannerStyle() }}" draggable="false" />
+                        <img src="{{ $bannerUrl }}" alt="Banner preview" id="bannerPreviewImg" class="nova-profile-banner__img" style="{{ $user->banner_style }}" draggable="false" />
                     @else
                         <div class="nova-profile-banner__pattern" id="bannerDefaultPattern" aria-hidden="true"></div>
                         <img src="" alt="Banner preview" id="bannerPreviewImg" class="nova-profile-banner__img d-none" draggable="false" />
@@ -92,7 +92,7 @@
                             aria-label="Atur posisi dan zoom foto profil"
                             data-i18n-aria="profile.position_aria_photo"
                         >
-                            <img src="{{ $photoUrl }}" data-default-src="{{ $defaultPhotoUrl }}" alt="{{ $user->name }}" id="photoPreviewImg" class="nova-profile-avatar" style="{{ $user->photoStyle() }}" draggable="false" />
+                            <img src="{{ $photoUrl }}" data-default-src="{{ $defaultPhotoUrl }}" alt="{{ $user->name }}" id="photoPreviewImg" class="nova-profile-avatar" style="{{ $user->photo_style }}" draggable="false" />
                         </div>
                     </div>
 
@@ -167,7 +167,7 @@
                     <div class="col-md-6">
                         <label class="form-label fw-semibold" for="profileRole" data-i18n="profile.role">Role</label>
                         <input type="text" id="profileRole" class="form-control form-control-solid view-field"
-                            value="{{ ucfirst($user->role) }}" readonly>
+                            value="{{ $user->role_label }}" readonly>
                         <div class="form-text" data-i18n="profile.role_hint">Role tidak dapat diubah dari pengaturan profil</div>
                     </div>
                 </div>

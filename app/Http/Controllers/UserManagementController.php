@@ -53,7 +53,12 @@ class UserManagementController extends Controller
         $searchValue = (string) $request->input('search', '');
         $sortDir = $this->resolveSortDir($request, 'sort', 'asc');
 
-        return view('pages.user-management.index', compact('breadcrumb', 'managers', 'userFilters', 'searchValue', 'sortDir'));
+        $userManagementConfigJson = json_encode([
+            'datatableUrl' => route('user-management.datatable'),
+            'baseUrl' => url('user-management'),
+        ]);
+
+        return view('pages.user-management.index', compact('breadcrumb', 'managers', 'userFilters', 'searchValue', 'sortDir', 'userManagementConfigJson'));
     }
 
     public function datatable(Request $request)
@@ -237,7 +242,10 @@ class UserManagementController extends Controller
         $user = User::with(['manager', 'assignedTasks.project', 'createdProjects'])->findOrFail($id);
 
         if ($request->ajax()) {
-            return view('pages.user-management.partials.detail-content', compact('user'));
+            $hasProjects = $user->createdProjects->isNotEmpty();
+            $hasTasks = $user->assignedTasks->isNotEmpty();
+
+            return view('pages.user-management.partials.detail-content', compact('user', 'hasProjects', 'hasTasks'));
         }
 
         return response()->json(['status' => true, 'data' => $user]);

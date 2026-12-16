@@ -35,10 +35,7 @@
             {{-- TABLE CLIENT --}}
             <div class="table-responsive">
                 <table id="clientTable" data-nova-page="client-index"
-                        data-nova-config="{{ json_encode([
-                        'datatableUrl' => route('client.datatable'),
-                        'baseUrl' => url('client'),
-                    ]) }}" class="table align-middle table-row-dashed fs-6 gy-5">
+                        data-nova-config="{{ $clientConfigJson }}" class="table align-middle table-row-dashed fs-6 gy-5">
                     <thead class="fw-bold text-muted">
                         <tr>
                             <th data-i18n="client.col_no">No</th>

@@ -147,4 +147,14 @@ class MinutesOfMeeting extends Model
     {
         return $this->expiry_date && \Carbon\Carbon::parse($this->expiry_date)->isPast();
     }
+
+    public function getMeetingDateLabelAttribute(): string
+    {
+        return $this->meeting_date ? format_localized_date($this->meeting_date) : '-';
+    }
+
+    public function getExpiryDateLabelAttribute(): string
+    {
+        return $this->expiry_date ? format_localized_date($this->expiry_date) : '-';
+    }
 }

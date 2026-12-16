@@ -26,7 +26,7 @@
                     {{-- MEETING DATE & TIME --}}
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="fw-bold fs-6 view-text">
-                            {{ format_localized_date($mom->meeting_date) }}
+                            {{ $mom->meeting_date_label }}
                         </div>
                         <span class="fw-semibold fs-7 view-text">
                             {{ $mom->meeting_time_label }}
@@ -53,7 +53,7 @@
                         <div class="fs-7 mb-3 view-text">
                             <span class="text-muted">Berlaku hingga:</span>
                             <span class="fw-semibold {{ $mom->is_expired ? 'text-danger' : 'text-success' }}">
-                                {{ format_localized_date($mom->expiry_date) }}
+                                {{ $mom->expiry_date_label }}
                             </span>
                         </div>
                     @endif

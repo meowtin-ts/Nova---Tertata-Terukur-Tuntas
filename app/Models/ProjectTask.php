@@ -77,6 +77,37 @@ class ProjectTask extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function getStatusLabelAttribute(): string
+    {
+        return ucfirst((string) ($this->status ?? 'planning'));
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return match ($this->status ?? 'planning') {
+            'planning' => 'badge-light-primary',
+            'running' => 'badge-light-info',
+            'completed' => 'badge-light-success',
+            'cancelled' => 'badge-light-danger',
+            default => 'badge-light-dark',
+        };
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return (string) ($this->nama ?? $this->note ?? '-');
+    }
+
+    public function getAssigneeNamesLabelAttribute(): string
+    {
+        return $this->assigneeNamesLabel();
+    }
+
+    public function getDeadlineLabelAttribute(): string
+    {
+        return $this->deadline ? format_localized_date($this->deadline) : '-';
+    }
+
     public function scopeVisibleTo($query, User $user, ?\Illuminate\Support\Collection $teamIds = null)
     {
         if ($user->role === 'staff') {

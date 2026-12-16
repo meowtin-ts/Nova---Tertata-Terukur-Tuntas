@@ -2,7 +2,7 @@
 
 @section('action')
     <div class="d-flex align-items-center gap-2">
-        @if (!($isOwnProfile ?? true))
+        @if (!($isOwnProfile))
             <a href="{{ route('user-management') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
@@ -11,7 +11,7 @@
             </a>
         @endif
 
-        @if ($isOwnProfile ?? true)
+        @if ($isOwnProfile)
             <a href="{{ route('profile.edit') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -28,7 +28,7 @@
         <div class="card nova-profile-hero overflow-hidden">
             <div class="nova-profile-banner {{ $bannerUrl ? 'has-image' : '' }}">
                 @if ($bannerUrl)
-                    <img src="{{ $bannerUrl }}" alt="{{ $user->name }} banner" class="nova-profile-banner__img" style="{{ $user->bannerStyle() }}" />
+                    <img src="{{ $bannerUrl }}" alt="{{ $user->name }} banner" class="nova-profile-banner__img" style="{{ $user->banner_style }}" />
                 @else
                     <div class="nova-profile-banner__pattern" aria-hidden="true"></div>
                 @endif
@@ -41,7 +41,7 @@
                         <div class="nova-profile-identity">
                             <div class="nova-profile-avatar-wrap">
                                 <div class="nova-profile-avatar-frame">
-                                    <img src="{{ $photoUrl }}" alt="{{ $user->name }}" class="nova-profile-avatar" style="{{ $user->photoStyle() }}" />
+                                    <img src="{{ $photoUrl }}" alt="{{ $user->name }}" class="nova-profile-avatar" style="{{ $user->photo_style }}" />
                                 </div>
                                 <span class="nova-profile-status-dot" title="Active"></span>
                             </div>
@@ -55,7 +55,7 @@
                             </div>
 
                             <div class="d-flex flex-column gap-2">
-                                @if ($isOwnProfile ?? true)
+                                @if ($isOwnProfile)
                                     <a href="{{ route('profile.edit') }}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -110,7 +110,7 @@
                             <div class="col-sm-6 col-xl-3">
                                 <div class="nova-profile-stat">
                                     <div class="nova-profile-stat__label" data-i18n="profile.member_since">Bergabung Sejak</div>
-                                    <div class="nova-profile-stat__num fs-5 mt-1">{{ optional($user->created_at)->format('M Y') ?? '-' }}</div>
+                                    <div class="nova-profile-stat__num fs-5 mt-1">{{ $memberSince }}</div>
                                 </div>
                             </div>
                         </div>
@@ -152,7 +152,7 @@
 
         {{-- PREFERENCES: THEME & LANGUAGE + RECENT PROJECTS (only on your own profile) --}}
         <div class="row g-4">
-            @if ($isOwnProfile ?? true)
+            @if ($isOwnProfile)
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-body d-flex flex-column justify-content-between gap-4">
@@ -204,7 +204,7 @@
             @endif
 
             {{-- RECENT PROJECTS --}}
-            <div class="{{ ($isOwnProfile ?? true) ? 'col-lg-6' : 'col-12' }}">
+            <div class="{{ $isOwnProfile ? 'col-lg-6' : 'col-12' }}">
                 <div class="card h-100">
                     <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between mb-3">
@@ -215,7 +215,7 @@
                             <a href="{{ route('project.index') }}" class="text-muted text-decoration-none fw-medium fs-7" data-i18n="dashboard.view_all">Lihat semua</a>
                         </div>
 
-                        @if ($recentProjects->count() > 0)
+                        @if ($hasRecentProjects)
                             <div class="d-flex flex-column">
                                 @foreach ($recentProjects as $proj)
                                     <div class="nova-list-row">
@@ -238,7 +238,7 @@
         </div>
 
         {{-- DRAG & DROP MUSIK (only on your own profile) --}}
-        @if ($isOwnProfile ?? true)
+        @if ($isOwnProfile)
         <div class="card">
             <div class="card-body">
                 <x-music-dnd-panel
@@ -260,7 +260,7 @@
     <div
         class="d-none"
         data-nova-page="profile-index"
-        data-nova-config="{{ json_encode(['preferencesUrl' => route('settings.preferences.update')]) }}"
+        data-nova-config="{{ $profileConfigJson }}"
     ></div>
     @if (session('success'))
         <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>

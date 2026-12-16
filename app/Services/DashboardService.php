@@ -67,14 +67,38 @@ class DashboardService
             ->orderBy('id', 'desc')
             ->get();
 
+        // Target Proyek on the dashboard is driven directly by Projects so it always
+        // follows the project list and progress shown elsewhere.
+        $targetProjects = $projectStatuses
+            ->reject(fn (Project $project) => $project->status === 'cancelled')
+            ->values();
+
         $clientSummary = Client::selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_count")->first();
         $totalClients = (int) ($clientSummary->total ?? 0);
         $activeClients = (int) ($clientSummary->active_count ?? 0);
         $recentClients = Client::orderByDesc('created_at')
-            ->limit(4)
-            ->get(['id', 'client_name', 'pic_name', 'client_type', 'status', 'created_at']);
+            ->limit(20)
+            ->get(['id', 'client_name', 'pic_name', 'client_type', 'status', 'created_at'])
+            ->map(function (Client $client) {
+                $typeKey = match ($client->client_type) {
+                    'Swasta' => 'client.type_private',
+                    'Pemerintah' => 'client.type_gov',
+                    default => null,
+                };
 
-        $teamMembers = $this->loadManagerTeamMembers($user);
+                return [
+                    'client_name' => $client->client_name,
+                    'pic_name' => $client->pic_name,
+                    'client_type' => $client->client_type,
+                    'client_type_key' => $typeKey,
+                    'show_general_type' => $typeKey === null && empty($client->client_type),
+                    'status_key' => $client->status === 'active' ? 'common.active' : 'common.inactive',
+                    'status_label' => $client->status === 'active' ? 'Aktif' : 'Nonaktif',
+                    'status_badge_class' => $client->status === 'active' ? 'badge-light-success' : 'badge-light-danger',
+                ];
+            })
+            ->values();
+
         $rolePerformanceStats = $this->buildRolePerformanceStats($weekStart, $weekEnd);
         $totalUsers = count($rolePerformanceStats);
         $roleCounts = $this->countByRole($rolePerformanceStats);
@@ -90,9 +114,24 @@ class DashboardService
         $featuredProjects = $projectStatuses->take(3)->map(fn (Project $project) => $this->presentFeaturedProject($project));
         $recentMoms = $monthlyMom->take(2)->map(fn (MinutesOfMeeting $mom, int $idx) => $this->presentRecentMom($mom, $idx));
 
-        $targetTaskView = $this->presentTargetTasks($targetTasks);
+        $targetTaskView = $this->presentTargetProjects($targetProjects);
         $staffSummary = $this->presentStaffSummary($targetTasks);
-        $monthCards = $this->presentMonthCards($roleKey, $monthlyMomCount, $activeCount, $finishedCount, $planningCount, $activePct, $staffSummary);
+        $locale = in_array($user->setting?->language, ['id', 'ja'], true) ? $user->setting->language : 'id';
+        $monthCards = $this->presentMonthCards($roleKey, $monthlyMomCount, $activeCount, $finishedCount, $planningCount, $activePct, $staffSummary, $locale);
+        $recentSectionTitle = match ($roleKey) {
+            'staff' => 'Proyek Terkait Saya',
+            'manager' => 'Proyek Tim Terakhir',
+            default => 'Proyek Terakhir',
+        };
+        $recentSectionTitleI18n = match ($roleKey) {
+            'staff' => 'dashboard.my_projects_section',
+            'manager' => 'dashboard.team_recent_projects',
+            default => 'dashboard.last_projects',
+        };
+        $dashboardConfigJson = json_encode([
+            'toggleUrlBase' => url('/dashboard/targets'),
+            'roleStats' => $rolePerformanceStats,
+        ]);
 
         return [
             'user' => $user,
@@ -107,6 +146,7 @@ class DashboardService
             'momCountDisplay' => $monthlyMomCount,
             'projectStatuses' => $projectStatuses,
             'featuredProjects' => $featuredProjects,
+            'hasFeaturedProjects' => $featuredProjects->isNotEmpty(),
             'recentMoms' => $recentMoms,
             'weeklyData' => $weeklyData,
             'weeklyChart' => $weeklyChart,
@@ -123,13 +163,32 @@ class DashboardService
             'recentClients' => $recentClients,
             'totalUsers' => $totalUsers,
             'roleCounts' => $roleCounts,
-            'teamMembers' => $teamMembers,
             'rolePerformanceStats' => $rolePerformanceStats,
+            'recentSectionTitle' => $recentSectionTitle,
+            'recentSectionTitleI18n' => $recentSectionTitleI18n,
+            'dashboardConfigJson' => $dashboardConfigJson,
         ];
     }
 
     public function toggleTargetTask(User $actor, ProjectTask $task, bool $completed): array
     {
+        $project = $task->project;
+        $projectId = $task->project_id;
+        $projectProgress = max(0, min(100, (int) ($project?->progress ?? 0)));
+
+        if ($completed && $projectProgress < 100) {
+            return [
+                'status' => false,
+                'requires_verification' => true,
+                'task_id' => $task->id,
+                'task_status' => $task->status,
+                'project_id' => $projectId,
+                'project_progress' => $projectProgress,
+                'project_status' => $project?->status ?? 'planning',
+                'message' => "Progres project masih {$projectProgress}% (di bawah 100%). Target project belum bisa dicentang.",
+            ];
+        }
+
         if ($completed) {
             $prevStatus = in_array($task->status, ['planning', 'running'], true)
                 ? $task->status
@@ -140,6 +199,18 @@ class DashboardService
                 'previous_status' => $prevStatus,
                 'updated_by' => $actor->id,
             ]);
+
+            $progress = 100;
+            $nextProjectStatus = $project?->status ?? 'completed';
+            if ($project) {
+                $projectUpdate = ['updated_by' => $actor->id];
+                if ($project->status !== 'cancelled') {
+                    $projectUpdate['progress'] = 100;
+                    $projectUpdate['status'] = 'completed';
+                    $nextProjectStatus = 'completed';
+                }
+                $project->update($projectUpdate);
+            }
         } else {
             $restoredStatus = in_array($task->previous_status, ['planning', 'running'], true)
                 ? $task->previous_status
@@ -150,54 +221,91 @@ class DashboardService
                 'previous_status' => null,
                 'updated_by' => $actor->id,
             ]);
-        }
 
-        $projectId = $task->project_id;
-        $totalTasks = ProjectTask::where('project_id', $projectId)->count();
-        $completedTasks = ProjectTask::where('project_id', $projectId)->where('status', 'completed')->count();
-        $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
-
-        $project = Project::find($projectId);
-        $nextProjectStatus = $project?->status ?? 'planning';
-        $projectUpdate = [
-            'progress' => $progress,
-            'updated_by' => $actor->id,
-        ];
-
-        if ($project && $totalTasks > 0) {
-            if ($progress === 100 && $project->status !== 'cancelled') {
-                $nextProjectStatus = 'completed';
-                $projectUpdate['status'] = 'completed';
-            } elseif ($progress < 100 && $project->status === 'completed') {
-                $nextProjectStatus = 'running';
-                $projectUpdate['status'] = 'running';
+            $totalTasks = ProjectTask::where('project_id', $projectId)->count();
+            $completedTasks = ProjectTask::where('project_id', $projectId)->where('status', 'completed')->count();
+            $progress = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
+            $nextProjectStatus = $project?->status ?? 'planning';
+            if ($project) {
+                $projectUpdate = [
+                    'progress' => $progress,
+                    'updated_by' => $actor->id,
+                ];
+                if ($totalTasks > 0 && $progress < 100 && $project->status === 'completed') {
+                    $nextProjectStatus = 'running';
+                    $projectUpdate['status'] = 'running';
+                }
+                $project->update($projectUpdate);
             }
         }
 
-        if ($project) {
-            $project->update($projectUpdate);
-        }
-
         NotificationService::notifyTaskStatusChanged($task, $actor->id);
-
-        $kanbanColumn = match ($newStatus) {
-            'completed' => 'Selesai (Done)',
-            'planning' => 'Perencanaan',
-            default => 'Berjalan',
-        };
 
         return [
             'status' => true,
             'task_id' => $task->id,
             'task_status' => $newStatus,
             'previous_status' => $task->previous_status,
-            'kanban_column' => $kanbanColumn,
             'project_id' => $projectId,
             'project_progress' => $progress,
             'project_status' => $nextProjectStatus,
             'message' => $completed
-                ? 'Target proyek ditandai selesai.'
-                : 'Target proyek dibuka kembali.',
+                ? 'Target project selesai dan masuk daftar Selesai di Manager Report.'
+                : 'Target project dibuka kembali.',
+        ];
+    }
+
+    public function toggleTargetProject(User $actor, Project $project, bool $completed): array
+    {
+        $projectProgress = max(0, min(100, (int) ($project->progress ?? 0)));
+
+        if ($completed && $projectProgress < 100) {
+            return [
+                'status' => false,
+                'requires_verification' => true,
+                'task_id' => $project->id,
+                'task_status' => $project->status,
+                'project_id' => $project->id,
+                'project_progress' => $projectProgress,
+                'project_status' => $project->status,
+                'message' => "Progres project masih {$projectProgress}% (di bawah 100%). Target project belum bisa dicentang.",
+            ];
+        }
+
+        if ($completed) {
+            $previousStatus = $project->status;
+            $project->update([
+                'status' => 'completed',
+                'updated_by' => $actor->id,
+            ]);
+
+            return [
+                'status' => true,
+                'task_id' => $project->id,
+                'task_status' => 'completed',
+                'previous_status' => $previousStatus,
+                'project_id' => $project->id,
+                'project_progress' => $projectProgress,
+                'project_status' => 'completed',
+                'message' => 'Target project selesai dan masuk daftar Selesai di Manager Report.',
+            ];
+        }
+
+        $restoredStatus = $project->status === 'completed' ? 'running' : $project->status;
+        $project->update([
+            'status' => $restoredStatus,
+            'updated_by' => $actor->id,
+        ]);
+
+        return [
+            'status' => true,
+            'task_id' => $project->id,
+            'task_status' => $restoredStatus,
+            'previous_status' => $restoredStatus,
+            'project_id' => $project->id,
+            'project_progress' => $projectProgress,
+            'project_status' => $restoredStatus,
+            'message' => 'Target project dibuka kembali.',
         ];
     }
 
@@ -266,6 +374,7 @@ class DashboardService
                 'projects' => (int) ($day['projects'] ?? 0),
                 'moms' => (int) ($day['moms'] ?? 0),
                 'label' => $day['label'] ?? ($weekLabels[$i] ?? ''),
+                'date' => $day['date'] ?? '',
                 'x_pct' => round(($x / 320) * 100, 1),
                 'top_px' => max(2, (int) round(round($yProject, 1) - 34)),
             ];
@@ -356,25 +465,23 @@ class DashboardService
         ];
     }
 
-    private function presentTargetTasks(Collection $targetTasks): array
+    private function presentTargetProjects(Collection $projects): array
     {
-        $items = $targetTasks->map(function (ProjectTask $task) {
-            $isDone = $task->status === 'completed';
-            $prevStatus = in_array($task->previous_status, ['planning', 'running'], true)
-                ? $task->previous_status
-                : ($isDone ? 'running' : $task->status);
+        $items = $projects->map(function (Project $project) {
+            $isDone = $project->status === 'completed';
+            $progress = max(0, min(100, (int) ($project->progress ?? 0)));
 
             return [
-                'id' => $task->id,
-                'nama' => $task->nama,
-                'status' => $task->status,
-                'prev_status' => $prevStatus,
+                'id' => $project->id,
+                'nama' => $project->project_name ?: ($project->project_code ?: '-'),
+                'status' => $project->status ?: 'planning',
+                'prev_status' => $isDone ? 'running' : ($project->status ?: 'running'),
                 'is_done' => $isDone,
-                'project_id' => $task->project_id,
-                'project_code' => $task->project?->project_code ?? '',
-                'project_name' => $task->project?->project_name ?? '-',
-                'project_progress' => max(0, min(100, (int) ($task->project?->progress ?? 0))),
-                'project_status' => $task->project?->status ?? 'planning',
+                'project_id' => $project->id,
+                'project_code' => $project->project_code ?? '',
+                'project_name' => $project->project_name ?? '-',
+                'project_progress' => $progress,
+                'project_status' => $project->status ?? 'planning',
             ];
         })->values();
 
@@ -410,10 +517,11 @@ class DashboardService
         int $finishedCount,
         int $planningCount,
         int $activePct,
-        array $staffSummary
+        array $staffSummary,
+        string $locale = 'id'
     ): array {
         $circumference = 2 * 3.14159 * 38;
-        $monthLabel = now()->format('F Y');
+        $monthLabel = now()->locale($locale === 'ja' ? 'ja' : 'id')->translatedFormat('F Y');
 
         if ($roleKey === 'staff') {
             $pct = $staffSummary['pct'];
@@ -421,11 +529,14 @@ class DashboardService
 
             return [
                 'title' => 'Penyelesaian Tugas Saya',
-                'titleI18n' => null,
+                'titleI18n' => 'dashboard.my_task_completion',
                 'badgeLabel' => 'Personal',
+                'badgeI18n' => 'dashboard.personal',
                 'badgeClass' => 'badge-light-primary',
-                'subtitleStrong' => $staffSummary['completed'] . ' dari ' . $staffSummary['total'],
+                'subtitleStrong' => $staffSummary['completed'] . ' / ' . $staffSummary['total'],
                 'subtitleRest' => 'tugas selesai',
+                'subtitleRestI18n' => 'dashboard.tasks_done_suffix',
+                'subtitleRestIsMonth' => false,
                 'legendItems' => [
                     ['dotClass' => 'nova-legend-dot--finished', 'i18n' => 'dashboard.legend_finished', 'label' => 'Selesai', 'count' => $staffSummary['completed']],
                     ['dotClass' => 'nova-legend-dot--active', 'i18n' => 'dashboard.legend_running', 'label' => 'Berjalan', 'count' => $staffSummary['running']],
@@ -436,6 +547,22 @@ class DashboardService
                 'pctLabelI18n' => 'dashboard.done_label',
                 'ringColor' => 'var(--nova-legend-finished)',
                 'strokeDasharray' => number_format($strokeDash, 2, '.', '') . ' ' . number_format($circumference, 2, '.', ''),
+                'year' => now()->year,
+                'month' => now()->month,
+                'actions' => [
+                    [
+                        'href' => route('project.index'),
+                        'class' => 'btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
+                        'label' => 'Lihat Semua Project',
+                        'labelI18n' => 'dashboard.view_all_projects',
+                    ],
+                    [
+                        'href' => route('chatbot.index'),
+                        'class' => 'btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px',
+                        'label' => 'AI Support',
+                        'labelI18n' => 'dashboard.ai_support',
+                    ],
+                ],
             ];
         }
 
@@ -445,9 +572,12 @@ class DashboardService
             'title' => 'Progres Bulan Ini',
             'titleI18n' => 'dashboard.month_progress',
             'badgeLabel' => $roleKey === 'admin' ? 'Seluruh Sistem' : 'Tim & Proyek',
+            'badgeI18n' => $roleKey === 'admin' ? 'dashboard.all_system' : 'dashboard.team_projects',
             'badgeClass' => $roleKey === 'admin' ? 'badge-light-warning' : 'badge-light-success',
             'subtitleStrong' => $monthlyMomCount . ' MoM',
             'subtitleRest' => 'pada ' . $monthLabel,
+            'subtitleRestI18n' => null,
+            'subtitleRestIsMonth' => true,
             'legendItems' => [
                 ['dotClass' => 'nova-legend-dot--active', 'i18n' => 'dashboard.legend_active', 'label' => 'Aktif', 'count' => $activeCount],
                 ['dotClass' => 'nova-legend-dot--finished', 'i18n' => 'dashboard.legend_finished', 'label' => 'Selesai', 'count' => $finishedCount],
@@ -458,31 +588,41 @@ class DashboardService
             'pctLabelI18n' => 'dashboard.active_label',
             'ringColor' => 'var(--nova-legend-active)',
             'strokeDasharray' => number_format($strokeDash, 2, '.', '') . ' ' . number_format($circumference, 2, '.', ''),
+            'year' => now()->year,
+            'month' => now()->month,
+            'actions' => $roleKey === 'admin'
+                ? [
+                    [
+                        'href' => route('user-management'),
+                        'class' => 'btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
+                        'label' => 'User Management',
+                        'labelI18n' => 'nav.user_management',
+                    ],
+                    [
+                        'href' => route('manager-report'),
+                        'class' => 'btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
+                        'label' => 'Manager Report',
+                        'labelI18n' => 'nav.manager_report',
+                    ],
+                ]
+                : [
+                    [
+                        'href' => route('minutes-of-meeting.index'),
+                        'class' => 'nova-icon-circle nova-icon-circle--dark text-decoration-none',
+                        'iconClass' => 'ki-outline ki-message-edit fs-4 text-white',
+                        'title' => 'Lihat Semua MoM',
+                        'titleI18n' => 'dashboard.view_all_moms',
+                        'ariaLabel' => 'Lihat Semua MoM',
+                        'ariaI18n' => 'dashboard.view_all_moms',
+                    ],
+                    [
+                        'href' => route('manager-report'),
+                        'class' => 'btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
+                        'label' => 'Manager Report',
+                        'labelI18n' => 'nav.manager_report',
+                    ],
+                ],
         ];
-    }
-
-    private function loadManagerTeamMembers(User $user): Collection
-    {
-        if ($user->role !== 'manager') {
-            return collect();
-        }
-
-        return User::where('manager_id', $user->id)
-            ->select(['id', 'name', 'role', 'manager_id'])
-            ->withCount([
-                'assignedTasks as total_tasks',
-                'assignedTasks as completed_tasks' => fn ($q) => $q->where('status', 'completed'),
-                'assignedTasks as pending_tasks' => fn ($q) => $q->where('status', '!=', 'completed'),
-            ])
-            ->orderBy('name')
-            ->get()
-            ->map(function (User $member) {
-                $total = (int) $member->total_tasks;
-                $done = (int) $member->completed_tasks;
-                $member->completion_pct = $total > 0 ? (int) round(($done / $total) * 100) : 0;
-
-                return $member;
-            });
     }
 
     private function buildRolePerformanceStats(Carbon $weekStart, Carbon $weekEnd): array

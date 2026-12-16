@@ -148,6 +148,46 @@ class User extends Authenticatable
             : null;
     }
 
+    public function getPhotoUrlAttribute(): string
+    {
+        return $this->photoUrl();
+    }
+
+    public function getBannerUrlAttribute(): ?string
+    {
+        return $this->bannerUrl();
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return ucfirst((string) ($this->role ?? 'staff'));
+    }
+
+    public function getCreatedAtLabelAttribute(): string
+    {
+        return $this->created_at ? format_localized_date($this->created_at) : '-';
+    }
+
+    public function getPhotoStyleAttribute(): string
+    {
+        return $this->photoStyle();
+    }
+
+    public function getBannerStyleAttribute(): string
+    {
+        return $this->bannerStyle();
+    }
+
+    public function getRoleBadgeClassAttribute(): string
+    {
+        return match ($this->role ?? 'staff') {
+            'admin' => 'badge-light-warning',
+            'manager' => 'badge-light-success',
+            'staff' => 'badge-light-primary',
+            default => 'badge-light-dark',
+        };
+    }
+
     /**
      * Resolve IDs of the manager and all staff members reporting to them.
      */

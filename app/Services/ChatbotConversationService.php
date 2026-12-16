@@ -162,9 +162,12 @@ class ChatbotConversationService
 
     public function serializeConversation(ChatbotConversation $c): array
     {
+        $title = (string) ($c->title ?? '');
+
         return [
             'id' => $c->id,
             'title' => $c->title,
+            'initial' => mb_strtoupper(mb_substr($title !== '' ? $title : 'P', 0, 1)),
             'messages_count' => (int) ($c->messages_count ?? 0),
             'updated_at' => $c->updated_at?->toIso8601String(),
             'updated_human' => $c->updated_at?->diffForHumans() ?? '',

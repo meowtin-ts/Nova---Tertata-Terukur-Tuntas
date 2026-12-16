@@ -20,6 +20,12 @@ class MusicDndPanel extends Component
 
     public string $listId;
 
+    public bool $hasTracks;
+
+    public string $emptyClass;
+
+    public string $listClass;
+
     public function __construct(
         mixed $tracks = null,
         public string $prefix = 'settings',
@@ -34,6 +40,9 @@ class MusicDndPanel extends Component
         $this->containerId = $prefix . 'PlaylistContainer';
         $this->emptyId = $prefix . 'PlaylistEmpty';
         $this->listId = $prefix . 'PlaylistItems';
+        $this->hasTracks = $this->tracks->isNotEmpty();
+        $this->emptyClass = $this->hasTracks ? 'd-none' : '';
+        $this->listClass = $this->hasTracks ? '' : 'd-none';
     }
 
     public function render(): View

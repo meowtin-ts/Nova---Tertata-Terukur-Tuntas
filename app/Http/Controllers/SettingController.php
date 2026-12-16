@@ -36,6 +36,14 @@ class SettingController extends Controller
             ],
         ];
 
+        $data['settingsConfigJson'] = json_encode([
+            'preferencesUpdateUrl' => route('settings.preferences.update'),
+            'preferencesResetUrl' => route('settings.preferences.reset'),
+            'supabaseStatusUrl' => route('settings.supabase.status'),
+            'datatableUrl' => route('settings.datatable'),
+            'appSettingsBaseUrl' => url('settings/app'),
+        ]);
+
         return view('pages.settings.index', $data);
     }
 

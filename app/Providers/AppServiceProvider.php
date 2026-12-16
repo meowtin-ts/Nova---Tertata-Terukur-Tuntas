@@ -69,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
 
         ActivityLogger::registerAuthListeners();
 
+        View::share('currentYear', date('Y'));
+
         View::composer([
             'layouts.app',
             'layouts.head',

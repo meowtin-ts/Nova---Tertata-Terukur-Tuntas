@@ -25,6 +25,7 @@ class AuthController extends Controller
         return view('auth.login', [
             'mode' => 'login',
             'pageTitle' => 'Log in — Nova',
+            'authConfigJson' => $this->authConfigJson(),
         ]);
     }
 
@@ -126,6 +127,7 @@ class AuthController extends Controller
         return view('auth.register', [
             'mode' => 'register',
             'pageTitle' => 'Sign Up — Nova',
+            'authConfigJson' => $this->authConfigJson(),
         ]);
     }
 
@@ -165,6 +167,14 @@ class AuthController extends Controller
         return response()->json([
             'csrf_token' => csrf_token(),
             'user_id' => Auth::id(),
+        ]);
+    }
+
+    private function authConfigJson(): string
+    {
+        return json_encode([
+            'loginUrl' => route('login'),
+            'registerUrl' => route('register'),
         ]);
     }
 

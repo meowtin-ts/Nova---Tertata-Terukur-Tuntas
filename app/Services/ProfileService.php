@@ -69,6 +69,9 @@ class ProfileService
         $bannerUrl = $user->banner ? url('/user-banner/' . basename($user->banner)) : null;
         $photoUrl = $user->photoUrl();
         $completionRate = $projectCount > 0 ? round(($completedCount / $projectCount) * 100) : 0;
+        $memberSince = $user->created_at ? $user->created_at->format('M Y') : '-';
+        $hasRecentProjects = $recentProjects->isNotEmpty();
+        $profileConfigJson = json_encode(['preferencesUrl' => route('settings.preferences.update')]);
 
         return compact(
             'user',
@@ -82,7 +85,10 @@ class ProfileService
             'breadcrumb',
             'bannerUrl',
             'photoUrl',
-            'completionRate'
+            'completionRate',
+            'memberSince',
+            'hasRecentProjects',
+            'profileConfigJson'
         );
     }
 

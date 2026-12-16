@@ -88,6 +88,15 @@ class ProjectController extends Controller
             'projectFilters' => $projectFilters,
             'searchValue' => (string) $request->input('search', ''),
             'sortDir' => $this->resolveSortDir($request, 'sort', 'asc'),
+            'hasErrors' => session()->has('errors'),
+            'projectIndexConfigJson' => json_encode([
+                'datatableUrl' => route('project.datatable'),
+                'baseUrl' => url('project'),
+                'documentDownloadBaseUrl' => url('project/document/download'),
+                'taskBaseUrl' => url('project-task'),
+                'progressBaseUrl' => url('project-progress'),
+                'hasErrors' => session()->has('errors'),
+            ]),
         ]);
     }
 
@@ -203,8 +212,19 @@ class ProjectController extends Controller
 
         $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
         $staffs = User::orderBy('name')->get(['id', 'name', 'role']);
+        $selectedStaffIds = array_map('intval', (array) old('user_ids', old('user_id') ? [old('user_id')] : []));
+        $clientOptions = $this->buildOptionList($clients, 'client_name', old('client_id'));
+        $priorityOptions = $this->buildFixedOptions(['low' => 'Low', 'medium' => 'Medium', 'high' => 'High'], old('priority', 'medium'));
+        $staffOptions = $this->buildStaffOptions($staffs, $selectedStaffIds);
 
-        return view('pages.project.create', compact('breadcrumb', 'clients', 'staffs'));
+        return view('pages.project.create', compact(
+            'breadcrumb',
+            'clients',
+            'staffs',
+            'clientOptions',
+            'priorityOptions',
+            'staffOptions'
+        ));
     }
 
     public function store(StoreProjectRequest $request, ProjectService $projectService)
@@ -218,11 +238,13 @@ class ProjectController extends Controller
     {
         $project = Project::findOrFail($id);
         $clients = Client::active()->orderBy('client_name')->get(['id', 'client_name']);
+        $staffs = User::orderBy('name')->get(['id', 'name', 'role']);
         $tasks = ProjectTask::with('assignees:id,name,role')
             ->where('project_id', $id)
             ->get()
-            ->map(function ($task) {
+            ->map(function ($task) use ($staffs) {
                 $task->deadline_formatted = $task->deadline ? Carbon::parse($task->deadline)->format('Y-m-d') : '';
+                $task->staff_options = $this->buildStaffOptions($staffs, $task->assigneeIds());
 
                 return $task;
             });
@@ -231,9 +253,45 @@ class ProjectController extends Controller
             'main' => 'Project',
             'sub' => 'Edit',
         ];
-        $staffs = User::orderBy('name')->get(['id', 'name', 'role']);
+        $clientOptions = $this->buildOptionList($clients, 'client_name', old('client_id', $project->client_id));
+        $priorityOptions = $this->buildFixedOptions(
+            ['low' => 'Low', 'medium' => 'Medium', 'high' => 'High'],
+            old('priority', $project->priority)
+        );
+        $statusOptions = $this->buildFixedOptions(
+            ['planning' => 'Planning', 'running' => 'Running', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
+            old('status', $project->status)
+        );
+        $phaseOptions = $this->buildFixedOptions(
+            ['pra' => 'Pra Project', 'pelaksanaan' => 'Pelaksanaan', 'pasca' => 'Pasca Project'],
+            old('phase', $project->phase)
+        );
+        $staffOptions = $this->buildStaffOptions($staffs, []);
+        $startDateValue = old('start_date', $project->start_date ? $project->start_date->format('Y-m-d') : '');
+        $endDateValue = old('end_date', $project->end_date ? $project->end_date->format('Y-m-d') : '');
+        $projectEditConfigJson = json_encode([
+            'taskDeleteBaseUrl' => url('/project/task/delete'),
+            'fileDeleteBaseUrl' => url('project/file'),
+        ]);
+        $hasTasks = $tasks->isNotEmpty();
 
-        return view('pages.project.edit', compact('breadcrumb', 'project', 'clients', 'tasks', 'documents', 'staffs'));
+        return view('pages.project.edit', compact(
+            'breadcrumb',
+            'project',
+            'clients',
+            'tasks',
+            'documents',
+            'staffs',
+            'clientOptions',
+            'priorityOptions',
+            'statusOptions',
+            'phaseOptions',
+            'staffOptions',
+            'startDateValue',
+            'endDateValue',
+            'projectEditConfigJson',
+            'hasTasks'
+        ));
     }
 
     public function downloadDocument($id)
@@ -313,7 +371,56 @@ class ProjectController extends Controller
             ];
         })->all();
 
-        return view('pages.project.show', compact('project', 'tasks', 'breadcrumb', 'kanbanColumns', 'statusColor'));
+        $tasksCount = $tasks->count();
+        $documentsCount = $project->documents->count();
+        $hasTasks = $tasks->isNotEmpty();
+        $hasDocuments = $project->documents->isNotEmpty();
+        $projectShowConfigJson = json_encode([
+            'taskBaseUrl' => url('project-task'),
+            'progressBaseUrl' => url('project-progress'),
+        ]);
+
+        return view('pages.project.show', compact(
+            'project',
+            'tasks',
+            'breadcrumb',
+            'kanbanColumns',
+            'statusColor',
+            'tasksCount',
+            'documentsCount',
+            'hasTasks',
+            'hasDocuments',
+            'projectShowConfigJson'
+        ));
+    }
+
+    private function buildOptionList($items, string $labelField, $selectedValue): array
+    {
+        return collect($items)->map(fn ($item) => [
+            'value' => (string) $item->id,
+            'label' => (string) $item->{$labelField},
+            'selected' => (string) $item->id === (string) $selectedValue,
+        ])->values()->all();
+    }
+
+    private function buildFixedOptions(array $options, $selectedValue): array
+    {
+        return collect($options)->map(fn ($label, $value) => [
+            'value' => (string) $value,
+            'label' => $label,
+            'selected' => (string) $value === (string) $selectedValue,
+        ])->values()->all();
+    }
+
+    private function buildStaffOptions($staffs, array $selectedIds): array
+    {
+        $selectedIds = array_map('intval', $selectedIds);
+
+        return collect($staffs)->map(fn ($staff) => [
+            'id' => $staff->id,
+            'label' => $staff->name . ' (' . ($staff->role_label ?? ucfirst((string) ($staff->role ?? 'staff'))) . ')',
+            'selected' => in_array((int) $staff->id, $selectedIds, true),
+        ])->values()->all();
     }
 
     public function update(UpdateProjectRequest $request, $id, ProjectService $projectService)

@@ -153,7 +153,6 @@ Route::middleware('auth')->group(function () {
         Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
             Route::post('/send', 'sendToAdmin')->name('manager-report.send');
-            Route::put('/projects/{id}/status', 'updateProjectStatus')->name('manager-report.project-status');
         });
 
         // Activity Log Routes (append-only, read-only for admin & scoped manager)

@@ -100,73 +100,6 @@
     </div>
 
     {{-- =========================
-    KANBAN WORKFLOW & PENYELESAIAN PROJECT
-    ========================= --}}
-    <div class="card mb-5">
-        <div class="card-header border-0 pt-6">
-            <div>
-                <h3 class="card-title fw-bold mb-1" data-i18n="report.kanban_title">Alur Kanban &amp; Penyelesaian Project</h3>
-                <p class="text-muted fs-8 mb-0" data-i18n="report.kanban_subtitle">Terhubung langsung dengan Target Proyek Dashboard. Project dengan progres 100% siap masuk kolom Selesai (Done); progres di bawah 100% memerlukan konfirmasi.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="nova-kanban-grid" id="managerKanbanBoard">
-                @foreach ($kanbanColumns as $colKey => $colMeta)
-                    <div class="nova-kanban-col" data-kanban-col="{{ $colKey }}">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="fw-bold fs-7" data-i18n="report.{{ $colKey }}">{{ $colMeta['label'] }}</span>
-                            <span class="badge {{ $colMeta['badge'] }} js-report-kanban-count">{{ $colMeta['count'] }}</span>
-                        </div>
-                        <div class="js-report-kanban-body">
-                            @forelse ($colMeta['projects'] as $kProj)
-                                <div class="nova-kanban-card js-report-kanban-card"
-                                     data-project-id="{{ $kProj->id }}"
-                                     data-project-status="{{ $colKey }}"
-                                     data-project-progress="{{ $kProj->display_progress ?? 0 }}"
-                                     data-project-name="{{ $kProj->project_name }}">
-                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                                        <a href="{{ route('project.show', ['id' => $kProj->id, 'view' => 'kanban']) }}" class="fw-bold fs-7 text-decoration-none text-reset text-truncate">
-                                            {{ $kProj->project_name }}
-                                        </a>
-                                        <span class="badge badge-light fs-9 flex-shrink-0">{{ $kProj->display_progress ?? 0 }}%</span>
-                                    </div>
-                                    <div class="text-muted fs-9 mb-2">
-                                        {{ $kProj->project_code }} &bull; {{ $kProj->client?->client_name ?? '-' }}
-                                    </div>
-                                    <div class="progress h-5px mb-2">
-                                        <div class="progress-bar {{ ($kProj->display_progress ?? 0) === 100 ? 'bg-success' : 'bg-primary' }}" role="progressbar" style="width: {{ $kProj->display_progress ?? 0 }}%" aria-valuenow="{{ $kProj->display_progress ?? 0 }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
-                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 fs-9 text-muted">
-                                        <span>{{ (int) ($kProj->completed_tasks_count ?? 0) }}/{{ (int) ($kProj->total_tasks_count ?? 0) }} tugas</span>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <select class="form-select form-select-sm form-select-solid js-report-kanban-status flex-grow-1"
-                                                data-project-id="{{ $kProj->id }}"
-                                                aria-label="Ubah status {{ $kProj->project_name }}">
-                                            <option value="planning" {{ $colKey === 'planning' ? 'selected' : '' }}>Perencanaan</option>
-                                            <option value="running" {{ $colKey === 'running' ? 'selected' : '' }}>Berjalan</option>
-                                            <option value="completed" {{ $colKey === 'completed' ? 'selected' : '' }}>Selesai (Done)</option>
-                                            <option value="cancelled" {{ $colKey === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                                        </select>
-                                        <button type="button"
-                                                class="btn btn-sm btn-light-success px-2 py-1 fs-9 fw-semibold flex-shrink-0 js-report-complete-btn {{ $colKey === 'completed' ? 'd-none' : '' }}"
-                                                data-project-id="{{ $kProj->id }}"
-                                                data-i18n="report.mark_completed">
-                                            Selesai
-                                        </button>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="text-muted fs-9 text-center py-4 js-report-kanban-empty">Kosong</div>
-                            @endforelse
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-
-    {{-- =========================
     PROJECT PROGRESS TABLE
     ========================= --}}
     <div class="card nova-datatable-card mb-5">
@@ -268,11 +201,5 @@
 <div
     class="d-none"
     data-nova-page="manager-report-index"
-    data-nova-config="{{ json_encode([
-        'projectDatatableUrl' => route('project.datatable'),
-        'momDatatableUrl' => route('minutes-of-meeting.datatable'),
-        'momBaseUrl' => url('minutes-of-meeting'),
-        'projectStatusBaseUrl' => url('manager-report/projects'),
-    ]) }}"
-></div>
+    data-nova-config="{{ $managerReportConfigJson }}"></div>
 @endpush

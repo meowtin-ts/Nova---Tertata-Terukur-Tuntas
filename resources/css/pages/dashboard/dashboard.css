@@ -332,3 +332,41 @@
     padding-bottom: 0;
 }
 
+/* Dashboard pairing: Distribusi Akun follows the height of Ringkasan Client */
+.nova-dashboard-pair {
+    align-items: stretch;
+}
+
+.nova-dashboard-pair > [class*="col-"] {
+    display: flex;
+}
+
+.nova-dashboard-pair > [class*="col-"] > .card {
+    width: 100%;
+}
+
+/* Ringkasan Client shows 3 rows; the rest scrolls inside the card */
+.nova-client-list {
+    max-height: 12rem;
+    overflow-y: auto;
+    padding-right: 0.3rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--nova-border-strong) transparent;
+}
+
+.nova-client-list .nova-list-row {
+    height: 4rem;
+    min-height: 4rem;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.nova-client-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.nova-client-list::-webkit-scrollbar-thumb {
+    background: var(--nova-border-strong);
+    border-radius: 999px;
+}
+

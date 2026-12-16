@@ -8,10 +8,10 @@
                     <div>
                         <div class="nova-card-head">
                             <div>
-                                <span class="badge bg-white bg-opacity-10 text-white fs-9 mb-1">Workspace Pelaksana</span>
-                                <h2 class="nova-card-title text-white">Tugas & Aktivitas Saya</h2>
+                                <span class="badge bg-white bg-opacity-10 text-white fs-9 mb-1" data-i18n="dashboard.staff_workspace">Workspace Pelaksana</span>
+                                <h2 class="nova-card-title text-white" data-i18n="dashboard.staff_title">Tugas & Aktivitas Saya</h2>
                             </div>
-                            <a href="{{ route('project.index') }}" class="text-white text-decoration-none" title="Proyek Saya" aria-label="Proyek Saya">
+                            <a href="{{ route('project.index') }}" class="text-white text-decoration-none" title="Proyek Saya" aria-label="Proyek Saya" data-i18n-title="dashboard.my_projects" data-i18n-aria="dashboard.my_projects">
                                 <i class="ki-outline ki-financial-schedule fs-3 text-white" aria-hidden="true"></i>
                             </a>
                         </div>
@@ -19,11 +19,11 @@
                         <div class="nova-big-metrics">
                             <div class="nova-big-metric">
                                 <span class="nova-big-metric__num">{{ $staffSummary['total'] }}</span>
-                                <span class="nova-big-metric__label">Total Tugas Ditugaskan</span>
+                                <span class="nova-big-metric__label" data-i18n="dashboard.total_assigned_tasks">Total Tugas Ditugaskan</span>
                             </div>
                             <div class="nova-big-metric">
                                 <span class="nova-big-metric__num">{{ $staffSummary['completed'] }}</span>
-                                <span class="nova-big-metric__label">Tugas Telah Selesai</span>
+                                <span class="nova-big-metric__label" data-i18n="dashboard.tasks_completed">Tugas Telah Selesai</span>
                             </div>
                         </div>
                     </div>
@@ -40,14 +40,14 @@
                             <a href="{{ route('minutes-of-meeting.index') }}" class="nova-stat-chip">
                                 <i class="ki-outline ki-message-edit fs-4" aria-hidden="true"></i>
                                 <div class="nova-stat-chip__num">{{ $totalMom }}</div>
-                                <div class="nova-stat-chip__label">MoM</div>
+                                <div class="nova-stat-chip__label" data-i18n="dashboard.mom_label">MoM</div>
                             </a>
                         </div>
                         <div class="col-4">
                             <a href="#novaTargetCardTrigger" class="nova-stat-chip">
                                 <i class="ki-outline ki-check-square fs-4" aria-hidden="true"></i>
                                 <div class="nova-stat-chip__num">{{ $staffSummary['pending'] }}</div>
-                                <div class="nova-stat-chip__label">Belum Selesai</div>
+                                <div class="nova-stat-chip__label" data-i18n="dashboard.not_completed">Belum Selesai</div>
                             </a>
                         </div>
                     </div>
@@ -57,10 +57,7 @@
 
         @include('pages.dashboard.partials.weekly-progress-card')
 
-        @include('pages.dashboard.partials.month-progress-card', array_merge($monthCard, [
-            'actionsHtml' => '<a href="' . e(route('project.index')) . '" class="btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px"><span data-i18n="dashboard.view_all_projects">Lihat Semua Project</span></a>'
-                . '<a href="' . e(route('chatbot.index')) . '" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px"><span>AI Support</span></a>',
-        ]))
+        @include('pages.dashboard.partials.month-progress-card', $monthCard)
     </div>
 
     {{-- BARIS 2: Target Proyek Saya + Tenggat Waktu Mendatang --}}
@@ -73,11 +70,11 @@
                 <div class="card-body">
                     <div class="nova-card-head">
                         <div>
-                            <h2 class="nova-card-title">Tenggat Waktu Mendatang</h2>
-                            <div class="text-muted fs-8">Daftar prioritas tugas Anda berdasarkan batas waktu terdekat</div>
+                            <h2 class="nova-card-title" data-i18n="dashboard.upcoming_deadlines">Tenggat Waktu Mendatang</h2>
+                            <div class="text-muted fs-8" data-i18n="dashboard.upcoming_deadlines_desc">Daftar prioritas tugas Anda berdasarkan batas waktu terdekat</div>
                         </div>
                         <a href="{{ route('project.index') }}" class="btn btn-light btn-sm">
-                            Lihat Project &rsaquo;
+                            <span data-i18n="dashboard.view_projects">Lihat Project</span> &rsaquo;
                         </a>
                     </div>
 
@@ -90,12 +87,12 @@
                                     <div class="text-muted fs-8 text-truncate">{{ $uTask->project?->project_name ?? '-' }}</div>
                                 </div>
                                 <div class="text-end flex-shrink-0">
-                                    <span class="badge badge-light-primary fs-9">{{ format_localized_date($uTask->deadline) }}</span>
-                                    <div class="fs-9 text-muted mt-1 text-capitalize">{{ $uTask->status }}</div>
+                                    <span class="badge badge-light-primary fs-9">{{ $uTask->deadline_label }}</span>
+                                    <div class="fs-9 text-muted mt-1 text-capitalize" data-i18n="project.status_{{ $uTask->status }}">{{ $uTask->status }}</div>
                                 </div>
                             </a>
                         @empty
-                            <div class="nova-empty-state py-4 text-center text-muted fs-8">
+                            <div class="nova-empty-state py-4 text-center text-muted fs-8" data-i18n="dashboard.all_tasks_done_empty">
                                 Semua tugas Anda sudah selesai atau belum ada tugas yang ditugaskan.
                             </div>
                         @endforelse
@@ -113,5 +110,5 @@
     </div>
 
     {{-- BARIS 4: Proyek Terkait Saya --}}
-    @include('pages.dashboard.partials.recent-projects-row', ['sectionTitle' => 'Proyek Terkait Saya'])
+    @include('pages.dashboard.partials.recent-projects-row')
 </div>

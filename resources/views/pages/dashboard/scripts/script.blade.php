@@ -14,30 +14,68 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
     const config = readPageConfig(pageEl);
     const csrf = getCsrfToken();
     const toggleUrlBase = config.toggleUrlBase || '/dashboard/targets';
+    const t = (key, params = {}) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
+    const getLang = () => (window.NovaI18n ? window.NovaI18n.getLang() : 'id');
+    const formatCurrentLanguageDate = (year, month, options = { day: 'numeric', month: 'long', year: 'numeric' }) => {
+        const locale = getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+        return new Intl.DateTimeFormat(locale, options).format(new Date(year, month - 1, 1));
+    };
+    const formatDayLabel = (circle) => {
+        const rawDate = circle.dataset.dayDate || '';
+        if (!rawDate) return circle.dataset.dayLabel || '';
+        const parts = rawDate.split('-').map(Number);
+        if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return circle.dataset.dayLabel || '';
+        const locale = getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+        return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(parts[0], parts[1] - 1, parts[2]));
+    };
+    const syncMonthSubtitle = () => {
+        document.querySelectorAll('.js-month-subtitle').forEach((el) => {
+            const year = parseInt(el.dataset.year || '0', 10);
+            const month = parseInt(el.dataset.month || '0', 10);
+            if (!year || !month) return;
+            const formatted = formatCurrentLanguageDate(year, month, { month: 'long', year: 'numeric' });
+            el.textContent = getLang() === 'ja' ? formatted : `pada ${formatted}`;
+        });
+    };
+    syncMonthSubtitle();
+    window.addEventListener('nova:lang-change', syncMonthSubtitle);
 
     // 1. Weekly SVG Chart Hover Tooltips
     const tooltip = document.getElementById('novaWeeklyChartTooltip');
     const wrap = document.getElementById('novaWeeklyChartWrap');
     if (tooltip && wrap) {
-        const defaultText = tooltip.dataset.defaultText || tooltip.textContent;
         const defaultLeft = tooltip.style.left;
         const defaultTop = tooltip.style.top;
+        const defaultTooltipText = () => {
+            const pct = tooltip.dataset.pct || '0';
+            const translated = t('dashboard.active_pct', { pct });
+            return translated && translated !== 'dashboard.active_pct' ? translated : `${pct}% active`;
+        };
 
         wrap.querySelectorAll('.nova-weekly-hit').forEach((circle) => {
             circle.addEventListener('mouseenter', () => {
-                const label = circle.dataset.dayLabel || '';
+                const label = formatDayLabel(circle);
                 const projects = circle.dataset.projects || '0';
                 const moms = circle.dataset.moms || '0';
-                tooltip.textContent = `${label}: ${projects}P • ${moms} MoM`;
+                const translated = t('dashboard.chart_tooltip_day', { label, projects, moms });
+                tooltip.textContent = translated && translated !== 'dashboard.chart_tooltip_day'
+                    ? translated
+                    : `${label}: ${projects}P • ${moms} MoM`;
                 tooltip.style.left = `${circle.dataset.xPct || 50}%`;
                 tooltip.style.top = `${circle.dataset.topPx || 10}px`;
             });
         });
 
         wrap.addEventListener('mouseleave', () => {
-            tooltip.textContent = defaultText;
+            tooltip.textContent = defaultTooltipText();
             tooltip.style.left = defaultLeft;
             tooltip.style.top = defaultTop;
+        });
+
+        window.addEventListener('nova:lang-change', () => {
+            if (tooltip.textContent.includes('%') || tooltip.textContent.includes('稼働')) {
+                tooltip.textContent = defaultTooltipText();
+            }
         });
     }
 
@@ -126,10 +164,10 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
             theme: { mode: isDark ? 'dark' : 'light' },
             colors: seriesColors,
             series: [
-                { name: 'Proyek', data: filtered.map((u) => u.projects_count || 0) },
-                { name: 'MoM', data: filtered.map((u) => u.moms_count || 0) },
-                { name: 'Tugas Selesai', data: filtered.map((u) => u.completed_tasks || 0) },
-                { name: 'Selesai Minggu Ini', data: filtered.map((u) => u.weekly_completed || 0) },
+                { name: t('dashboard.chart_series_projects'), data: filtered.map((u) => u.projects_count || 0) },
+                { name: t('dashboard.mom_label'), data: filtered.map((u) => u.moms_count || 0) },
+                { name: t('dashboard.chart_series_completed_tasks'), data: filtered.map((u) => u.completed_tasks || 0) },
+                { name: t('dashboard.chart_series_weekly_completed'), data: filtered.map((u) => u.weekly_completed || 0) },
             ],
             dataLabels: { enabled: false },
             stroke: {
@@ -180,11 +218,11 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
                         <div class="p-3 fs-8 nova-chart-tooltip">
                             <div class="fw-bold mb-1">${escapeHtml(u.name)}</div>
                             <div class="text-muted mb-2">${escapeHtml(u.email)} &bull; ${escapeHtml(String(u.role || '').toUpperCase())}</div>
-                            <div class="d-flex justify-content-between gap-3"><span>Proyek:</span><strong>${u.projects_count || 0}</strong></div>
-                            <div class="d-flex justify-content-between gap-3"><span>MoM:</span><strong>${u.moms_count || 0}</strong></div>
-                            <div class="d-flex justify-content-between gap-3"><span>Tugas Selesai:</span><strong>${u.completed_tasks || 0}/${u.total_tasks || 0}</strong></div>
-                            <div class="d-flex justify-content-between gap-3"><span>Minggu Ini:</span><strong>+${u.weekly_completed || 0}</strong></div>
-                            <div class="d-flex justify-content-between gap-3 mt-1 pt-1 nova-chart-tooltip__footer"><span>Tingkat Kinerja:</span><strong>${u.completion_rate || 0}%</strong></div>
+                            <div class="d-flex justify-content-between gap-3"><span>${escapeHtml(t('dashboard.chart_tooltip_projects'))}</span><strong>${u.projects_count || 0}</strong></div>
+                            <div class="d-flex justify-content-between gap-3"><span>${escapeHtml(t('dashboard.mom_label'))}:</span><strong>${u.moms_count || 0}</strong></div>
+                            <div class="d-flex justify-content-between gap-3"><span>${escapeHtml(t('dashboard.chart_tooltip_completed_tasks'))}</span><strong>${u.completed_tasks || 0}/${u.total_tasks || 0}</strong></div>
+                            <div class="d-flex justify-content-between gap-3"><span>${escapeHtml(t('dashboard.chart_tooltip_weekly'))}</span><strong>+${u.weekly_completed || 0}</strong></div>
+                            <div class="d-flex justify-content-between gap-3 mt-1 pt-1 nova-chart-tooltip__footer"><span>${escapeHtml(t('dashboard.chart_tooltip_rate'))}</span><strong>${u.completion_rate || 0}%</strong></div>
                         </div>
                     `;
                 },
@@ -290,6 +328,19 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         }
     }
 
+    async function showTargetVerificationPopup(message) {
+        if (window.NovaUI?.alert) {
+            await window.NovaUI.alert({
+                title: t('dashboard.target_verify_title'),
+                description: message,
+                confirmText: t('common.understood'),
+                variant: 'warning',
+            });
+        } else if (typeof window.mandalaToast === 'function') {
+            window.mandalaToast(message, 'warning');
+        }
+    }
+
     async function toggleTargetTask(taskId) {
         if (!previewContainer || !taskId) return;
         const row = previewContainer.querySelector(`.nova-goal-item[data-task-id="${CSS.escape(String(taskId))}"]`);
@@ -298,6 +349,12 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         const prevStatus = row.dataset.taskStatus || 'running';
         const wasCompleted = prevStatus === 'completed';
         const nextCompleted = !wasCompleted;
+        const projectProgress = Math.max(0, Math.min(100, parseInt(row.dataset.projectProgress ?? '0', 10) || 0));
+
+        if (!wasCompleted && projectProgress < 100) {
+            await showTargetVerificationPopup(t('dashboard.target_progress_locked', { progress: projectProgress }));
+            return;
+        }
 
         if (!wasCompleted && (prevStatus === 'planning' || prevStatus === 'running')) {
             row.dataset.prevStatus = prevStatus;
@@ -322,12 +379,21 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
                     Accept: 'application/json',
                     'X-CSRF-TOKEN': csrf,
                 },
-                body: JSON.stringify({ completed: nextCompleted }),
+                body: JSON.stringify({ completed: nextCompleted, target_type: row.dataset.targetType || 'task' }),
             });
 
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.status) {
-                throw new Error('Failed');
+                if (data.requires_verification || res.status === 422) {
+                    applyGoalItemState(row, prevStatus);
+                    syncTargetCardOrderAndCounter();
+                    const serverProgress = Number.isFinite(Number(data.project_progress))
+                        ? Number(data.project_progress)
+                        : projectProgress;
+                    await showTargetVerificationPopup(t('dashboard.target_progress_locked', { progress: serverProgress }));
+                    return;
+                }
+                throw new Error(t('dashboard.target_error_toast'));
             }
 
             const serverStatus = data.task_status || optimisticStatus;
@@ -336,13 +402,22 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
             }
             applyGoalItemState(row, serverStatus);
             syncTargetCardOrderAndCounter();
+            if (data.project_progress !== undefined) {
+                row.dataset.projectProgress = String(Math.max(0, Math.min(100, parseInt(data.project_progress, 10) || 0)));
+            }
+            if (data.project_status) {
+                row.dataset.projectStatus = data.project_status;
+            }
             syncProjectTileProgress(data.project_id, data.project_progress, data.project_status);
             if (nextCompleted && Number(data.project_progress) === 100 && typeof window.mandalaToast === 'function') {
-                window.mandalaToast('Progres project mencapai 100% dan siap di alur Kanban Selesai Manager Report.', 'success');
+                window.mandalaToast(t('dashboard.target_completed_toast'), 'success');
             }
-        } catch (_) {
+        } catch (error) {
             applyGoalItemState(row, prevStatus);
             syncTargetCardOrderAndCounter();
+            if (typeof window.mandalaToast === 'function') {
+                window.mandalaToast(t('dashboard.target_error_toast'), 'error');
+            }
         } finally {
             row.dataset.busy = 'false';
             if (btn) btn.disabled = false;

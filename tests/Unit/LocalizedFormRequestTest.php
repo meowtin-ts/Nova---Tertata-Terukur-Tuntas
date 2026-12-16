@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use App\Http\Requests\Chatbot\AskChatbotRequest;
 use App\Http\Requests\Client\StoreClientRequest;
-use App\Http\Requests\Project\UpdateProjectStatusRequest;
+use App\Http\Requests\Project\StoreProjectRequest;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
@@ -42,19 +42,19 @@ class LocalizedFormRequestTest extends TestCase
         );
     }
 
-    public function test_project_status_validation_uses_indonesian_messages(): void
+    public function test_project_validation_uses_indonesian_messages(): void
     {
-        $request = new UpdateProjectStatusRequest;
+        $request = new StoreProjectRequest;
         $validator = Validator::make(
-            ['status' => 'invalid'],
+            [],
             $request->rules(),
             $request->messages(),
             $request->attributes(),
         );
 
         $this->assertSame(
-            'Pilihan untuk status tidak valid.',
-            $validator->errors()->first('status'),
+            'Kolom nama proyek wajib diisi.',
+            $validator->errors()->first('project_name'),
         );
     }
 }

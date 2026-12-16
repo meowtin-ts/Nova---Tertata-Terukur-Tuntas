@@ -3,11 +3,16 @@
         <div class="card-body d-flex flex-column justify-content-between">
             <div>
                 <div class="nova-card-head mb-1">
-                    <h2 class="nova-card-title" @if(!empty($titleI18n)) data-i18n="{{ $titleI18n }}" @endif>{{ $title }}</h2>
-                    <span class="badge {{ $badgeClass }} fs-9">{{ $badgeLabel }}</span>
+                    <h2 class="nova-card-title" @if($titleI18n) data-i18n="{{ $titleI18n }}" @endif>{{ $title }}</h2>
+                    <span class="badge {{ $badgeClass }} fs-9" @if($badgeI18n) data-i18n="{{ $badgeI18n }}" @endif>{{ $badgeLabel }}</span>
                 </div>
                 <p class="text-muted fs-8 mb-3">
-                    <strong class="text-gray-900">{{ $subtitleStrong }}</strong> {{ $subtitleRest }}
+                    <strong class="text-gray-900">{{ $subtitleStrong }}</strong>
+                    @if($subtitleRestIsMonth)
+                        <span class="js-month-subtitle" data-year="{{ $year }}" data-month="{{ $month }}">{{ $subtitleRest }}</span>
+                    @else
+                        <span @if($subtitleRestI18n) data-i18n="{{ $subtitleRestI18n }}" @endif>{{ $subtitleRest }}</span>
+                    @endif
                 </p>
             </div>
 
@@ -25,7 +30,7 @@
                     <svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true">
                         <circle cx="50" cy="50" r="38" fill="none" stroke="var(--nova-surface-subtle)" stroke-width="7"/>
                         <circle cx="50" cy="50" r="29" fill="none" stroke="var(--nova-surface-muted)" stroke-width="5"/>
-                        <circle cx="50" cy="50" r="38" fill="none" stroke="{{ $ringColor ?? 'var(--nova-legend-active)' }}" stroke-width="7"
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="{{ $ringColor }}" stroke-width="7"
                             stroke-linecap="round"
                             stroke-dasharray="{{ $strokeDasharray }}"
                             transform="rotate(-90 50 50)"/>
@@ -38,7 +43,22 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 mt-3">
-                {!! $actionsHtml !!}
+                @foreach (($actions ?? []) as $action)
+                    @if (!empty($action['iconClass']))
+                        <a href="{{ $action['href'] }}"
+                           class="{{ $action['class'] }}"
+                           title="{{ $action['title'] ?? '' }}"
+                           aria-label="{{ $action['ariaLabel'] ?? '' }}"
+                           @if (!empty($action['titleI18n'])) data-i18n-title="{{ $action['titleI18n'] }}" @endif
+                           @if (!empty($action['ariaI18n'])) data-i18n-aria="{{ $action['ariaI18n'] }}" @endif>
+                            <i class="{{ $action['iconClass'] }}" aria-hidden="true"></i>
+                        </a>
+                    @else
+                        <a href="{{ $action['href'] }}" class="{{ $action['class'] }}">
+                            <span @if (!empty($action['labelI18n'])) data-i18n="{{ $action['labelI18n'] }}" @endif>{{ $action['label'] }}</span>
+                        </a>
+                    @endif
+                @endforeach
             </div>
         </div>
     </div>

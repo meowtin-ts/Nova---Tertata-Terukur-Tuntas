@@ -42,9 +42,9 @@
                         <select name="client_id" data-nova-select data-placeholder="-- Pilih Client --" data-search-placeholder="Cari client..."
                             class="form-select form-select-solid @error('client_id') is-invalid @enderror" required>
                             <option value="">-- Pilih Client --</option>
-                            @foreach ($clients as $client)
-                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>
-                                    {{ $client->client_name }}
+                            @foreach ($clientOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>
+                                    {{ $option['label'] }}
                                 </option>
                             @endforeach
                         </select>
@@ -62,9 +62,9 @@
                     <div class="col-md-4">
                         <label class="form-label">Priority</label>
                         <select name="priority" data-nova-select data-allow-clear="false" data-placeholder="Pilih priority..." data-search-placeholder="Cari priority..." class="form-select form-select-solid">
-                            <option value="low" {{ old('priority') == 'low' ? 'selected' : '' }}>Low</option>
-                            <option value="medium" {{ old('priority', 'medium') == 'medium' ? 'selected' : '' }}>Medium</option>
-                            <option value="high" {{ old('priority') == 'high' ? 'selected' : '' }}>High</option>
+                            @foreach ($priorityOptions as $option)
+                                <option value="{{ $option['value'] }}" @if ($option['selected']) selected @endif>{{ $option['label'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -187,10 +187,9 @@
                                             <label class="form-label">Assign Staff</label>
                                             <select name="user_ids[]" multiple data-nova-select data-placeholder="-- Pilih staff --" data-search-placeholder="Cari staff..." data-allow-clear="true"
                                                 class="form-select form-select-solid @error('user_id') is-invalid @enderror">
-                                                @foreach ($staffs as $staff)
-                                                    <option value="{{ $staff->id }}"
-                                                        {{ in_array($staff->id, (array) old('user_ids', old('user_id') ? [old('user_id')] : [])) ? 'selected' : '' }}>
-                                                        {{ $staff->name }} ({{ ucfirst($staff->role ?? 'staff') }})
+                                                @foreach ($staffOptions as $staff)
+                                                    <option value="{{ $staff['id'] }}" @if ($staff['selected']) selected @endif>
+                                                        {{ $staff['label'] }}
                                                     </option>
                                                 @endforeach
                                             </select>

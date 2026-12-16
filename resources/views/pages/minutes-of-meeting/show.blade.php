@@ -36,5 +36,5 @@
 
 @push('scripts')
     @include('pages.minutes-of-meeting.scripts.show')
-    <div class="d-none" data-nova-page="mom-show" data-mom-json="{{ json_encode($momData) }}"></div>
+    <div class="d-none" data-nova-page="mom-show" data-mom-json="{{ $momDataJson }}"></div>
 @endpush

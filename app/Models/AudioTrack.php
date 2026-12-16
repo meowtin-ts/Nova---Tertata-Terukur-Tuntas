@@ -41,6 +41,11 @@ class AudioTrack extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    public function getAudioUrlAttribute(): string
+    {
+        return url('/audio/' . basename((string) $this->filename));
+    }
+
     public function toApiArray(bool $includeActive = false): array
     {
         $data = [

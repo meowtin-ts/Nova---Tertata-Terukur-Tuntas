@@ -48,12 +48,12 @@
     </div>
 
     <div id="{{ $containerId }}" class="nova-playlist" data-music-container>
-        <div class="text-muted text-center py-4 {{ $tracks->isNotEmpty() ? 'd-none' : '' }}" id="{{ $emptyId }}" data-music-empty data-i18n="profile.playlist_empty">
+        <div class="text-muted text-center py-4 {{ $emptyClass }}" id="{{ $emptyId }}" data-music-empty data-i18n="profile.playlist_empty">
             Belum ada lagu. Upload atau seret file MP3 untuk memulai.
         </div>
-        <ul id="{{ $listId }}" class="list-unstyled mb-0 {{ $tracks->isEmpty() ? 'd-none' : '' }}" data-music-list>
+        <ul id="{{ $listId }}" class="list-unstyled mb-0 {{ $listClass }}" data-music-list>
             @foreach ($tracks as $idx => $t)
-                <li class="nova-playlist-item" draggable="true" data-id="{{ $t->id }}" data-order="{{ $idx }}" data-url="{{ url('/audio/' . basename($t->filename)) }}">
+                <li class="nova-playlist-item" draggable="true" data-id="{{ $t->id }}" data-order="{{ $idx }}" data-url="{{ $t->audio_url }}">
                     <span class="nova-playlist-drag" aria-hidden="true">⋮⋮</span>
                     <span class="nova-playlist-title text-truncate">{{ $t->title }}</span>
                     <button type="button" class="btn btn-sm btn-light me-2 btn-rename-track" data-id="{{ $t->id }}" data-title="{{ $t->title }}" data-i18n="common.edit">Edit</button>

@@ -120,7 +120,7 @@ class WorkflowAndUiFixesTest extends TestCase
         $this->actingAs($this->manager)->post(route('project.store'), [
             'project_name' => 'Proyek Multi Staff',
             'client_id' => $this->client->id,
-            'progress' => 0,
+            'progress' => 100,
             'client_tasks' => [
                 [
                     'nama' => 'Integrasi API',
@@ -183,7 +183,7 @@ class WorkflowAndUiFixesTest extends TestCase
         $this->assertStringContainsString('Staff Satu (Staff)', (string) $detail->json('data.participants'));
     }
 
-    public function test_manager_report_kanban_requires_confirmation_below_100_and_completes_at_100(): void
+    public function test_target_proyek_requires_100_percent_and_manager_report_removes_kanban(): void
     {
         $incompleteProject = Project::factory()->create([
             'client_id' => $this->client->id,
@@ -191,6 +191,12 @@ class WorkflowAndUiFixesTest extends TestCase
             'project_name' => 'Proyek Setengah Jalan',
             'status' => 'running',
             'progress' => 45,
+        ]);
+        $incompleteTask = ProjectTask::factory()->create([
+            'project_id' => $incompleteProject->id,
+            'user_id' => $this->staffOne->id,
+            'status' => 'running',
+            'nama' => 'Task Proyek 45 Persen',
         ]);
 
         $readyProject = Project::factory()->create([
@@ -200,50 +206,55 @@ class WorkflowAndUiFixesTest extends TestCase
             'status' => 'running',
             'progress' => 100,
         ]);
+        $readyTask = ProjectTask::factory()->create([
+            'project_id' => $readyProject->id,
+            'user_id' => $this->staffOne->id,
+            'status' => 'running',
+            'nama' => 'Task Proyek 100 Persen',
+        ]);
+
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('manager-report.project-status'));
 
         $reportPage = $this->actingAs($this->manager)->get(route('manager-report'));
         $reportPage->assertStatus(200);
-        $reportPage->assertSee('id="managerKanbanBoard"', false);
-        $reportPage->assertSee('Proyek Setengah Jalan');
-        $reportPage->assertSee('Proyek Siap Selesai');
+        $reportPage->assertDontSee('Alur Kanban & Penyelesaian Project', false);
+        $reportPage->assertDontSee('managerKanbanBoard');
+        $reportPage->assertSee('Progres Project');
 
-        // Below 100% without force -> 422 requires_confirmation
-        $blocked = $this->actingAs($this->manager)->putJson(
-            route('manager-report.project-status', $incompleteProject->id),
-            ['status' => 'completed', 'force' => false]
-        );
+        $this->actingAs($this->manager)->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertSee('Distribusi Akun & Tata Kelola Role', false)
+            ->assertDontSee('Beban Kerja Anggota Tim');
+
+        // Below 100% -> cannot be checked, requires verification popup data
+        $blocked = $this->actingAs($this->manager)->putJson(route('dashboard.targets.toggle', $incompleteTask->id), [
+            'completed' => true,
+        ]);
         $blocked->assertStatus(422)
             ->assertJson([
                 'status' => false,
-                'requires_confirmation' => true,
-                'progress' => 45,
+                'requires_verification' => true,
+                'project_progress' => 45,
             ]);
+        $this->assertSame('running', $incompleteTask->fresh()->status);
         $this->assertSame('running', $incompleteProject->fresh()->status);
 
-        // Confirmed with force=true -> completed
-        $forced = $this->actingAs($this->manager)->putJson(
-            route('manager-report.project-status', $incompleteProject->id),
-            ['status' => 'completed', 'force' => true]
-        );
-        $forced->assertStatus(200)
-            ->assertJson([
-                'status' => true,
-                'project_status' => 'completed',
-            ]);
-        $this->assertSame('completed', $incompleteProject->fresh()->status);
-
-        // At 100% -> directly completed without force
-        $completed = $this->actingAs($this->manager)->putJson(
-            route('manager-report.project-status', $readyProject->id),
-            ['status' => 'completed', 'force' => false]
-        );
+        // At exactly 100% -> can be checked and project enters Selesai in Manager Report
+        $completed = $this->actingAs($this->manager)->putJson(route('dashboard.targets.toggle', $readyTask->id), [
+            'completed' => true,
+        ]);
         $completed->assertStatus(200)
             ->assertJson([
                 'status' => true,
+                'task_status' => 'completed',
+                'project_progress' => 100,
                 'project_status' => 'completed',
-                'progress' => 100,
             ]);
         $this->assertSame('completed', $readyProject->fresh()->status);
+
+        $this->actingAs($this->manager)->get(route('manager-report'))
+            ->assertStatus(200)
+            ->assertSee('data-report-stat="completed">1</h2>', false);
     }
 
     public function test_activity_log_excludes_cosmetic_profile_and_settings_actions(): void

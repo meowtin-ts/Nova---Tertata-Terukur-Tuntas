@@ -113,6 +113,13 @@ class MinutesOfMeetingService
         ];
     }
 
+    public function selectedParticipantIdsForForm(?MinutesOfMeeting $mom = null): array
+    {
+        $default = $mom ? $this->parseParticipantIds($mom) : [];
+
+        return array_map('intval', (array) old('participant_ids', $default));
+    }
+
     public function parseParticipantIds(MinutesOfMeeting $mom): array
     {
         if (is_array($mom->participants)) {

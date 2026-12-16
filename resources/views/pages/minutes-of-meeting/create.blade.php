@@ -81,7 +81,7 @@
                     id="participants"
                     placeholder="-- Pilih Peserta --"
                     :users="$users"
-                    :selectedIds="old('participant_ids', [])"
+                    :selected-ids="$participantSelectedIds"
                 />
             </div>
         </div>

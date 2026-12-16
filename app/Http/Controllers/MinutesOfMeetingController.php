@@ -105,10 +105,15 @@ class MinutesOfMeetingController extends Controller
             'sortDir' => $sortDir,
             'activeCategory' => $activeCategory,
             'momFilters' => $momFilters,
+            'momIndexConfigJson' => json_encode([
+                'indexUrl' => route('minutes-of-meeting.index'),
+                'baseUrl' => url('minutes-of-meeting'),
+                'defaultSort' => $sortDir,
+            ]),
         ]);
     }
 
-    public function create()
+    public function create(MinutesOfMeetingService $momService)
     {
         $breadcrumb = [
             'main' => 'MoM',
@@ -117,8 +122,9 @@ class MinutesOfMeetingController extends Controller
 
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
         $users = User::orderBy('name')->get(['id', 'name', 'role']);
+        $participantSelectedIds = $momService->selectedParticipantIdsForForm();
 
-        return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users'));
+        return view('pages.minutes-of-meeting.create', compact('breadcrumb', 'projects', 'users', 'participantSelectedIds'));
     }
 
     public function store(StoreMinutesOfMeetingRequest $request, MinutesOfMeetingService $momService)
@@ -147,7 +153,9 @@ class MinutesOfMeetingController extends Controller
             'sub' => 'Detail Minutes of Meeting',
         ];
 
-        return view('pages.minutes-of-meeting.show', compact('mom', 'momData', 'breadcrumb'));
+        $momDataJson = json_encode($momData);
+
+        return view('pages.minutes-of-meeting.show', compact('mom', 'momData', 'momDataJson', 'breadcrumb'));
     }
 
     public function edit($id, MinutesOfMeetingService $momService)
@@ -155,10 +163,11 @@ class MinutesOfMeetingController extends Controller
         $mom = MinutesOfMeeting::findOrFail($id);
         $projects = Project::orderBy('project_name')->get(['id', 'project_name']);
         $users = User::orderBy('name')->get(['id', 'name', 'role']);
-        $participantIds = $momService->parseParticipantIds($mom);
+        $participantSelectedIds = $momService->selectedParticipantIdsForForm($mom);
 
         $files = is_array($mom->attachments) ? $mom->attachments : json_decode((string) $mom->attachments, true);
         $existingAttachmentFile = is_array($files) ? ($files[0] ?? null) : $files;
+        $existingAttachmentName = $existingAttachmentFile ? basename((string) $existingAttachmentFile) : null;
         $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
         $developerTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
         $meetingDateFormatted = $mom->meeting_date ? Carbon::parse($mom->meeting_date)->format('Y-m-d') : '';
@@ -175,8 +184,9 @@ class MinutesOfMeetingController extends Controller
             'mom',
             'projects',
             'users',
-            'participantIds',
+            'participantSelectedIds',
             'existingAttachmentFile',
+            'existingAttachmentName',
             'clientTasks',
             'developerTasks',
             'meetingDateFormatted',
@@ -318,9 +328,43 @@ class MinutesOfMeetingController extends Controller
         $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
         $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
 
+        $clientTaskItems = collect($clientTasks)
+            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
+            ->map(fn ($task) => [
+                'task' => (string) $task['task'],
+                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
+            ])
+            ->values()
+            ->all();
+        $devTaskItems = collect($devTasks)
+            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
+            ->map(fn ($task) => [
+                'task' => (string) $task['task'],
+                'case_code' => !empty($task['case_code']) ? (string) $task['case_code'] : 'N/A',
+                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
+            ])
+            ->values()
+            ->all();
+        $hasClientTasks = count($clientTaskItems) > 0;
+        $hasDevTasks = count($devTaskItems) > 0;
+        $attachmentText = implode(', ', array_filter(array_map('strval', (array) $attachmentList)));
+        $participantsText = $participantsText !== '' ? $participantsText : '-';
+        $discussionText = $discussionText !== '' ? $discussionText : '-';
+        $noteText = $noteText !== '' ? $noteText : '-';
+
         $pdf = Pdf::loadView(
             'pages.minutes-of-meeting.pdf.minutes-of-meeting',
-            compact('mom', 'participantsText', 'discussionText', 'noteText', 'clientTasks', 'devTasks', 'attachmentList')
+            compact(
+                'mom',
+                'participantsText',
+                'discussionText',
+                'noteText',
+                'clientTaskItems',
+                'devTaskItems',
+                'hasClientTasks',
+                'hasDevTasks',
+                'attachmentText'
+            )
         )->setPaper('A4', 'portrait');
 
         return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');

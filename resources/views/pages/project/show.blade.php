@@ -31,11 +31,11 @@
                         <h2 class="fw-bold mb-2">{{ $project->project_name }}</h2>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <span id="projectShowStatusBadge" class="badge badge-light-{{ $statusColor }}" data-i18n="project.status_{{ $project->status }}">
-                            {{ ucfirst($project->status) }}
+                        <span id="projectShowStatusBadge" class="badge {{ $project->status_badge_class }}" data-i18n="project.status_{{ $project->status }}">
+                            {{ $project->status_label }}
                         </span>
                         <span class="badge badge-light-dark" data-i18n="project.phase_{{ $project->phase }}">
-                            {{ ucfirst($project->phase) }}
+                            {{ $project->phase_label }}
                         </span>
                     </div>
                 </div>
@@ -62,20 +62,20 @@
                     <div class="col-md-4">
                         <div class="nova-detail-field">
                             <span class="nova-detail-field__label" data-i18n="project.start_date">Tanggal Mulai</span>
-                            <span class="nova-detail-field__value">{{ format_localized_date($project->start_date) }}</span>
+                            <span class="nova-detail-field__value">{{ $project->start_date_label }}</span>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="nova-detail-field">
                             <span class="nova-detail-field__label" data-i18n="project.end_date">Tanggal Selesai</span>
-                            <span class="nova-detail-field__value">{{ format_localized_date($project->end_date) }}</span>
+                            <span class="nova-detail-field__value">{{ $project->end_date_label }}</span>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="nova-detail-field">
                             <span class="nova-detail-field__label" data-i18n="report.col_progress">Progres</span>
                             <div class="progress h-20px mt-1">
-                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ (int) ($project->progress ?? 0) }}%" aria-valuenow="{{ (int) ($project->progress ?? 0) }}" aria-valuemin="0" aria-valuemax="100">{{ (int) ($project->progress ?? 0) }}%</div>
+                                <div id="projectShowProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ $project->progress_percent }}%" aria-valuenow="{{ $project->progress_percent }}" aria-valuemin="0" aria-valuemax="100">{{ $project->progress_percent }}%</div>
                             </div>
                         </div>
                     </div>
@@ -86,8 +86,8 @@
             <section class="nova-detail-section">
                 <h6 class="nova-detail-section__title" data-i18n="project.field_description">Deskripsi</h6>
                 <div class="nova-detail-rich">
-                    @if (filled($project->description))
-                        {!! nl2br(e($project->description)) !!}
+                    @if ($project->description_html !== '')
+                        {!! $project->description_html !!}
                     @else
                         <span class="text-muted">-</span>
                     @endif
@@ -97,13 +97,13 @@
             {{-- 3. DAFTAR TUGAS & PAPAN KANBAN --}}
             <section class="nova-detail-section">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <h6 class="nova-detail-section__title mb-0"><span data-i18n="project.field_tasks">Daftar Tugas</span> <span>({{ $tasks->count() }})</span></h6>
+                    <h6 class="nova-detail-section__title mb-0"><span data-i18n="project.field_tasks">Daftar Tugas</span> <span>({{ $tasksCount }})</span></h6>
                     <div class="btn-group btn-group-sm" role="group" aria-label="Mode tampilan tugas">
                         <button type="button" class="btn btn-primary js-task-view-btn" data-view="list">Daftar</button>
                         <button type="button" class="btn btn-light js-task-view-btn" data-view="kanban">Papan Kanban</button>
                     </div>
                 </div>
-                @if($tasks->isEmpty())
+                @if(!$hasTasks)
                     <p class="text-muted mb-0" data-i18n="project.no_tasks">Tidak ada tugas.</p>
                 @else
                     <div class="table-responsive" id="projectTasksListView">
@@ -125,8 +125,8 @@
                                             <div class="text-muted fs-8">{{ $task->note }}</div>
                                         @endif
                                     </td>
-                                    <td>{{ $task->assigneeNamesLabel() }}</td>
-                                    <td>{{ format_localized_date($task->deadline) }}</td>
+                                    <td>{{ $task->assignee_names_label }}</td>
+                                    <td>{{ $task->deadline_label }}</td>
                                     <td>
                                         <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
                                             <option value="planning" {{ $task->status === 'planning' ? 'selected' : '' }}>Planning</option>
@@ -152,7 +152,7 @@
                                     @forelse ($colMeta['tasks'] as $kTask)
                                         <div class="nova-kanban-card" data-task-id="{{ $kTask->id }}">
                                             <div class="fw-semibold fs-7 mb-1 js-kanban-card-title {{ $colKey === 'completed' ? 'text-decoration-line-through text-muted' : '' }}">{{ $kTask->nama }}</div>
-                                            <div class="text-muted fs-9">{{ $kTask->assigneeNamesLabel() }} &bull; {{ format_localized_date($kTask->deadline) }}</div>
+                                            <div class="text-muted fs-9">{{ $kTask->assignee_names_label }} &bull; {{ $kTask->deadline_label }}</div>
                                         </div>
                                     @empty
                                         <div class="text-muted fs-9 text-center py-4 js-kanban-empty">Kosong</div>
@@ -166,8 +166,8 @@
 
             {{-- 4. DOKUMEN PROJECT --}}
             <section class="nova-detail-section">
-                <h6 class="nova-detail-section__title"><span data-i18n="project.field_documents">Dokumen Project</span> <span>({{ $project->documents->count() }})</span></h6>
-                @if($project->documents->isEmpty())
+                <h6 class="nova-detail-section__title"><span data-i18n="project.field_documents">Dokumen Project</span> <span>({{ $documentsCount }})</span></h6>
+                @if(!$hasDocuments)
                     <p class="text-muted mb-0" data-i18n="project.no_documents">Tidak ada dokumen.</p>
                 @else
                     <div class="d-flex flex-column gap-2">
@@ -196,9 +196,6 @@
 <div
     class="d-none"
     data-nova-page="project-show"
-    data-nova-config="{{ json_encode([
-        'taskBaseUrl' => url('project-task'),
-        'progressBaseUrl' => url('project-progress'),
-    ]) }}"
+    data-nova-config="{{ $projectShowConfigJson }}"
 ></div>
 @endpush

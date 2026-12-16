@@ -1,10 +1,7 @@
 <div
     class="d-none"
     data-nova-page="project-edit"
-    data-nova-config="{{ json_encode([
-        'taskDeleteBaseUrl' => url('/project/task/delete'),
-        'fileDeleteBaseUrl' => url('project/file'),
-    ]) }}"
+    data-nova-config="{{ $projectEditConfigJson }}"
 ></div>
 @if (session('success'))
     <div class="d-none" data-nova-flash-toast data-type="success" data-message="{{ session('success') }}"></div>

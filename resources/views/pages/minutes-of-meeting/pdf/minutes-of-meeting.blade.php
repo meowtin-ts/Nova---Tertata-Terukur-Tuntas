@@ -118,15 +118,15 @@
     <div class="content-section">
         <div class="section-title">HASIL DISKUSI</div>
         <div class="text-content">
-            {{ $discussionText !== '' ? $discussionText : '-' }}
+            {{ $discussionText }}
         </div>
     </div>
 
         <div class="content-section">
             <div class="section-title">PESERTA & NOTED</div>
             <div class="text-content">
-                <strong>Peserta:</strong> {{ $participantsText !== '' ? $participantsText : '-' }} <br>
-                <strong>Catatan:</strong> {{ $noteText !== '' ? $noteText : '-' }}
+                <strong>Peserta:</strong> {{ $participantsText }} <br>
+                <strong>Catatan:</strong> {{ $noteText }}
             </div>
         </div>
 
@@ -134,15 +134,13 @@
         <div class="task-box client">
             <div style="font-weight: bold; color: #e74c3c; margin-bottom: 5px;">CLIENT TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                @if(is_array($clientTasks) && count($clientTasks) > 0 && !empty($clientTasks[0]['task']))
+                @if($hasClientTasks)
                     <ul style="padding-left: 15px; margin: 0;">
-                        @foreach($clientTasks as $task)
-                            @if(!empty($task['task']))
-                                <li>
-                                    {{ $task['task'] }} 
-                                    <span style="color: #7f8c8d;">(DL: {{ $task['deadline'] ?? '-' }})</span>
-                                </li>
-                            @endif
+                        @foreach($clientTaskItems as $task)
+                            <li>
+                                {{ $task['task'] }}
+                                <span style="color: #7f8c8d;">(DL: {{ $task['deadline'] }})</span>
+                            </li>
                         @endforeach
                     </ul>
                 @else
@@ -156,16 +154,14 @@
         <div class="task-box dev">
             <div style="font-weight: bold; color: #2ecc71; margin-bottom: 5px;">DEVELOPER TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
-                @if(is_array($devTasks) && count($devTasks) > 0 && !empty($devTasks[0]['task']))
+                @if($hasDevTasks)
                     <ul style="padding-left: 15px; margin: 0;">
-                        @foreach($devTasks as $task)
-                            @if(!empty($task['task']))
-                                <li>
-                                    <strong>[{{ $task['case_code'] ?? 'N/A' }}]</strong> 
-                                    {{ $task['task'] }}
-                                    <br><small style="color: #7f8c8d;">Deadline: {{ $task['deadline'] ?? '-' }}</small>
-                                </li>
-                            @endif
+                        @foreach($devTaskItems as $task)
+                            <li>
+                                <strong>[{{ $task['case_code'] }}]</strong>
+                                {{ $task['task'] }}
+                                <br><small style="color: #7f8c8d;">Deadline: {{ $task['deadline'] }}</small>
+                            </li>
                         @endforeach
                     </ul>
                 @else
@@ -178,8 +174,8 @@
     <div class="content-section" style="margin-top: 20px;">
         <div class="section-title">LAMPIRAN</div>
         <div class="text-content">
-            @if(is_array($attachmentList) && count($attachmentList) > 0)
-                {{ implode(', ', $attachmentList) }}
+            @if($attachmentText !== '')
+                {{ $attachmentText }}
             @else
                 Tidak ada lampiran.
             @endif

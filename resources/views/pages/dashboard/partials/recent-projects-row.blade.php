@@ -1,13 +1,13 @@
 <div>
     <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-        <h2 class="nova-card-title" data-i18n="dashboard.last_projects">{{ $sectionTitle ?? 'Proyek Terakhir' }}</h2>
+        <h2 class="nova-card-title" data-i18n="{{ $recentSectionTitleI18n }}">{{ $recentSectionTitle }}</h2>
         <a href="{{ route('project.index') }}" class="text-muted text-decoration-none fw-medium fs-7 d-inline-flex align-items-center gap-1">
             <span data-i18n="dashboard.view_all">Lihat semua</span>
             <span aria-hidden="true">&rsaquo;</span>
         </a>
     </div>
 
-    @if ($featuredProjects->isNotEmpty())
+    @if ($hasFeaturedProjects)
         <div class="row g-4">
             @foreach ($featuredProjects as $project)
                 <div class="col-lg-4 col-md-6">
@@ -48,7 +48,7 @@
     @else
         <div class="card">
             <div class="card-body nova-empty-state">
-                <p class="mb-0" data-i18n="dashboard.no_projects">Belum ada project.</p>
+                <p class="mb-0" data-i18n="dashboard.no_projects">Belum ada project terdaftar.</p>
             </div>
         </div>
     @endif
