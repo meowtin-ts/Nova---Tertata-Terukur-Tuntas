@@ -109,18 +109,7 @@ class ProjectController extends Controller
         $query = Project::with(['client', 'creator', 'documents'])->visibleTo($user);
 
         $search = $this->resolveSearchQuery($request);
-        if ($search !== '') {
-            $like = $this->likeOperator();
-            $query->where(function ($q) use ($search, $like) {
-                $q->where('project_name', $like, "%{$search}%")
-                    ->orWhere('project_code', $like, "%{$search}%")
-                    ->orWhere('project_type', $like, "%{$search}%")
-                    ->orWhere('status', $like, "%{$search}%")
-                    ->orWhere('phase', $like, "%{$search}%")
-                    ->orWhereHas('client', fn ($cq) => $cq->where('client_name', $like, "%{$search}%"))
-                    ->orWhereHas('creator', fn ($uq) => $uq->where('name', $like, "%{$search}%"));
-            });
-        }
+        $query->search($search, $this->likeOperator());
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
