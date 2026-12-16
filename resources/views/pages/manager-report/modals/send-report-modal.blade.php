@@ -11,7 +11,7 @@
                     <div class="modal-body d-flex flex-column gap-4">
                         <div class="p-3 rounded-3 border fs-8 nova-report-note-box">
                             <div class="fw-semibold mb-1" data-i18n="report.summary_label">Ringkasan laporan saat ini</div>
-                            <div class="text-muted" data-i18n="report.summary_text" data-i18n-params='@json(["total" => $stats['total'], "running" => $stats['running'], "completed" => $stats['completed'], "mom" => $stats['total_mom']])'>Total {{ $stats['total'] }} proyek: {{ $stats['running'] }} berjalan, {{ $stats['completed'] }} selesai, dan {{ $stats['total_mom'] }} MoM bulan ini.</div>
+                            <div class="text-muted" data-i18n="report.summary_text" data-i18n-params='{{ json_encode(["total" => $stats['total'], "running" => $stats['running'], "completed" => $stats['completed'], "mom" => $stats['total_mom']]) }}'>Total {{ $stats['total'] }} proyek: {{ $stats['running'] }} berjalan, {{ $stats['completed'] }} selesai, dan {{ $stats['total_mom'] }} MoM bulan ini.</div>
                         </div>
 
                         <div>
