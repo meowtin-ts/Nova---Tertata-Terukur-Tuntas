@@ -79,6 +79,7 @@ class UserManagementService
                 ['projects', 'created_by'],
                 ['projects', 'updated_by'],
                 ['project_tasks', 'updated_by'],
+                ['project_tasks', 'user_id'],
                 ['notifications', 'actor_id'],
                 ['audio_tracks', 'uploaded_by'],
                 ['app_settings', 'updated_by'],
@@ -91,7 +92,6 @@ class UserManagementService
             }
 
             $ownedRows = [
-                ['project_tasks', 'user_id'],
                 ['notifications', 'user_id'],
                 ['user_settings', 'user_id'],
                 ['chatbot_messages', 'user_id'],

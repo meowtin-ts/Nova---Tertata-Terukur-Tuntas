@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:resources/views/pages/client/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['client-index'] = function (pageEl) {
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
-
-export function initClientPage(pageEl) {
->>>>>>>> origin/main:resources/js/pages/client/index.js
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;

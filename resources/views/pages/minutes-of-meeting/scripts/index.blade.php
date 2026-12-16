@@ -1,4 +1,3 @@
-<<<<<<<< HEAD:resources/views/pages/minutes-of-meeting/scripts/index.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['mom-index'] = function (pageEl) {
@@ -8,9 +7,6 @@ window.__novaPageHandlers['mom-index'] = function (pageEl) {
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
     const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
->>>>>>>> origin/main:resources/js/pages/minutes-of-meeting/index.js
 
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');

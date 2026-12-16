@@ -504,7 +504,7 @@ class NovaEnhancementsTest extends TestCase
             'project_id' => $project->id,
             'created_by' => $manager->id,
         ]);
-        ProjectTask::factory()->create([
+        $staffTask = ProjectTask::factory()->create([
             'project_id' => $project->id,
             'user_id' => $staff->id,
         ]);
@@ -525,6 +525,8 @@ class NovaEnhancementsTest extends TestCase
             ->assertJsonPath('status', 'success');
 
         $this->assertDatabaseMissing('users', ['id' => $staff->id]);
+        // Task checklist must remain in the project after its assignee is deleted.
+        $this->assertDatabaseHas('project_tasks', ['id' => $staffTask->id, 'user_id' => null]);
     }
 
     public function test_target_proyek_restores_prior_status_and_weekly_chart_uses_smooth_spline(): void

@@ -1,4 +1,3 @@
-<<<<<<<< HEAD:resources/views/pages/profile/scripts/index.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['profile-index'] = function (pageEl) {
@@ -8,9 +7,6 @@ window.__novaPageHandlers['profile-index'] = function (pageEl) {
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
     const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
->>>>>>>> origin/main:resources/js/pages/profile/index.js
 
     if (!pageEl || pageEl.dataset.novaPageInit === 'true') return;
     pageEl.dataset.novaPageInit = 'true';

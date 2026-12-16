@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:resources/views/pages/settings/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['settings-index'] = function (pageEl) {
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
-
-export function initSettingsPage(pageEl) {
->>>>>>>> origin/main:resources/js/pages/settings/index.js
     const prefForm = document.getElementById('formUserPreferences');
     if (!prefForm || prefForm.dataset.novaPageInit === 'true') return;
     prefForm.dataset.novaPageInit = 'true';

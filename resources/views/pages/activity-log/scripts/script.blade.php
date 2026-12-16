@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:resources/views/pages/activity-log/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['activity-log-index'] = function (pageEl) {
-========
-import { readPageConfig } from '../../modules/state.js';
-
-export function initActivityLogPage(pageEl) {
->>>>>>>> origin/main:resources/js/pages/activity-log/index.js
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;

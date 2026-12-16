@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:resources/views/pages/user-management/scripts/index.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['user-index'] = function (pageEl) {
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
-
-export function initUserIndexPage(pageEl) {
->>>>>>>> origin/main:resources/js/pages/user-management/index.js
     const tableEl = document.getElementById('tableUsers');
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
@@ -195,12 +189,7 @@ export function initUserIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     type: 'DELETE',
-<<<<<<<< HEAD:resources/views/pages/user-management/scripts/index.blade.php
                     data: { _token: (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') },
-========
-                    timeout: 10000,
-                    data: { _token: getCsrfToken() },
->>>>>>>> origin/main:resources/js/pages/user-management/index.js
                     headers: { Accept: 'application/json' },
                     success: (res) => {
                         window.NovaUI.reloadDataTableAfterDelete(userTable);

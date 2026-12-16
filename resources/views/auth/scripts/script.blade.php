@@ -1,4 +1,3 @@
-<<<<<<<< HEAD:resources/views/auth/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['auth'] = function (pageEl) {
@@ -7,9 +6,6 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
         if (!raw) return {};
         try { return JSON.parse(raw); } catch (_) { return {}; }
     };
-========
-import { readPageConfig } from '../../modules/state.js';
->>>>>>>> origin/main:resources/js/pages/auth/index.js
 
     const config = readPageConfig(pageEl);
     const canvas = document.getElementById('novaLoginCanvas');

@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:resources/views/pages/manager-report/scripts/script.blade.php
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
-========
-import { getCsrfToken, readPageConfig } from '../../modules/state.js';
-
-export function initManagerReportPage(pageEl) {
->>>>>>>> origin/main:resources/js/pages/manager-report/index.js
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;

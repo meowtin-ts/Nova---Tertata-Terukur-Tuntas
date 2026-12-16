@@ -26,7 +26,6 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/refresh-csrf', [AuthController::class, 'refreshCsrf'])->middleware('web');
-Route::get('project/document/download/{id}', [ProjectController::class, 'downloadDocument'])->name('project.document.download');
 Route::get('/media-audio/{filename}', [MediaController::class, 'mediaAudio'])->name('media.audio');
 
 // Authenticated Routes
@@ -38,7 +37,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
 
-    // Profile Routes (DIPERBAIKI - tidak ada nested middleware auth)
+    // Profile Routes 
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
         Route::get('/', 'index')->name('profile.index');
         Route::get('/edit', 'edit')->name('profile.edit');
@@ -91,7 +90,6 @@ Route::middleware('auth')->group(function () {
 
     // User Photo & Banner Routes
     Route::get('/user-photo/{filename}', [MediaController::class, 'userPhoto']);
-
     Route::get('/user-banner/{filename}', [MediaController::class, 'userBanner']);
 
     Route::middleware('role:admin,manager')->group(function () {
@@ -110,6 +108,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,manager,staff')->group(function () {
         // Project Read Routes (all roles)
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
+            Route::get('/document/download/{id}', 'downloadDocument')->name('project.document.download');
             Route::get('/', 'index')->name('project.index');
             Route::get('/datatable', 'datatable')->name('project.datatable');
             Route::get('/{id}', 'show')->name('project.show');
@@ -140,7 +139,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
-            Route::get('/file/{filename}', 'serveFile')->name('minutes-of-meeting.file');
+            Route::get('/file/{filename}', 'file')->name('minutes-of-meeting.file');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
             Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
@@ -154,6 +153,7 @@ Route::middleware('auth')->group(function () {
         Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
             Route::get('/', 'index')->name('manager-report');
             Route::post('/send', 'sendToAdmin')->name('manager-report.send');
+            Route::put('/projects/{id}/status', 'updateProjectStatus')->name('manager-report.project-status');
         });
 
         // Activity Log Routes (append-only, read-only for admin & scoped manager)
