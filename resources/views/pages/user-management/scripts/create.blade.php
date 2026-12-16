@@ -1,4 +1,5 @@
-export function initUserCreatePage() {
+<script>
+    export function initUserCreatePage() {
     const formEl = document.getElementById('userForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
     formEl.dataset.novaPageInit = 'true';
@@ -27,3 +28,5 @@ export function initUserCreatePage() {
         saveConfirmText: 'Ya, Simpan',
     });
 }
+
+</script>
