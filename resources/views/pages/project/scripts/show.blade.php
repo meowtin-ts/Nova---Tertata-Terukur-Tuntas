@@ -1,6 +1,13 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['project-show'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-export function initProjectShowPage(pageEl) {
     const config = readPageConfig(pageEl);
     const csrf = getCsrfToken();
     const taskBaseUrl = config.taskBaseUrl || '/project-task';
@@ -114,3 +121,4 @@ export function initProjectShowPage(pageEl) {
         });
     });
 }
+</script>

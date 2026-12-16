@@ -1,6 +1,12 @@
-import { readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['auth'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
 
-export function initAuthPage(pageEl) {
     const config = readPageConfig(pageEl);
     const canvas = document.getElementById('novaLoginCanvas');
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -347,3 +353,4 @@ export function initAuthPage(pageEl) {
         }
     });
 }
+</script>

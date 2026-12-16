@@ -1,4 +1,7 @@
-export function initProjectCreatePage() {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['project-create'] = function () {
+
     const formEl = document.getElementById('projectForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
     formEl.dataset.novaPageInit = 'true';
@@ -67,3 +70,4 @@ export function initProjectCreatePage() {
         saveConfirmTextKey: 'common.confirm_save',
     });
 }
+</script>

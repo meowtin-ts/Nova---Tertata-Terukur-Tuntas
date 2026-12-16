@@ -192,6 +192,7 @@
 @endsection
 
 @push('scripts')
+    @include('pages.project.scripts.show')
 <div
     class="d-none"
     data-nova-page="project-show"

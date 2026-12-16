@@ -171,6 +171,7 @@
 @endsection
 
 @push('scripts')
+    @include('pages.minutes-of-meeting.scripts.form')
 <div class="d-none" data-nova-page="mom-create"></div>
 @if ($errors->any())
     <div class="d-none" data-nova-flash-toast data-type="error" data-message="{{ $errors->first() }}"></div>

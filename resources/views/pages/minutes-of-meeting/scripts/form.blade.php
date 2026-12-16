@@ -1,3 +1,6 @@
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+
 function initMomFormPage({ saveTitleKey, saveDescriptionKey, saveConfirmTextKey }) {
     const formEl = document.getElementById('formMoM');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
@@ -79,7 +82,7 @@ function initMomFormPage({ saveTitleKey, saveDescriptionKey, saveConfirmTextKey 
     }
 }
 
-export function initMomCreatePage() {
+window.__novaPageHandlers['mom-create'] = function () {
     initMomFormPage({
         saveTitleKey: 'mom.save_title',
         saveDescriptionKey: 'mom.save_desc',
@@ -87,10 +90,11 @@ export function initMomCreatePage() {
     });
 }
 
-export function initMomEditPage() {
+window.__novaPageHandlers['mom-edit'] = function () {
     initMomFormPage({
         saveTitleKey: 'mom.update_title',
         saveDescriptionKey: 'mom.update_desc',
         saveConfirmTextKey: 'common.confirm_update',
     });
 }
+</script>

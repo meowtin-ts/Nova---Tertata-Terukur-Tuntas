@@ -1,4 +1,7 @@
-export function initProfileEditPage() {
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['profile-edit'] = function () {
+
     const formEl = document.getElementById('profileEditForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
     formEl.dataset.novaPageInit = 'true';
@@ -230,3 +233,4 @@ export function initProfileEditPage() {
         photoPositioner?.resetToCenter({ dirty: true });
     });
 }
+</script>

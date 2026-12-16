@@ -9,6 +9,7 @@
 @endpush
 
 @push('scripts')
+@include('pages.dashboard.scripts.script')
 <div
     class="d-none"
     data-nova-page="dashboard-index"

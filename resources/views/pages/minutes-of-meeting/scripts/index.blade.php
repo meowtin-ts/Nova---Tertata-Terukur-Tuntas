@@ -1,6 +1,13 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['mom-index'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-export function initMomIndexPage(pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
         console.warn('NovaUI dependencies not ready');
         return;
@@ -198,3 +205,4 @@ export function initMomIndexPage(pageEl) {
         });
     });
 }
+</script>

@@ -320,6 +320,7 @@
 @endsection
 
 @push('scripts')
+    @include('pages.project.scripts.edit')
     <div
         class="d-none"
         data-nova-page="project-edit"

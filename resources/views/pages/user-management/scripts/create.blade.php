@@ -1,5 +1,6 @@
 <script>
-    export function initUserCreatePage() {
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['user-create'] = function () {
     const formEl = document.getElementById('userForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
     formEl.dataset.novaPageInit = 'true';
@@ -27,6 +28,5 @@
         saveDescription: 'Apakah Anda yakin data user baru sudah sesuai?',
         saveConfirmText: 'Ya, Simpan',
     });
-}
-
+};
 </script>

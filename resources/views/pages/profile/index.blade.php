@@ -256,6 +256,7 @@
 @endsection
 
 @push('scripts')
+    @include('pages.profile.scripts.index')
     <div
         class="d-none"
         data-nova-page="profile-index"

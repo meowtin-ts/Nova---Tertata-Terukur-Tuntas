@@ -1,6 +1,13 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['project-edit'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-export function initProjectEditPage(pageEl) {
     const formEl = document.getElementById('projectEditForm');
     if (!formEl || formEl.dataset.novaPageInit === 'true') return;
     formEl.dataset.novaPageInit = 'true';
@@ -142,3 +149,4 @@ export function initProjectEditPage(pageEl) {
         saveConfirmTextKey: 'common.confirm_update',
     });
 }
+</script>

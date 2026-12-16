@@ -1,6 +1,12 @@
-import { readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['mom-show'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
 
-export function initMomShowPage(pageEl) {
     const container = document.querySelector('#momShowPageBody [data-nova-mom-detail]');
     if (!container || container.dataset.novaPageInit === 'true') return;
     container.dataset.novaPageInit = 'true';
@@ -18,3 +24,4 @@ export function initMomShowPage(pageEl) {
         window.NovaUI.renderMomDetail(container, data);
     }
 }
+</script>

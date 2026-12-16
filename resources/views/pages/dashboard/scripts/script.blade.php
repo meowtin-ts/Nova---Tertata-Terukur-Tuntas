@@ -1,6 +1,13 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+<script>
+window.__novaPageHandlers = window.__novaPageHandlers || {};
+window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
+    const readPageConfig = (el) => {
+        const raw = el?.dataset?.novaConfig;
+        if (!raw) return {};
+        try { return JSON.parse(raw); } catch (_) { return {}; }
+    };
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-export function initDashboardPage(pageEl) {
     if (!pageEl || pageEl.dataset.novaPageInit === 'true') return;
     pageEl.dataset.novaPageInit = 'true';
 
@@ -368,3 +375,4 @@ export function initDashboardPage(pageEl) {
         });
     });
 }
+</script>

@@ -404,6 +404,7 @@
             'registerUrl' => route('register'),
         ]) }}"
     ></div>
+    @include('auth.scripts.script')
 </body>
 
 </html>

@@ -84,4 +84,5 @@
 
 @push('scripts')
     @include('pages.minutes-of-meeting.scripts.script')
+    @include('pages.minutes-of-meeting.scripts.index')
 @endpush
