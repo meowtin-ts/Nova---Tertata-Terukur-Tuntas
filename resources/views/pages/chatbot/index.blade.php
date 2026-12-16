@@ -76,6 +76,7 @@
                             <span class="d-inline-block rounded-circle me-1 nova-status-dot-online"></span>
                             <span data-i18n="chatbot.subtitle">Siap membantu pertanyaan proyek, MoM & operasional Nova</span>
                         </div>
+                        <div class="text-muted fs-9 mt-1 d-none" id="novaChatPageContext"></div>
                     </div>
                 </div>
             </div>
@@ -107,6 +108,15 @@
                         </svg>
                     </button>
                 </div>
+                <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+                    <label for="novaChatAttachment" class="btn btn-light btn-sm d-inline-flex align-items-center gap-1 mb-0">
+                        <span>Lampirkan Dokumen</span>
+                    </label>
+                    <input type="file" id="novaChatAttachment" class="d-none" accept=".pdf,.docx,.txt,.csv,.md,.json" />
+                    <span id="novaChatAttachmentInfo" class="text-muted fs-9"></span>
+                    <button type="button" id="novaChatAttachmentClear" class="btn btn-icon btn-sm btn-light d-none" aria-label="Hapus lampiran">&times;</button>
+                    <span class="text-muted fs-9 ms-auto">PDF, DOCX, TXT, CSV, MD &bull; maks 10 MB</span>
+                </div>
             </form>
         </div>
     </div>
@@ -114,5 +124,5 @@
 @endsection
 
 @push('scripts')
-<div class="d-none" data-nova-page="chatbot-index" data-nova-config="{{ json_encode($chatbotInitPayload) }}"></div>
+    @include('pages.chatbot.scripts.script')
 @endpush

@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initProjectIndexPage(pageEl) {
     const tableEl = document.getElementById('tableProject');
@@ -152,7 +152,7 @@ export function initProjectIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     type: 'DELETE',
-                    timeout: 15000,
+                    timeout: 10000,
                     data: { _token: getCsrfToken() },
                     headers: { Accept: 'application/json' },
                     success: (res) => {

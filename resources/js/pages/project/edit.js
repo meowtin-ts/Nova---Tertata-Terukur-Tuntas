@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initProjectEditPage(pageEl) {
     const formEl = document.getElementById('projectEditForm');
@@ -41,7 +41,7 @@ export function initProjectEditPage(pageEl) {
                         $.ajax({
                             url: `${taskDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
-                            timeout: 15000,
+                            timeout: 10000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {
@@ -100,7 +100,7 @@ export function initProjectEditPage(pageEl) {
                         $.ajax({
                             url: `${fileDeleteBaseUrl}/${id}`,
                             type: 'DELETE',
-                            timeout: 15000,
+                            timeout: 10000,
                             data: { _token: getCsrfToken() },
                             headers: { Accept: 'application/json' },
                             success: (res) => {

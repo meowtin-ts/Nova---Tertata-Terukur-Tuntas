@@ -4,10 +4,8 @@ namespace App\Services;
 
 use App\Models\ChatbotConversation;
 use App\Models\ChatbotMessage;
-use App\Models\MinutesOfMeeting;
-use App\Models\Project;
-use App\Models\ProjectTask;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -16,7 +14,7 @@ use Illuminate\Support\Str;
  */
 class ChatbotConversationService
 {
-    public function buildIndexData(User $user, int $requestedConversationId): array
+    public function buildIndexData(User $user, int $requestedConversationId, array $pageContext = []): array
     {
         $conversations = ChatbotConversation::where('user_id', $user->id)
             ->withCount('messages')
@@ -65,6 +63,7 @@ class ChatbotConversationService
             'activeConversationId' => $activeConversation?->id,
             'conversations' => $serializedConversations,
             'activeMessages' => $serializedMessages,
+            'pageContext' => $pageContext,
         ];
 
         return [
@@ -85,10 +84,14 @@ class ChatbotConversationService
         string $rawMessage,
         ?int $conversationId,
         array $fallbackHistory,
-        ChatbotService $chatbot
+        ChatbotService $chatbot,
+        array $pageContextInput = [],
+        ?UploadedFile $attachment = null,
+        ?ChatbotContextService $contextService = null
     ): array {
         $cleanMessage = trim($rawMessage);
-        $context = $this->buildUserContext($user);
+        $contextService ??= app(ChatbotContextService::class);
+        $context = $contextService->buildContext($user, $pageContextInput, $attachment);
 
         $conversation = $conversationId
             ? ChatbotConversation::where('user_id', $user->id)->findOrFail($conversationId)
@@ -113,7 +116,7 @@ class ChatbotConversationService
 
         $titleFromPrompt = Str::limit(preg_replace('/\s+/', ' ', $cleanMessage), 70) ?: 'Percakapan Baru';
 
-        [$conversation, $userMessage, $assistantMessage] = DB::transaction(function () use ($conversation, $user, $cleanMessage, $result, $titleFromPrompt) {
+        [$conversation, $userMessage, $assistantMessage] = DB::transaction(function () use ($conversation, $user, $cleanMessage, $result, $titleFromPrompt, $context) {
             if (!$conversation) {
                 $conversation = ChatbotConversation::create([
                     'user_id' => $user->id,
@@ -135,12 +138,7 @@ class ChatbotConversationService
                 'user_id' => $user->id,
                 'role' => 'assistant',
                 'content' => $result['reply'],
-                'meta' => [
-                    'key_slot' => $result['key_slot'],
-                    'model' => $result['model'],
-                    'fallback' => $result['fallback'],
-                    'attempts' => $result['attempts'],
-                ],
+                'meta' => $this->buildResultMeta($result, $context),
             ]);
 
             $conversation->updated_at = now();
@@ -153,12 +151,7 @@ class ChatbotConversationService
         return [
             'status' => true,
             'reply' => $result['reply'],
-            'meta' => [
-                'key_slot' => $result['key_slot'],
-                'model' => $result['model'],
-                'fallback' => $result['fallback'],
-                'attempts' => $result['attempts'],
-            ],
+            'meta' => $this->buildResultMeta($result, $context),
             'conversation' => $this->serializeConversation($conversation),
             'messages' => [
                 'user' => $this->serializeMessage($userMessage),
@@ -188,34 +181,21 @@ class ChatbotConversationService
         ];
     }
 
-    private function buildUserContext(?User $user): array
+    private function buildResultMeta(array $result, array $context): array
     {
-        if (!$user) {
-            return ['projects' => 0, 'pending_tasks' => 0, 'moms' => 0];
-        }
-
-        if ($user->role === 'admin') {
-            return [
-                'projects' => Project::count(),
-                'pending_tasks' => ProjectTask::where('status', '!=', 'completed')->count(),
-                'moms' => MinutesOfMeeting::count(),
-            ];
-        }
-
-        if ($user->role === 'manager') {
-            return [
-                'projects' => Project::where('created_by', $user->id)->count(),
-                'pending_tasks' => ProjectTask::whereHas('project', fn ($q) => $q->where('created_by', $user->id))
-                    ->where('status', '!=', 'completed')
-                    ->count(),
-                'moms' => MinutesOfMeeting::where('created_by', $user->id)->count(),
-            ];
-        }
-
         return [
-            'projects' => Project::whereHas('project_task', fn ($q) => $q->where('user_id', $user->id))->count(),
-            'pending_tasks' => ProjectTask::where('user_id', $user->id)->where('status', '!=', 'completed')->count(),
-            'moms' => MinutesOfMeeting::whereHas('project.project_task', fn ($q) => $q->where('user_id', $user->id))->count(),
+            'key_slot' => $result['key_slot'] ?? null,
+            'provider' => $result['provider'] ?? null,
+            'model' => $result['model'] ?? '-',
+            'fallback' => (bool) ($result['fallback'] ?? false),
+            'attempts' => $result['attempts'] ?? 0,
+            'error_reason' => $result['error_reason'] ?? null,
+            'document_errors' => array_slice((array) ($context['document_errors'] ?? []), 0, 5),
+            'documents' => array_map(fn ($d) => [
+                'name' => $d['name'] ?? 'dokumen',
+                'chars' => $d['chars'] ?? 0,
+                'source' => $d['source'] ?? 'upload',
+            ], array_slice((array) ($context['documents'] ?? []), 0, 5)),
         ];
     }
 }

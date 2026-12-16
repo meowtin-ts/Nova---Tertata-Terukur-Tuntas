@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Chatbot\AskChatbotRequest;
 use App\Models\ChatbotConversation;
 use App\Models\ChatbotMessage;
+use App\Services\ChatbotContextService;
 use App\Services\ChatbotConversationService;
 use App\Services\ChatbotService;
 use Illuminate\Http\Request;
@@ -14,11 +15,16 @@ use Illuminate\Support\Str;
 
 class ChatbotController extends Controller
 {
-    public function index(Request $request, ChatbotConversationService $conversationService)
+    public function index(Request $request, ChatbotConversationService $conversationService, ChatbotContextService $contextService)
     {
+        $user = Auth::user();
+        $fromPath = $contextService->sanitizeFromPath($request->query('from'));
+        $pageContext = $contextService->previewPageContext($user, $fromPath);
+
         $data = $conversationService->buildIndexData(
-            Auth::user(),
-            (int) $request->query('conversation_id', 0)
+            $user,
+            (int) $request->query('conversation_id', 0),
+            $pageContext
         );
 
         return view('pages.chatbot.index', $data);
@@ -114,7 +120,9 @@ class ChatbotController extends Controller
             (string) $validated['message'],
             !empty($validated['conversation_id']) ? (int) $validated['conversation_id'] : null,
             $validated['history'] ?? [],
-            $chatbot
+            $chatbot,
+            $validated['page_context'] ?? [],
+            $request->file('attachment')
         );
 
         return response()->json($payload);

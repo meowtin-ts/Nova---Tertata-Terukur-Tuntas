@@ -242,9 +242,9 @@ class NovaEnhancementsTest extends TestCase
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
         $expectedAccounts = [
-            'savioradmin@gmail.com' => 'admin',
+            'admin@gmail.com' => 'admin',
             'saviormanager@gmail.com' => 'manager',
-            'saviorstaff@gmail.com' => 'staff',
+            'dava@gmail.com' => 'staff',
         ];
 
         foreach ($expectedAccounts as $email => $role) {
@@ -256,7 +256,7 @@ class NovaEnhancementsTest extends TestCase
 
         // Wrong password triggers Glassmorphism error modal with is-open and preserves remember input
         $badLogin = $this->from(route('login'))->followingRedirects()->post(route('login'), [
-            'email' => 'savioradmin@gmail.com',
+            'email' => 'admin@gmail.com',
             'password' => 'wrong-password',
             'remember' => '1',
         ]);
@@ -267,12 +267,12 @@ class NovaEnhancementsTest extends TestCase
 
         // Login with Remember Me sets recaller cookie and remember_token
         $okLogin = $this->post(route('login'), [
-            'email' => 'savioradmin@gmail.com',
+            'email' => 'admin@gmail.com',
             'password' => '12341234',
             'remember' => '1',
         ]);
         $okLogin->assertRedirect('/');
-        $admin = User::where('email', 'savioradmin@gmail.com')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
         $this->assertNotEmpty($admin->remember_token);
         $okLogin->assertCookie(\Illuminate\Support\Facades\Auth::guard('web')->getRecallerName());
 
@@ -556,7 +556,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('data-prev-status', false)
             ->assertDontSee('modalProjectTargets', false);
 
-        $dashboardScript = file_get_contents(resource_path('js/pages/dashboard.js')) ?: '';
+        $dashboardScript = file_get_contents(resource_path('js/pages/dashboard/index.js')) ?: '';
         $this->assertStringContainsString("type: 'line'", $dashboardScript);
         $this->assertStringContainsString("curve: 'smooth'", $dashboardScript);
         $this->assertStringNotContainsString("type: 'bar'", $dashboardScript);
@@ -629,7 +629,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="client-index"', false);
 
-        $clientScript = file_get_contents(resource_path('js/pages/client.js')) ?: '';
+        $clientScript = file_get_contents(resource_path('js/pages/client/index.js')) ?: '';
         $this->assertStringContainsString("$('#clientTable').on('click', '.btn-delete'", $clientScript);
         $this->assertStringContainsString('NovaUI.confirm', $clientScript);
 
@@ -638,7 +638,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="mom-index"', false);
 
-        $momScript = file_get_contents(resource_path('js/pages/minutes-of-meeting-index.js')) ?: '';
+        $momScript = file_get_contents(resource_path('js/pages/minutes-of-meeting/index.js')) ?: '';
         $this->assertStringContainsString("$('#momTimelineContainer').on('click', '.btn-delete'", $momScript);
         $this->assertStringContainsString('NovaUI.confirm', $momScript);
 
@@ -647,7 +647,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="manager-report-index"', false);
 
-        $managerReportScript = file_get_contents(resource_path('js/pages/manager-report.js')) ?: '';
+        $managerReportScript = file_get_contents(resource_path('js/pages/manager-report/index.js')) ?: '';
         $this->assertStringContainsString("$('#MomTable').on('click', '.btn-delete'", $managerReportScript);
         $this->assertStringContainsString('NovaUI.confirm', $managerReportScript);
 

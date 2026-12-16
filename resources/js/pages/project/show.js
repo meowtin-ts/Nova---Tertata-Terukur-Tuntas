@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initProjectShowPage(pageEl) {
     const config = readPageConfig(pageEl);

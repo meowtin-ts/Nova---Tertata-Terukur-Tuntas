@@ -416,6 +416,13 @@ function handleNovaPageLoad() {
         el.remove();
     });
 
+    // Remember the last non-chatbot page so the chatbot can use it as page context.
+    try {
+        if (!/^\/support\/chatbot(\/|$)/.test(window.location.pathname)) {
+            sessionStorage.setItem('nova_last_page_path', window.location.pathname);
+        }
+    } catch (_) {}
+
     document.querySelectorAll('[data-nova-page]').forEach((el) => {
         const key = el.getAttribute('data-nova-page');
         const handler = window.__novaPageHandlers?.[key];

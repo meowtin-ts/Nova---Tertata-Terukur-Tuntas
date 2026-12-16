@@ -144,6 +144,16 @@ class StorageCleanupService
         $payload = array_values($uniqueTargets);
 
         DB::afterCommit(function () use ($payload) {
+            // For web requests, remove files after the response is sent so Delete
+            // and file-replace stays fast and never blocks the UI.
+            if (!app()->runningInConsole()) {
+                dispatch(function () use ($payload) {
+                    self::deleteIfUnreferenced($payload);
+                })->afterResponse();
+
+                return;
+            }
+
             self::deleteIfUnreferenced($payload);
         });
     }

@@ -1,4 +1,4 @@
-import { readPageConfig } from '../modules/state.js';
+import { readPageConfig } from '../../modules/state.js';
 
 export function initMomShowPage(pageEl) {
     const container = document.querySelector('#momShowPageBody [data-nova-mom-detail]');

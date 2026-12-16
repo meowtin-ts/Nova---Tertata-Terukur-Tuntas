@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initManagerReportPage(pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
@@ -274,7 +274,7 @@ export function initManagerReportPage(pageEl) {
                 $.ajax({
                     url: `${momBaseUrl}/${id}`,
                     method: 'DELETE',
-                    timeout: 15000,
+                    timeout: 10000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',

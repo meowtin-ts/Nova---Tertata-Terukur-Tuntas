@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initProfileIndexPage(pageEl) {
     if (!pageEl || pageEl.dataset.novaPageInit === 'true') return;

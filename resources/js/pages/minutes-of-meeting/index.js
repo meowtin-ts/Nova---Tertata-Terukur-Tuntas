@@ -1,4 +1,4 @@
-import { getCsrfToken, readPageConfig } from '../modules/state.js';
+import { getCsrfToken, readPageConfig } from '../../modules/state.js';
 
 export function initMomIndexPage(pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
@@ -174,7 +174,7 @@ export function initMomIndexPage(pageEl) {
                 $.ajax({
                     url: `${baseUrl}/${id}`,
                     method: 'DELETE',
-                    timeout: 15000,
+                    timeout: 10000,
                     data: { _token: csrfToken },
                     headers: {
                         Accept: 'application/json',

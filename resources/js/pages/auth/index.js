@@ -1,4 +1,4 @@
-import { readPageConfig } from '../modules/state.js';
+import { readPageConfig } from '../../modules/state.js';
 
 export function initAuthPage(pageEl) {
     const config = readPageConfig(pageEl);

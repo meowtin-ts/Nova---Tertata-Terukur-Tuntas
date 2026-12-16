@@ -1,4 +1,4 @@
-import { readPageConfig } from '../modules/state.js';
+import { readPageConfig } from '../../modules/state.js';
 
 export function initActivityLogPage(pageEl) {
     if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
