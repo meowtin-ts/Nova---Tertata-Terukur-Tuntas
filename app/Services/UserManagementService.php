@@ -4,21 +4,113 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Support\MediaStorage;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Handles User Management creation, updates, and safe cascading deletion.
+ * Handles User Management listing, creation, updates, and safe cascading deletion.
  */
 class UserManagementService
 {
+    /**
+     * Paginate users for API listing with the same filters as the web datatable.
+     *
+     * Supported filters: search, role (incl. "manager_staff"), date_range,
+     * sort_by, sort_dir, per_page.
+     */
+    public function paginateUsers(array $filters = []): LengthAwarePaginator
+    {
+        $query = User::query()->with('manager:id,name,email,role');
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('name', $like, "%{$search}%")
+                    ->orWhere('email', $like, "%{$search}%")
+                    ->orWhere('pic_user', $like, "%{$search}%")
+                    ->orWhere('role', $like, "%{$search}%");
+            });
+        }
+
+        $role = $filters['role'] ?? null;
+        if ($role !== null && $role !== '') {
+            if ($role === 'manager_staff') {
+                $query->whereIn('role', ['manager', 'staff']);
+            } else {
+                $query->where('role', $role);
+            }
+        }
+
+        $this->applyDateRangeFilter($query, 'created_at', $filters['date_range'] ?? null);
+
+        $sortDir = strtolower((string) ($filters['sort_dir'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+        $sortBy = (string) ($filters['sort_by'] ?? 'created_at');
+        if (! in_array($sortBy, ['name', 'email', 'role', 'pic_user', 'created_at', 'id'], true)) {
+            $sortBy = 'created_at';
+        }
+
+        $query->orderBy($sortBy, $sortDir)->orderBy('id', $sortDir);
+
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $perPage = max(1, min(100, $perPage === 0 ? 15 : $perPage));
+
+        return $query->paginate($perPage);
+    }
+
+    /**
+     * Load a user with manager, assigned tasks, and created projects for detail.
+     */
+    public function findWithRelations(int $id): User
+    {
+        return User::with(['manager', 'assignedTasks.project', 'createdProjects'])->findOrFail($id);
+    }
+
+    /**
+     * Resolve case-insensitive LIKE operator (PostgreSQL uses "ilike").
+     */
+    private function likeOperator(): string
+    {
+        try {
+            return DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        } catch (\Throwable $e) {
+            return 'like';
+        }
+    }
+
+    /**
+     * Apply a single date or date-range ("YYYY-MM-DD to YYYY-MM-DD") filter.
+     */
+    private function applyDateRangeFilter($query, string $column, ?string $dateRange): void
+    {
+        $raw = trim((string) $dateRange);
+        if ($raw === '') {
+            return;
+        }
+
+        $parts = preg_split('/\s+to\s+/i', $raw);
+        $start = trim($parts[0] ?? '');
+        $end = trim($parts[1] ?? $start);
+
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
+            return;
+        }
+
+        if ($start > $end) {
+            [$start, $end] = [$end, $start];
+        }
+
+        $query->whereDate($column, '>=', $start)->whereDate($column, '<=', $end);
+    }
+
     public function createUser(array $validated, ?UploadedFile $photo): array
     {
         if ($photo) {
-            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $photo->getClientOriginalName());
-            if (!MediaStorage::storeUploaded($photo, 'users', $filename)) {
+            $filename = time().'_'.preg_replace('/[^A-Za-z0-9._-]/', '_', $photo->getClientOriginalName());
+            if (! MediaStorage::storeUploaded($photo, 'users', $filename)) {
                 return [
                     'ok' => false,
                     'error' => MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi user tidak disimpan'),
@@ -41,7 +133,7 @@ class UserManagementService
     {
         if ($photo) {
             $stored = MediaStorage::storeUploaded($photo, 'users');
-            if (!$stored) {
+            if (! $stored) {
                 return [
                     'ok' => false,
                     'error' => MediaStorage::uploadFailureMessage('Foto user gagal diunggah ke storage, jadi perubahan tidak disimpan'),
@@ -50,7 +142,7 @@ class UserManagementService
             $validated['photo'] = basename($stored);
         }
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);

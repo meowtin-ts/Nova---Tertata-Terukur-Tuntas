@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\MinutesOfMeetingController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectTaskController;
 use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::apiResource('/clients', ClientController::class);
+    Route::apiResource('/users', UserManagementController::class);
 
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
 

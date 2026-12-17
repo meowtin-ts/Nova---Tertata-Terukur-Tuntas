@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Client;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,13 +14,13 @@ use Illuminate\Validation\ValidationException;
 class ClientService
 {
     /**
-     * Paginate clients for API listing with the same filters used by the web datatable.
+     * Build the filtered query shared by the web datatable and the API listing.
      *
-     * Supported filters: search, client_type, status, date_range, sort_by, sort_dir, per_page.
+     * Supported filters: search, client_type, status, date_range.
      */
-    public function paginate(array $filters = []): LengthAwarePaginator
+    public function filteredQuery(array $filters = []): Builder
     {
-        $query = Client::query()->withCount('projects');
+        $query = Client::query();
 
         $search = trim((string) ($filters['search'] ?? ''));
         $query->search($search, $this->likeOperator());
@@ -33,6 +34,18 @@ class ClientService
         }
 
         $this->applyDateRangeFilter($query, 'created_at', $filters['date_range'] ?? null);
+
+        return $query;
+    }
+
+    /**
+     * Paginate clients for API listing.
+     *
+     * Additional filters: sort_by, sort_dir, per_page.
+     */
+    public function paginate(array $filters = []): LengthAwarePaginator
+    {
+        $query = $this->filteredQuery($filters)->withCount('projects');
 
         $sortDir = strtolower((string) ($filters['sort_dir'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
         $sortBy = (string) ($filters['sort_by'] ?? 'created_at');

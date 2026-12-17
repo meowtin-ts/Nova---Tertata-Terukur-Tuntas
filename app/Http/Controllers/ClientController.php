@@ -5,18 +5,23 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Client\StoreClientRequest;
 use App\Http\Requests\Client\UpdateClientRequest;
 use App\Models\Client;
-use App\Models\Project;
+use App\Services\ClientService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Yajra\DataTables\Facades\DataTables;
 
 class ClientController extends Controller
 {
+    public function __construct(
+        private readonly ClientService $clientService
+    ) {}
+
     public function index(Request $request)
     {
         $breadcrumb = [
             'main' => 'Client',
-            'sub'  => 'Index'
+            'sub' => 'Index',
         ];
 
         $clientFilters = [
@@ -70,20 +75,14 @@ class ClientController extends Controller
 
     public function datatable(Request $request)
     {
-        $query = Client::query();
-
         $search = $this->resolveSearchQuery($request);
-        $query->search($search, $this->likeOperator());
 
-        if ($request->filled('client_type')) {
-            $query->where('client_type', $request->input('client_type'));
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-
-        $this->applyDateRangeFilter($query, 'created_at', $request->input('date_range'));
+        $query = $this->clientService->filteredQuery([
+            'search' => $search,
+            'client_type' => $request->input('client_type'),
+            'status' => $request->input('status'),
+            'date_range' => $request->input('date_range'),
+        ]);
 
         $sortDir = $this->resolveSortDir($request);
         if (empty($request->input('order'))) {
@@ -96,7 +95,8 @@ class ClientController extends Controller
                 $isActive = ($row->status ?? 'active') === 'active';
                 $badgeClass = $isActive ? 'badge-light-success' : 'badge-light-danger';
                 $label = $isActive ? 'Active' : 'Inactive';
-                return '<span class="badge ' . $badgeClass . '">' . $label . '</span>';
+
+                return '<span class="badge '.$badgeClass.'">'.$label.'</span>';
             })
             ->addColumn('action', function ($row) {
                 $user = Auth::user();
@@ -137,35 +137,13 @@ class ClientController extends Controller
 
     public function store(StoreClientRequest $request)
     {
-        $validated = $request->validated();
-
-        if (!empty($validated['client_code'])) {
-            $clientCode = $validated['client_code'];
-        } else {
-            $lastClient = Client::orderBy('id', 'desc')->first();
-            $lastNumber = $lastClient && preg_match('/(\d+)$/', (string) $lastClient->client_code, $m)
-                ? (int) $m[1]
-                : 0;
-            $nextNumber = $lastNumber + 1;
-            $clientCode = 'CL-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-        }
-
-        $client = Client::create([
-            'client_code' => $clientCode,
-            'client_name' => $validated['client_name'],
-            'client_type' => $validated['client_type'] ?? null,
-            'pic_name'    => $validated['pic_name'] ?? null,
-            'email'       => $validated['email'] ?? null,
-            'phone'       => $validated['phone'] ?? null,
-            'address'     => $validated['address'] ?? null,
-            'status'      => $validated['status'] ?? 'active',
-        ]);
+        $client = $this->clientService->createClient($request->validated());
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => true,
+                'status' => true,
                 'message' => 'Client berhasil ditambahkan',
-                'data'    => $client,
+                'data' => $client,
             ]);
         }
 
@@ -175,33 +153,23 @@ class ClientController extends Controller
     public function edit($id)
     {
         $client = Client::findOrFail($id);
-    
+
         return response()->json([
             'status' => true,
-            'data' => $client
+            'data' => $client,
         ]);
     }
 
     public function update(UpdateClientRequest $request, $id)
     {
-        $validated = $request->validated();
-
         $client = Client::findOrFail($id);
-        $client->update([
-            'client_name' => $validated['client_name'],
-            'client_type' => $validated['client_type'] ?? null,
-            'pic_name'    => $validated['pic_name'] ?? null,
-            'email'       => $validated['email'] ?? null,
-            'phone'       => $validated['phone'] ?? null,
-            'address'     => $validated['address'] ?? null,
-            'status'      => $validated['status'] ?? $client->status,
-        ]);
+        $client = $this->clientService->updateClient($client, $request->validated());
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => true,
+                'status' => true,
                 'message' => 'Client berhasil diperbarui',
-                'data'    => $client->fresh(),
+                'data' => $client,
             ]);
         }
 
@@ -210,12 +178,7 @@ class ClientController extends Controller
 
     public function show($id)
     {
-        $client = Client::with([
-            'projects' => fn ($q) => $q
-                ->orderByDesc('created_at')
-                ->orderByDesc('id')
-                ->select(['id', 'client_id', 'project_code', 'project_name', 'status', 'phase', 'progress', 'start_date', 'end_date']),
-        ])->findOrFail($id);
+        $client = $this->clientService->findWithProjects($id);
 
         return response()->json([
             'status' => true,
@@ -227,27 +190,23 @@ class ClientController extends Controller
     {
         $client = Client::findOrFail($id);
 
-        // Check only non-soft-deleted projects
-        if ($client->hasActiveProjects()) {
+        try {
+            $this->clientService->deleteClient($client);
+        } catch (ValidationException $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
-                    'status'  => false,
-                    'message' => 'Client masih memiliki proyek aktif. Silakan hapus semua proyek terlebih dahulu.'
+                    'status' => false,
+                    'message' => $e->validator->errors()->first('client'),
                 ], 422);
             }
+
             return redirect()->back()->with('error', 'Client masih memiliki proyek aktif.');
         }
 
-        // Hard-delete soft-deleted projects related to this client
-        // Ini perlu karena constraint cascadeOnDelete masih enforce pada soft-deleted rows
-        $client->forceDeleteTrashedProjects();
-
-        $client->delete();
-
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
-                'status'  => true,
-                'message' => 'Client berhasil dihapus'
+                'status' => true,
+                'message' => 'Client berhasil dihapus',
             ]);
         }
 
