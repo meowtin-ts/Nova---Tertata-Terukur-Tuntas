@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\MinutesOfMeetingController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectTaskController;
 use App\Http\Controllers\Api\SettingController;
@@ -36,6 +38,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
 
     Route::get('/settings', [SettingController::class, 'index']);
+
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::delete('/profile/photo', [ProfileController::class, 'deletePhoto']);
+    Route::delete('/profile/banner', [ProfileController::class, 'deleteBanner']);
+    Route::get('/profile/{id}', [ProfileController::class, 'showUser'])->whereNumber('id');
+
+    Route::get('/notifications', [NotificationController::class, 'unread']);
+    Route::put('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::put('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->whereNumber('id');
 
     Route::apiResource('/projects', ProjectController::class);
     Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);

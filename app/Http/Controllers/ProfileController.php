@@ -30,7 +30,7 @@ class ProfileController extends Controller
     {
         $result = $profileService->updateProfile(Auth::user(), $request->validated(), $request);
 
-        if (!$result['ok']) {
+        if (! $result['ok']) {
             return back()->withErrors($result['errors'])->withInput();
         }
 
@@ -38,18 +38,9 @@ class ProfileController extends Controller
             ->with('success', 'Profil berhasil diperbarui!');
     }
 
-    public function deletePhoto()
+    public function deletePhoto(ProfileService $profileService)
     {
-        $user = Auth::user();
-
-        if ($user->photo) {
-            $user->update([
-                'photo' => null,
-                'photo_pos_x' => 50,
-                'photo_pos_y' => 50,
-                'photo_zoom' => 1,
-            ]);
-
+        if ($profileService->resetPhoto(Auth::user())) {
             if (request()->expectsJson()) {
                 return response()->json(['status' => true, 'message' => 'Foto profil berhasil direset ke default.']);
             }
@@ -64,18 +55,9 @@ class ProfileController extends Controller
         return back()->with('error', 'Foto profil tidak ditemukan.');
     }
 
-    public function deleteBanner()
+    public function deleteBanner(ProfileService $profileService)
     {
-        $user = Auth::user();
-
-        if ($user->banner) {
-            $user->update([
-                'banner' => null,
-                'banner_pos_x' => 50,
-                'banner_pos_y' => 50,
-                'banner_zoom' => 1,
-            ]);
-
+        if ($profileService->resetBanner(Auth::user())) {
             if (request()->expectsJson()) {
                 return response()->json(['status' => true, 'message' => 'Banner profil berhasil direset ke default.']);
             }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -11,48 +12,15 @@ class NotificationController extends Controller
 {
     public function unread(Request $request)
     {
-        $userId = Auth::id();
-        $limit = max(1, min(50, (int) $request->query('limit', 15)));
-        $onlyUnread = $request->boolean('only_unread', false);
-
-        $query = Notification::forUser($userId)->with('actor');
-        if ($onlyUnread) {
-            $query->unread();
-        } else {
-            $query->orderByRaw('CASE WHEN read_at IS NULL THEN 0 ELSE 1 END');
-        }
-
-        $notifications = $query
-            ->latest()
-            ->limit($limit)
-            ->get()
-            ->map(function (Notification $n) {
-                $actorPhoto = $n->actor && $n->actor->photo
-                    ? url('/user-photo/' . basename($n->actor->photo))
-                    : asset('media/avatars/blank.png');
-                $target = $n->resolveTarget();
-
-                return [
-                    'id' => $n->id,
-                    'type' => $n->type,
-                    'title' => $n->title,
-                    'body' => $n->body,
-                    'url' => $target['url'],
-                    'has_target' => $target['has_target'],
-                    'target_available' => $target['target_available'],
-                    'read_at' => $n->read_at,
-                    'created_at' => $n->created_at,
-                    'actor' => [
-                        'id' => $n->actor?->id,
-                        'name' => $n->actor?->name ?? 'System',
-                        'photo' => $actorPhoto,
-                    ],
-                ];
-            });
+        $user = Auth::user();
 
         return response()->json([
-            'notifications' => $notifications,
-            'unread_count' => Notification::forUser($userId)->unread()->count(),
+            'notifications' => NotificationService::unreadFor(
+                $user,
+                (int) $request->query('limit', 15),
+                $request->boolean('only_unread', false)
+            ),
+            'unread_count' => NotificationService::unreadCount($user),
         ]);
     }
 
@@ -61,15 +29,13 @@ class NotificationController extends Controller
         $notification = Notification::findOrFail($id);
         Gate::authorize('update', $notification);
 
-        if ($notification->read_at === null) {
-            $notification->markAsRead();
-        }
+        NotificationService::markAsRead($notification);
 
         $target = $notification->resolveTarget();
 
         return response()->json([
             'status' => true,
-            'unread_count' => Notification::forUser(Auth::id())->unread()->count(),
+            'unread_count' => NotificationService::unreadCount(Auth::user()),
             'url' => $target['url'],
             'has_target' => $target['has_target'],
             'target_available' => $target['target_available'],
@@ -78,7 +44,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead()
     {
-        Notification::forUser(Auth::id())->unread()->update(['read_at' => now()]);
+        NotificationService::markAllAsRead(Auth::user());
 
         return response()->json([
             'status' => true,
@@ -95,7 +61,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'status' => true,
-            'unread_count' => Notification::forUser(Auth::id())->unread()->count(),
+            'unread_count' => NotificationService::unreadCount(Auth::user()),
         ]);
     }
 }
