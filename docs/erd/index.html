@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERD Nova</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f7f8fa; color: #1f2937; }
+    h1 { font-size: 22px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; overflow: auto; }
+    .mermaid { text-align: center; }
+    .err { color: #b91c1c; font-size: 13px; }
+    @media print { body { background: #fff; } }
+  </style>
+</head>
+<body>
+  <h1>ERD Database Nova</h1>
+  <div class="card"><pre class="mermaid" id="erd"></pre></div>
+  <div class="err" id="err"></div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const pre = document.getElementById('erd');
+    const err = document.getElementById('err');
+    mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+    try {
+      const res = await fetch('nova.mmd');
+      if (!res.ok) throw new Error('Gagal memuat nova.mmd. Buka lewat server lokal, bukan file://');
+      pre.textContent = await res.text();
+      await mermaid.run({ nodes: [pre] });
+    } catch (e) {
+      err.textContent = e.message;
+    }
+  </script>
+</body>
+</html>

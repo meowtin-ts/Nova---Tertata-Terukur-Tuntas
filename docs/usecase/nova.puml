@@ -1,0 +1,90 @@
+@startuml UseCase Nova - Semua Role
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Staff" as Staff
+actor "Manager" as Manager
+actor "Admin" as Admin
+
+Staff <|-- Manager
+Manager <|-- Admin
+
+rectangle "Sistem Nova" {
+  usecase "Register" as UC_Register
+  usecase "Login" as UC_Login
+  usecase "Logout" as UC_Logout
+  usecase "Lihat Dashboard" as UC_Dash
+
+  usecase "Lihat Project" as UC_ViewProject
+  usecase "Download Dokumen Project" as UC_DownloadDoc
+  usecase "Ubah Status Task & Progres" as UC_Status
+  usecase "Kelola Project" as UC_Project
+  usecase "Kelola Task" as UC_Task
+  usecase "Kelola Dokumen Project" as UC_Doc
+
+  usecase "Lihat Client" as UC_ViewClient
+  usecase "Kelola Client" as UC_Client
+
+  usecase "Kelola Minutes of Meeting" as UC_MOM
+  usecase "Cetak PDF MOM" as UC_PDF
+
+  usecase "Kirim Manager Report ke Admin" as UC_SendReport
+  usecase "Terima Manager Report" as UC_RecvReport
+  usecase "Lihat Activity Log Tim Sendiri" as UC_LogTeam
+  usecase "Lihat Activity Log Semua User" as UC_LogAll
+  usecase "Kelola User" as UC_User
+  usecase "Lihat Profil User Lain" as UC_OtherProfile
+  usecase "Kelola Settings Aplikasi" as UC_AppSetting
+
+  usecase "Kelola Profil Pribadi" as UC_MyProfile
+  usecase "Kelola Notifikasi" as UC_Notif
+  usecase "Gunakan Chatbot Support" as UC_Chat
+  usecase "Kelola Playlist Audio" as UC_Playlist
+  usecase "Kelola Settings Pribadi" as UC_MySetting
+}
+
+' Tamu
+UC_Register ..> UC_Login : <<include>>
+
+' Semua role (Staff, Manager, Admin)
+Staff --> UC_Login
+Staff --> UC_Logout
+Staff --> UC_Dash
+Staff --> UC_ViewProject
+Staff --> UC_Status
+Staff --> UC_ViewClient
+Staff --> UC_MOM
+Staff --> UC_MyProfile
+Staff --> UC_Notif
+Staff --> UC_Chat
+Staff --> UC_MySetting
+
+' Menu yang bisa dipakai staff (playlist diputar), manager & admin bisa kelola
+Staff --> UC_Playlist
+
+' Manager & Admin
+Manager --> UC_Project
+Manager --> UC_Task
+Manager --> UC_Doc
+Manager --> UC_Client
+Manager --> UC_SendReport
+Manager --> UC_LogTeam
+Manager --> UC_User
+Manager --> UC_OtherProfile
+Manager --> UC_AppSetting
+
+' Admin
+Admin --> UC_RecvReport
+Admin --> UC_LogAll
+
+' Relasi include / extend
+UC_Dash ..> UC_Login : <<include>>
+UC_Project ..> UC_Login : <<include>>
+UC_Logout ..> UC_Login : <<include>>
+UC_Task ..> UC_Project : <<extend>>
+UC_Doc ..> UC_Project : <<extend>>
+UC_DownloadDoc ..> UC_ViewProject : <<extend>>
+UC_Status ..> UC_ViewProject : <<extend>>
+UC_PDF ..> UC_MOM : <<extend>>
+UC_RecvReport ..> UC_SendReport : <<include>>
+@enduml

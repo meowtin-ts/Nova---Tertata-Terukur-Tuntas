@@ -1,0 +1,112 @@
+flowchart TD
+    Start(["Mulai"]) --> A["Buka halaman login"]
+    A --> B{"Pilih cara login"}
+
+    B -- "Email & password" --> C[/"Isi email dan password"/]
+    C --> D{"Email & password benar?"}
+    D -- "Tidak" --> A
+    D -- "Ya" --> E["Login berhasil, sesi dibuat, tampil splash"]
+    B -- "Google OAuth" --> F{"Email Google tersedia?"}
+    F -- "Tidak" --> A
+    F -- "Ya" --> G{"Akun sudah terdaftar?"}
+    G -- "Belum" --> H["Buat akun baru dengan role staff"]
+    G -- "Sudah" --> E
+    H --> E
+
+    E --> I["Masuk Dashboard - tampilan proyek terkait saya"]
+    I --> I1["Lihat ringkasan task, progres, target task"]
+    I1 --> I2[/"Toggle target task di Dashboard"/]
+    I2 --> I3["Perubahan tersimpan"]
+    I3 --> Menu{"Pilih menu"}
+
+    Menu -- "Project" --> P0[/"Lihat daftar project + cari, filter, urutkan"/]
+    P0 --> P1{"Aksi project"}
+    P1 -- "Buka detail" --> P2["Lihat detail project, task, dokumen, progres"]
+    P2 --> P3{"Aksi yang diizinkan"}
+    P3 -- "Download dokumen" --> P4[/"Download dokumen project"/]
+    P3 -- "Ubah status task" --> P5["Ubah status task yang ditugaskan"]
+    P3 -- "Ubah progres" --> P6[/"Input progres project"/]
+    P3 -- "Kembali" --> Menu
+    P4 --> P2
+    P5 --> P7["Simpan perubahan + catat log"]
+    P6 --> P7
+    P7 --> P2
+    P1 -- "Kembali" --> Menu
+
+    Menu -- "Client" --> C0[/"Lihat daftar client + cari, filter"/]
+    C0 --> C1["Lihat detail client dan project terkait"]
+    C1 --> Menu
+    C0 --> Menu
+
+    Menu -- "Minutes of Meeting" --> M0[/"Lihat daftar MOM + cari, filter"/]
+    M0 --> M1{"Aksi MOM"}
+    M1 -- "Buat MOM" --> M2[/"Isi form MOM: project, tanggal, jam, expiry, lokasi, topik, kategori, peserta, hasil diskusi, task developer, task client, lampiran, catatan"/]
+    M2 --> M3["Simpan MOM + lampiran ke storage"]
+    M3 --> M4["Lihat detail MOM + lampiran"]
+    M1 -- "Buka detail" --> M4
+    M4 --> M5{"Aksi di detail"}
+    M5 -- "Cetak PDF" --> M6[/"Generate PDF MOM"/]
+    M5 -- "Edit" --> M7["Ubah data MOM"] --> M3
+    M5 -- "Hapus" --> M8["Hapus MOM"] --> M3
+    M5 -- "Kembali" --> Menu
+    M6 --> M4
+    M1 -- "Kembali" --> Menu
+
+    Menu -- "Profil" --> F0[/"Lihat profil sendiri"/]
+    F0 --> F1{"Aksi profil"}
+    F1 -- "Edit profil" --> F2["Ubah nama, foto, banner, posisi & zoom foto/banner"]
+    F2 --> F3["Simpan profil + catat activity log"]
+    F1 -- "Hapus foto" --> F4["Hapus foto profil"] --> F3
+    F1 -- "Hapus banner" --> F5["Hapus banner"] --> F3
+    F1 -- "Kembali" --> Menu
+    F3 --> F0
+
+    Menu -- "Notifikasi" --> N0[/"Lihat daftar notifikasi belum dibaca"/]
+    N0 --> N1{"Aksi notifikasi"}
+    N1 -- "Buka notifikasi" --> N2["Tandai sudah dibaca"] --> N3["Buka link terkait jika ada"]
+    N1 -- "Baca semua" --> N4["Tandai semua notifikasi sudah dibaca"]
+    N1 -- "Hapus" --> N5["Hapus notifikasi"]
+    N1 -- "Kembali" --> Menu
+    N2 --> N0
+    N3 --> Menu
+    N4 --> N0
+    N5 --> N0
+
+    Menu -- "Chatbot Support" --> B0{"Konversasi sudah ada?"}
+    B0 -- "Belum" --> B1["Buat konversasi baru"]
+    B0 -- "Sudah" --> B2["Pilih konversasi dari daftar"]
+    B1 --> B3[/"Tulis pertanyaan"/]
+    B2 --> B3
+    B3 --> B4["ChatbotService susun konteks + kirim ke AI"]
+    B4 --> B5["Simpan pesan ke database"]
+    B5 --> B6[/"Tampilkan jawaban AI"/]
+    B6 --> B7{"Aksi chatbot"}
+    B7 -- "Tanya lagi" --> B3
+    B7 -- "Hapus konversasi" --> B8["Hapus konversasi"] --> B0
+    B7 -- "Bersihkan riwayat" --> B9["Hapus semua riwayat chatbot"] --> B0
+    B7 -- "Kembali" --> Menu
+
+    Menu -- "Playlist Audio" --> A0[/"Lihat daftar lagu"/]
+    A0 --> A1{"Aksi playlist"}
+    A1 -- "Putar lagu" --> A2["Putar lagu di panel musik"]
+    A1 -- "Kembali" --> Menu
+    A2 --> A0
+
+    Menu -- "Settings pribadi" --> T0[/"Lihat preferensi pribadi"/]
+    T0 --> T1{"Aksi preferensi"}
+    T1 -- "Ubah preferensi" --> T2["Ubah tema, bahasa, notifikasi, email, musik, volume, sidebar, timezone, format tanggal, item per halaman"]
+    T2 --> T3["Simpan preferensi"]
+    T1 -- "Reset preferensi" --> T4["Kembalikan ke default"]
+    T1 -- "Kembali" --> Menu
+    T3 --> T0
+    T4 --> T0
+
+    Menu -- "Coba menu khusus admin/manager" --> X0{"Akses diizinkan?"}
+    X0 -- "Tidak" --> X1[/"Halaman 403 - tidak punya hak akses"/]
+    X0 -- "Ya" --> Menu
+    X1 --> Menu
+
+    Menu -- "Logout" --> O0["Kirim request logout"]
+    O0 --> O1["Sesi dihapus + token CSRF diganti"]
+    O1 --> O2["Redirect ke halaman login"]
+    O2 --> End(["Selesai"])

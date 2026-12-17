@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flowchart Nova per Role</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f7f8fa; color: #1f2937; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; margin-top: 32px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; overflow-x: auto; }
+    .mermaid { text-align: center; }
+    @media print { body { background: #fff; } .card { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <h1>Flowchart Nova per Role</h1>
+
+  <h2>1. Alur Lengkap Role Admin</h2>
+  <div class="card"><pre class="mermaid">
+flowchart TD
+    Start(["Mulai"]) --> A["Buka halaman login"]
+    A --> B{"Pilih cara login"}
+
+    B -- "Email & password" --> C[/"Isi email dan password"/]
+    C --> D{"Email & password benar?"}
+    D -- "Tidak" --> A
+    D -- "Ya" --> E["Login berhasil, sesi dibuat, tampil splash"]
+    B -- "Google OAuth" --> F{"Email Google tersedia?"}
+    F -- "Tidak" --> A
+    F -- "Ya" --> G{"Akun sudah terdaftar?"}
+    G -- "Belum" --> H["Buat akun baru dengan role staff"]
+    G -- "Sudah" --> E
+    H --> E
+
+    E --> I["Masuk Dashboard - tampilan seluruh sistem"]
+    I --> I1["Lihat statistik, ringkasan bulanan, target task, aktivitas terbaru"]
+    I1 --> I2[/"Toggle target task di Dashboard"/]
+    I2 --> I3["Perubahan tersimpan"]
+    I3 --> Menu{"Pilih menu"}
+
+    Menu -- "Project" --> P0[/"Lihat daftar project + cari, filter, urutkan"/]
+    P0 --> P1{"Aksi project"}
+    P1 -- "Buat project" --> P2[/"Isi form project: client, tanggal, status, phase, tipe, prioritas, kontrak, PIC, risk"/]
+    P2 --> P3["Simpan project + catat activity log"]
+    P3 --> P4{"Tambah data project?"}
+    P4 -- "Tambah task" --> P5["Isi task + assign user"]
+    P5 --> P3
+    P4 -- "Upload dokumen" --> P6["Upload dokumen project"]
+    P6 --> P3
+    P4 -- "Selesai" --> P0
+    P1 -- "Buka detail" --> P7["Lihat detail project, task, dokumen, progres"]
+    P7 --> P8{"Aksi di detail"}
+    P8 -- "Edit project" --> P9["Ubah data project lalu simpan"] --> P3
+    P8 -- "Kelola task" --> P10["Tambah / ubah / hapus task"] --> P3
+    P10 --> P11["Assign user ke task"]
+    P11 --> P3
+    P8 -- "Ubah status task" --> P12["Ubah status task & progres project"] --> P3
+    P8 -- "Kelola dokumen" --> P13["Upload / download / hapus dokumen"] --> P3
+    P8 -- "Hapus project" --> P14["Soft delete project"] --> P3
+    P8 -- "Kembali" --> Menu
+    P1 -- "Hapus task / dokumen" --> P15["Hapus task atau dokumen project"] --> P3
+    P1 -- "Kembali" --> Menu
+
+    Menu -- "Client" --> C0[/"Lihat daftar client + cari, filter"/]
+    C0 --> C1{"Aksi client"}
+    C1 -- "Tambah" --> C2[/"Isi form client"/] --> C3["Simpan client + catat activity log"]
+    C1 -- "Detail" --> C4["Lihat detail client dan project terkait"]
+    C1 -- "Edit" --> C5["Ubah data client"] --> C3
+    C1 -- "Hapus" --> C6["Hapus client"] --> C3
+    C1 -- "Kembali" --> Menu
+    C3 --> C0
+    C4 --> Menu
+
+    Menu -- "Minutes of Meeting" --> M0[/"Lihat daftar MOM + cari, filter"/]
+    M0 --> M1{"Aksi MOM"}
+    M1 -- "Buat MOM" --> M2[/"Isi form MOM: project, tanggal, jam, expiry, lokasi, topik, kategori, peserta, hasil diskusi, task developer, task client, lampiran, catatan"/]
+    M2 --> M3["Simpan MOM + lampiran ke storage"]
+    M3 --> M4["Lihat detail MOM + lampiran"]
+    M1 -- "Buka detail" --> M4
+    M4 --> M5{"Aksi di detail"}
+    M5 -- "Cetak PDF" --> M6[/"Generate PDF MOM"/]
+    M5 -- "Edit" --> M7["Ubah data MOM"] --> M3
+    M5 -- "Hapus" --> M8["Hapus MOM"] --> M3
+    M5 -- "Kembali" --> Menu
+    M6 --> M4
+    M1 -- "Kembali" --> Menu
+
+    Menu -- "Manager Report" --> R0[/"Lihat daftar laporan yang masuk dari manager"/]
+    R0 --> R1["Buka detail laporan manager"]
+    R1 --> Menu
+
+    Menu -- "Activity Log" --> L0[/"Lihat semua log aktivitas"/]
+    L0 --> L1["Filter user, modul, aksi, tanggal"]
+    L1 --> L0
+    L0 --> L2["Buka detail log: aktor, subject, nilai lama & baru, IP, user agent"]
+    L2 --> Menu
+
+    Menu -- "User Management" --> U0[/"Lihat daftar user + cari, filter"/]
+    U0 --> U1{"Aksi user"}
+    U1 -- "Tambah user" --> U2[/"Isi form user: nama, email, role, atasan, password"/] --> U3["Simpan user + catat activity log"]
+    U1 -- "Detail" --> U4["Lihat detail user"]
+    U1 -- "Edit" --> U5["Ubah data user"] --> U3
+    U1 -- "Hapus" --> U6["Hapus user"] --> U3
+    U1 -- "Lihat profil user lain" --> U7["Lihat profil user lain mode baca-saja"]
+    U1 -- "Kembali" --> Menu
+    U3 --> U0
+    U4 --> Menu
+    U7 --> Menu
+
+    Menu -- "Settings aplikasi" --> S0[/"Lihat daftar setting aplikasi"/]
+    S0 --> S1{"Aksi setting"}
+    S1 -- "Tambah setting" --> S2["Isi key, label, value, grup, deskripsi"] --> S4["Simpan setting"]
+    S1 -- "Edit setting" --> S3["Ubah setting"] --> S4
+    S1 -- "Hapus setting" --> S5["Hapus setting"] --> S4
+    S1 -- "Tes koneksi" --> S6["Tes koneksi Supabase"]
+    S1 -- "Kembali" --> Menu
+    S4 --> S0
+    S6 --> S0
+
+    Menu -- "Profil" --> F0[/"Lihat profil sendiri"/]
+    F0 --> F1{"Aksi profil"}
+    F1 -- "Edit profil" --> F2["Ubah nama, foto, banner, posisi & zoom foto/banner"]
+    F2 --> F3["Simpan profil + catat activity log"]
+    F1 -- "Hapus foto" --> F4["Hapus foto profil"] --> F3
+    F1 -- "Hapus banner" --> F5["Hapus banner"] --> F3
+    F1 -- "Kembali" --> Menu
+    F3 --> F0
+
+    Menu -- "Notifikasi" --> N0[/"Lihat daftar notifikasi belum dibaca"/]
+    N0 --> N1{"Aksi notifikasi"}
+    N1 -- "Buka notifikasi" --> N2["Tandai sudah dibaca"] --> N3["Buka link terkait jika ada"]
+    N1 -- "Baca semua" --> N4["Tandai semua notifikasi sudah dibaca"]
+    N1 -- "Hapus" --> N5["Hapus notifikasi"]
+    N1 -- "Kembali" --> Menu
+    N2 --> N0
+    N3 --> Menu
+    N4 --> N0
+    N5 --> N0
+
+    Menu -- "Chatbot Support" --> B0{"Konversasi sudah ada?"}
+    B0 -- "Belum" --> B1["Buat konversasi baru"]
+    B0 -- "Sudah" --> B2["Pilih konversasi dari daftar"]
+    B1 --> B3[/"Tulis pertanyaan"/]
+    B2 --> B3
+    B3 --> B4["ChatbotService susun konteks + kirim ke AI"]
+    B4 --> B5["Simpan pesan ke database"]
+    B5 --> B6[/"Tampilkan jawaban AI"/]
+    B6 --> B7{"Aksi chatbot"}
+    B7 -- "Tanya lagi" --> B3
+    B7 -- "Hapus konversasi" --> B8["Hapus konversasi"] --> B0
+    B7 -- "Bersihkan riwayat" --> B9["Hapus semua riwayat chatbot"] --> B0
+    B7 -- "Kembali" --> Menu
+
+    Menu -- "Playlist Audio" --> A0[/"Lihat daftar lagu"/]
+    A0 --> A1{"Aksi playlist"}
+    A1 -- "Upload lagu" --> A2["Isi judul + upload file audio"] --> A4["Simpan data lagu"]
+    A1 -- "Putar lagu" --> A3["Putar lagu di panel musik"]
+    A1 -- "Ubah lagu" --> A5["Ubah judul / urutan lagu"] --> A4
+    A1 -- "Hapus lagu" --> A6["Hapus lagu"] --> A4
+    A1 -- "Kembali" --> Menu
+    A4 --> A0
+    A3 --> A0
+
+    Menu -- "Settings pribadi" --> T0[/"Lihat preferensi pribadi"/]
+    T0 --> T1{"Aksi preferensi"}
+    T1 -- "Ubah preferensi" --> T2["Ubah tema, bahasa, notifikasi, email, musik, volume, sidebar, timezone, format tanggal, item per halaman"]
+    T2 --> T3["Simpan preferensi"]
+    T1 -- "Reset preferensi" --> T4["Kembalikan ke default"]
+    T1 -- "Kembali" --> Menu
+    T3 --> T0
+    T4 --> T0
+
+    Menu -- "Logout" --> X0["Kirim request logout"]
+    X0 --> X1["Sesi dihapus + token CSRF diganti"]
+    X1 --> X2["Redirect ke halaman login"]
+    X2 --> End(["Selesai"])
+  </pre></div>
+  <h2>2. Alur Lengkap Role Manager</h2>
+  <div class="card"><pre class="mermaid">
+flowchart TD
+    Start(["Mulai"]) --> A["Buka halaman login"]
+    A --> B{"Pilih cara login"}
+
+    B -- "Email & password" --> C[/"Isi email dan password"/]
+    C --> D{"Email & password benar?"}
+    D -- "Tidak" --> A
+    D -- "Ya" --> E["Login berhasil, sesi dibuat, tampil splash"]
+    B -- "Google OAuth" --> F{"Email Google tersedia?"}
+    F -- "Tidak" --> A
+    F -- "Ya" --> G{"Akun sudah terdaftar?"}
+    G -- "Belum" --> H["Buat akun baru dengan role staff"]
+    G -- "Sudah" --> E
+    H --> E
+
+    E --> I["Masuk Dashboard - tampilan tim & proyek"]
+    I --> I1["Lihat statistik tim, ringkasan bulanan, target task, proyek tim terakhir"]
+    I1 --> I2[/"Toggle target task di Dashboard"/]
+    I2 --> I3["Perubahan tersimpan"]
+    I3 --> Menu{"Pilih menu"}
+
+    Menu -- "Project" --> P0[/"Lihat daftar project + cari, filter, urutkan"/]
+    P0 --> P1{"Aksi project"}
+    P1 -- "Buat project" --> P2[/"Isi form project: client, tanggal, status, phase, tipe, prioritas, kontrak, PIC, risk"/]
+    P2 --> P3["Simpan project + catat activity log"]
+    P3 --> P4{"Tambah data project?"}
+    P4 -- "Tambah task" --> P5["Isi task + assign user"]
+    P5 --> P3
+    P4 -- "Upload dokumen" --> P6["Upload dokumen project"]
+    P6 --> P3
+    P4 -- "Selesai" --> P0
+    P1 -- "Buka detail" --> P7["Lihat detail project, task, dokumen, progres"]
+    P7 --> P8{"Aksi di detail"}
+    P8 -- "Edit project" --> P9["Ubah data project lalu simpan"] --> P3
+    P8 -- "Kelola task" --> P10["Tambah / ubah / hapus task"] --> P3
+    P10 --> P11["Assign user ke task"]
+    P11 --> P3
+    P8 -- "Ubah status task" --> P12["Ubah status task & progres project"] --> P3
+    P8 -- "Kelola dokumen" --> P13["Upload / download / hapus dokumen"] --> P3
+    P8 -- "Hapus project" --> P14["Soft delete project"] --> P3
+    P8 -- "Kembali" --> Menu
+    P1 -- "Hapus task / dokumen" --> P15["Hapus task atau dokumen project"] --> P3
+    P1 -- "Kembali" --> Menu
+
+    Menu -- "Client" --> C0[/"Lihat daftar client + cari, filter"/]
+    C0 --> C1{"Aksi client"}
+    C1 -- "Tambah" --> C2[/"Isi form client"/] --> C3["Simpan client + catat activity log"]
+    C1 -- "Detail" --> C4["Lihat detail client dan project terkait"]
+    C1 -- "Edit" --> C5["Ubah data client"] --> C3
+    C1 -- "Hapus" --> C6["Hapus client"] --> C3
+    C1 -- "Kembali" --> Menu
+    C3 --> C0
+    C4 --> Menu
+
+    Menu -- "Minutes of Meeting" --> M0[/"Lihat daftar MOM + cari, filter"/]
+    M0 --> M1{"Aksi MOM"}
+    M1 -- "Buat MOM" --> M2[/"Isi form MOM: project, tanggal, jam, expiry, lokasi, topik, kategori, peserta, hasil diskusi, task developer, task client, lampiran, catatan"/]
+    M2 --> M3["Simpan MOM + lampiran ke storage"]
+    M3 --> M4["Lihat detail MOM + lampiran"]
+    M1 -- "Buka detail" --> M4
+    M4 --> M5{"Aksi di detail"}
+    M5 -- "Cetak PDF" --> M6[/"Generate PDF MOM"/]
+    M5 -- "Edit" --> M7["Ubah data MOM"] --> M3
+    M5 -- "Hapus" --> M8["Hapus MOM"] --> M3
+    M5 -- "Kembali" --> Menu
+    M6 --> M4
+    M1 -- "Kembali" --> Menu
+
+    Menu -- "Manager Report" --> R0[/"Lihat daftar admin penerima laporan"/]
+    R0 --> R1["Tulis laporan manager"]
+    R1 --> R2{"Laporan valid?"}
+    R2 -- "Tidak" --> R1
+    R2 -- "Ya" --> R3["Pilih admin penerima lalu kirim laporan"]
+    R3 --> R4["Laporan tersimpan + notifikasi ke admin"]
+    R4 --> Menu
+
+    Menu -- "Activity Log" --> L0[/"Lihat log aktivitas tim sendiri"/]
+    L0 --> L1["Filter user, modul, aksi, tanggal"]
+    L1 --> L0
+    L0 --> L2["Buka detail log: aktor, subject, nilai lama & baru, IP, user agent"]
+    L2 --> Menu
+
+    Menu -- "User Management" --> U0[/"Lihat daftar user + cari, filter"/]
+    U0 --> U1{"Aksi user"}
+    U1 -- "Tambah user" --> U2[/"Isi form user: nama, email, role, atasan, password"/] --> U3["Simpan user + catat activity log"]
+    U1 -- "Detail" --> U4["Lihat detail user"]
+    U1 -- "Edit" --> U5["Ubah data user"] --> U3
+    U1 -- "Hapus" --> U6["Hapus user"] --> U3
+    U1 -- "Lihat profil user lain" --> U7["Lihat profil user lain mode baca-saja"]
+    U1 -- "Kembali" --> Menu
+    U3 --> U0
+    U4 --> Menu
+    U7 --> Menu
+
+    Menu -- "Settings aplikasi" --> S0[/"Lihat daftar setting aplikasi"/]
+    S0 --> S1{"Aksi setting"}
+    S1 -- "Tambah setting" --> S2["Isi key, label, value, grup, deskripsi"] --> S4["Simpan setting"]
+    S1 -- "Edit setting" --> S3["Ubah setting"] --> S4
+    S1 -- "Hapus setting" --> S5["Hapus setting"] --> S4
+    S1 -- "Tes koneksi" --> S6["Tes koneksi Supabase"]
+    S1 -- "Kembali" --> Menu
+    S4 --> S0
+    S6 --> S0
+
+    Menu -- "Profil" --> F0[/"Lihat profil sendiri"/]
+    F0 --> F1{"Aksi profil"}
+    F1 -- "Edit profil" --> F2["Ubah nama, foto, banner, posisi & zoom foto/banner"]
+    F2 --> F3["Simpan profil + catat activity log"]
+    F1 -- "Hapus foto" --> F4["Hapus foto profil"] --> F3
+    F1 -- "Hapus banner" --> F5["Hapus banner"] --> F3
+    F1 -- "Kembali" --> Menu
+    F3 --> F0
+
+    Menu -- "Notifikasi" --> N0[/"Lihat daftar notifikasi belum dibaca"/]
+    N0 --> N1{"Aksi notifikasi"}
+    N1 -- "Buka notifikasi" --> N2["Tandai sudah dibaca"] --> N3["Buka link terkait jika ada"]
+    N1 -- "Baca semua" --> N4["Tandai semua notifikasi sudah dibaca"]
+    N1 -- "Hapus" --> N5["Hapus notifikasi"]
+    N1 -- "Kembali" --> Menu
+    N2 --> N0
+    N3 --> Menu
+    N4 --> N0
+    N5 --> N0
+
+    Menu -- "Chatbot Support" --> B0{"Konversasi sudah ada?"}
+    B0 -- "Belum" --> B1["Buat konversasi baru"]
+    B0 -- "Sudah" --> B2["Pilih konversasi dari daftar"]
+    B1 --> B3[/"Tulis pertanyaan"/]
+    B2 --> B3
+    B3 --> B4["ChatbotService susun konteks + kirim ke AI"]
+    B4 --> B5["Simpan pesan ke database"]
+    B5 --> B6[/"Tampilkan jawaban AI"/]
+    B6 --> B7{"Aksi chatbot"}
+    B7 -- "Tanya lagi" --> B3
+    B7 -- "Hapus konversasi" --> B8["Hapus konversasi"] --> B0
+    B7 -- "Bersihkan riwayat" --> B9["Hapus semua riwayat chatbot"] --> B0
+    B7 -- "Kembali" --> Menu
+
+    Menu -- "Playlist Audio" --> A0[/"Lihat daftar lagu"/]
+    A0 --> A1{"Aksi playlist"}
+    A1 -- "Upload lagu" --> A2["Isi judul + upload file audio"] --> A4["Simpan data lagu"]
+    A1 -- "Putar lagu" --> A3["Putar lagu di panel musik"]
+    A1 -- "Ubah lagu" --> A5["Ubah judul / urutan lagu"] --> A4
+    A1 -- "Hapus lagu" --> A6["Hapus lagu"] --> A4
+    A1 -- "Kembali" --> Menu
+    A4 --> A0
+    A3 --> A0
+
+    Menu -- "Settings pribadi" --> T0[/"Lihat preferensi pribadi"/]
+    T0 --> T1{"Aksi preferensi"}
+    T1 -- "Ubah preferensi" --> T2["Ubah tema, bahasa, notifikasi, email, musik, volume, sidebar, timezone, format tanggal, item per halaman"]
+    T2 --> T3["Simpan preferensi"]
+    T1 -- "Reset preferensi" --> T4["Kembalikan ke default"]
+    T1 -- "Kembali" --> Menu
+    T3 --> T0
+    T4 --> T0
+
+    Menu -- "Logout" --> X0["Kirim request logout"]
+    X0 --> X1["Sesi dihapus + token CSRF diganti"]
+    X1 --> X2["Redirect ke halaman login"]
+    X2 --> End(["Selesai"])
+  </pre></div>
+  <h2>3. Alur Lengkap Role Staff</h2>
+  <div class="card"><pre class="mermaid">
+flowchart TD
+    Start(["Mulai"]) --> A["Buka halaman login"]
+    A --> B{"Pilih cara login"}
+
+    B -- "Email & password" --> C[/"Isi email dan password"/]
+    C --> D{"Email & password benar?"}
+    D -- "Tidak" --> A
+    D -- "Ya" --> E["Login berhasil, sesi dibuat, tampil splash"]
+    B -- "Google OAuth" --> F{"Email Google tersedia?"}
+    F -- "Tidak" --> A
+    F -- "Ya" --> G{"Akun sudah terdaftar?"}
+    G -- "Belum" --> H["Buat akun baru dengan role staff"]
+    G -- "Sudah" --> E
+    H --> E
+
+    E --> I["Masuk Dashboard - tampilan proyek terkait saya"]
+    I --> I1["Lihat ringkasan task, progres, target task"]
+    I1 --> I2[/"Toggle target task di Dashboard"/]
+    I2 --> I3["Perubahan tersimpan"]
+    I3 --> Menu{"Pilih menu"}
+
+    Menu -- "Project" --> P0[/"Lihat daftar project + cari, filter, urutkan"/]
+    P0 --> P1{"Aksi project"}
+    P1 -- "Buka detail" --> P2["Lihat detail project, task, dokumen, progres"]
+    P2 --> P3{"Aksi yang diizinkan"}
+    P3 -- "Download dokumen" --> P4[/"Download dokumen project"/]
+    P3 -- "Ubah status task" --> P5["Ubah status task yang ditugaskan"]
+    P3 -- "Ubah progres" --> P6[/"Input progres project"/]
+    P3 -- "Kembali" --> Menu
+    P4 --> P2
+    P5 --> P7["Simpan perubahan + catat log"]
+    P6 --> P7
+    P7 --> P2
+    P1 -- "Kembali" --> Menu
+
+    Menu -- "Client" --> C0[/"Lihat daftar client + cari, filter"/]
+    C0 --> C1["Lihat detail client dan project terkait"]
+    C1 --> Menu
+    C0 --> Menu
+
+    Menu -- "Minutes of Meeting" --> M0[/"Lihat daftar MOM + cari, filter"/]
+    M0 --> M1{"Aksi MOM"}
+    M1 -- "Buat MOM" --> M2[/"Isi form MOM: project, tanggal, jam, expiry, lokasi, topik, kategori, peserta, hasil diskusi, task developer, task client, lampiran, catatan"/]
+    M2 --> M3["Simpan MOM + lampiran ke storage"]
+    M3 --> M4["Lihat detail MOM + lampiran"]
+    M1 -- "Buka detail" --> M4
+    M4 --> M5{"Aksi di detail"}
+    M5 -- "Cetak PDF" --> M6[/"Generate PDF MOM"/]
+    M5 -- "Edit" --> M7["Ubah data MOM"] --> M3
+    M5 -- "Hapus" --> M8["Hapus MOM"] --> M3
+    M5 -- "Kembali" --> Menu
+    M6 --> M4
+    M1 -- "Kembali" --> Menu
+
+    Menu -- "Profil" --> F0[/"Lihat profil sendiri"/]
+    F0 --> F1{"Aksi profil"}
+    F1 -- "Edit profil" --> F2["Ubah nama, foto, banner, posisi & zoom foto/banner"]
+    F2 --> F3["Simpan profil + catat activity log"]
+    F1 -- "Hapus foto" --> F4["Hapus foto profil"] --> F3
+    F1 -- "Hapus banner" --> F5["Hapus banner"] --> F3
+    F1 -- "Kembali" --> Menu
+    F3 --> F0
+
+    Menu -- "Notifikasi" --> N0[/"Lihat daftar notifikasi belum dibaca"/]
+    N0 --> N1{"Aksi notifikasi"}
+    N1 -- "Buka notifikasi" --> N2["Tandai sudah dibaca"] --> N3["Buka link terkait jika ada"]
+    N1 -- "Baca semua" --> N4["Tandai semua notifikasi sudah dibaca"]
+    N1 -- "Hapus" --> N5["Hapus notifikasi"]
+    N1 -- "Kembali" --> Menu
+    N2 --> N0
+    N3 --> Menu
+    N4 --> N0
+    N5 --> N0
+
+    Menu -- "Chatbot Support" --> B0{"Konversasi sudah ada?"}
+    B0 -- "Belum" --> B1["Buat konversasi baru"]
+    B0 -- "Sudah" --> B2["Pilih konversasi dari daftar"]
+    B1 --> B3[/"Tulis pertanyaan"/]
+    B2 --> B3
+    B3 --> B4["ChatbotService susun konteks + kirim ke AI"]
+    B4 --> B5["Simpan pesan ke database"]
+    B5 --> B6[/"Tampilkan jawaban AI"/]
+    B6 --> B7{"Aksi chatbot"}
+    B7 -- "Tanya lagi" --> B3
+    B7 -- "Hapus konversasi" --> B8["Hapus konversasi"] --> B0
+    B7 -- "Bersihkan riwayat" --> B9["Hapus semua riwayat chatbot"] --> B0
+    B7 -- "Kembali" --> Menu
+
+    Menu -- "Playlist Audio" --> A0[/"Lihat daftar lagu"/]
+    A0 --> A1{"Aksi playlist"}
+    A1 -- "Putar lagu" --> A2["Putar lagu di panel musik"]
+    A1 -- "Kembali" --> Menu
+    A2 --> A0
+
+    Menu -- "Settings pribadi" --> T0[/"Lihat preferensi pribadi"/]
+    T0 --> T1{"Aksi preferensi"}
+    T1 -- "Ubah preferensi" --> T2["Ubah tema, bahasa, notifikasi, email, musik, volume, sidebar, timezone, format tanggal, item per halaman"]
+    T2 --> T3["Simpan preferensi"]
+    T1 -- "Reset preferensi" --> T4["Kembalikan ke default"]
+    T1 -- "Kembali" --> Menu
+    T3 --> T0
+    T4 --> T0
+
+    Menu -- "Coba menu khusus admin/manager" --> X0{"Akses diizinkan?"}
+    X0 -- "Tidak" --> X1[/"Halaman 403 - tidak punya hak akses"/]
+    X0 -- "Ya" --> Menu
+    X1 --> Menu
+
+    Menu -- "Logout" --> O0["Kirim request logout"]
+    O0 --> O1["Sesi dihapus + token CSRF diganti"]
+    O1 --> O2["Redirect ke halaman login"]
+    O2 --> End(["Selesai"])
+  </pre></div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  </script>
+</body>
+</html>

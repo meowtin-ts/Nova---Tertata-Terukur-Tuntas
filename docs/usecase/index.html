@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use Case Diagram Nova - Semua Role</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f7f8fa; color: #1f2937; }
+    h1 { font-size: 22px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; text-align: center; overflow-x: auto; }
+    .card img { max-width: 100%; height: auto; }
+    .err { color: #b91c1c; font-size: 13px; }
+    @media print { body { background: #fff; } .card { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <h1>Use Case Diagram Nova - Semua Role</h1>
+  <p>Admin mewarisi Manager, Manager mewarisi Staff.</p>
+  <div class="card" id="uc">Memuat diagram...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+  <script>
+    // Encode PlantUML text ke URL server PlantUML (deflate + base64 custom).
+    function encodePlantUML(text) {
+      var data = new TextEncoder().encode(text);
+      var compressed = pako.deflate(data, { level: 9 });
+      var b64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+      var res = '';
+      for (var i = 0; i < compressed.length; i += 3) {
+        var b1 = compressed[i];
+        var b2 = i + 1 < compressed.length ? compressed[i + 1] : 0;
+        var b3 = i + 2 < compressed.length ? compressed[i + 2] : 0;
+        res += b64[b1 >> 2];
+        res += b64[((b1 & 0x3) << 4) | (b2 >> 4)];
+        res += b64[((b2 & 0xf) << 2) | (b3 >> 6)];
+        res += b64[b3 & 0x3f];
+      }
+      return res;
+    }
+
+    var box = document.getElementById('uc');
+    fetch('nova.puml')
+      .then(function (r) { if (!r.ok) throw new Error('Gagal memuat nova.puml'); return r.text(); })
+      .then(function (text) {
+        var img = document.createElement('img');
+        img.alt = 'Use Case Nova semua role';
+        img.src = 'https://www.plantuml.com/plantuml/svg/' + encodePlantUML(text);
+        box.innerHTML = '';
+        box.appendChild(img);
+      })
+      .catch(function (e) {
+        box.innerHTML = '<div class="err">' + e.message + '. Buka lewat server lokal (bukan file://) atau tempel isi nova.puml ke planttext.com.</div>';
+      });
+  </script>
+</body>
+</html>

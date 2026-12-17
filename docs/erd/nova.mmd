@@ -1,0 +1,236 @@
+erDiagram
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        timestamp email_verified_at
+        varchar password
+        varchar google_id
+        varchar photo
+        varchar pic_user
+        varchar role "admin | manager | staff"
+        bigint manager_id FK "atasan (users.id)"
+        varchar banner
+        decimal photo_pos_x
+        decimal photo_pos_y
+        decimal photo_zoom
+        decimal banner_pos_x
+        decimal banner_pos_y
+        decimal banner_zoom
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    clients {
+        bigint id PK
+        varchar client_code UK
+        varchar client_name
+        varchar client_type
+        varchar pic_name
+        varchar email
+        varchar phone
+        text address
+        varchar status "active | inactive"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    projects {
+        bigint id PK
+        varchar project_code UK
+        varchar project_name
+        bigint client_id FK
+        text description
+        date start_date
+        date end_date
+        varchar status "planning | running | completed | cancelled"
+        varchar phase "pra | pelaksanaan | pasca"
+        varchar project_type
+        varchar priority "low | medium | high"
+        int progress
+        varchar contract_number
+        decimal contract_value
+        varchar wbs_code
+        varchar pic_internal
+        varchar pic_client
+        varchar risk_level "low | medium | high"
+        boolean is_active
+        bigint created_by FK
+        bigint updated_by FK
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
+    }
+
+    project_documents {
+        bigint id PK
+        bigint project_id FK
+        varchar name
+        varchar file_path
+        varchar description
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    project_tasks {
+        bigint id PK
+        bigint project_id FK
+        bigint user_id FK
+        bigint updated_by FK
+        varchar nama
+        text note
+        date deadline
+        varchar status
+        varchar previous_status
+        varchar phase
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    project_task_user {
+        bigint id PK
+        bigint project_task_id FK
+        bigint user_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    minutes_of_meetings {
+        bigint id PK
+        bigint project_id FK
+        bigint created_by FK
+        date meeting_date
+        time meeting_time
+        date expiry_date
+        varchar location
+        varchar topic
+        varchar category
+        text participants
+        text discussion_result
+        text developer_tasks
+        text client_tasks
+        text attachments
+        text note
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        bigint actor_id FK
+        varchar type
+        varchar title_key
+        varchar body_key
+        json params
+        varchar title
+        text body
+        varchar url
+        varchar notifiable_type
+        bigint notifiable_id
+        timestamp read_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    audio_tracks {
+        bigint id PK
+        varchar title
+        varchar filename
+        varchar path
+        varchar disk
+        int sort_order
+        boolean is_active
+        bigint uploaded_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    user_settings {
+        bigint id PK
+        bigint user_id FK
+        varchar theme
+        varchar language
+        boolean notifications_enabled
+        boolean email_notifications
+        boolean music_enabled
+        decimal music_volume
+        boolean sidebar_collapsed
+        varchar timezone
+        varchar date_format
+        int items_per_page
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    app_settings {
+        bigint id PK
+        varchar setting_key UK
+        varchar setting_label
+        text setting_value
+        varchar setting_group
+        text description
+        boolean is_system
+        bigint updated_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    chatbot_conversations {
+        bigint id PK
+        bigint user_id FK
+        varchar title
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    chatbot_messages {
+        bigint id PK
+        bigint conversation_id FK
+        bigint user_id FK
+        varchar role
+        text content
+        json meta
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    activity_logs {
+        bigint id PK
+        bigint user_id FK
+        varchar actor_name
+        varchar actor_role
+        varchar action
+        varchar subject_type
+        bigint subject_id
+        varchar subject_label
+        bigint project_id FK
+        text description
+        json old_values
+        json new_values
+        varchar ip
+        text user_agent
+        timestamp created_at
+    }
+
+    users ||--o{ users : "manager dari"
+    users ||--o{ projects : "created_by / updated_by"
+    clients ||--o{ projects : "memiliki"
+    projects ||--o{ project_documents : "memiliki"
+    projects ||--o{ project_tasks : "memiliki"
+    users ||--o{ project_tasks : "ditugaskan (user_id)"
+    users ||--o{ project_tasks : "updated_by"
+    project_tasks ||--o{ project_task_user : "assign"
+    users ||--o{ project_task_user : "assign"
+    projects ||--o{ minutes_of_meetings : "memiliki"
+    users ||--o{ minutes_of_meetings : "created_by"
+    users ||--o{ notifications : "penerima"
+    users ||--o{ notifications : "actor"
+    users ||--o{ audio_tracks : "uploaded_by"
+    users ||--|| user_settings : "punya"
+    users ||--o{ app_settings : "updated_by"
+    users ||--o{ chatbot_conversations : "punya"
+    chatbot_conversations ||--o{ chatbot_messages : "berisi"
+    users ||--o{ chatbot_messages : "mengirim"
+    users ||--o{ activity_logs : "actor"
+    projects ||--o{ activity_logs : "project_id"
