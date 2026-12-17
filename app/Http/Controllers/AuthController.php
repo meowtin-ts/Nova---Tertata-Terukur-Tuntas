@@ -4,15 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\User;
 use App\Services\AuthService;
-use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
@@ -39,7 +34,7 @@ class AuthController extends Controller
             (string) $credentials['password']
         );
 
-        if (!$user) {
+        if (! $user) {
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
@@ -66,7 +61,7 @@ class AuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function handleGoogleCallback(Request $request)
+    public function handleGoogleCallback(Request $request, AuthService $authService)
     {
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -78,37 +73,12 @@ class AuthController extends Controller
             ]);
         }
 
-        $email = strtolower(trim((string) $googleUser->getEmail()));
-        if ($email === '') {
+        $user = $authService->loginWithGoogleUser($googleUser);
+
+        if (! $user) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Akun Google Anda tidak memiliki alamat email yang terverifikasi.',
             ]);
-        }
-
-        $hasGoogleIdCol = Schema::hasColumn('users', 'google_id');
-        $googleId = (string) $googleUser->getId();
-
-        $user = User::query()
-            ->when($hasGoogleIdCol && $googleId !== '', fn ($q) => $q->where('google_id', $googleId)->orWhereRaw('LOWER(email) = ?', [$email]))
-            ->when(!$hasGoogleIdCol || $googleId === '', fn ($q) => $q->whereRaw('LOWER(email) = ?', [$email]))
-            ->first();
-
-        if (!$user) {
-            $name = trim((string) ($googleUser->getName() ?: $googleUser->getNickname() ?: Str::before($email, '@')));
-            $attributes = [
-                'name' => $name !== '' ? $name : 'Nova User',
-                'email' => $email,
-                'password' => Hash::make(Str::random(32)),
-                'role' => 'staff',
-                'pic_user' => strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 6) ?: 'USER'),
-                'email_verified_at' => now(),
-            ];
-            if ($hasGoogleIdCol && $googleId !== '') {
-                $attributes['google_id'] = $googleId;
-            }
-            $user = User::create($attributes);
-        } elseif ($hasGoogleIdCol && $googleId !== '' && empty($user->google_id)) {
-            $user->forceFill(['google_id' => $googleId])->save();
         }
 
         Auth::login($user, true);
@@ -150,7 +120,7 @@ class AuthController extends Controller
 
     public function refreshCsrf()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return response()->json([
                 'message' => 'Sesi berakhir. Silakan login kembali.',
                 'session_expired' => true,
@@ -177,7 +147,7 @@ class AuthController extends Controller
         $intended = $request->input('intended') ?: session()->pull('url.intended');
         if ($intended && (
             filter_var($intended, FILTER_VALIDATE_URL) ||
-            (str_starts_with($intended, '/') && !str_starts_with($intended, '//'))
+            (str_starts_with($intended, '/') && ! str_starts_with($intended, '//'))
         )) {
             return redirect()->to($intended);
         }
