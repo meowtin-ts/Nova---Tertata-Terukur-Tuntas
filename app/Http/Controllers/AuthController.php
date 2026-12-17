@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
+use App\Services\AuthService;
 use App\Support\PasswordSafety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,17 +30,16 @@ class AuthController extends Controller
         ]);
     }
 
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request, AuthService $authService)
     {
         $credentials = $request->validated();
 
-        // PostgreSQL membandingkan string secara case-sensitive, jadi email harus
-        // dicocokkan tanpa melihat huruf besar/kecil agar login tidak gagal.
-        $email = strtolower(trim((string) $credentials['email']));
+        $user = $authService->attemptLogin(
+            (string) $credentials['email'],
+            (string) $credentials['password']
+        );
 
-        $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
-
-        if (!$user || !PasswordSafety::verifyAndUpgrade($user, (string) $credentials['password'])) {
+        if (!$user) {
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
@@ -131,15 +131,9 @@ class AuthController extends Controller
         ]);
     }
 
-    public function register(RegisterRequest $request)
+    public function register(RegisterRequest $request, AuthService $authService)
     {
-        $validated = $request->validated();
-
-        $validated['password'] = Hash::make($validated['password']);
-        $validated['role'] = 'staff';
-        unset($validated['terms']);
-
-        User::create($validated);
+        $authService->register($request->validated());
 
         return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
     }
