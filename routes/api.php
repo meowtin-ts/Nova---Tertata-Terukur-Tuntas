@@ -68,6 +68,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
+    Route::get('/chatbot/conversations', [ChatbotController::class, 'conversations']);
+    Route::get('/chatbot/conversations/{id}', [ChatbotController::class, 'showConversation'])->whereNumber('id');
+    Route::delete('/chatbot/conversations/{id}', [ChatbotController::class, 'destroyConversation'])->whereNumber('id');
+    Route::delete('/chatbot/history', [ChatbotController::class, 'clearHistory']);
 
     Route::get('/settings', [SettingController::class, 'index']);
 
