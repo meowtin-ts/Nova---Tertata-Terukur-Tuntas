@@ -5,11 +5,13 @@ namespace App\Services;
 use App\Models\MinutesOfMeeting;
 use App\Models\User;
 use App\Support\MediaStorage;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Handles Minutes of Meeting persistence, attachment lifecycle, HTML sanitization, and formatting.
@@ -111,6 +113,113 @@ class MinutesOfMeetingService
             'file_base_url' => url('/minutes-of-meeting/file'),
             'edit_url' => route('minutes-of-meeting.edit', $mom->id),
         ];
+    }
+
+    /**
+     * Data view PDF Surat Konfirmasi MoM (dipakai bersama oleh web dan API).
+     */
+    public function buildPdfData(MinutesOfMeeting $mom): array
+    {
+        $participantIds = $this->parseParticipantIds($mom);
+        $participantsText = !empty($participantIds)
+            ? implode(', ', User::whereIn('id', $participantIds)
+                ->orderBy('name')
+                ->get(['id', 'name', 'role'])
+                ->map(fn ($u) => $u->name . ' (' . ucfirst($u->role ?? 'staff') . ')')
+                ->all())
+            : (is_array($mom->participants)
+                ? implode(', ', $mom->participants)
+                : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n"));
+
+        $discussionText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->discussion_result ?? ''))));
+        $noteText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->note ?? ''))));
+        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
+        $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
+        $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
+
+        $clientTaskItems = collect($clientTasks)
+            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
+            ->map(fn ($task) => [
+                'task' => (string) $task['task'],
+                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
+            ])
+            ->values()
+            ->all();
+        $devTaskItems = collect($devTasks)
+            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
+            ->map(fn ($task) => [
+                'task' => (string) $task['task'],
+                'case_code' => !empty($task['case_code']) ? (string) $task['case_code'] : 'N/A',
+                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
+            ])
+            ->values()
+            ->all();
+        $hasClientTasks = count($clientTaskItems) > 0;
+        $hasDevTasks = count($devTaskItems) > 0;
+        $attachmentText = implode(', ', array_filter(array_map('strval', (array) $attachmentList)));
+        $participantsText = $participantsText !== '' ? $participantsText : '-';
+        $discussionText = $discussionText !== '' ? $discussionText : '-';
+        $noteText = $noteText !== '' ? $noteText : '-';
+
+        return [
+            'mom' => $mom,
+            'participantsText' => $participantsText,
+            'discussionText' => $discussionText,
+            'noteText' => $noteText,
+            'clientTaskItems' => $clientTaskItems,
+            'devTaskItems' => $devTaskItems,
+            'hasClientTasks' => $hasClientTasks,
+            'hasDevTasks' => $hasDevTasks,
+            'attachmentText' => $attachmentText,
+        ];
+    }
+
+    /**
+     * Render PDF Surat Konfirmasi MoM sebagai unduhan.
+     */
+    public function renderPdfDownload(MinutesOfMeeting $mom): Response
+    {
+        $pdf = Pdf::loadView(
+            'pages.minutes-of-meeting.pdf.minutes-of-meeting',
+            $this->buildPdfData($mom)
+        )->setPaper('A4', 'portrait');
+
+        return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
+    }
+
+    /**
+     * Cari nama lampiran yang benar-benar terdaftar pada MoM (tanpa path traversal).
+     * Mengembalikan null kalau tidak terdaftar.
+     */
+    public function resolveAttachmentFilename(MinutesOfMeeting $mom, string $filename): ?string
+    {
+        $safeName = basename($filename);
+        if ($safeName === '' || $safeName !== $filename || str_contains($filename, '..')) {
+            return null;
+        }
+
+        $attachments = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
+
+        foreach ($attachments as $attachment) {
+            if (is_string($attachment) && basename($attachment) === $safeName) {
+                return $safeName;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Kirim file lampiran MoM ke klien. Null kalau lampiran tidak terdaftar atau file fisik tidak ada.
+     */
+    public function downloadAttachment(MinutesOfMeeting $mom, string $filename): ?Response
+    {
+        $safeName = $this->resolveAttachmentFilename($mom, $filename);
+        if ($safeName === null) {
+            return null;
+        }
+
+        return MediaStorage::serveFile($safeName, 'minutes-of-meeting', null, 3600);
     }
 
     public function selectedParticipantIdsForForm(?MinutesOfMeeting $mom = null): array

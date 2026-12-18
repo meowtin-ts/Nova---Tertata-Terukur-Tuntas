@@ -9,7 +9,6 @@ use App\Models\Project;
 use App\Models\User;
 use App\Services\MinutesOfMeetingService;
 use App\Support\MediaStorage;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -311,63 +310,8 @@ class MinutesOfMeetingController extends Controller
     public function generatePdf($id, MinutesOfMeetingService $momService)
     {
         $mom = MinutesOfMeeting::with('project')->findOrFail($id);
-        $participantIds = $momService->parseParticipantIds($mom);
-        $participantsText = !empty($participantIds)
-            ? implode(', ', User::whereIn('id', $participantIds)
-                ->orderBy('name')
-                ->get(['id', 'name', 'role'])
-                ->map(fn ($u) => $u->name . ' (' . ucfirst($u->role ?? 'staff') . ')')
-                ->all())
-            : (is_array($mom->participants)
-                ? implode(', ', $mom->participants)
-                : trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], [', ', "\n", "\n"], (string) ($mom->participants ?? ''))), ", \n"));
 
-        $discussionText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->discussion_result ?? ''))));
-        $noteText = trim(strip_tags(str_replace(['</li>', '<br>', '</p>'], ["\n", "\n", "\n"], (string) ($mom->note ?? ''))));
-        $clientTasks = is_array($mom->client_tasks) ? $mom->client_tasks : (json_decode((string) $mom->client_tasks, true) ?? []);
-        $devTasks = is_array($mom->developer_tasks) ? $mom->developer_tasks : (json_decode((string) $mom->developer_tasks, true) ?? []);
-        $attachmentList = is_array($mom->attachments) ? $mom->attachments : (json_decode((string) $mom->attachments, true) ?? []);
-
-        $clientTaskItems = collect($clientTasks)
-            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
-            ->map(fn ($task) => [
-                'task' => (string) $task['task'],
-                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
-            ])
-            ->values()
-            ->all();
-        $devTaskItems = collect($devTasks)
-            ->filter(fn ($task) => is_array($task) && !empty($task['task']))
-            ->map(fn ($task) => [
-                'task' => (string) $task['task'],
-                'case_code' => !empty($task['case_code']) ? (string) $task['case_code'] : 'N/A',
-                'deadline' => !empty($task['deadline']) ? (string) $task['deadline'] : '-',
-            ])
-            ->values()
-            ->all();
-        $hasClientTasks = count($clientTaskItems) > 0;
-        $hasDevTasks = count($devTaskItems) > 0;
-        $attachmentText = implode(', ', array_filter(array_map('strval', (array) $attachmentList)));
-        $participantsText = $participantsText !== '' ? $participantsText : '-';
-        $discussionText = $discussionText !== '' ? $discussionText : '-';
-        $noteText = $noteText !== '' ? $noteText : '-';
-
-        $pdf = Pdf::loadView(
-            'pages.minutes-of-meeting.pdf.minutes-of-meeting',
-            compact(
-                'mom',
-                'participantsText',
-                'discussionText',
-                'noteText',
-                'clientTaskItems',
-                'devTaskItems',
-                'hasClientTasks',
-                'hasDevTasks',
-                'attachmentText'
-            )
-        )->setPaper('A4', 'portrait');
-
-        return $pdf->download('Surat_Konfirmasi_MoM_' . $mom->id . '.pdf');
+        return $momService->renderPdfDownload($mom);
     }
 
     public function file(string $filename)

@@ -9,6 +9,8 @@ use App\Models\MinutesOfMeeting;
 use App\Services\MinutesOfMeetingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\Response;
 
 class MinutesOfMeetingController extends Controller
 {
@@ -71,5 +73,96 @@ class MinutesOfMeetingController extends Controller
             'status' => true,
             'message' => 'Minutes of Meeting berhasil dihapus.',
         ]);
+    }
+
+    /**
+     * GET /api/v1/minutes-of-meeting/{id}/pdf
+     */
+    public function downloadPdf(Request $request, int $id): Response|JsonResponse
+    {
+        $mom = $this->resolveVisibleMom($request, $id);
+
+        return $this->momService->renderPdfDownload($mom);
+    }
+
+    /**
+     * GET /api/v1/minutes-of-meeting/{id}/attachments/{filename}
+     */
+    public function downloadAttachment(Request $request, int $id, string $filename): Response|JsonResponse
+    {
+        $mom = $this->resolveVisibleMom($request, $id);
+
+        $response = $this->momService->downloadAttachment($mom, $filename);
+
+        if (! $response) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lampiran tidak ditemukan.',
+            ], 404);
+        }
+
+        return $response;
+    }
+
+    /**
+     * GET /api/v1/minutes-of-meeting/{id}/attachments/{filename}/url
+     */
+    public function attachmentUrl(Request $request, int $id, string $filename): JsonResponse
+    {
+        $mom = $this->resolveVisibleMom($request, $id);
+
+        $safeName = $this->momService->resolveAttachmentFilename($mom, $filename);
+        if ($safeName === null) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lampiran tidak ditemukan.',
+            ], 404);
+        }
+
+        $expiresAt = now()->addMinutes(5);
+        $url = URL::temporarySignedRoute(
+            'api.mom-attachments.file',
+            $expiresAt,
+            ['id' => $mom->id, 'filename' => $safeName]
+        );
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Tautan unduhan berhasil dibuat.',
+            'data' => [
+                'url' => $url,
+                'expires_at' => $expiresAt->toIso8601String(),
+            ],
+        ]);
+    }
+
+    /**
+     * GET /api/v1/media/mom-attachments/{id}/{filename} (middleware signed)
+     */
+    public function serveSignedAttachment(int $id, string $filename): Response|JsonResponse
+    {
+        $mom = MinutesOfMeeting::findOrFail($id);
+
+        $response = $this->momService->downloadAttachment($mom, $filename);
+
+        if (! $response) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lampiran tidak ditemukan.',
+            ], 404);
+        }
+
+        return $response;
+    }
+
+    /**
+     * MoM yang boleh diakses user; tidak ada / di luar scope -> 404.
+     */
+    private function resolveVisibleMom(Request $request, int $id): MinutesOfMeeting
+    {
+        return MinutesOfMeeting::with('project')
+            ->visibleTo($request->user())
+            ->whereKey($id)
+            ->firstOrFail();
     }
 }

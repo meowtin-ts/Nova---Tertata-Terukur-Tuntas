@@ -29,6 +29,11 @@ Route::get('/media/project-documents/{document}', [ProjectDocumentController::cl
     ->whereNumber('document')
     ->name('api.project-documents.file');
 
+Route::get('/media/mom-attachments/{id}/{filename}', [MinutesOfMeetingController::class, 'serveSignedAttachment'])
+    ->middleware('signed')
+    ->whereNumber('id')
+    ->name('api.mom-attachments.file');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -41,6 +46,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::name('api.')->group(function () {
         Route::apiResource('/minutes-of-meeting', MinutesOfMeetingController::class);
+
+        Route::get('/minutes-of-meeting/{id}/pdf', [MinutesOfMeetingController::class, 'downloadPdf'])
+            ->whereNumber('id');
+        Route::get('/minutes-of-meeting/{id}/attachments/{filename}/url', [MinutesOfMeetingController::class, 'attachmentUrl'])
+            ->whereNumber('id');
+        Route::get('/minutes-of-meeting/{id}/attachments/{filename}', [MinutesOfMeetingController::class, 'downloadAttachment'])
+            ->whereNumber('id');
     });
 
     Route::apiResource('/clients', ClientController::class);
