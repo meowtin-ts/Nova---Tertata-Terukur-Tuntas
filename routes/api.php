@@ -71,6 +71,18 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/settings', [SettingController::class, 'index']);
 
+    Route::get('/settings/preferences', [SettingController::class, 'preferences']);
+    Route::put('/settings/preferences', [SettingController::class, 'updatePreferences']);
+    Route::delete('/settings/preferences', [SettingController::class, 'resetPreferences']);
+
+    Route::middleware('api.role:admin,manager')->group(function () {
+        Route::get('/settings/app', [SettingController::class, 'appIndex']);
+        Route::post('/settings/app', [SettingController::class, 'appStore']);
+        Route::get('/settings/app/{id}', [SettingController::class, 'appShow'])->whereNumber('id');
+        Route::put('/settings/app/{id}', [SettingController::class, 'appUpdate'])->whereNumber('id');
+        Route::delete('/settings/app/{id}', [SettingController::class, 'appDestroy'])->whereNumber('id');
+    });
+
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::delete('/profile/photo', [ProfileController::class, 'deletePhoto']);

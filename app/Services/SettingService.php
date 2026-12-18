@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\UserSetting;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Handles user preference defaults, app settings seeding, and settings page data.
@@ -46,6 +49,118 @@ class SettingService
                 'canManageAppSettings' => in_array($user->role, ['admin', 'manager'], true),
             ],
         ];
+    }
+
+    public function getPreferences(User $user): UserSetting
+    {
+        return UserSetting::firstOrCreate(
+            ['user_id' => $user->id],
+            UserSetting::defaults()
+        );
+    }
+
+    public function updatePreferences(User $user, array $validated): UserSetting
+    {
+        $setting = $this->getPreferences($user);
+        $setting->update($validated);
+
+        return $setting->fresh();
+    }
+
+    public function resetPreferences(User $user): UserSetting
+    {
+        UserSetting::where('user_id', $user->id)->delete();
+
+        return UserSetting::create(array_merge(['user_id' => $user->id], UserSetting::defaults()));
+    }
+
+    /**
+     * Query pengaturan aplikasi dengan filter yang sama untuk web datatable dan API.
+     */
+    public function appSettingsQuery(array $filters = []): Builder
+    {
+        $query = AppSetting::with('updater');
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('setting_key', $like, "%{$search}%")
+                    ->orWhere('setting_label', $like, "%{$search}%")
+                    ->orWhere('setting_value', $like, "%{$search}%")
+                    ->orWhere('setting_group', $like, "%{$search}%")
+                    ->orWhere('description', $like, "%{$search}%");
+            });
+        }
+
+        if (! empty($filters['setting_group'])) {
+            $query->where('setting_group', $filters['setting_group']);
+        }
+
+        return $query;
+    }
+
+    public function paginateAppSettings(array $filters = []): LengthAwarePaginator
+    {
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $perPage = max(1, min(100, $perPage));
+        $sortDir = strtolower((string) ($filters['sort_dir'] ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        return $this->appSettingsQuery($filters)
+            ->orderBy('setting_group', 'asc')
+            ->orderBy('id', $sortDir)
+            ->paginate($perPage);
+    }
+
+    public function findAppSetting(int $id): AppSetting
+    {
+        return AppSetting::with('updater')->findOrFail($id);
+    }
+
+    public function createAppSetting(array $validated, ?int $actorId): AppSetting
+    {
+        return AppSetting::create([
+            'setting_key' => $validated['setting_key'],
+            'setting_label' => $validated['setting_label'],
+            'setting_value' => $validated['setting_value'] ?? '',
+            'setting_group' => $validated['setting_group'],
+            'description' => $validated['description'] ?? null,
+            'is_system' => false,
+            'updated_by' => $actorId,
+        ]);
+    }
+
+    public function updateAppSetting(AppSetting $setting, array $validated, ?int $actorId): AppSetting
+    {
+        $setting->update([
+            'setting_label' => $validated['setting_label'],
+            'setting_value' => $validated['setting_value'] ?? '',
+            'setting_group' => $validated['setting_group'],
+            'description' => $validated['description'] ?? null,
+            'updated_by' => $actorId,
+        ]);
+
+        return $setting->fresh();
+    }
+
+    public function deleteAppSetting(AppSetting $setting): bool
+    {
+        if ($setting->is_system) {
+            return false;
+        }
+
+        $setting->delete();
+
+        return true;
+    }
+
+    private function likeOperator(): string
+    {
+        try {
+            return DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        } catch (\Throwable $e) {
+            return 'like';
+        }
     }
 
     public function ensureDefaultAppSettings(?int $userId): void
