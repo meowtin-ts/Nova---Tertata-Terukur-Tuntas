@@ -264,7 +264,8 @@ class NovaEnhancementsTest extends TestCase
         $expectedAccounts = [
             'savioradmin@gmail.com' => 'admin',
             'saviormanager@gmail.com' => 'manager',
-            'saviorstaff@gmail.com' => 'staff',
+            // Seeder tidak lagi punya akun "saviorstaff"; staff-nya memakai akun tim asli.
+            'radit@gmail.com' => 'staff',
         ];
 
         foreach ($expectedAccounts as $email => $role) {
@@ -578,7 +579,11 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('data-prev-status', false)
             ->assertDontSee('modalProjectTargets', false);
 
-        $dashboardScript = file_get_contents(resource_path('js/pages/dashboard.js')) ?: '';
+        // Mencentang target hanya boleh setelah progres project 100%
+        // (aturan yang sama diuji di test_dashboard_targets...).
+        $project->refresh()->update(['progress' => 100, 'status' => 'running']);
+
+        $dashboardScript = file_get_contents(resource_path('views/pages/dashboard/scripts/script.blade.php')) ?: '';
         $this->assertStringContainsString("type: 'line'", $dashboardScript);
         $this->assertStringContainsString("curve: 'smooth'", $dashboardScript);
         $this->assertStringNotContainsString("type: 'bar'", $dashboardScript);
@@ -593,6 +598,12 @@ class NovaEnhancementsTest extends TestCase
         $this->actingAs($staff)->putJson(route('dashboard.targets.toggle', $planningTask->id), ['completed' => false])
             ->assertStatus(200)
             ->assertJsonPath('task_status', 'planning');
+
+        // Membuka kembali satu task menurunkan progres project, jadi progres
+        // dikembalikan ke 100% sebelum task berikutnya boleh dicentang.
+        // refresh() wajib: instance $project masih memegang progress 100 di memori,
+        // sehingga update() tanpa refresh tidak akan menulis apa pun ke database.
+        $project->refresh()->update(['progress' => 100, 'status' => 'running']);
 
         // Check & uncheck running task -> restores 'running'
         $this->actingAs($staff)->putJson(route('dashboard.targets.toggle', $runningTask->id), ['completed' => true])
@@ -660,7 +671,7 @@ class NovaEnhancementsTest extends TestCase
             ->assertSee('id="novaAlertDialog"', false)
             ->assertSee('data-nova-page="mom-index"', false);
 
-        $momScript = file_get_contents(resource_path('js/pages/minutes-of-meeting-index.js')) ?: '';
+        $momScript = file_get_contents(resource_path('views/pages/minutes-of-meeting/scripts/index.blade.php')) ?: '';
         $this->assertStringContainsString("$('#momTimelineContainer').on('click', '.btn-delete'", $momScript);
         $this->assertStringContainsString('NovaUI.confirm', $momScript);
 

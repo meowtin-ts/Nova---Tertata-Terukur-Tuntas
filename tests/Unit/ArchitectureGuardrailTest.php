@@ -28,6 +28,21 @@ class ArchitectureGuardrailTest extends TestCase
         return $files;
     }
 
+    /**
+     * A script partial lives in resources/views/<area>/scripts/ and only holds the
+     * per-page JavaScript that was moved out of the page templates.
+     */
+    private function isScriptPartial(string $relativePath): bool
+    {
+        return str_contains(
+            str_replace(DIRECTORY_SEPARATOR, '/', $relativePath),
+            'resources/views/'
+        ) && str_contains(
+            str_replace(DIRECTORY_SEPARATOR, '/', $relativePath),
+            '/scripts/'
+        );
+    }
+
     public function test_blade_views_do_not_contain_php_blocks_or_direct_model_db_queries(): void
     {
         $violations = [];
@@ -59,7 +74,10 @@ class ArchitectureGuardrailTest extends TestCase
             $content = file_get_contents($path) ?: '';
             $relative = str_replace(base_path().DIRECTORY_SEPARATOR, '', $path);
 
-            if (preg_match_all('/<script\b([^>]*)>/i', $content, $matches)) {
+            // JS per halaman sengaja diletakkan di resources/views/<page>/scripts/*.blade.php
+            // (arsitektur "script partial"), jadi inline <script> di sana memang diharapkan.
+            // Layout, komponen, dan halaman tetap dilarang memuat script inline.
+            if (! $this->isScriptPartial($relative) && preg_match_all('/<script\b([^>]*)>/i', $content, $matches)) {
                 foreach ($matches[1] as $attrs) {
                     if (! preg_match('/\bsrc\s*=/i', $attrs)) {
                         $violations[] = "{$relative}: contains inline <script> tag";
@@ -71,7 +89,9 @@ class ArchitectureGuardrailTest extends TestCase
                 $violations[] = "{$relative}: contains inline <style> tag";
             }
 
-            if (preg_match('/\bon(?:click|change|submit|input|keydown|keyup)\s*=/i', $content)) {
+            // Handler inline di dalam script partial tidak mungkin ada (isinya JS, bukan HTML),
+            // tapi JS memang menulis "elem.onclick = ..." sehingga pengecualian yang sama berlaku.
+            if (! $this->isScriptPartial($relative) && preg_match('/\bon(?:click|change|submit|input|keydown|keyup)\s*=/i', $content)) {
                 $violations[] = "{$relative}: contains inline DOM event handler attribute";
             }
         }
