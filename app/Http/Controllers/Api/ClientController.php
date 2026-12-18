@@ -20,6 +20,10 @@ class ClientController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessCanManage($request)) {
+            return $denied;
+        }
+
         $clients = $this->clientService->paginate([
             'search' => $request->input('search', ''),
             'client_type' => $request->input('client_type'),
@@ -37,8 +41,12 @@ class ClientController extends Controller
         ]);
     }
 
-    public function show(int $id): JsonResponse
+    public function show(int $id, Request $request): JsonResponse
     {
+        if ($denied = $this->denyUnlessCanManage($request)) {
+            return $denied;
+        }
+        
         $client = $this->clientService->findWithProjects($id);
 
         return response()->json([
