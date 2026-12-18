@@ -133,11 +133,11 @@ class ActivityLogController extends Controller
                 $iso = $row->created_at ? $row->created_at->toIso8601String() : '';
                 $formatted = e($row->formattedWib($locale));
 
-                return '<span class="nova-activity-time" data-iso="' . e($iso) . '">' . $formatted . '</span>';
+                return '<span class="nova-activity-time" data-iso="'.e($iso).'">'.$formatted.'</span>';
             })
             ->addColumn('pengguna', function (ActivityLog $row) {
                 $actorPhoto = $row->user && $row->user->photo
-                    ? url('/user-photo/' . basename($row->user->photo))
+                    ? url('/user-photo/'.basename($row->user->photo))
                     : asset('media/avatars/blank.png');
                 $photoStyle = $row->user ? $row->user->photoStyle() : '';
                 $role = strtolower((string) ($row->actor_role ?: 'system'));
@@ -149,36 +149,36 @@ class ActivityLogController extends Controller
                 };
 
                 return '<div class="nova-activity-actor">'
-                    . '<span class="nova-activity-actor__avatar-frame">'
-                    . '<img src="' . e($actorPhoto) . '" alt="' . e($row->actor_name) . '" class="nova-activity-actor__avatar" style="' . e($photoStyle) . '">'
-                    . '</span>'
-                    . '<div class="nova-activity-actor__meta">'
-                    . '<span class="nova-activity-actor__name">' . e($row->actor_name) . '</span>'
-                    . '<span class="badge ' . $roleClass . ' text-capitalize nova-activity-actor__role">' . e($role) . '</span>'
-                    . '</div>'
-                    . '</div>';
+                    .'<span class="nova-activity-actor__avatar-frame">'
+                    .'<img src="'.e($actorPhoto).'" alt="'.e($row->actor_name).'" class="nova-activity-actor__avatar" style="'.e($photoStyle).'">'
+                    .'</span>'
+                    .'<div class="nova-activity-actor__meta">'
+                    .'<span class="nova-activity-actor__name">'.e($row->actor_name).'</span>'
+                    .'<span class="badge '.$roleClass.' text-capitalize nova-activity-actor__role">'.e($role).'</span>'
+                    .'</div>'
+                    .'</div>';
             })
             ->addColumn('aksi', function (ActivityLog $row) {
                 $badgeClass = $this->actionBadgeClass($row->action);
-                $i18nKey = 'activity_log.action_' . $row->action;
+                $i18nKey = 'activity_log.action_'.$row->action;
                 $label = $this->actionFallbackLabel($row->action);
 
-                return '<span class="badge ' . $badgeClass . '" data-i18n="' . e($i18nKey) . '">' . e($label) . '</span>';
+                return '<span class="badge '.$badgeClass.'" data-i18n="'.e($i18nKey).'">'.e($label).'</span>';
             })
             ->addColumn('objek', function (ActivityLog $row) {
                 $module = $row->moduleKey();
-                $moduleI18n = 'activity_log.module_' . $module;
+                $moduleI18n = 'activity_log.module_'.$module;
                 $subjectLabel = $row->subject_label ? e($row->subject_label) : '-';
 
                 return '<div class="nova-activity-subject">'
-                    . '<span class="badge badge-light nova-activity-subject__module" data-i18n="' . e($moduleI18n) . '">' . e(ucfirst($module)) . '</span>'
-                    . '<span class="nova-activity-subject__label">' . $subjectLabel . '</span>'
-                    . '</div>';
+                    .'<span class="badge badge-light nova-activity-subject__module" data-i18n="'.e($moduleI18n).'">'.e(ucfirst($module)).'</span>'
+                    .'<span class="nova-activity-subject__label">'.$subjectLabel.'</span>'
+                    .'</div>';
             })
             ->addColumn('keterangan', function (ActivityLog $row) {
                 $desc = $row->description ?: '-';
 
-                return '<span class="nova-activity-desc">' . e(Str::limit($desc, 110)) . '</span>';
+                return '<span class="nova-activity-desc">'.e(Str::limit($desc, 110)).'</span>';
             })
             ->addColumn('action', function (ActivityLog $row) {
                 return $this->renderActionButtons([
@@ -202,7 +202,7 @@ class ActivityLogController extends Controller
 
         $locale = $this->resolveActiveLocale(Auth::user());
         $actorPhoto = $log->user && $log->user->photo
-            ? url('/user-photo/' . basename($log->user->photo))
+            ? url('/user-photo/'.basename($log->user->photo))
             : asset('media/avatars/blank.png');
 
         return response()->json([
@@ -258,7 +258,7 @@ class ActivityLogController extends Controller
         $start = trim($parts[0] ?? '');
         $end = trim($parts[1] ?? $start);
 
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
             return;
         }
 
@@ -309,15 +309,15 @@ class ActivityLogController extends Controller
 
     private function summarizeUserAgent(?string $userAgent): string
     {
-        if (!$userAgent) {
+        if (! $userAgent) {
             return '-';
         }
 
         $browser = match (true) {
             str_contains($userAgent, 'Edg/') => 'Microsoft Edge',
-            str_contains($userAgent, 'Chrome/') && !str_contains($userAgent, 'Chromium') => 'Google Chrome',
+            str_contains($userAgent, 'Chrome/') && ! str_contains($userAgent, 'Chromium') => 'Google Chrome',
             str_contains($userAgent, 'Firefox/') => 'Mozilla Firefox',
-            str_contains($userAgent, 'Safari/') && !str_contains($userAgent, 'Chrome/') => 'Safari',
+            str_contains($userAgent, 'Safari/') && ! str_contains($userAgent, 'Chrome/') => 'Safari',
             str_contains($userAgent, 'Symfony') || str_contains($userAgent, 'Guzzle') => 'HTTP Client',
             default => 'Browser',
         };
@@ -338,19 +338,19 @@ class ActivityLogController extends Controller
     {
         $userOptions = $users->map(fn ($u) => [
             'value' => (string) $u->id,
-            'label' => $u->name . ' (' . ucfirst((string) $u->role) . ')',
+            'label' => $u->name.' ('.ucfirst((string) $u->role).')',
         ])->values()->all();
 
         $moduleOptions = collect($modules)->map(fn ($mod) => [
             'value' => $mod,
             'label' => ucfirst($mod),
-            'i18n' => 'activity_log.module_' . $mod,
+            'i18n' => 'activity_log.module_'.$mod,
         ])->values()->all();
 
         $actionOptions = collect($actions)->map(fn ($act) => [
             'value' => $act,
             'label' => $this->actionFallbackLabel($act),
-            'i18n' => 'activity_log.action_' . $act,
+            'i18n' => 'activity_log.action_'.$act,
         ])->values()->all();
 
         return [
