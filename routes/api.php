@@ -36,10 +36,16 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::apiResource('/clients', ClientController::class);
-    Route::apiResource('/users', UserManagementController::class);
 
-    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
-    Route::get('/activity-logs/{id}', [ActivityLogController::class, 'show'])->whereNumber('id');
+    // Baca daftar user hanya admin/manager; detail user tetap memakai UserPolicy
+    // (staff boleh melihat profilnya sendiri).
+    Route::apiResource('/users', UserManagementController::class)->except(['show'])->middleware('api.role:admin,manager');
+    Route::apiResource('/users', UserManagementController::class)->only(['show']);
+
+    Route::middleware('api.role:admin,manager')->group(function () {
+        Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+        Route::get('/activity-logs/{id}', [ActivityLogController::class, 'show'])->whereNumber('id');
+    });
 
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
 
@@ -56,7 +62,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->whereNumber('id');
 
-    Route::apiResource('/projects', ProjectController::class);
+    Route::apiResource('/projects', ProjectController::class)->only(['index', 'show']);
+    Route::apiResource('/projects', ProjectController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('api.role:admin,manager');
     Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);
     Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress']);
 
@@ -66,6 +75,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/audio-tracks/{id}', [AudioTrackController::class, 'update'])->whereNumber('id');
     Route::delete('/audio-tracks/{id}', [AudioTrackController::class, 'destroy'])->whereNumber('id');
 
-    Route::get('/manager-report', [ManagerReportController::class, 'index']);
-    Route::post('/manager-report/send', [ManagerReportController::class, 'sendToAdmin']);
+    Route::middleware('api.role:admin,manager')->group(function () {
+        Route::get('/manager-report', [ManagerReportController::class, 'index']);
+        Route::post('/manager-report/send', [ManagerReportController::class, 'sendToAdmin']);
+    });
 });
