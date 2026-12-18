@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ClientController;
@@ -34,6 +35,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::apiResource('/clients', ClientController::class);
     Route::apiResource('/users', UserManagementController::class);
+
+    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+    Route::get('/activity-logs/{id}', [ActivityLogController::class, 'show'])->whereNumber('id');
 
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
 
