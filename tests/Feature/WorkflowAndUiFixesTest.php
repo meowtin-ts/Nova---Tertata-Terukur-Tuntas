@@ -21,9 +21,13 @@ class WorkflowAndUiFixesTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $manager;
+
     protected User $staffOne;
+
     protected User $staffTwo;
+
     protected Client $client;
 
     protected function setUp(): void
@@ -338,7 +342,7 @@ class WorkflowAndUiFixesTest extends TestCase
         $this->assertStringContainsString('_novaCancelPendingHide', $confirmDialog);
         $this->assertStringContainsString('syncBackdropAndBody', $confirmDialog);
 
-        $momForm = file_get_contents(resource_path('js/pages/minutes-of-meeting/form.js')) ?: '';
+        $momForm = file_get_contents(resource_path('views/pages/minutes-of-meeting/scripts/form.blade.php')) ?: '';
         $this->assertStringContainsString('.nova-datepicker', $momForm);
     }
 }

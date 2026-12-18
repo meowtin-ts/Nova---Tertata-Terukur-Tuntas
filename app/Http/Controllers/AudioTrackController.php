@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AudioTrack\StoreAudioTrackRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackOrderRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackRequest;
-use App\Models\AudioTrack;
+use App\Services\AudioTrackService;
 use App\Support\MediaStorage;
 use Illuminate\Support\Facades\Auth;
 
 class AudioTrackController extends Controller
 {
+    public function __construct(
+        private readonly AudioTrackService $audioTrackService
+    ) {}
+
     public function index()
     {
-        $tracks = Auth::user()->audioTracks()->orderBy('sort_order')->get();
-        
+        $tracks = $this->audioTrackService->listForUser(Auth::user());
+
         return response()->json([
             'status' => true,
             'tracks' => $tracks->map(fn ($t) => $t->toApiArray()),
@@ -24,28 +28,17 @@ class AudioTrackController extends Controller
     public function store(StoreAudioTrackRequest $request)
     {
         $validated = $request->validated();
+        $track = $this->audioTrackService->createTrack(
+            Auth::user(),
+            $request->file('audio'),
+            $validated['title'] ?? null
+        );
 
-        $file = $request->file('audio');
-        $safeBase = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-        $filename = time() . '_' . $safeBase;
-
-        $stored = MediaStorage::storeUploaded($file, 'audio', $filename);
-        if (!$stored) {
+        if (! $track) {
             return response()->json([
                 'message' => MediaStorage::uploadFailureMessage('Upload lagu gagal'),
             ], 500);
         }
-
-        $maxOrder = Auth::user()->audioTracks()->max('sort_order') ?? 0;
-
-        $track = Auth::user()->audioTracks()->create([
-            'title' => $validated['title'] ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
-            'filename' => $filename,
-            'path' => $stored,
-            'disk' => MediaStorage::diskName(),
-            'sort_order' => $maxOrder + 1,
-            'is_active' => true,
-        ]);
 
         return response()->json([
             'status' => true,
@@ -56,22 +49,18 @@ class AudioTrackController extends Controller
     public function updateOrder(UpdateAudioTrackOrderRequest $request)
     {
         $validated = $request->validated();
-
-        foreach ($validated['tracks'] as $item) {
-            AudioTrack::where('id', $item['id'])
-                ->where('uploaded_by', Auth::id())
-                ->update(['sort_order' => $item['order']]);
-        }
+        $this->audioTrackService->updateOrder(Auth::user(), $validated['tracks']);
 
         return response()->json(['status' => true, 'message' => 'Urutan diperbarui']);
     }
 
     public function update(UpdateAudioTrackRequest $request, $id)
     {
-        $track = Auth::user()->audioTracks()->findOrFail($id);
-        $validated = $request->validated();
-
-        $track->update($validated);
+        $track = $this->audioTrackService->updateTrack(
+            Auth::user(),
+            (int) $id,
+            $request->validated()
+        );
 
         return response()->json([
             'status' => true,
@@ -82,8 +71,7 @@ class AudioTrackController extends Controller
 
     public function destroy($id)
     {
-        $track = Auth::user()->audioTracks()->findOrFail($id);
-        $track->delete();
+        $this->audioTrackService->deleteTrack(Auth::user(), (int) $id);
 
         return response()->json(['status' => true, 'message' => 'Lagu dihapus']);
     }

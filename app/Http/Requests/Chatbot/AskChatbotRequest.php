@@ -43,4 +43,17 @@ class AskChatbotRequest extends LocalizedFormRequest
             'attachment' => ['nullable', 'file', 'mimes:pdf,docx,txt,csv,md,json', 'max:10240'],
         ];
     }
+
+    /**
+     * Pesan khusus chatbot; aturan umum tetap diwarisi dari LocalizedFormRequest.
+     */
+    public function messages(): array
+    {
+        return array_merge(parent::messages(), [
+            'message.required' => 'Pesan tidak boleh kosong.',
+            'message.max' => 'Pesan maksimal 4000 karakter.',
+            'attachment.mimes' => 'Dokumen harus berupa PDF, DOCX, TXT, CSV, MD, atau JSON.',
+            'attachment.max' => 'Ukuran dokumen maksimal 10 MB.',
+        ]);
+    }
 }
