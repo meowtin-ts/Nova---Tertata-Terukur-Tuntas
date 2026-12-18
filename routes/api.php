@@ -34,6 +34,13 @@ Route::get('/media/mom-attachments/{id}/{filename}', [MinutesOfMeetingController
     ->whereNumber('id')
     ->name('api.mom-attachments.file');
 
+// Tujuan signed URL streaming audio: tanpa Bearer, diautentikasi oleh signature
+// + masa berlaku (lihat Api\AudioTrackController::streamUrl).
+Route::get('/media/audio-tracks/{id}/stream', [AudioTrackController::class, 'serveSignedStream'])
+    ->middleware('signed')
+    ->whereNumber('id')
+    ->name('api.audio-track.stream');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -118,6 +125,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/audio-tracks/order', [AudioTrackController::class, 'updateOrder']);
     Route::put('/audio-tracks/{id}', [AudioTrackController::class, 'update'])->whereNumber('id');
     Route::delete('/audio-tracks/{id}', [AudioTrackController::class, 'destroy'])->whereNumber('id');
+    Route::get('/audio-tracks/{id}/stream', [AudioTrackController::class, 'stream'])->whereNumber('id');
+    Route::get('/audio-tracks/{id}/stream-url', [AudioTrackController::class, 'streamUrl'])->whereNumber('id');
 
     Route::middleware('api.role:admin,manager')->group(function () {
         Route::get('/manager-report', [ManagerReportController::class, 'index']);
