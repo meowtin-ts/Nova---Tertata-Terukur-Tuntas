@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\ManagerReportController;
 use App\Http\Controllers\Api\MinutesOfMeetingController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
@@ -64,4 +65,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/audio-tracks/order', [AudioTrackController::class, 'updateOrder']);
     Route::put('/audio-tracks/{id}', [AudioTrackController::class, 'update'])->whereNumber('id');
     Route::delete('/audio-tracks/{id}', [AudioTrackController::class, 'destroy'])->whereNumber('id');
+
+    Route::get('/manager-report', [ManagerReportController::class, 'index']);
+    Route::post('/manager-report/send', [ManagerReportController::class, 'sendToAdmin']);
 });
