@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ActivityLogController;
+use App\Http\Controllers\Api\AudioTrackController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ClientController;
@@ -57,4 +58,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('/projects', ProjectController::class);
     Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);
     Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress']);
+
+    Route::get('/audio-tracks', [AudioTrackController::class, 'index']);
+    Route::post('/audio-tracks', [AudioTrackController::class, 'store']);
+    Route::put('/audio-tracks/order', [AudioTrackController::class, 'updateOrder']);
+    Route::put('/audio-tracks/{id}', [AudioTrackController::class, 'update'])->whereNumber('id');
+    Route::delete('/audio-tracks/{id}', [AudioTrackController::class, 'destroy'])->whereNumber('id');
 });
