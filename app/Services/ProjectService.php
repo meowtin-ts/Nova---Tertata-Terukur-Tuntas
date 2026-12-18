@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Handles Project creation, updates, document uploads, and task synchronization.
@@ -107,6 +108,38 @@ class ProjectService
 
             return $project;
         });
+    }
+
+    /**
+     * Nama file unduhan untuk sebuah dokumen project (nama asli + ekstensi dari path).
+     */
+    public function documentDownloadName(ProjectDocument $document): string
+    {
+        $extension = pathinfo((string) $document->file_path, PATHINFO_EXTENSION);
+
+        return $document->name . ($extension ? '.' . $extension : '');
+    }
+
+    /**
+     * Kirim file dokumen project ke browser/klien. Null kalau file fisik tidak ada.
+     */
+    public function downloadDocument(ProjectDocument $document): ?Response
+    {
+        return MediaStorage::serveFile(
+            (string) $document->file_path,
+            'documents',
+            $this->documentDownloadName($document),
+            0
+        );
+    }
+
+    /**
+     * Hapus dokumen project (baris DB permanen + file fisik dijadwalkan dihapus
+     * lewat MediaAwareEloquentBuilder/StorageCleanupService).
+     */
+    public function deleteDocument(ProjectDocument $document): void
+    {
+        $document->delete();
     }
 
     private function resolveProjectCode(Request $request): string

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\MinutesOfMeetingController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\ProjectDocumentController;
 use App\Http\Controllers\Api\ProjectTaskController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\UserManagementController;
@@ -20,6 +21,13 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/auth/google', [AuthController::class, 'google']);
+
+// Tujuan signed URL dokumen project: tanpa Bearer, diautentikasi oleh signature
+// + masa berlaku (lihat Api\ProjectDocumentController::downloadUrl).
+Route::get('/media/project-documents/{document}', [ProjectDocumentController::class, 'serveSigned'])
+    ->middleware('signed')
+    ->whereNumber('document')
+    ->name('api.project-documents.file');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
@@ -66,6 +74,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('/projects', ProjectController::class)
         ->only(['store', 'update', 'destroy'])
         ->middleware('api.role:admin,manager');
+
+    Route::get('/projects/{project}/documents/{document}/download', [ProjectDocumentController::class, 'download'])
+        ->whereNumber(['project', 'document']);
+    Route::get('/projects/{project}/documents/{document}/download-url', [ProjectDocumentController::class, 'downloadUrl'])
+        ->whereNumber(['project', 'document']);
+    Route::delete('/projects/{project}/documents/{document}', [ProjectDocumentController::class, 'destroy'])
+        ->middleware('api.role:admin,manager')
+        ->whereNumber(['project', 'document']);
     Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);
     Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress']);
 
