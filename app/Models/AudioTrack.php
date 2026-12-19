@@ -60,6 +60,7 @@ class AudioTrack extends Model
         }
 
         $data['url'] = url('/audio/' . basename($this->filename));
+        $data['stream_url'] = url('/api/v1/audio-tracks/' . $this->id . '/stream');
 
         return $data;
     }

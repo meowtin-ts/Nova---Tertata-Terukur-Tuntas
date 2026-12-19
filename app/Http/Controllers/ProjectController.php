@@ -10,7 +10,6 @@ use App\Models\ProjectDocument;
 use App\Models\ProjectTask;
 use App\Models\User;
 use App\Services\ProjectService;
-use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -294,12 +293,10 @@ class ProjectController extends Controller
         ));
     }
 
-    public function downloadDocument($id)
+    public function downloadDocument($id, ProjectService $projectService)
     {
         $document = ProjectDocument::findOrFail($id);
-        $extension = pathinfo($document->file_path, PATHINFO_EXTENSION);
-        $filename = $document->name . ($extension ? '.' . $extension : '');
-        $response = MediaStorage::serveFile($document->file_path, 'documents', $filename, 0);
+        $response = $projectService->downloadDocument($document);
 
         if ($response) {
             return $response;
@@ -308,10 +305,10 @@ class ProjectController extends Controller
         return redirect()->route('project.index')->with('error', 'File fisik tidak ditemukan.');
     }
 
-    public function deleteDocument($id)
+    public function deleteDocument($id, ProjectService $projectService)
     {
         $document = ProjectDocument::findOrFail($id);
-        $document->delete();
+        $projectService->deleteDocument($document);
 
         return response()->json(['message' => 'File berhasil dihapus']);
     }

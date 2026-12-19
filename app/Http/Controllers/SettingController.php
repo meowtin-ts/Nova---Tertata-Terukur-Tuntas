@@ -6,7 +6,6 @@ use App\Http\Requests\Settings\StoreAppSettingRequest;
 use App\Http\Requests\Settings\UpdateAppSettingRequest;
 use App\Http\Requests\Settings\UpdatePreferencesRequest;
 use App\Models\AppSetting;
-use App\Models\UserSetting;
 use App\Services\SettingService;
 use App\Services\SupabaseService;
 use Illuminate\Http\Request;
@@ -47,12 +46,9 @@ class SettingController extends Controller
         return view('pages.settings.index', $data);
     }
 
-    public function preferences()
+    public function preferences(SettingService $settingService)
     {
-        $setting = UserSetting::firstOrCreate(
-            ['user_id' => Auth::id()],
-            UserSetting::defaults()
-        );
+        $setting = $settingService->getPreferences(Auth::user());
 
         return response()->json([
             'status' => true,
@@ -60,31 +56,24 @@ class SettingController extends Controller
         ]);
     }
 
-    public function updatePreferences(UpdatePreferencesRequest $request)
+    public function updatePreferences(UpdatePreferencesRequest $request, SettingService $settingService)
     {
-        $setting = UserSetting::firstOrCreate(
-            ['user_id' => Auth::id()],
-            UserSetting::defaults()
-        );
-
-        $setting->update($request->validated());
+        $setting = $settingService->updatePreferences(Auth::user(), $request->validated());
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'status' => true,
                 'message' => 'Preferensi pengaturan berhasil disimpan.',
-                'data' => $setting->fresh(),
+                'data' => $setting,
             ]);
         }
 
         return back()->with('success', 'Preferensi pengaturan berhasil disimpan.');
     }
 
-    public function resetPreferences(Request $request)
+    public function resetPreferences(Request $request, SettingService $settingService)
     {
-        $userId = Auth::id();
-        UserSetting::where('user_id', $userId)->delete();
-        $setting = UserSetting::create(array_merge(['user_id' => $userId], UserSetting::defaults()));
+        $setting = $settingService->resetPreferences(Auth::user());
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
@@ -101,23 +90,10 @@ class SettingController extends Controller
     {
         $settingService->ensureDefaultAppSettings(Auth::id());
 
-        $query = AppSetting::with('updater');
-
-        $search = $this->resolveSearchQuery($request);
-        if ($search !== '') {
-            $like = $this->likeOperator();
-            $query->where(function ($q) use ($search, $like) {
-                $q->where('setting_key', $like, "%{$search}%")
-                    ->orWhere('setting_label', $like, "%{$search}%")
-                    ->orWhere('setting_value', $like, "%{$search}%")
-                    ->orWhere('setting_group', $like, "%{$search}%")
-                    ->orWhere('description', $like, "%{$search}%");
-            });
-        }
-
-        if ($request->filled('setting_group')) {
-            $query->where('setting_group', $request->input('setting_group'));
-        }
+        $query = $settingService->appSettingsQuery([
+            'search' => $this->resolveSearchQuery($request),
+            'setting_group' => $request->input('setting_group'),
+        ]);
 
         $sortDir = $this->resolveSortDir($request);
         if (empty($request->input('order'))) {
@@ -178,19 +154,9 @@ class SettingController extends Controller
             ->make(true);
     }
 
-    public function storeAppSetting(StoreAppSettingRequest $request)
+    public function storeAppSetting(StoreAppSettingRequest $request, SettingService $settingService)
     {
-        $validated = $request->validated();
-
-        $setting = AppSetting::create([
-            'setting_key' => $validated['setting_key'],
-            'setting_label' => $validated['setting_label'],
-            'setting_value' => $validated['setting_value'] ?? '',
-            'setting_group' => $validated['setting_group'],
-            'description' => $validated['description'] ?? null,
-            'is_system' => false,
-            'updated_by' => Auth::id(),
-        ]);
+        $setting = $settingService->createAppSetting($request->validated(), Auth::id());
 
         return response()->json([
             'status' => true,
@@ -199,9 +165,9 @@ class SettingController extends Controller
         ]);
     }
 
-    public function showAppSetting($id)
+    public function showAppSetting($id, SettingService $settingService)
     {
-        $setting = AppSetting::with('updater')->findOrFail($id);
+        $setting = $settingService->findAppSetting((int) $id);
 
         return response()->json([
             'status' => true,
@@ -209,38 +175,28 @@ class SettingController extends Controller
         ]);
     }
 
-    public function updateAppSetting(UpdateAppSettingRequest $request, $id)
+    public function updateAppSetting(UpdateAppSettingRequest $request, $id, SettingService $settingService)
     {
         $setting = AppSetting::findOrFail($id);
-        $validated = $request->validated();
-
-        $setting->update([
-            'setting_label' => $validated['setting_label'],
-            'setting_value' => $validated['setting_value'] ?? '',
-            'setting_group' => $validated['setting_group'],
-            'description' => $validated['description'] ?? null,
-            'updated_by' => Auth::id(),
-        ]);
+        $setting = $settingService->updateAppSetting($setting, $request->validated(), Auth::id());
 
         return response()->json([
             'status' => true,
             'message' => 'Pengaturan berhasil diperbarui.',
-            'data' => $setting->fresh(),
+            'data' => $setting,
         ]);
     }
 
-    public function destroyAppSetting($id)
+    public function destroyAppSetting($id, SettingService $settingService)
     {
         $setting = AppSetting::findOrFail($id);
 
-        if ($setting->is_system) {
+        if (! $settingService->deleteAppSetting($setting)) {
             return response()->json([
                 'status' => false,
                 'message' => 'Pengaturan sistem inti tidak dapat dihapus.',
             ], 422);
         }
-
-        $setting->delete();
 
         return response()->json([
             'status' => true,

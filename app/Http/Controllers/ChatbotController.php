@@ -10,7 +10,6 @@ use App\Services\ChatbotConversationService;
 use App\Services\ChatbotService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ChatbotController extends Controller
@@ -79,17 +78,11 @@ class ChatbotController extends Controller
         ]);
     }
 
-    public function destroyConversation($id)
+    public function destroyConversation($id, ChatbotConversationService $conversationService)
     {
-        $userId = Auth::id();
-        $conversation = ChatbotConversation::where('user_id', $userId)->findOrFail($id);
-
-        DB::transaction(function () use ($conversation, $userId) {
-            ChatbotMessage::where('conversation_id', $conversation->id)
-                ->where('user_id', $userId)
-                ->delete();
-            $conversation->delete();
-        });
+        if (! $conversationService->deleteConversationForUser(Auth::user(), (int) $id)) {
+            abort(404);
+        }
 
         return response()->json([
             'status' => true,
@@ -97,14 +90,9 @@ class ChatbotController extends Controller
         ]);
     }
 
-    public function clearHistory()
+    public function clearHistory(ChatbotConversationService $conversationService)
     {
-        $userId = Auth::id();
-
-        DB::transaction(function () use ($userId) {
-            ChatbotMessage::where('user_id', $userId)->delete();
-            ChatbotConversation::where('user_id', $userId)->delete();
-        });
+        $conversationService->clearHistoryForUser(Auth::user());
 
         return response()->json([
             'status' => true,

@@ -28,6 +28,14 @@ class MediaStorage
     public const MEETING_ATTACHMENT_EXTENSIONS = 'pdf,doc,docx,jpg,jpeg,png,xlsx';
     public const AUDIO_EXTENSIONS = 'mp3,wav,ogg,m4a';
 
+    /** MIME type audio per ekstensi untuk streaming. */
+    public const AUDIO_MIME_TYPES = [
+        'mp3' => 'audio/mpeg',
+        'wav' => 'audio/wav',
+        'ogg' => 'audio/ogg',
+        'm4a' => 'audio/mp4',
+    ];
+
     /** Alasan teknis dari kegagalan unggah terakhir (mis. "HTTP 415 — InvalidMimeType — …"). */
     private static ?string $lastError = null;
 
@@ -255,6 +263,39 @@ class MediaStorage
         }
 
         return null;
+    }
+
+    /**
+     * Sajikan file audio untuk streaming. Disk lokal memakai BinaryFileResponse
+     * yang sudah mendukung HTTP Range (206) sehingga pemutar bisa seek.
+     * Disk cloud diarahkan ke temporary URL (S3/Supabase mendukung Range native).
+     */
+    public static function serveAudioStream(string $storedPath, string $defaultFolder = '', ?string $diskName = null): ?Response
+    {
+        $found = self::resolveExistingPath($storedPath, $defaultFolder, $diskName);
+        if (! $found) {
+            return null;
+        }
+
+        $disk = Storage::disk($found['disk']);
+        $extension = strtolower(pathinfo($found['path'], PATHINFO_EXTENSION));
+        $mime = self::AUDIO_MIME_TYPES[$extension] ?? 'application/octet-stream';
+
+        if ($found['disk'] === 'public') {
+            return response()->file($disk->path($found['path']), [
+                'Content-Type' => $mime,
+                'Accept-Ranges' => 'bytes',
+                'Cache-Control' => 'private, no-cache, must-revalidate',
+            ]);
+        }
+
+        try {
+            $url = $disk->temporaryUrl($found['path'], now()->addMinutes(5));
+
+            return redirect()->away($url);
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     public static function serveFile(string $storedPath, string $defaultFolder = '', ?string $downloadName = null, int $maxAge = 86400, ?string $diskName = null): ?Response

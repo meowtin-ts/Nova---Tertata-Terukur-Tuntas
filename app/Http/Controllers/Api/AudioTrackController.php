@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AudioTrack\StoreAudioTrackRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackOrderRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackRequest;
+use App\Models\AudioTrack;
 use App\Services\AudioTrackService;
 use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\Response;
 
 class AudioTrackController extends Controller
 {
@@ -76,6 +79,87 @@ class AudioTrackController extends Controller
             'message' => 'Lagu diperbarui',
             'data' => $track->toApiArray(true),
         ]);
+    }
+
+    /**
+     * GET /api/v1/audio-tracks/{id}/stream
+     * Streaming dengan header Bearer; mendukung Range/206.
+     */
+    public function stream(Request $request, int $id): Response|JsonResponse
+    {
+        $track = $this->audioTrackService->findOwnedTrack($request->user(), $id);
+
+        if (! $track) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lagu tidak ditemukan.',
+            ], 404);
+        }
+
+        $response = MediaStorage::serveAudioStream((string) $track->path, 'audio', $track->disk);
+
+        if (! $response) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File lagu tidak ditemukan.',
+            ], 404);
+        }
+
+        return $response;
+    }
+
+    /**
+     * GET /api/v1/audio-tracks/{id}/stream-url
+     * Tautan bertanda tangan (15 menit) untuk pemutar audio yang tidak bisa kirim Bearer.
+     */
+    public function streamUrl(Request $request, int $id): JsonResponse
+    {
+        $track = $this->audioTrackService->findOwnedTrack($request->user(), $id);
+
+        if (! $track) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lagu tidak ditemukan.',
+            ], 404);
+        }
+
+        $expiresAt = now()->addMinutes(15);
+        $url = URL::temporarySignedRoute('api.audio-track.stream', $expiresAt, ['id' => $track->id]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Tautan streaming berhasil dibuat.',
+            'data' => [
+                'url' => $url,
+                'expires_at' => $expiresAt->toIso8601String(),
+            ],
+        ]);
+    }
+
+    /**
+     * GET /api/v1/media/audio-tracks/{id}/stream (middleware signed, tanpa Bearer).
+     */
+    public function serveSignedStream(int $id): Response|JsonResponse
+    {
+        $track = AudioTrack::find($id);
+
+        if (! $track) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lagu tidak ditemukan.',
+            ], 404);
+        }
+
+        $response = MediaStorage::serveAudioStream((string) $track->path, 'audio', $track->disk);
+
+        if (! $response) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File lagu tidak ditemukan.',
+            ], 404);
+        }
+
+        return $response;
     }
 
     public function destroy(Request $request, int $id): JsonResponse

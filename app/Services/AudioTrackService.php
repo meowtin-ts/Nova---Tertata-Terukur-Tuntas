@@ -54,6 +54,11 @@ class AudioTrackService
         return $track;
     }
 
+    public function findOwnedTrack(User $user, int $id): ?AudioTrack
+    {
+        return $user->audioTracks()->find($id);
+    }
+
     public function deleteTrack(User $user, int $id): void
     {
         $track = $user->audioTracks()->findOrFail($id);

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ChatbotConversation;
 use App\Models\ChatbotMessage;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,6 +15,68 @@ use Illuminate\Support\Str;
  */
 class ChatbotConversationService
 {
+    /**
+     * Daftar percakapan milik user dengan pagination (untuk API mobile).
+     */
+    public function paginateConversations(User $user, int $perPage = 20): LengthAwarePaginator
+    {
+        $perPage = max(1, min(50, $perPage));
+
+        $paginator = ChatbotConversation::where('user_id', $user->id)
+            ->withCount('messages')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+
+        $paginator->setCollection(
+            $paginator->getCollection()->map(fn ($c) => $this->serializeConversation($c))
+        );
+
+        return $paginator;
+    }
+
+    /**
+     * Percakapan milik user beserta pesannya. Null kalau bukan milik user / tidak ada.
+     */
+    public function findConversationForUser(User $user, int $id): ?ChatbotConversation
+    {
+        return ChatbotConversation::where('user_id', $user->id)
+            ->withCount('messages')
+            ->with('messages')
+            ->find($id);
+    }
+
+    /**
+     * Hapus satu percakapan milik user beserta pesannya. False kalau tidak ditemukan.
+     */
+    public function deleteConversationForUser(User $user, int $id): bool
+    {
+        $conversation = ChatbotConversation::where('user_id', $user->id)->find($id);
+        if (! $conversation) {
+            return false;
+        }
+
+        DB::transaction(function () use ($conversation, $user) {
+            ChatbotMessage::where('conversation_id', $conversation->id)
+                ->where('user_id', $user->id)
+                ->delete();
+            $conversation->delete();
+        });
+
+        return true;
+    }
+
+    /**
+     * Hapus seluruh pesan dan percakapan milik user.
+     */
+    public function clearHistoryForUser(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            ChatbotMessage::where('user_id', $user->id)->delete();
+            ChatbotConversation::where('user_id', $user->id)->delete();
+        });
+    }
+
     public function buildIndexData(User $user, int $requestedConversationId, array $pageContext = []): array
     {
         $conversations = ChatbotConversation::where('user_id', $user->id)
