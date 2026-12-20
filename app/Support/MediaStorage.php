@@ -127,9 +127,17 @@ class MediaStorage
             }
 
             // Bucket publik: simpan dengan visibility public agar bisa diakses langsung via URL Supabase.
+            // Tipe audio dinormalkan karena bucket Supabase hanya mengizinkan daftar MIME tertentu
+            // (mis. M4A dari browser terdeteksi audio/x-m4a, padahal yang diizinkan audio/mp4).
+            $options = ['disk' => $diskName];
+            $extension = strtolower(pathinfo($filename ?: $file->getClientOriginalName(), PATHINFO_EXTENSION));
+            if (isset(self::AUDIO_MIME_TYPES[$extension])) {
+                $options['ContentType'] = self::AUDIO_MIME_TYPES[$extension];
+            }
+
             return $filename
-                ? $file->storePubliclyAs($folder, $filename, $diskName)
-                : $file->storePublicly($folder, $diskName);
+                ? $file->storePubliclyAs($folder, $filename, $options)
+                : $file->storePublicly($folder, $options);
         } catch (\Throwable $e) {
             // Jangan sampai kegagalan storage jadi 500 di form CRUD; controller akan
             // menampilkan pesan validasi yang ramah pengguna beserta alasan dari storage.
