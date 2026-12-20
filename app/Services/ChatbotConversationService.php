@@ -36,6 +36,19 @@ class ChatbotConversationService
     }
 
     /**
+     * Buat percakapan kosong baru untuk user (judul dipotong 150 karakter).
+     */
+    public function createConversation(User $user, string $title = 'Percakapan Baru'): ChatbotConversation
+    {
+        $title = trim($title);
+
+        return ChatbotConversation::create([
+            'user_id' => $user->id,
+            'title' => Str::limit($title !== '' ? $title : 'Percakapan Baru', 150),
+        ]);
+    }
+
+    /**
      * Percakapan milik user beserta pesannya. Null kalau bukan milik user / tidak ada.
      */
     public function findConversationForUser(User $user, int $id): ?ChatbotConversation

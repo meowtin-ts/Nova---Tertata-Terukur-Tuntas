@@ -20,10 +20,39 @@ class MinutesOfMeetingController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $moms = MinutesOfMeeting::with('project.client')
-            ->visibleTo($request->user())
-            ->latest('meeting_date')
-            ->paginate(15);
+        $query = MinutesOfMeeting::with('project.client')
+            ->visibleTo($request->user());
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhere('participants', $like, "%{$search}%")
+                    ->orWhere('discussion_result', $like, "%{$search}%")
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('project_id')) {
+            $query->where('project_id', $request->input('project_id'));
+        }
+
+        if ($request->filled('category') && $request->input('category') !== 'all') {
+            $query->where('category', $request->input('category'));
+        }
+
+        $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
+
+        $sortDir = $this->resolveSortDir($request, 'sort_dir', 'desc');
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
+
+        $moms = $query
+            ->orderBy('meeting_date', $sortDir)
+            ->orderBy('meeting_time', $sortDir)
+            ->orderBy('id', $sortDir)
+            ->paginate($perPage);
 
         return response()->json([
             'status' => true,

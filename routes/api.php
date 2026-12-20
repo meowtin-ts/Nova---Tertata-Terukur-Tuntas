@@ -66,6 +66,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Baca daftar user hanya admin/manager; detail user tetap memakai UserPolicy
     // (staff boleh melihat profilnya sendiri).
+    // Pilihan user ringkas (id, nama, role) untuk form seperti peserta MoM.
+    Route::get('/users/options', [UserManagementController::class, 'options']);
+
     Route::apiResource('/users', UserManagementController::class)->except(['show'])->middleware('api.role:admin,manager');
     Route::apiResource('/users', UserManagementController::class)->only(['show']);
 
@@ -76,6 +79,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask']);
     Route::get('/chatbot/conversations', [ChatbotController::class, 'conversations']);
+    Route::post('/chatbot/conversations', [ChatbotController::class, 'createConversation']);
     Route::get('/chatbot/conversations/{id}', [ChatbotController::class, 'showConversation'])->whereNumber('id');
     Route::delete('/chatbot/conversations/{id}', [ChatbotController::class, 'destroyConversation'])->whereNumber('id');
     Route::delete('/chatbot/history', [ChatbotController::class, 'clearHistory']);
@@ -119,6 +123,9 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber(['project', 'document']);
     Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);
     Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress']);
+    Route::delete('/project-tasks/{id}', [ProjectTaskController::class, 'destroy'])
+        ->middleware('api.role:admin,manager')
+        ->whereNumber('id');
 
     Route::get('/audio-tracks', [AudioTrackController::class, 'index']);
     Route::post('/audio-tracks', [AudioTrackController::class, 'store']);

@@ -20,16 +20,35 @@ class ChatbotController extends Controller
     {
         $validated = $request->validated();
 
-        $result = $this->chatbotService->ask(
+        $payload = $this->conversationService->askAndPersist(
+            $request->user(),
             (string) $validated['message'],
+            ! empty($validated['conversation_id']) ? (int) $validated['conversation_id'] : null,
             $validated['history'] ?? [],
-            $request->user()
+            $this->chatbotService,
+            $validated['page_context'] ?? [],
+            $request->file('attachment')
         );
+
+        return response()->json($payload);
+    }
+
+    /**
+     * POST /api/v1/chatbot/conversations
+     */
+    public function createConversation(Request $request): JsonResponse
+    {
+        $title = trim((string) $request->input('title', 'Percakapan Baru'));
+        $conversation = $this->conversationService->createConversation(
+            $request->user(),
+            $title !== '' ? $title : 'Percakapan Baru'
+        );
+        $conversation->messages_count = 0;
 
         return response()->json([
             'status' => true,
-            'data' => $result,
-        ]);
+            'conversation' => $this->conversationService->serializeConversation($conversation),
+        ], 201);
     }
 
     /**

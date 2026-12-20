@@ -24,6 +24,20 @@ class ProjectTaskController extends Controller
         ]);
     }
 
+    /**
+     * DELETE /api/v1/project-tasks/{id} (admin/manager, sama seperti web).
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $task = ProjectTask::findOrFail($id);
+        $task->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Tugas berhasil dihapus.',
+        ]);
+    }
+
     public function updateProgress(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([

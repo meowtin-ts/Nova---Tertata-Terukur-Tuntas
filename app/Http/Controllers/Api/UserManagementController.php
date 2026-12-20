@@ -39,6 +39,28 @@ class UserManagementController extends Controller
         ]);
     }
 
+    /**
+     * GET /api/v1/users/options
+     * Daftar user ringkas untuk pilihan (mis. peserta MoM), bisa diakses semua role.
+     */
+    public function options(): JsonResponse
+    {
+        $users = User::orderBy('name')
+            ->get(['id', 'name', 'role'])
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'role' => $user->role,
+            ])
+            ->values();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Daftar pilihan user berhasil diambil.',
+            'data' => $users,
+        ]);
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         $target = User::findOrFail($id);

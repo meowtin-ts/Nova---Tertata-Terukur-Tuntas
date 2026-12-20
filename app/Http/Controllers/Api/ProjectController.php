@@ -18,10 +18,33 @@ class ProjectController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $projects = Project::with(['client', 'creator', 'documents'])
-            ->visibleTo($request->user())
-            ->latest('created_at')
-            ->paginate(15);
+        $query = Project::with(['client', 'creator', 'documents'])
+            ->visibleTo($request->user());
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->search($search, $this->likeOperator());
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('phase')) {
+            $query->where('phase', $request->input('phase'));
+        }
+        if ($request->filled('client_id')) {
+            $query->where('client_id', $request->input('client_id'));
+        }
+
+        $this->applyDateRangeFilter($query, 'projects.created_at', $request->input('date_range'));
+
+        $sortDir = $this->resolveSortDir($request, 'sort_dir', 'desc');
+        $perPage = max(1, min(100, (int) $request->input('per_page', 15)));
+
+        $projects = $query
+            ->orderBy('projects.created_at', $sortDir)
+            ->orderBy('projects.id', $sortDir)
+            ->paginate($perPage);
 
         return response()->json([
             'status' => true,
