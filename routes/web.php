@@ -64,6 +64,8 @@ Route::middleware('auth')->group(function () {
     Route::controller(AudioTrackController::class)->prefix('audio-tracks')->group(function () {
         Route::get('/', 'index')->name('audio-tracks.index');
         Route::post('/', 'store')->name('audio-tracks.store');
+        Route::post('/upload-url', 'createUploadUrl')->name('audio-tracks.upload-url');
+        Route::post('/finalize', 'finalizeUpload')->name('audio-tracks.finalize');
         Route::put('/order', 'updateOrder')->name('audio-tracks.update-order');
         Route::put('/{id}', 'update')->name('audio-tracks.update');
         Route::delete('/{id}', 'destroy')->name('audio-tracks.destroy');

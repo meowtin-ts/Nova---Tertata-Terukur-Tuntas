@@ -27,6 +27,8 @@ class MediaStorage
     public const DOCUMENT_EXTENSIONS = 'pdf,doc,docx,xls,xlsx';
     public const MEETING_ATTACHMENT_EXTENSIONS = 'pdf,doc,docx,jpg,jpeg,png,xlsx';
     public const AUDIO_EXTENSIONS = 'mp3,wav,ogg,m4a';
+    public const MAX_AUDIO_KB = 10240;
+    public const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
     /** MIME type audio per ekstensi untuk streaming. */
     public const AUDIO_MIME_TYPES = [
@@ -35,6 +37,20 @@ class MediaStorage
         'ogg' => 'audio/ogg',
         'm4a' => 'audio/mp4',
     ];
+
+    /** MIME audio berdasarkan ekstensi nama file, atau null bila ekstensi tidak diizinkan. */
+    public static function audioMimeTypeForFilename(string $filename): ?string
+    {
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        return self::AUDIO_MIME_TYPES[$extension] ?? null;
+    }
+
+    /** Apakah ekstensi nama file termasuk format audio yang diizinkan. */
+    public static function isAllowedAudioFilename(string $filename): bool
+    {
+        return self::audioMimeTypeForFilename($filename) !== null;
+    }
 
     /** Alasan teknis dari kegagalan unggah terakhir (mis. "HTTP 415 — InvalidMimeType — …"). */
     private static ?string $lastError = null;
@@ -271,6 +287,53 @@ class MediaStorage
         }
 
         return null;
+    }
+
+    /**
+     * Buat URL unggah langsung (presigned PUT) untuk disk cloud (mis. Supabase S3)
+     * agar berkas tidak melewati batas body request serverless (Vercel 4.5 MB).
+     *
+     * @return array{url: string, headers: array<string, string>}|null
+     */
+    public static function temporaryUploadUrl(string $path, string $contentType, int $ttlMinutes = 10, ?string $diskName = null): ?array
+    {
+        $name = $diskName ?: self::diskName();
+
+        if (! self::isCloud($name)) {
+            return null;
+        }
+
+        try {
+            $disk = Storage::disk($name);
+
+            if (! method_exists($disk, 'temporaryUploadUrl')) {
+                return null;
+            }
+
+            $temporary = $disk->temporaryUploadUrl(
+                $path,
+                now()->addMinutes($ttlMinutes),
+                ['ContentType' => $contentType]
+            );
+
+            if (! is_array($temporary) || empty($temporary['url'])) {
+                return null;
+            }
+
+            // Header Host dari signer tidak boleh dikirim browser; browser mengisinya otomatis.
+            return [
+                'url' => (string) $temporary['url'],
+                'headers' => ['Content-Type' => $contentType],
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Failed to create temporary upload URL', [
+                'disk' => $name,
+                'path' => $path,
+                'error' => self::failureReason($e),
+            ]);
+
+            return null;
+        }
     }
 
     /**

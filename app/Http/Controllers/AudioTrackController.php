@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AudioTrack\FinalizeAudioTrackUploadRequest;
+use App\Http\Requests\AudioTrack\PrepareAudioTrackUploadRequest;
 use App\Http\Requests\AudioTrack\StoreAudioTrackRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackOrderRequest;
 use App\Http\Requests\AudioTrack\UpdateAudioTrackRequest;
@@ -39,6 +41,40 @@ class AudioTrackController extends Controller
                 'message' => MediaStorage::uploadFailureMessage('Upload lagu gagal'),
             ], 500);
         }
+
+        return response()->json([
+            'status' => true,
+            'track' => $track->toApiArray(),
+        ]);
+    }
+
+    public function createUploadUrl(PrepareAudioTrackUploadRequest $request)
+    {
+        $validated = $request->validated();
+        $prepared = $this->audioTrackService->prepareDirectUpload(
+            Auth::user(),
+            (string) $validated['filename'],
+            (int) $validated['size'],
+            $validated['title'] ?? null
+        );
+
+        if ($prepared === null) {
+            return response()->json([
+                'message' => 'Gagal menyiapkan URL unggah lagu. Coba lagi.',
+            ], 500);
+        }
+
+        return response()->json(['status' => true] + $prepared);
+    }
+
+    public function finalizeUpload(FinalizeAudioTrackUploadRequest $request)
+    {
+        $validated = $request->validated();
+        $track = $this->audioTrackService->finalizeDirectUpload(
+            Auth::user(),
+            (string) $validated['token'],
+            $validated['title'] ?? null
+        );
 
         return response()->json([
             'status' => true,

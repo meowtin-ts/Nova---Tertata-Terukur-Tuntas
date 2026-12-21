@@ -15,7 +15,7 @@ class StoreAudioTrackRequest extends LocalizedFormRequest
     public function rules(): array
     {
         return [
-            'audio' => ['required', 'file', 'mimes:' . MediaStorage::AUDIO_EXTENSIONS, 'max:10240'],
+            'audio' => ['required', 'file', 'mimes:' . MediaStorage::AUDIO_EXTENSIONS, 'max:' . MediaStorage::MAX_AUDIO_KB],
             'title' => ['nullable', 'string', 'max:255'],
         ];
     }

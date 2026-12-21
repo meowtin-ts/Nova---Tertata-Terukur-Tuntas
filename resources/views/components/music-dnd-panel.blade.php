@@ -4,6 +4,8 @@
     data-prefix="{{ $prefix }}"
     data-index-url="{{ route('audio-tracks.index') }}"
     data-store-url="{{ route('audio-tracks.store') }}"
+    data-upload-url="{{ route('audio-tracks.upload-url') }}"
+    data-finalize-url="{{ route('audio-tracks.finalize') }}"
     data-order-url="{{ route('audio-tracks.update-order') }}"
     data-base-url="{{ url('audio-tracks') }}"
 >
