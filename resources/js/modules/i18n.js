@@ -100,6 +100,7 @@ export const NovaI18n = {
         });
 
         runI18nSyncHooks();
+        this.syncControls();
     },
 
     setLang(lang) {
