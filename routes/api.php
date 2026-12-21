@@ -122,6 +122,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/audio-tracks', [AudioTrackController::class, 'index']);
     Route::post('/audio-tracks', [AudioTrackController::class, 'store']);
+    Route::post('/audio-tracks/upload-url', [AudioTrackController::class, 'createUploadUrl']);
+    Route::post('/audio-tracks/finalize', [AudioTrackController::class, 'finalizeUpload']);
     Route::put('/audio-tracks/order', [AudioTrackController::class, 'updateOrder']);
     Route::put('/audio-tracks/{id}', [AudioTrackController::class, 'update'])->whereNumber('id');
     Route::delete('/audio-tracks/{id}', [AudioTrackController::class, 'destroy'])->whereNumber('id');

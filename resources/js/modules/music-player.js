@@ -789,6 +789,8 @@ export function initMusicDndPanel(rootEl) {
 
     const indexUrl = rootEl.dataset.indexUrl || '/audio-tracks';
     const storeUrl = rootEl.dataset.storeUrl || '/audio-tracks';
+    const uploadUrl = rootEl.dataset.uploadUrl || `${storeUrl.replace(/\/$/, '')}/upload-url`;
+    const finalizeUrl = rootEl.dataset.finalizeUrl || `${storeUrl.replace(/\/$/, '')}/finalize`;
     const orderUrl = rootEl.dataset.orderUrl || '/audio-tracks/order';
     const baseUrl = (rootEl.dataset.baseUrl || '/audio-tracks').replace(/\/$/, '');
 
@@ -896,6 +898,94 @@ export function initMusicDndPanel(rootEl) {
         return ALLOWED_EXTS.has(ext) || mimeOk;
     };
 
+    const parseJsonSafe = async (resp) => {
+        try {
+            return await resp.json();
+        } catch (_) {
+            return {};
+        }
+    };
+
+    const firstError = (res) => {
+        if (!res || typeof res !== 'object') return '';
+        const errors = res.errors || {};
+        for (const key of ['audio', 'filename', 'size', 'token', 'title']) {
+            if (Array.isArray(errors[key]) && errors[key][0]) return errors[key][0];
+        }
+        const first = Object.values(errors).flat().find(Boolean);
+        if (first) return first;
+        return typeof res.message === 'string' ? res.message : '';
+    };
+
+    const uploadViaMultipart = async (file, title) => {
+        const fd = new FormData();
+        fd.append('audio', file);
+        fd.append('title', title);
+
+        const resp = await fetch(storeUrl, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+            body: fd,
+        });
+        const res = await parseJsonSafe(resp);
+
+        return resp.ok && res.status
+            ? { ok: true }
+            : { ok: false, error: firstError(res) };
+    };
+
+    const uploadFile = async (file, title) => {
+        const prepResp = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            body: JSON.stringify({ filename: file.name, size: file.size, title }),
+        });
+        const prep = await parseJsonSafe(prepResp);
+
+        if (!prepResp.ok || !prep.status) {
+            return { ok: false, error: firstError(prep) };
+        }
+
+        // Disk lokal (dev tanpa Supabase): tetap pakai multipart biasa.
+        if (!prep.direct_upload) {
+            return uploadViaMultipart(file, title);
+        }
+
+        // Unggah langsung ke Supabase Storage agar tidak melewati batas body Vercel (4.5 MB).
+        const putHeaders = prep.headers && typeof prep.headers === 'object'
+            ? prep.headers
+            : { 'Content-Type': file.type || 'audio/mpeg' };
+
+        const putResp = await fetch(prep.upload_url, {
+            method: 'PUT',
+            headers: putHeaders,
+            body: file,
+        });
+
+        if (!putResp.ok) {
+            return { ok: false, error: NovaI18n.t('profile.playlist_upload_error') || 'Gagal mengupload lagu' };
+        }
+
+        const finResp = await fetch(finalizeUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            body: JSON.stringify({ token: prep.token, title }),
+        });
+        const fin = await parseJsonSafe(finResp);
+
+        return finResp.ok && fin.status
+            ? { ok: true }
+            : { ok: false, error: firstError(fin) };
+    };
+
     const uploadFiles = async (rawFiles) => {
         if (isUploading) return;
         const files = Array.from(rawFiles || []);
@@ -935,21 +1025,12 @@ export function initMusicDndPanel(rootEl) {
                         : uploadingPrefix;
                 }
 
-                const fd = new FormData();
-                fd.append('audio', file);
-                fd.append('title', file.name.replace(/\.[^.]+$/, ''));
-
                 try {
-                    const resp = await fetch(storeUrl, {
-                        method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
-                        body: fd,
-                    });
-                    const res = await resp.json().catch(() => ({}));
-                    if (resp.ok && res.status) {
+                    const result = await uploadFile(file, file.name.replace(/\.[^.]+$/, ''));
+                    if (result.ok) {
                         uploadedCount++;
                     } else {
-                        lastError = res.message || res.errors?.audio?.[0] || NovaI18n.t('profile.playlist_upload_error') || 'Gagal mengupload lagu';
+                        lastError = result.error || NovaI18n.t('profile.playlist_upload_error') || 'Gagal mengupload lagu';
                     }
                 } catch (_) {
                     lastError = NovaI18n.t('profile.playlist_upload_error') || 'Gagal mengupload lagu';
