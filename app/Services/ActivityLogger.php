@@ -85,7 +85,7 @@ class ActivityLogger
         ?string $subjectLabel = null,
     ): void {
         try {
-            $resolvedActor = $actor ?? self::resolveActor($subject);
+            $resolvedActor = $actor ?? self::resolveActor($subject, $action);
             $request = app()->bound('request') ? request() : null;
 
             $sanitizedOld = self::sanitizeValues($oldValues, $subject);
@@ -211,11 +211,22 @@ class ActivityLogger
         };
     }
 
-    private static function resolveActor(?Model $subject): ?User
+    private static function resolveActor(?Model $subject, string $action = 'create'): ?User
     {
         $authUser = Auth::user();
         if ($authUser instanceof User) {
+            // Never reference the deleted account itself as the actor.
+            if ($subject instanceof User && !$subject->exists && $authUser->id === $subject->id) {
+                return null;
+            }
+
             return $authUser;
+        }
+
+        // User deletion events happen after the row is gone; using it as actor
+        // violates activity_logs.user_id FK and aborts the PostgreSQL transaction.
+        if ($subject instanceof User && ($action === 'delete' || !$subject->exists)) {
+            return null;
         }
 
         if ($subject instanceof User) {
