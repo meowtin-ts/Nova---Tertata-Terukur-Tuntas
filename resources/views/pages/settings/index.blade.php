@@ -52,8 +52,11 @@
                                     <button type="button" class="nova-segmented__btn flex-grow-1" data-nova-set-lang="id" data-pref-lang="id">
                                         <span data-i18n="profile.lang_id">Indonesia</span>
                                     </button>
-                                    <button type="button" class="nova-segmented__btn flex-grow-1" data-nova-set-lang="ja" data-pref-lang="ja">
-                                        <span data-i18n="profile.lang_ja">日本語</span>
+                                    <button type="button" class="nova-segmented__btn flex-grow-1" data-nova-set-lang="su" data-pref-lang="su">
+                                        <span data-i18n="profile.lang_su">Basa Sunda</span>
+                                    </button>
+                                    <button type="button" class="nova-segmented__btn flex-grow-1" data-nova-set-lang="en" data-pref-lang="en">
+                                        <span data-i18n="profile.lang_en">English</span>
                                     </button>
                                 </div>
                                 <input type="hidden" name="language" id="prefLangInput" value="{{ $userSetting->language }}">

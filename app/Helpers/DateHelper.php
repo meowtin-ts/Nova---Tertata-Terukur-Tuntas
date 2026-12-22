@@ -10,12 +10,12 @@ if (!function_exists('format_localized_date')) {
         try {
             $carbon = $date instanceof \Carbon\Carbon ? $date : \Carbon\Carbon::parse($date);
             
-            if ($locale === 'ja') {
-                return $carbon->locale('ja')->isoFormat('YYYY年M月D日');
-            } else {
-                // Indonesian
-                return $carbon->locale('id')->isoFormat('D MMM YYYY');
+            if ($locale === 'en') {
+                return $carbon->locale('en')->isoFormat('D MMM YYYY');
             }
+
+            // Indonesian and Sundanese fallback to Indonesian date names.
+            return $carbon->locale('id')->isoFormat('D MMM YYYY');
         } catch (\Exception $e) {
             return is_string($date) ? $date : '-';
         }

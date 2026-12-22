@@ -27,7 +27,7 @@ try {
     document.documentElement.setAttribute('data-bs-theme', theme);
 
     const savedLang = localStorage.getItem('nova_lang');
-    const lang = (savedLang === 'ja' || savedLang === 'id') ? savedLang : 'id';
+    const lang = ['id', 'en', 'su'].includes(savedLang) ? savedLang : 'id';
     document.documentElement.setAttribute('lang', lang);
 
     const sidebarCollapsed = localStorage.getItem('nova_sidebar_collapsed') === 'true';

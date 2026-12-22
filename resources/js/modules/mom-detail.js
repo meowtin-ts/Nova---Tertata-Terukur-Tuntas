@@ -62,7 +62,7 @@ export function formatLocalizedDate(dateStr, includeTime = false, timeStr = '') 
     }
     if (!parsedDate || Number.isNaN(parsedDate.getTime())) return raw || '-';
 
-    const locale = NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+    const locale = NovaI18n.getLocale();
     const dateFormatted = parsedDate.toLocaleDateString(locale, {
         weekday: includeTime ? 'long' : undefined,
         day: '2-digit',

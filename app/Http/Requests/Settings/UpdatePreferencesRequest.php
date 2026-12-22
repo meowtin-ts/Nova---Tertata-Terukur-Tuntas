@@ -16,7 +16,7 @@ class UpdatePreferencesRequest extends LocalizedFormRequest
     {
         return [
             'theme' => ['sometimes', Rule::in(['light', 'dark'])],
-            'language' => ['sometimes', Rule::in(['id', 'ja'])],
+            'language' => ['sometimes', Rule::in(['id', 'en', 'su'])],
             'notifications_enabled' => ['sometimes', 'boolean'],
             'email_notifications' => ['sometimes', 'boolean'],
             'music_enabled' => ['sometimes', 'boolean'],

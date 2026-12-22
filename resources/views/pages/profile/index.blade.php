@@ -192,8 +192,11 @@
                                     <button type="button" class="nova-segmented__btn" data-nova-set-lang="id" aria-pressed="false">
                                         <span data-i18n="profile.lang_id">Indonesia</span>
                                     </button>
-                                    <button type="button" class="nova-segmented__btn" data-nova-set-lang="ja" aria-pressed="false">
-                                        <span data-i18n="profile.lang_ja">日本語</span>
+                                    <button type="button" class="nova-segmented__btn" data-nova-set-lang="su" aria-pressed="false">
+                                        <span data-i18n="profile.lang_su">Basa Sunda</span>
+                                    </button>
+                                    <button type="button" class="nova-segmented__btn" data-nova-set-lang="en" aria-pressed="false">
+                                        <span data-i18n="profile.lang_en">English</span>
                                     </button>
                                 </div>
                             </div>

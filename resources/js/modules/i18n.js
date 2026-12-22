@@ -1,5 +1,6 @@
 import idMessages from '../i18n/id.json';
-import jaMessages from '../i18n/ja.json';
+import enMessages from '../i18n/en.json';
+import suMessages from '../i18n/su.json';
 import {
     datePickerInstances,
     selectInstances,
@@ -7,9 +8,18 @@ import {
     runI18nSyncHooks,
 } from './state.js';
 
+const SUPPORTED_LANGS = ['id', 'en', 'su'];
+
 const I18N_MESSAGES = {
     id: idMessages,
-    ja: jaMessages,
+    en: enMessages,
+    su: suMessages,
+};
+
+export const I18N_LOCALES = {
+    id: 'id-ID',
+    en: 'en-US',
+    su: 'su-ID',
 };
 
 function getNestedValue(obj, path) {
@@ -21,10 +31,14 @@ export const NovaI18n = {
     getLang() {
         try {
             const saved = localStorage.getItem('nova_lang');
-            if (saved === 'ja' || saved === 'id') return saved;
+            if (SUPPORTED_LANGS.includes(saved)) return saved;
         } catch (_) {}
         const docLang = document.documentElement.getAttribute('lang');
-        return docLang === 'ja' ? 'ja' : 'id';
+        return SUPPORTED_LANGS.includes(docLang) ? docLang : 'id';
+    },
+
+    getLocale() {
+        return I18N_LOCALES[NovaI18n.getLang()] || 'id-ID';
     },
 
     t(key, params = {}) {
@@ -104,7 +118,7 @@ export const NovaI18n = {
     },
 
     setLang(lang) {
-        const normalized = lang === 'ja' ? 'ja' : 'id';
+        const normalized = SUPPORTED_LANGS.includes(lang) ? lang : 'id';
         try {
             localStorage.setItem('nova_lang', normalized);
         } catch (_) {}
@@ -121,4 +135,3 @@ export const NovaI18n = {
         });
     },
 };
-

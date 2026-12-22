@@ -169,7 +169,7 @@ class ActivityLogService
     {
         $lang = $user?->setting?->language ?: app()->getLocale();
 
-        return in_array($lang, ['id', 'ja'], true) ? $lang : 'id';
+        return in_array($lang, ['id', 'en', 'su'], true) ? $lang : 'id';
     }
 
     /**

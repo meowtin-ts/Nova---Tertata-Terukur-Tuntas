@@ -5,7 +5,8 @@ import { confirm } from './confirm-dialog.js';
 import { extractErrorMessage } from './datatable.js';
 import {
     ID_MONTHS_SHORT,
-    JA_MONTHS_SHORT,
+    EN_MONTHS_SHORT,
+    SU_MONTHS_SHORT,
     datePickerInstances,
     activeCalendars,
     selectInstances,
@@ -22,8 +23,11 @@ export function formatIsoToDisplay(isoDate) {
     const monthIdx = parseInt(match[2], 10) - 1;
     const day = match[3];
     const lang = NovaI18n.getLang();
-    if (lang === 'ja') {
-        return `${year}/${match[2]}/${day}`;
+    if (lang === 'en') {
+        return `${EN_MONTHS_SHORT[monthIdx] || match[2]} ${day}, ${year}`;
+    }
+    if (lang === 'su') {
+        return `${day} ${SU_MONTHS_SHORT[monthIdx] || match[2]} ${year}`;
     }
     return `${day} ${ID_MONTHS_SHORT[monthIdx] || match[2]} ${year}`;
 }
@@ -633,7 +637,7 @@ export function initDatePicker(inputEl) {
         inputMode: true,
         positionToInput: 'auto',
         selectedTheme: NovaTheme.getTheme(),
-        locale: NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID',
+        locale: NovaI18n.getLocale(),
         extensions,
         type: mode === 'range' ? 'multiple' : 'default',
         displayMonthsCount: mode === 'range' ? 2 : 1,
@@ -719,7 +723,7 @@ export function initDatePicker(inputEl) {
         displayInput.value = formatDateValueForDisplay(inputEl.value || '', { mode, enableTime });
         try {
             if (calendar.context?.isInit && !calendar.context?.isDestroyed) {
-                calendar.set({ locale: NovaI18n.getLang() === 'ja' ? 'ja-JP' : 'id-ID' });
+                calendar.set({ locale: NovaI18n.getLocale() });
             }
         } catch (_) {}
     };
