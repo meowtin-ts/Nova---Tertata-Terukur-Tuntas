@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Chatbot;
 
 use App\Http\Requests\LocalizedFormRequest;
+use App\Services\DocumentTextExtractor;
 
 class AskChatbotRequest extends LocalizedFormRequest
 {
@@ -29,6 +30,8 @@ class AskChatbotRequest extends LocalizedFormRequest
 
     public function rules(): array
     {
+        $mimes = DocumentTextExtractor::mimesRule();
+
         return [
             'message' => ['required', 'string', 'max:4000'],
             'conversation_id' => ['nullable', 'integer'],
@@ -40,7 +43,9 @@ class AskChatbotRequest extends LocalizedFormRequest
             'page_context.label' => ['nullable', 'string', 'max:120'],
             'page_context.module' => ['nullable', 'string', 'max:60'],
             'page_context.route' => ['nullable', 'string', 'max:120'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,docx,txt,csv,md,json', 'max:10240'],
+            'attachment' => ['nullable', 'file', 'mimes:' . $mimes, 'max:20480'],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => ['file', 'mimes:' . $mimes, 'max:20480'],
         ];
     }
 
@@ -52,8 +57,11 @@ class AskChatbotRequest extends LocalizedFormRequest
         return array_merge(parent::messages(), [
             'message.required' => 'Pesan tidak boleh kosong.',
             'message.max' => 'Pesan maksimal 4000 karakter.',
-            'attachment.mimes' => 'Dokumen harus berupa PDF, DOCX, TXT, CSV, MD, atau JSON.',
-            'attachment.max' => 'Ukuran dokumen maksimal 10 MB.',
+            'attachment.mimes' => 'Format dokumen belum didukung. Gunakan PDF, Word, Excel, PowerPoint, OpenDocument, teks, kode, dan format lain yang didukung.',
+            'attachment.max' => 'Ukuran dokumen maksimal 20 MB.',
+            'attachments.max' => 'Maksimal 5 berkas dalam satu pesan.',
+            'attachments.*.mimes' => 'Ada format dokumen yang belum didukung.',
+            'attachments.*.max' => 'Ukuran tiap dokumen maksimal 20 MB.',
         ]);
     }
 }

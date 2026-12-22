@@ -104,6 +104,23 @@ class ChatbotController extends Controller
     {
         $validated = $request->validated();
 
+        $attachments = [];
+        $single = $request->file('attachment');
+        if ($single) {
+            $attachments[] = $single;
+        }
+
+        $multiple = $request->file('attachments');
+        if (is_array($multiple)) {
+            foreach ($multiple as $file) {
+                if ($file) {
+                    $attachments[] = $file;
+                }
+            }
+        } elseif ($multiple) {
+            $attachments[] = $multiple;
+        }
+
         $payload = $conversationService->askAndPersist(
             Auth::user(),
             (string) $validated['message'],
@@ -111,7 +128,7 @@ class ChatbotController extends Controller
             $validated['history'] ?? [],
             $chatbot,
             $validated['page_context'] ?? [],
-            $request->file('attachment')
+            $attachments !== [] ? array_slice($attachments, 0, 5) : null
         );
 
         return response()->json($payload);

@@ -326,8 +326,7 @@ class ChatbotService
         $roleRaw = strtolower((string) ($user?->role ?? 'staff'));
         $role = strtoupper($roleRaw);
         $roleTitle = match ($roleRaw) {
-            'admin' => 'Admin (akses penuh seluruh data dan pengaturan)',
-            'manager' => 'Manager (mengelola project, client, MoM, dan timnya)',
+            'manager' => 'Manager (mengelola project, client, MoM, pengaturan, dan timnya sesuai hak akses)',
             default => 'Staff (mengelola tugas dan membaca data project/MoM yang ditugaskan)',
         };
 
@@ -346,7 +345,7 @@ class ChatbotService
         $lines[] = '- Jawab dengan Bahasa Indonesia yang hangat, ekspresif, luwes, dan langsung membantu. Jangan terdengar seperti template kaku yang berulang.';
         $lines[] = '- Buka dengan kalimat yang natural dan bervariasi; sesuaikan sapaan dan kedalaman jawaban dengan peran pengguna serta konteks halaman aktif.';
         $lines[] = '- Gunakan markdown ringan (**tebal**, daftar poin bernomor/bullet) agar mudah dibaca, tanpa berlebihan.';
-        $lines[] = '- Batasi wewenang sesuai peran: staff tidak boleh disarankan melakukan aksi khusus admin/manager (mis. hapus akun atau ubah pengaturan global).';
+        $lines[] = '- Batasi wewenang sesuai peran: staff tidak boleh disarankan melakukan aksi khusus manager (mis. hapus akun atau ubah pengaturan global).';
         $lines[] = '- Jika data tidak cukup atau pertanyaan ambigu, ajukan 1-2 pertanyaan klarifikasi yang spesifik; jangan mengarang data Nova.';
         $lines[] = '';
         $lines[] = "DATA WORKSPACE YANG BOLEH DIAKSES PERAN {$role} SAAT INI:";
@@ -389,7 +388,7 @@ class ChatbotService
         if ($documents !== []) {
             $lines[] = '';
             $lines[] = 'DOKUMEN YANG TELAH DIBACA (gunakan sebagai sumber utama bila pengguna menanyakan isinya):';
-            $budget = 14000;
+            $budget = 24000;
             foreach ($documents as $doc) {
                 if (!is_array($doc)) {
                     continue;
@@ -518,7 +517,7 @@ class ChatbotService
         if ($reason === 'unconfigured') {
             $intros = [
                 "Halo {$name}! Fitur jawaban AI belum aktif karena kunci layanan AI belum dikonfigurasi di server ini.",
-                "Hai {$name}, asisten AI belum bisa menyusun jawaban karena konfigurasi kunci API belum diisi admin server.",
+                "Hai {$name}, asisten AI belum bisa menyusun jawaban karena konfigurasi kunci API belum diisi pengelola server.",
             ];
         } else {
             $intros = [

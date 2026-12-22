@@ -74,16 +74,23 @@ class ChatbotContextService
 
     /**
      * Full context for an AI request: workspace counts/lists, active page details,
-     * page-linked documents, and an optional uploaded document.
+     * page-linked documents, and optional uploaded documents.
      */
-    public function buildContext(User $user, array $pageInput = [], ?UploadedFile $attachment = null): array
+    public function buildContext(User $user, array $pageInput = [], UploadedFile|array|null $attachment = null): array
     {
         $page = $this->resolvePageContext($user, $pageInput);
         $documents = $page['documents'];
         $documentErrors = $page['document_errors'];
 
-        if ($attachment) {
-            $result = $this->extractor->extractUploadedFile($attachment);
+        $uploads = $attachment instanceof UploadedFile
+            ? [$attachment]
+            : (is_array($attachment) ? $attachment : []);
+
+        foreach (array_slice($uploads, 0, 5) as $file) {
+            if (!$file instanceof UploadedFile) {
+                continue;
+            }
+            $result = $this->extractor->extractUploadedFile($file);
             if ($result['ok']) {
                 $documents[] = [
                     'name' => $result['name'],
@@ -336,7 +343,7 @@ class ChatbotContextService
         }
 
         if ($type === 'user') {
-            if (!in_array($user->role, ['admin', 'manager'], true)) {
+            if (! $user->hasPermission('view_users')) {
                 $page['summary'] = 'Data akun ini tidak dapat diakses oleh peran Anda.';
                 return $page;
             }
@@ -351,7 +358,7 @@ class ChatbotContextService
         if ($type === 'profile') {
             if ($user->id === $id) {
                 $page['summary'] = 'Halaman profil milik pengguna sendiri.';
-            } elseif (in_array($user->role, ['admin', 'manager'], true)) {
+            } elseif ($user->hasPermission('view_users')) {
                 $account = User::find($id, ['id', 'name', 'email', 'role']);
                 $page['summary'] = $account
                     ? "Profil akun lain (mode baca-saja): {$account->name} ({$account->role})."
@@ -364,7 +371,7 @@ class ChatbotContextService
         }
 
         if ($type === 'activity_log') {
-            if (!in_array($user->role, ['admin', 'manager'], true)) {
+            if (! $user->hasPermission('view_activity_logs')) {
                 $page['summary'] = 'Activity Log tidak dapat diakses oleh peran Anda.';
                 return $page;
             }

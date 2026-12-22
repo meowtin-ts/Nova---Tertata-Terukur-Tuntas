@@ -25,9 +25,17 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
     const attachmentInfo = document.getElementById('novaChatAttachmentInfo');
     const attachmentClearBtn = document.getElementById('novaChatAttachmentClear');
     const pageContextEl = document.getElementById('novaChatPageContext');
-    const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-    const ALLOWED_ATTACHMENT_EXTS = ['.pdf', '.docx', '.txt', '.csv', '.md', '.json'];
-    let attachmentFile = null;
+    const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+    const MAX_ATTACHMENTS = 5;
+    const ALLOWED_ATTACHMENT_EXTS = [
+        '.pdf', '.docx', '.xlsx', '.pptx', '.odt', '.ods', '.odp', '.rtf',
+        '.txt', '.text', '.csv', '.tsv', '.md', '.markdown', '.json', '.xml',
+        '.yaml', '.yml', '.html', '.htm', '.log', '.ini', '.conf', '.sql',
+        '.php', '.js', '.jsx', '.ts', '.tsx', '.vue', '.py', '.java', '.c',
+        '.h', '.cpp', '.cs', '.go', '.rs', '.rb', '.sh', '.bat', '.ps1',
+        '.css', '.scss',
+    ];
+    let attachmentFiles = [];
 
     const askUrl = initState.askUrl || '/support/chatbot/ask';
     const clearUrl = initState.clearUrl || initState.clearHistoryUrl || '/support/chatbot/history';
@@ -68,9 +76,10 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
 
     function refreshAttachmentInfo() {
         if (!attachmentInfo) return;
-        if (attachmentFile) {
-            const kb = Math.max(1, Math.round(attachmentFile.size / 1024));
-            attachmentInfo.textContent = `${attachmentFile.name} (${kb} KB)`;
+        if (attachmentFiles.length > 0) {
+            attachmentInfo.textContent = attachmentFiles
+                .map((file) => `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`)
+                .join(', ');
             attachmentInfo.classList.remove('text-danger');
             attachmentClearBtn?.classList.remove('d-none');
         } else {
@@ -84,33 +93,38 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         if (!attachmentInfo) return;
         attachmentInfo.textContent = message;
         attachmentInfo.classList.add('text-danger');
-        attachmentFile = null;
+        attachmentFiles = [];
         if (attachmentInput) attachmentInput.value = '';
         attachmentClearBtn?.classList.add('d-none');
     }
 
     function clearAttachment() {
-        attachmentFile = null;
+        attachmentFiles = [];
         if (attachmentInput) attachmentInput.value = '';
         refreshAttachmentInfo();
     }
 
     attachmentInput?.addEventListener('change', () => {
-        const file = attachmentInput.files?.[0] || null;
-        if (!file) {
+        const files = Array.from(attachmentInput.files || []);
+        if (files.length === 0) {
             clearAttachment();
             return;
         }
-        const lower = file.name.toLowerCase();
-        if (!ALLOWED_ATTACHMENT_EXTS.some((ext) => lower.endsWith(ext))) {
-            showAttachmentError('Tipe berkas belum didukung. Gunakan PDF, DOCX, TXT, CSV, MD, atau JSON.');
+        if (files.length > MAX_ATTACHMENTS) {
+            showAttachmentError(`Maksimal ${MAX_ATTACHMENTS} berkas dalam satu pesan.`);
             return;
         }
-        if (file.size > MAX_ATTACHMENT_BYTES) {
-            showAttachmentError('Ukuran berkas melebihi 10 MB.');
+        const unsupported = files.find((file) => !ALLOWED_ATTACHMENT_EXTS.some((ext) => file.name.toLowerCase().endsWith(ext)));
+        if (unsupported) {
+            showAttachmentError(`Tipe berkas "${unsupported.name}" belum didukung.`);
             return;
         }
-        attachmentFile = file;
+        const tooLarge = files.find((file) => file.size > MAX_ATTACHMENT_BYTES);
+        if (tooLarge) {
+            showAttachmentError(`Ukuran berkas "${tooLarge.name}" melebihi 20 MB.`);
+            return;
+        }
+        attachmentFiles = files;
         refreshAttachmentInfo();
     });
 
@@ -255,14 +269,17 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
             messagesEl.innerHTML = '';
         }
 
-        const sentAttachment = attachmentFile;
-        appendBubble('user', sentAttachment ? `${clean}\n\n[Dokumen: ${sentAttachment.name}]` : clean);
+        const sentAttachments = attachmentFiles.slice();
+        const attachmentLabel = sentAttachments.length > 0
+            ? `\n\n[Dokumen: ${sentAttachments.map((file) => file.name).join(', ')}]`
+            : '';
+        appendBubble('user', `${clean}${attachmentLabel}`);
         input.value = '';
         clearAttachment();
         input.disabled = true;
         sendBtn.disabled = true;
 
-        const typingEl = appendBubble('assistant', sentAttachment ? 'Membaca dokumen dan menyusun jawaban...' : 'Sedang memproses jawaban...');
+        const typingEl = appendBubble('assistant', sentAttachments.length > 0 ? 'Membaca dokumen dan menyusun jawaban...' : 'Sedang memproses jawaban...');
         typingEl.classList.add('is-typing');
 
         const controller = new AbortController();
@@ -274,7 +291,7 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
             if (activeConversationId) formData.append('conversation_id', String(activeConversationId));
             formData.append('history', JSON.stringify(messages.slice(-10).map((m) => ({ role: m.role, text: m.text }))));
             formData.append('page_context', JSON.stringify(pageContext));
-            if (sentAttachment) formData.append('attachment', sentAttachment);
+            sentAttachments.forEach((file) => formData.append('attachments[]', file));
 
             const res = await fetch(askUrl, {
                 method: 'POST',

@@ -109,17 +109,12 @@ class ChatbotConversationService
         $serializedConversations = $conversations->map(fn ($c) => $this->serializeConversation($c))->values()->all();
         $serializedMessages = $activeMessages->map(fn ($m) => $this->serializeMessage($m))->values()->all();
 
-        $roleKey = in_array($user->role, ['admin', 'manager', 'staff'], true) ? $user->role : 'staff';
+        $roleKey = in_array($user->role, ['manager', 'staff'], true) ? $user->role : 'staff';
         $rolePromptSamples = [
-            'admin' => [
-                'Bagaimana cara mengelola akun di User Management dan mengatur akses Manager vs Staff?',
-                'Jelaskan alur membuat Client lalu menghubungkannya ke Project baru dan MoM.',
-                'Bagaimana cara membaca metrik di Manager Report dan mengubah preferensi tema di Pengaturan?',
-            ],
             'manager' => [
+                'Bagaimana cara mengelola akun di User Management dan mengatur hak akses role?',
                 'Bagaimana cara memantau progres project, MoM, dan beban kerja anggota tim saya?',
-                'Jelaskan alur mengirim Manager Report ke Admin dan menindaklanjuti tugas tim.',
-                'Bagaimana cara membuat MoM lalu memantau deadline client task dan developer task?',
+                'Jelaskan alur mengirim Manager Report ke Manager lain dan menindaklanjuti tugas tim.',
             ],
             'staff' => [
                 'Bagaimana cara memperbarui status tugas saya di halaman Detail Project?',
@@ -162,7 +157,7 @@ class ChatbotConversationService
         array $fallbackHistory,
         ChatbotService $chatbot,
         array $pageContextInput = [],
-        ?UploadedFile $attachment = null,
+        UploadedFile|array|null $attachment = null,
         ?ChatbotContextService $contextService = null
     ): array {
         $cleanMessage = trim($rawMessage);
