@@ -20,10 +20,6 @@ use Illuminate\Support\Facades\Route;
 // Public Routes (Guest)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
-Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/refresh-csrf', [AuthController::class, 'refreshCsrf'])->middleware('web');
 Route::get('/media-audio/{filename}', [MediaController::class, 'mediaAudio'])->name('media.audio');

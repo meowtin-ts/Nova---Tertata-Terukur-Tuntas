@@ -116,37 +116,7 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
     if (!card || card.dataset.novaPageInit === 'true') return;
     card.dataset.novaPageInit = 'true';
 
-    const loginView = card.querySelector('.nova-auth-view--login');
-    const registerView = card.querySelector('.nova-auth-view--register');
-    const loginUrl = config.loginUrl || '/login';
-    const registerUrl = config.registerUrl || '/register';
     const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
-
-    function setMode(nextMode, pushHistory = false) {
-        const target = nextMode === 'register' ? 'register' : 'login';
-        card.setAttribute('data-auth-mode', target);
-
-        if (loginView) {
-            const isLogin = target === 'login';
-            loginView.setAttribute('aria-hidden', isLogin ? 'false' : 'true');
-            loginView.inert = !isLogin;
-        }
-        if (registerView) {
-            const isReg = target === 'register';
-            registerView.setAttribute('aria-hidden', isReg ? 'false' : 'true');
-            registerView.inert = !isReg;
-        }
-
-        document.title = target === 'register' ? 'Sign Up — Nova' : 'Log in — Nova';
-
-        if (pushHistory) {
-            const nextUrl = target === 'register' ? registerUrl : loginUrl;
-            if (window.location.pathname !== new URL(nextUrl, window.location.origin).pathname) {
-                window.history.pushState({ authMode: target }, '', nextUrl);
-            }
-        }
-    }
-
     const authErrorModal = document.getElementById('novaAuthErrorModal');
     const authErrorMsgEl = document.getElementById('novaAuthErrorMessage');
     const authErrorAckBtn = document.getElementById('novaAuthErrorAck');
@@ -188,24 +158,6 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
         setTimeout(() => authErrorAckBtn?.focus({ preventScroll: true }), 50);
     }
 
-    document.querySelectorAll('[data-switch-auth]').forEach((link) => {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            closeAuthErrorModal(false);
-            const mode = this.getAttribute('data-switch-auth');
-            setMode(mode, true);
-            const focusTarget = mode === 'register'
-                ? document.getElementById('reg_name')
-                : document.getElementById('login_email');
-            setTimeout(() => focusTarget?.focus({ preventScroll: true }), 260);
-        });
-    });
-
-    window.addEventListener('popstate', (e) => {
-        const path = window.location.pathname;
-        const mode = e.state?.authMode || (path.includes('register') ? 'register' : 'login');
-        setMode(mode, false);
-    });
 
     document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
         btn.addEventListener('click', function () {
@@ -287,30 +239,6 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
         }
     });
 
-    const regForm = document.getElementById('novaRegisterForm');
-    const regSubmit = document.getElementById('novaRegisterSubmit');
-    regForm?.addEventListener('submit', (e) => {
-        const nameVal = document.getElementById('reg_name')?.value.trim() || '';
-        const emailVal = document.getElementById('reg_email')?.value.trim() || '';
-        const pwVal = document.getElementById('reg_password')?.value || '';
-        const pwConfVal = document.getElementById('reg_password_confirmation')?.value || '';
-        const termsChecked = document.getElementById('reg_terms')?.checked;
-
-        const okName = setFieldError('reg_name', nameVal.length > 0 ? '' : t('auth.err_name_required'));
-        const okEmail = setFieldError('reg_email', emailRe.test(emailVal) ? '' : t('auth.err_email_invalid'));
-        const okPw = setFieldError('reg_password', pwVal.length >= 8 ? '' : t('auth.err_password_min'));
-        const okConf = setFieldError('reg_password_confirmation', (pwConfVal && pwConfVal === pwVal) ? '' : t('auth.err_password_mismatch'));
-        const okTerms = setFieldError('reg_terms', termsChecked ? '' : t('auth.err_terms_required'));
-
-        if (!okName || !okEmail || !okPw || !okConf || !okTerms) {
-            e.preventDefault();
-            return;
-        }
-        if (regSubmit) {
-            regSubmit.disabled = true;
-            regSubmit.textContent = t('auth.signing_up');
-        }
-    });
 
     const loginNotice = document.getElementById('novaLoginNotice');
     document.getElementById('novaForgotLink')?.addEventListener('click', (e) => {

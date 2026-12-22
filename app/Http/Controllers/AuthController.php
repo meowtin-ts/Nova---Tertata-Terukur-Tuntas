@@ -3,12 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\RegisterRequest;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -50,64 +47,6 @@ class AuthController extends Controller
         return $this->redirectAfterAuth($request);
     }
 
-    public function redirectToGoogle()
-    {
-        if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
-            return redirect()->route('login')->withErrors([
-                'email' => 'Konfigurasi Google OAuth belum lengkap pada server ini.',
-            ]);
-        }
-
-        return Socialite::driver('google')->redirect();
-    }
-
-    public function handleGoogleCallback(Request $request, AuthService $authService)
-    {
-        try {
-            $googleUser = Socialite::driver('google')->user();
-        } catch (\Throwable $e) {
-            Log::warning('Google OAuth login failed', ['error' => $e->getMessage()]);
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'Gagal masuk menggunakan akun Google. Silakan coba kembali atau gunakan email & password.',
-            ]);
-        }
-
-        $user = $authService->loginWithGoogleUser($googleUser);
-
-        if (! $user) {
-            return redirect()->route('login')->withErrors([
-                'email' => 'Akun Google Anda tidak memiliki alamat email yang terverifikasi.',
-            ]);
-        }
-
-        Auth::login($user, true);
-        $request->session()->regenerate();
-        $request->session()->flash('nova_show_login_splash', true);
-
-        return $this->redirectAfterAuth($request);
-    }
-
-    public function showRegister()
-    {
-        if (Auth::check()) {
-            return redirect()->route('dashboard');
-        }
-
-        return view('auth.register', [
-            'mode' => 'register',
-            'pageTitle' => 'Sign Up — Nova',
-            'authConfigJson' => $this->authConfigJson(),
-        ]);
-    }
-
-    public function register(RegisterRequest $request, AuthService $authService)
-    {
-        $authService->register($request->validated());
-
-        return redirect()->route('login')->with('success', 'Akun berhasil dibuat. Silakan masuk.');
-    }
-
     public function logout(Request $request)
     {
         Auth::logout();
@@ -138,7 +77,6 @@ class AuthController extends Controller
     {
         return json_encode([
             'loginUrl' => route('login'),
-            'registerUrl' => route('register'),
         ]);
     }
 

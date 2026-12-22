@@ -19,8 +19,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/auth/google', [AuthController::class, 'google']);
 
 // Tujuan signed URL dokumen project: tanpa Bearer, diautentikasi oleh signature
 // + masa berlaku (lihat Api\ProjectDocumentController::downloadUrl).
