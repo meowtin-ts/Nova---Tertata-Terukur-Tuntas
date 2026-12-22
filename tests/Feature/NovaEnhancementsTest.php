@@ -50,6 +50,29 @@ class NovaEnhancementsTest extends TestCase
         $this->assertSame('bcrypt', password_get_info($upgraded2)['algoName']);
     }
 
+    public function test_chatbot_attachment_ui_sits_inside_the_input_box(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+
+        $html = $this->actingAs($staff)->get(route('chatbot.index'))
+            ->assertStatus(200)
+            ->assertSee('nova-chat-input-box', false)
+            ->assertSee('novaChatAttachmentList', false)
+            ->assertSee('nova-chat-attachment-chip', false)
+            ->assertDontSee('novaChatAttachmentClear', false)
+            ->getContent();
+
+        $boxPos = strpos($html, 'nova-chat-input-box');
+        $chipListPos = strpos($html, 'novaChatAttachmentList');
+        $inputPos = strpos($html, 'id="novaChatInput"');
+        $formEndPos = strpos($html, 'id="novaChatForm"');
+
+        $this->assertNotFalse($boxPos);
+        $this->assertGreaterThan($formEndPos, $boxPos);
+        $this->assertGreaterThan($boxPos, $chipListPos);
+        $this->assertGreaterThan($chipListPos, $inputPos);
+    }
+
     public function test_chatbot_accessible_and_rotates_fallback_api_keys(): void
     {
         Cache::flush();

@@ -91,40 +91,40 @@
 
             <form id="novaChatForm" class="nova-chat-composer">
                 @csrf
-                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-                    <label for="novaChatAttachment" class="btn btn-light btn-sm mb-0 d-inline-flex align-items-center gap-1">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                        </svg>
-                        <span data-i18n="chatbot.attach_file">Lampirkan Berkas</span>
-                    </label>
-                    <input
-                        type="file"
-                        id="novaChatAttachment"
-                        class="d-none"
-                        multiple
-                        accept=".{{ implode(',.', \App\Services\DocumentTextExtractor::ALLOWED_EXTENSIONS) }}"
-                    >
-                    <span id="novaChatAttachmentInfo" class="text-muted fs-8"></span>
-                    <button type="button" id="novaChatAttachmentClear" class="btn btn-icon btn-sm btn-light d-none" aria-label="Hapus lampiran">&times;</button>
+                <div class="nova-chat-input-box">
+                    <div id="novaChatAttachmentList" class="nova-chat-attachment-list d-none"></div>
+                    <div class="nova-chat-input-row">
+                        <label for="novaChatAttachment" class="nova-chat-attach-btn" title="Lampirkan Berkas" data-i18n-title="chatbot.attach_file">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                            </svg>
+                            <span class="visually-hidden" data-i18n="chatbot.attach_file">Lampirkan Berkas</span>
+                        </label>
+                        <input
+                            type="file"
+                            id="novaChatAttachment"
+                            class="d-none"
+                            multiple
+                            accept=".{{ implode(',.', \App\Services\DocumentTextExtractor::ALLOWED_EXTENSIONS) }}"
+                        >
+                        <textarea
+                            id="novaChatInput"
+                            rows="2"
+                            class="form-control form-control-solid nova-resize-none nova-chat-input-field"
+                            placeholder="Ketik pertanyaan Anda di sini... (Enter untuk kirim, Shift+Enter baris baru)"
+                            data-i18n-placeholder="chatbot.input_placeholder"
+                            required
+                        ></textarea>
+                        <button type="submit" id="novaChatSendBtn" class="btn btn-primary nova-chat-send-btn d-inline-flex align-items-center gap-2">
+                            <span data-i18n="chatbot.send">Kirim</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="novaChatAttachmentInfo" class="nova-chat-attachment-error text-muted px-2 pb-2" hidden></div>
                 </div>
-                <div class="text-muted fs-9 mb-2" data-i18n="chatbot.attachment_hint">Maks. 5 berkas, 20 MB per berkas. Format: PDF, Word, Excel, PowerPoint, OpenDocument, TXT, CSV, MD, JSON, XML, HTML, kode, dan lainnya.</div>
-                <div class="d-flex align-items-end gap-2">
-                    <textarea
-                        id="novaChatInput"
-                        rows="2"
-                        class="form-control form-control-solid nova-resize-none"
-                        placeholder="Ketik pertanyaan Anda di sini... (Enter untuk kirim, Shift+Enter baris baru)"
-                        data-i18n-placeholder="chatbot.input_placeholder"
-                        required
-                    ></textarea>
-                    <button type="submit" id="novaChatSendBtn" class="btn btn-primary h-45px px-5 flex-shrink-0 d-inline-flex align-items-center gap-2">
-                        <span data-i18n="chatbot.send">Kirim</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                        </svg>
-                    </button>
-                </div>
+                <div class="text-muted fs-9 mt-2" data-i18n="chatbot.attachment_hint">Maks. 5 berkas, 20 MB per berkas. Format: PDF, Word, Excel, PowerPoint, OpenDocument, TXT, CSV, MD, JSON, XML, HTML, kode, dan lainnya.</div>
             </form>
         </div>
     </div>

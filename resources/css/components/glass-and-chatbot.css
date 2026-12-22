@@ -694,6 +694,141 @@ body.nova-app-body .form-select.form-select-solid,
     border-bottom-right-radius: var(--nova-radius-card);
 }
 
+.nova-chat-input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 1px solid var(--nova-glass-border);
+    border-radius: 18px;
+    background: var(--nova-glass-surface-strong);
+    padding: 0.5rem 0.6rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nova-chat-input-box:focus-within {
+    border-color: var(--nova-primary-hover);
+    box-shadow: 0 0 0 3px var(--nova-primary-soft);
+}
+
+.nova-chat-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.nova-chat-attach-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 0;
+    background: transparent;
+    color: var(--nova-text-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nova-chat-attach-btn:hover {
+    background: var(--nova-primary-soft);
+    color: var(--nova-primary);
+}
+
+body.nova-app-body .nova-chat-input-box .form-control.nova-chat-input-field {
+    flex: 1 1 auto;
+    min-height: 44px;
+    max-height: 140px;
+    border: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0.45rem 0.35rem;
+    color: var(--nova-text-primary);
+}
+
+body.nova-app-body .nova-chat-input-box .form-control.nova-chat-input-field:focus {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.nova-chat-send-btn {
+    flex-shrink: 0;
+    height: 38px;
+    border-radius: 12px;
+}
+
+.nova-chat-attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0 0.25rem;
+}
+
+.nova-chat-attachment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.3rem 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--nova-glass-border);
+    background: var(--nova-primary-soft);
+    color: var(--nova-text-primary);
+    font-size: 0.75rem;
+}
+
+.nova-chat-attachment-chip__name {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.nova-chat-attachment-chip__size {
+    color: var(--nova-text-muted);
+}
+
+.nova-chat-attachment-chip__del {
+    border: 0;
+    background: transparent;
+    padding: 0 0.15rem;
+    line-height: 1;
+    font-size: 1rem;
+    color: var(--nova-text-muted);
+    cursor: pointer;
+}
+
+.nova-chat-attachment-chip__del:hover {
+    color: #d64545;
+}
+
+@media (max-width: 575.98px) {
+    .nova-chat-send-btn [data-i18n="chatbot.send"] {
+        display: none;
+    }
+
+    .nova-chat-send-btn {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    body.nova-app-body .nova-chat-input-box .form-control.nova-chat-input-field {
+        font-size: 0.85rem;
+    }
+}
+
+.nova-chat-attachment-error {
+    font-size: 0.75rem;
+}
+
+.nova-chat-attachment-error.text-danger,
+.nova-chat-attachment-error {
+    color: #d64545;
+}
+
 .nova-role-pill-btn {
     border-radius: 999px;
     padding: 0.45rem 0.95rem;

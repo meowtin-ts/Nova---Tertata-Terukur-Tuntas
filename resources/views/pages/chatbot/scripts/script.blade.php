@@ -23,7 +23,7 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
     const HISTORY_COLLAPSED_STORAGE_KEY = 'nova_chat_history_collapsed';
     const attachmentInput = document.getElementById('novaChatAttachment');
     const attachmentInfo = document.getElementById('novaChatAttachmentInfo');
-    const attachmentClearBtn = document.getElementById('novaChatAttachmentClear');
+    const attachmentList = document.getElementById('novaChatAttachmentList');
     const pageContextEl = document.getElementById('novaChatPageContext');
     const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
     const MAX_ATTACHMENTS = 5;
@@ -74,28 +74,40 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         pageContextEl.classList.remove('d-none');
     }
 
-    function refreshAttachmentInfo() {
+    function hideAttachmentError() {
         if (!attachmentInfo) return;
-        if (attachmentFiles.length > 0) {
-            attachmentInfo.textContent = attachmentFiles
-                .map((file) => `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`)
-                .join(', ');
-            attachmentInfo.classList.remove('text-danger');
-            attachmentClearBtn?.classList.remove('d-none');
-        } else {
-            attachmentInfo.textContent = '';
-            attachmentInfo.classList.remove('text-danger');
-            attachmentClearBtn?.classList.add('d-none');
+        attachmentInfo.textContent = '';
+        attachmentInfo.hidden = true;
+    }
+
+    function refreshAttachmentInfo() {
+        hideAttachmentError();
+        if (!attachmentList) return;
+        if (attachmentFiles.length === 0) {
+            attachmentList.innerHTML = '';
+            attachmentList.classList.add('d-none');
+            return;
         }
+        attachmentList.innerHTML = attachmentFiles.map((file, index) => `
+            <span class="nova-chat-attachment-chip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <span class="nova-chat-attachment-chip__name">${escapeHtml(file.name)}</span>
+                <span class="nova-chat-attachment-chip__size">${Math.max(1, Math.round(file.size / 1024))} KB</span>
+                <button type="button" class="nova-chat-attachment-chip__del" data-attachment-index="${index}" aria-label="Hapus ${escapeHtml(file.name)}">&times;</button>
+            </span>
+        `).join('');
+        attachmentList.classList.remove('d-none');
     }
 
     function showAttachmentError(message) {
-        if (!attachmentInfo) return;
-        attachmentInfo.textContent = message;
-        attachmentInfo.classList.add('text-danger');
         attachmentFiles = [];
         if (attachmentInput) attachmentInput.value = '';
-        attachmentClearBtn?.classList.add('d-none');
+        refreshAttachmentInfo();
+        if (!attachmentInfo) return;
+        attachmentInfo.textContent = message;
+        attachmentInfo.hidden = false;
     }
 
     function clearAttachment() {
@@ -103,6 +115,21 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         if (attachmentInput) attachmentInput.value = '';
         refreshAttachmentInfo();
     }
+
+    attachmentList?.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-attachment-index]');
+        if (!delBtn) return;
+        const index = Number(delBtn.dataset.attachmentIndex);
+        attachmentFiles = attachmentFiles.filter((_, i) => i !== index);
+        try {
+            const transfer = new DataTransfer();
+            attachmentFiles.forEach((file) => transfer.items.add(file));
+            if (attachmentInput) attachmentInput.files = transfer.files;
+        } catch (_) {
+            if (attachmentInput) attachmentInput.value = '';
+        }
+        refreshAttachmentInfo();
+    });
 
     attachmentInput?.addEventListener('change', () => {
         const files = Array.from(attachmentInput.files || []);
@@ -126,10 +153,6 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         }
         attachmentFiles = files;
         refreshAttachmentInfo();
-    });
-
-    attachmentClearBtn?.addEventListener('click', () => {
-        clearAttachment();
     });
 
     function escapeHtml(str) {
