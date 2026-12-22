@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccessControlController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AudioTrackController;
 use App\Http\Controllers\Api\AuthController;
@@ -50,27 +51,40 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/dashboard/targets/{id}/toggle', [DashboardController::class, 'toggleTargetTask']);
 
     Route::name('api.')->group(function () {
-        Route::apiResource('/minutes-of-meeting', MinutesOfMeetingController::class);
+        Route::middleware('api.permission:view_mom')->group(function () {
+            Route::apiResource('/minutes-of-meeting', MinutesOfMeetingController::class)->only(['index', 'show']);
 
-        Route::get('/minutes-of-meeting/{id}/pdf', [MinutesOfMeetingController::class, 'downloadPdf'])
-            ->whereNumber('id');
-        Route::get('/minutes-of-meeting/{id}/attachments/{filename}/url', [MinutesOfMeetingController::class, 'attachmentUrl'])
-            ->whereNumber('id');
-        Route::get('/minutes-of-meeting/{id}/attachments/{filename}', [MinutesOfMeetingController::class, 'downloadAttachment'])
-            ->whereNumber('id');
+            Route::get('/minutes-of-meeting/{id}/pdf', [MinutesOfMeetingController::class, 'downloadPdf'])
+                ->whereNumber('id');
+            Route::get('/minutes-of-meeting/{id}/attachments/{filename}/url', [MinutesOfMeetingController::class, 'attachmentUrl'])
+                ->whereNumber('id');
+            Route::get('/minutes-of-meeting/{id}/attachments/{filename}', [MinutesOfMeetingController::class, 'downloadAttachment'])
+                ->whereNumber('id');
+        });
+
+        Route::middleware('api.permission:manage_mom')->group(function () {
+            Route::apiResource('/minutes-of-meeting', MinutesOfMeetingController::class)->only(['store', 'update', 'destroy']);
+        });
     });
 
-    Route::apiResource('/clients', ClientController::class);
+    Route::middleware('api.permission:view_clients')->group(function () {
+        Route::apiResource('/clients', ClientController::class)->only(['index', 'show']);
+    });
+    Route::apiResource('/clients', ClientController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('api.permission:manage_clients');
 
-    // Baca daftar user hanya admin/manager; detail user tetap memakai UserPolicy
+    // Baca daftar user butuh izin view_users; detail user memakai UserPolicy
     // (staff boleh melihat profilnya sendiri).
-    // Pilihan user ringkas (id, nama, role) untuk form seperti peserta MoM.
+    // Pilihan user ringkas (id, nama, role, kategori) untuk form seperti peserta MoM.
     Route::get('/users/options', [UserManagementController::class, 'options']);
 
-    Route::apiResource('/users', UserManagementController::class)->except(['show'])->middleware('api.role:admin,manager');
+    Route::apiResource('/users', UserManagementController::class)
+        ->except(['show'])
+        ->middleware('api.permission:view_users');
     Route::apiResource('/users', UserManagementController::class)->only(['show']);
 
-    Route::middleware('api.role:admin,manager')->group(function () {
+    Route::middleware('api.permission:view_activity_logs')->group(function () {
         Route::get('/activity-logs', [ActivityLogController::class, 'index']);
         Route::get('/activity-logs/{id}', [ActivityLogController::class, 'show'])->whereNumber('id');
     });
@@ -88,7 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/settings/preferences', [SettingController::class, 'updatePreferences']);
     Route::delete('/settings/preferences', [SettingController::class, 'resetPreferences']);
 
-    Route::middleware('api.role:admin,manager')->group(function () {
+    Route::middleware('api.permission:manage_settings')->group(function () {
         Route::get('/settings/app', [SettingController::class, 'appIndex']);
         Route::post('/settings/app', [SettingController::class, 'appStore']);
         Route::get('/settings/app/{id}', [SettingController::class, 'appShow'])->whereNumber('id');
@@ -107,22 +121,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id');
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->whereNumber('id');
 
-    Route::apiResource('/projects', ProjectController::class)->only(['index', 'show']);
+    Route::middleware('api.permission:view_projects')->group(function () {
+        Route::apiResource('/projects', ProjectController::class)->only(['index', 'show']);
+
+        Route::get('/projects/{project}/documents/{document}/download', [ProjectDocumentController::class, 'download'])
+            ->whereNumber(['project', 'document']);
+        Route::get('/projects/{project}/documents/{document}/download-url', [ProjectDocumentController::class, 'downloadUrl'])
+            ->whereNumber(['project', 'document']);
+    });
     Route::apiResource('/projects', ProjectController::class)
         ->only(['store', 'update', 'destroy'])
-        ->middleware('api.role:admin,manager');
-
-    Route::get('/projects/{project}/documents/{document}/download', [ProjectDocumentController::class, 'download'])
-        ->whereNumber(['project', 'document']);
-    Route::get('/projects/{project}/documents/{document}/download-url', [ProjectDocumentController::class, 'downloadUrl'])
-        ->whereNumber(['project', 'document']);
+        ->middleware('api.permission:manage_projects');
     Route::delete('/projects/{project}/documents/{document}', [ProjectDocumentController::class, 'destroy'])
-        ->middleware('api.role:admin,manager')
+        ->middleware('api.permission:manage_projects')
         ->whereNumber(['project', 'document']);
-    Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus']);
-    Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress']);
+    Route::put('/project-tasks/{id}/status', [ProjectTaskController::class, 'updateStatus'])
+        ->middleware('api.permission:manage_tasks');
+    Route::put('/project-tasks/{id}/progress', [ProjectTaskController::class, 'updateProgress'])
+        ->middleware('api.permission:manage_tasks');
     Route::delete('/project-tasks/{id}', [ProjectTaskController::class, 'destroy'])
-        ->middleware('api.role:admin,manager')
+        ->middleware('api.permission:manage_projects')
         ->whereNumber('id');
 
     Route::get('/audio-tracks', [AudioTrackController::class, 'index']);
@@ -135,8 +153,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/audio-tracks/{id}/stream', [AudioTrackController::class, 'stream'])->whereNumber('id');
     Route::get('/audio-tracks/{id}/stream-url', [AudioTrackController::class, 'streamUrl'])->whereNumber('id');
 
-    Route::middleware('api.role:admin,manager')->group(function () {
-        Route::get('/manager-report', [ManagerReportController::class, 'index']);
-        Route::post('/manager-report/send', [ManagerReportController::class, 'sendToAdmin']);
+    Route::get('/manager-report', [ManagerReportController::class, 'index'])
+        ->middleware('api.permission:view_manager_report');
+    Route::post('/manager-report/send', [ManagerReportController::class, 'sendToManager'])
+        ->middleware('api.permission:send_manager_report');
+
+    Route::middleware('api.permission:manage_permissions')->group(function () {
+        Route::get('/access-control', [AccessControlController::class, 'index']);
+        Route::put('/access-control', [AccessControlController::class, 'update']);
     });
 });

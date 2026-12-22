@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\User;
 use App\Services\AuthService;
+use App\Services\PermissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
     public function __construct(
-        private readonly AuthService $authService
+        private readonly AuthService $authService,
+        private readonly PermissionService $permissionService
     ) {}
 
     public function login(LoginRequest $request): JsonResponse
@@ -40,12 +42,7 @@ class AuthController extends Controller
             'data' => [
                 'token' => $token,
                 'token_type' => 'Bearer',
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                ],
+                'user' => $this->userPayload($user),
             ],
         ]);
     }
@@ -56,13 +53,25 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => true,
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
+            'data' => $this->userPayload($user),
         ]);
+    }
+
+    /**
+     * User data needed by the Flutter client, including current role permissions.
+     */
+    private function userPayload(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'role_label' => $user->role_label,
+            'category' => $user->category,
+            'category_label' => $user->category_label,
+            'permissions' => $this->permissionService->permissionsForRole($user->role),
+        ];
     }
 
     public function logout(Request $request): JsonResponse
@@ -72,69 +81,6 @@ class AuthController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Logout berhasil.',
-        ]);
-    }
-
-    public function register(RegisterRequest $request): JsonResponse
-    {
-        $user = $this->authService->register($request->validated());
-        $deviceName = (string) ($request->input('device_name') ?: 'mobile');
-        $token = $this->authService->createToken($user, $deviceName);
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Registrasi berhasil.',
-            'data' => [
-                'token' => $token,
-                'token_type' => 'Bearer',
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                ],
-            ],
-        ], 201);
-    }
-
-    public function google(Request $request): JsonResponse
-    {
-        $request->validate([
-            'access_token' => ['required', 'string'],
-        ]);
-
-        try {
-            $user = $this->authService->loginWithGoogleToken((string) $request->input('access_token'));
-        } catch (\Throwable $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Token Google tidak valid atau gagal diverifikasi.',
-            ], 401);
-        }
-
-        if (!$user) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Akun Google tidak memiliki email yang terverifikasi.',
-            ], 422);
-        }
-
-        $deviceName = (string) ($request->input('device_name') ?: 'mobile');
-        $token = $this->authService->createToken($user, $deviceName);
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Login Google berhasil.',
-            'data' => [
-                'token' => $token,
-                'token_type' => 'Bearer',
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                ],
-            ],
         ]);
     }
 }

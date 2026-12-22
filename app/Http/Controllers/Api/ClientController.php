@@ -103,7 +103,7 @@ class ClientController extends Controller
     }
 
     /**
-     * Same rule as the web module: only admin/manager may write (gate ``manage-clients``).
+     * Same rule as the web module: only roles with manage_clients may write (gate ``manage-clients``).
      */
     private function denyUnlessCanManage(Request $request): ?JsonResponse
     {

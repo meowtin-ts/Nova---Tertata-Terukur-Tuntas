@@ -21,7 +21,7 @@ class ApiManagerReportTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->staff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
     }
@@ -54,7 +54,7 @@ class ApiManagerReportTest extends TestCase
                     'statusSegments',
                     'clients',
                     'projects',
-                    'admins',
+                    'managers',
                 ],
             ])
             ->assertJsonMissingPath('data.breadcrumb')
@@ -65,12 +65,12 @@ class ApiManagerReportTest extends TestCase
         $this->getJson('/api/v1/manager-report')->assertStatus(200);
     }
 
-    public function test_manager_can_send_report_to_admin(): void
+    public function test_manager_can_send_report_to_manager(): void
     {
         Sanctum::actingAs($this->manager);
 
         $response = $this->postJson('/api/v1/manager-report/send', [
-            'admin_id' => 'all',
+            'manager_id' => 'all',
             'note' => 'Progres minggu ini lancar.',
         ]);
 
@@ -79,14 +79,10 @@ class ApiManagerReportTest extends TestCase
             ->assertJsonPath('data.sent_count', 1);
     }
 
-    public function test_staff_and_admin_cannot_send_report(): void
+    public function test_staff_cannot_send_report(): void
     {
         Sanctum::actingAs($this->staff);
-        $this->postJson('/api/v1/manager-report/send', ['admin_id' => 'all'])
-            ->assertStatus(403);
-
-        Sanctum::actingAs($this->admin);
-        $this->postJson('/api/v1/manager-report/send', ['admin_id' => 'all'])
+        $this->postJson('/api/v1/manager-report/send', ['manager_id' => 'all'])
             ->assertStatus(403);
     }
 
@@ -96,7 +92,7 @@ class ApiManagerReportTest extends TestCase
 
         $this->postJson('/api/v1/manager-report/send', [])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['admin_id']);
+            ->assertJsonValidationErrors(['manager_id']);
     }
 }
 

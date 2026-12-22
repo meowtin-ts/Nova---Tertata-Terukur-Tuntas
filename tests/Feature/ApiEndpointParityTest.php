@@ -34,7 +34,7 @@ class ApiEndpointParityTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin', 'name' => 'A Admin']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'name' => 'A Admin']);
         $this->manager = User::factory()->create(['role' => 'manager', 'name' => 'B Manager']);
         $this->staff = User::factory()->create([
             'role' => 'staff',
@@ -330,6 +330,6 @@ class ApiEndpointParityTest extends TestCase
         $this->assertSame(['A Admin', 'B Manager', 'C Staff'], $names);
 
         $first = $response->json('data.0');
-        $this->assertSame(['id', 'name', 'role'], array_keys($first));
+        $this->assertSame(['id', 'name', 'role', 'category'], array_keys($first));
     }
 }

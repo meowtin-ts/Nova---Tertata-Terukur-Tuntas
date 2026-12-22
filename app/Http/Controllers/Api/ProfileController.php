@@ -29,7 +29,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Another user's profile (read-only for admin/manager): GET /api/v1/profile/{id}
+     * Another user's profile (read-only for roles with view_users): GET /api/v1/profile/{id}
      */
     public function showUser(Request $request, int $id): JsonResponse
     {

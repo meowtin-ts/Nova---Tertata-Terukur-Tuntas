@@ -22,7 +22,7 @@ class ApiUserManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->staff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
     }
@@ -54,10 +54,10 @@ class ApiUserManagementTest extends TestCase
         Sanctum::actingAs($this->admin);
 
         $managers = $this->getJson('/api/v1/users?role=manager')->assertStatus(200);
-        $this->assertSame(1, $managers->json('data.total'));
+        $this->assertSame(2, $managers->json('data.total'));
 
         $managerStaff = $this->getJson('/api/v1/users?role=manager_staff')->assertStatus(200);
-        $this->assertSame(2, $managerStaff->json('data.total'));
+        $this->assertSame(3, $managerStaff->json('data.total'));
 
         $search = $this->getJson('/api/v1/users?search='.urlencode($this->staff->email))->assertStatus(200);
         $this->assertSame(1, $search->json('data.total'));
@@ -133,9 +133,9 @@ class ApiUserManagementTest extends TestCase
             ->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
-    public function test_store_is_forbidden_for_manager(): void
+    public function test_store_is_forbidden_for_staff(): void
     {
-        Sanctum::actingAs($this->manager);
+        Sanctum::actingAs($this->staff);
 
         $this->postJson('/api/v1/users', [
             'name' => 'Tidak Boleh',
@@ -166,27 +166,27 @@ class ApiUserManagementTest extends TestCase
         $this->assertSame($originalHash, $this->staff->fresh()->getRawOriginal('password'));
     }
 
-    public function test_update_of_admin_by_admin_is_forbidden(): void
+    public function test_manager_can_update_another_manager(): void
     {
-        $otherAdmin = User::factory()->create(['role' => 'admin']);
+        $otherManager = User::factory()->create(['role' => 'manager']);
 
         Sanctum::actingAs($this->admin);
 
-        $this->putJson("/api/v1/users/{$otherAdmin->id}", [
+        $this->putJson("/api/v1/users/{$otherManager->id}", [
             'name' => 'Ganti',
-            'email' => $otherAdmin->email,
-            'role' => 'admin',
-        ])->assertStatus(403)->assertJsonPath('status', false);
+            'email' => $otherManager->email,
+            'role' => 'manager',
+        ])->assertStatus(200)->assertJsonPath('status', true);
 
-        $this->assertDatabaseHas('users', ['id' => $otherAdmin->id, 'name' => $otherAdmin->name]);
+        $this->assertDatabaseHas('users', ['id' => $otherManager->id, 'name' => 'Ganti']);
     }
 
-    public function test_manager_cannot_update_user(): void
+    public function test_staff_cannot_update_user(): void
     {
-        Sanctum::actingAs($this->manager);
+        Sanctum::actingAs($this->staff);
 
         $this->putJson("/api/v1/users/{$this->staff->id}", [
-            'name' => 'Diubah Manager',
+            'name' => 'Diubah Staff',
             'email' => $this->staff->email,
             'role' => 'staff',
         ])->assertStatus(403);
@@ -218,12 +218,12 @@ class ApiUserManagementTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
     }
 
-    public function test_delete_is_forbidden_for_manager(): void
+    public function test_delete_is_forbidden_for_staff(): void
     {
-        Sanctum::actingAs($this->manager);
+        Sanctum::actingAs($this->staff);
 
-        $this->deleteJson("/api/v1/users/{$this->staff->id}")->assertStatus(403);
+        $this->deleteJson("/api/v1/users/{$this->manager->id}")->assertStatus(403);
 
-        $this->assertDatabaseHas('users', ['id' => $this->staff->id]);
+        $this->assertDatabaseHas('users', ['id' => $this->manager->id]);
     }
 }

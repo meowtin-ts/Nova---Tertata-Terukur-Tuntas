@@ -24,7 +24,7 @@ class ApiSettingTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->staff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
         $this->staffB = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
@@ -59,18 +59,18 @@ class ApiSettingTest extends TestCase
 
         $this->putJson('/api/v1/settings/preferences', [
             'theme' => 'dark',
-            'language' => 'ja',
+            'language' => 'en',
             'items_per_page' => 25,
         ])->assertStatus(200)
             ->assertJsonPath('status', true)
             ->assertJsonPath('data.theme', 'dark')
-            ->assertJsonPath('data.language', 'ja')
+            ->assertJsonPath('data.language', 'en')
             ->assertJsonPath('data.items_per_page', 25);
 
         $this->assertDatabaseHas('user_settings', [
             'user_id' => $this->staff->id,
             'theme' => 'dark',
-            'language' => 'ja',
+            'language' => 'en',
             'items_per_page' => 25,
         ]);
     }

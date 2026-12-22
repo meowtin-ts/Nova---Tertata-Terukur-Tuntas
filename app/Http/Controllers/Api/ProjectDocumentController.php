@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Dokumen project untuk API: unduh (langsung / signed URL) dan hapus.
  *
- * Aturan akses mengikuti web (role admin/manager/staff untuk baca, admin/manager
+ * Aturan akses mengikuti web (semua role untuk baca, pengelola project
  * untuk hapus) ditambah cek kepemilikan lewat Project::visibleTo() supaya user
  * hanya bisa mengambil file dari project yang memang boleh ia lihat.
  */

@@ -24,7 +24,7 @@ class ApiProfileTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->staff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
     }

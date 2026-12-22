@@ -22,7 +22,7 @@ class ClientWebApiParityTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
     }
 
     public function test_web_datatable_keeps_search_status_type_and_sort_support(): void

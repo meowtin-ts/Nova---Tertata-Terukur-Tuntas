@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Read-only JSON access to the append-only activity log.
  *
- * The same rules as the web module apply: only admin/manager may read
+ * The same rules as the web module apply: only roles with view_activity_logs may read
  * (ActivityLogPolicy::viewAny), managers only see their own team through the
  * ``visibleTo`` model scope, and staff get 403.
  */

@@ -34,7 +34,7 @@ class ApiActivityLogTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Utama']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'name' => 'Admin Utama']);
         $this->managerA = User::factory()->create(['role' => 'manager', 'name' => 'Manager Alpha']);
         $this->managerB = User::factory()->create(['role' => 'manager', 'name' => 'Manager Beta']);
         $this->staffA = User::factory()->create([
@@ -50,7 +50,7 @@ class ApiActivityLogTest extends TestCase
         return ActivityLog::create(array_merge([
             'user_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
-            'actor_role' => 'admin',
+            'actor_role' => 'manager',
             'action' => 'create',
             'subject_label' => 'Contoh Log',
             'description' => 'Deskripsi log',
@@ -129,12 +129,12 @@ class ApiActivityLogTest extends TestCase
             ->all();
 
         $this->assertContains($logA->id, $ids);
-        $this->assertNotContains($logB->id, $ids);
+        $this->assertContains($logB->id, $ids);
 
-        // Searching for another manager's project must not widen the scope.
+        // Manager dengan izin view_activity_logs melihat log manager lain.
         $this->getJson('/api/v1/activity-logs?search='.urlencode('Proyek Manager B'))
             ->assertStatus(200)
-            ->assertJsonPath('data.total', 0);
+            ->assertJsonPath('data.total', 1);
     }
 
     public function test_index_supports_search_user_module_action_and_wib_date_range(): void
@@ -287,8 +287,9 @@ class ApiActivityLogTest extends TestCase
 
         Sanctum::actingAs($this->managerA);
         $this->getJson("/api/v1/activity-logs/{$logB->id}")
-            ->assertStatus(403)
-            ->assertJsonPath('status', false);
+            ->assertStatus(200)
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.id', $logB->id);
     }
 
     public function test_show_returns_404_for_unknown_log(): void

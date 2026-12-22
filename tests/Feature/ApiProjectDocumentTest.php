@@ -43,7 +43,7 @@ class ApiProjectDocumentTest extends TestCase
 
         $this->disk = MediaStorage::diskName();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->staff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
 
@@ -53,7 +53,7 @@ class ApiProjectDocumentTest extends TestCase
         $this->client = Client::factory()->create();
         $this->project = Project::factory()->create([
             'client_id' => $this->client->id,
-            'created_by' => $this->manager->id,
+            'created_by' => $this->admin->id,
         ]);
         ProjectTask::factory()->create([
             'project_id' => $this->project->id,

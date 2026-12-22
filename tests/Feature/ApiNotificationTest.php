@@ -23,7 +23,7 @@ class ApiNotificationTest extends TestCase
     {
         parent::setUp();
 
-        $this->owner = User::factory()->create(['role' => 'admin']);
+        $this->owner = User::factory()->create(['role' => 'manager']);
         $this->other = User::factory()->create(['role' => 'manager']);
     }
 

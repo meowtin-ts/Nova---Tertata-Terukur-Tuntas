@@ -25,7 +25,7 @@ class ProjectTaskController extends Controller
     }
 
     /**
-     * DELETE /api/v1/project-tasks/{id} (admin/manager, sama seperti web).
+     * DELETE /api/v1/project-tasks/{id} (manage_projects, sama seperti web).
      */
     public function destroy(int $id): JsonResponse
     {
