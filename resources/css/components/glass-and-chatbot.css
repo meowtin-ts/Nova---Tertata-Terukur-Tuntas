@@ -709,7 +709,7 @@ body.nova-app-body .form-select.form-select-solid,
 
 .nova-chat-input-row {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 0.5rem;
 }
 
