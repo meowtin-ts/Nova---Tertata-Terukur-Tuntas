@@ -67,44 +67,55 @@ class ApiAccessControlTest extends TestCase
             ->assertStatus(403)
             ->assertJsonPath('status', false);
         $this->putJson('/api/v1/access-control', [
-            'permissions' => ['manager' => [], 'staff' => []],
+            'user_id' => $this->staff->id,
+            'permissions' => [],
         ])->assertStatus(403)->assertJsonPath('status', false);
 
         Sanctum::actingAs($this->manager);
-        $response = $this->getJson('/api/v1/access-control')->assertStatus(200)
+        $response = $this->getJson('/api/v1/access-control?user_id='.$this->staff->id)
+            ->assertStatus(200)
             ->assertJsonPath('status', true)
-            ->assertJsonPath('data.roles.0', 'manager')
-            ->assertJsonPath('data.roles.1', 'staff');
+            ->assertJsonPath('data.selected_user_id', $this->staff->id);
 
-        $this->assertContains('manage_permissions', $response->json('data.matrix.manager'));
+        $ids = collect($response->json('data.users'))->pluck('id')->all();
+        $this->assertContains($this->manager->id, $ids);
+        $this->assertContains($this->staff->id, $ids);
+
+        $permissions = $response->json('data.permissions');
+        $this->assertContains('view_projects', $permissions);
+        $this->assertNotContains('manage_permissions', $permissions);
+
         $this->assertArrayHasKey('manage_clients', $response->json('data.catalog.clients.permissions'));
     }
 
-    public function test_manager_can_update_permissions_and_api_enforces_them(): void
+    public function test_manager_can_update_permissions_of_one_user_and_api_enforces_them(): void
     {
+        $otherStaff = User::factory()->create([
+            'role' => 'staff',
+            'manager_id' => $this->manager->id,
+        ]);
+
         Sanctum::actingAs($this->manager);
 
         $response = $this->putJson('/api/v1/access-control', [
-            'permissions' => [
-                'manager' => ['view_dashboard'],
-                'staff' => ['view_dashboard', 'view_projects', 'manage_clients'],
-            ],
+            'user_id' => $this->staff->id,
+            'permissions' => ['view_dashboard', 'view_projects', 'manage_clients'],
         ])->assertStatus(200)
-            ->assertJsonPath('status', true);
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.selected_user_id', $this->staff->id);
 
-        // Manager always keeps manage_permissions.
-        $this->assertEqualsCanonicalizing(
-            ['view_dashboard', 'manage_permissions'],
-            $response->json('data.matrix.manager')
-        );
         $this->assertEqualsCanonicalizing(
             ['view_dashboard', 'view_projects', 'manage_clients'],
-            $response->json('data.matrix.staff')
+            $response->json('data.permissions')
         );
 
         $this->assertTrue($this->staff->fresh()->hasPermission('manage_clients'));
         $this->assertFalse($this->staff->fresh()->hasPermission('view_clients'));
         $this->assertFalse($this->staff->fresh()->hasPermission('manage_mom'));
+
+        // User lain tidak ikut berubah.
+        $this->assertTrue($otherStaff->fresh()->hasPermission('manage_mom'));
+        $this->assertFalse($otherStaff->fresh()->hasPermission('manage_clients'));
 
         Sanctum::actingAs($this->staff);
 
@@ -126,16 +137,42 @@ class ApiAccessControlTest extends TestCase
         ])->assertStatus(403);
     }
 
-    public function test_access_control_rejects_unknown_permission_key(): void
+    public function test_manager_always_keeps_manage_permissions(): void
+    {
+        Sanctum::actingAs($this->manager);
+
+        $response = $this->putJson('/api/v1/access-control', [
+            'user_id' => $this->manager->id,
+            'permissions' => ['view_dashboard'],
+        ])->assertStatus(200);
+
+        $this->assertEqualsCanonicalizing(
+            ['view_dashboard', 'manage_permissions'],
+            $response->json('data.permissions')
+        );
+        $this->assertTrue($this->manager->fresh()->hasPermission('manage_permissions'));
+        $this->assertFalse($this->manager->fresh()->hasPermission('manage_users'));
+    }
+
+    public function test_access_control_requires_known_user_and_permission_key(): void
     {
         Sanctum::actingAs($this->manager);
 
         $this->putJson('/api/v1/access-control', [
-            'permissions' => [
-                'manager' => ['view_dashboard'],
-                'staff' => ['permission_yang_tidak_ada'],
-            ],
+            'user_id' => 999999,
+            'permissions' => ['view_dashboard'],
         ])->assertStatus(422)
-            ->assertJsonValidationErrors(['permissions.staff.0']);
+            ->assertJsonValidationErrors(['user_id']);
+
+        $this->putJson('/api/v1/access-control', [
+            'permissions' => ['view_dashboard'],
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['user_id']);
+
+        $this->putJson('/api/v1/access-control', [
+            'user_id' => $this->staff->id,
+            'permissions' => ['permission_yang_tidak_ada'],
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['permissions.0']);
     }
 }

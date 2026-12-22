@@ -58,7 +58,7 @@ class AuthController extends Controller
     }
 
     /**
-     * User data needed by the Flutter client, including current role permissions.
+     * User data needed by the Flutter client, including the user's own permissions.
      */
     private function userPayload(User $user): array
     {
@@ -70,7 +70,7 @@ class AuthController extends Controller
             'role_label' => $user->role_label,
             'category' => $user->category,
             'category_label' => $user->category_label,
-            'permissions' => $this->permissionService->permissionsForRole($user->role),
+            'permissions' => $this->permissionService->permissionsForUser($user),
         ];
     }
 

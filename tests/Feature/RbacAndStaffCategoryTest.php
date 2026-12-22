@@ -94,30 +94,37 @@ class RbacAndStaffCategoryTest extends TestCase
         $this->assertNull(User::where('email', 'manajerbaru@example.test')->firstOrFail()->category);
     }
 
-    public function test_access_control_page_and_granular_staff_permissions(): void
+    public function test_access_control_page_picks_user_then_grants_permissions(): void
     {
         $client = Client::factory()->create();
+        $otherStaff = User::factory()->create(['role' => 'staff', 'manager_id' => $this->manager->id]);
 
         $this->actingAs($this->staff)->get(route('access-control.index'))->assertStatus(403);
 
-        $this->actingAs($this->manager)->get(route('access-control.index'))
+        // Halaman menampilkan pilihan user lebih dulu, bukan kolom role.
+        $this->actingAs($this->manager)->get(route('access-control.index', ['user' => $this->staff->id]))
             ->assertStatus(200)
-            ->assertSee('manage_clients')
-            ->assertSee('Hak Akses Role');
+            ->assertSee('Hak Akses User')
+            ->assertSee('Pilih User')
+            ->assertSee($this->staff->name)
+            ->assertSee($otherStaff->name)
+            ->assertSee('name="user_id"', false)
+            ->assertSee('manage_clients');
 
         // Default staff tidak punya izin manage_clients.
         $this->actingAs($this->staff)->getJson(route('client.edit', $client->id))->assertStatus(403);
 
         $this->actingAs($this->manager)->put(route('access-control.update'), [
-            'permissions' => [
-                'manager' => PermissionService::keys(),
-                'staff' => ['view_dashboard', 'view_projects', 'manage_clients'],
-            ],
-        ])->assertRedirect(route('access-control.index'));
+            'user_id' => $this->staff->id,
+            'permissions' => ['view_dashboard', 'view_projects', 'manage_clients'],
+        ])->assertRedirect(route('access-control.index', ['user' => $this->staff->id]));
 
         $staff = $this->staff->fresh();
         $this->assertTrue($staff->hasPermission('manage_clients'));
         $this->assertFalse($staff->hasPermission('view_clients'));
+
+        // User lain tidak ikut berubah.
+        $this->assertFalse($otherStaff->fresh()->hasPermission('manage_clients'));
 
         $this->actingAs($staff)->getJson(route('client.edit', $client->id))
             ->assertStatus(200)
@@ -126,15 +133,22 @@ class RbacAndStaffCategoryTest extends TestCase
 
         // Cabut kembali izin staff.
         $this->actingAs($this->manager)->put(route('access-control.update'), [
-            'permissions' => [
-                'manager' => ['view_dashboard'],
-                'staff' => [],
-            ],
-        ])->assertRedirect(route('access-control.index'));
+            'user_id' => $this->staff->id,
+            'permissions' => [],
+        ])->assertRedirect(route('access-control.index', ['user' => $this->staff->id]));
 
-        // Manager selalu mempertahankan manage_permissions agar tidak terkunci.
-        $this->assertTrue($this->manager->fresh()->hasPermission('manage_permissions'));
         $this->assertFalse($this->staff->fresh()->hasPermission('manage_clients'));
         $this->actingAs($this->staff)->getJson(route('client.edit', $client->id))->assertStatus(403);
+
+        // Manager selalu mempertahankan manage_permissions agar tidak terkunci.
+        $this->actingAs($this->manager)->put(route('access-control.update'), [
+            'user_id' => $this->manager->id,
+            'permissions' => ['view_dashboard'],
+        ])->assertRedirect(route('access-control.index', ['user' => $this->manager->id]));
+
+        $manager = $this->manager->fresh();
+        $this->assertTrue($manager->hasPermission('manage_permissions'));
+        $this->assertTrue($manager->hasPermission('view_dashboard'));
+        $this->assertFalse($manager->hasPermission('manage_users'));
     }
 }

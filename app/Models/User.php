@@ -162,8 +162,16 @@ class User extends Authenticatable
 
     public const STAFF_CATEGORIES = ['frontend', 'backend', 'fullstack'];
 
+    protected static function booted(): void
+    {
+        // New users start with the default permissions of their role.
+        static::created(function (self $user) {
+            app(\App\Services\PermissionService::class)->seedDefaultsFor($user);
+        });
+    }
+
     /**
-     * Discord-style RBAC check: does the user's role own this permission?
+     * Access control is per user: does this user own this permission?
      */
     public function hasPermission(string $permission): bool
     {
@@ -171,8 +179,8 @@ class User extends Authenticatable
             return false;
         }
 
-        return \Illuminate\Support\Facades\DB::table('role_permissions')
-            ->where('role', $this->role)
+        return \Illuminate\Support\Facades\DB::table('user_permissions')
+            ->where('user_id', $this->id)
             ->where('permission_key', $permission)
             ->exists();
     }

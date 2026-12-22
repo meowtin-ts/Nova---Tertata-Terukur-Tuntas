@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
- * Discord-style role based access control: every role (manager, staff) owns a
- * set of granular permission keys. Features check permissions instead of the
- * role name, so a manager can grant or revoke a feature for a role.
+ * Per-user access control: the manager picks a user, then ticks the features
+ * that user may use. Roles only supply the default permission set of a new
+ * user; the granted rows live in `user_permissions`.
  */
 class PermissionService
 {
@@ -85,7 +87,7 @@ class PermissionService
             'access_control' => [
                 'label' => 'Hak Akses',
                 'permissions' => [
-                    'manage_permissions' => 'Kelola hak akses role',
+                    'manage_permissions' => 'Kelola hak akses user',
                 ],
             ],
         ];
@@ -148,59 +150,95 @@ class PermissionService
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * Permission keys granted to one user.
+     *
+     * @return array<int, string>
      */
-    public function matrix(): array
+    public function permissionsForUser(User|int $user): array
     {
-        $matrix = [];
+        $userId = $user instanceof User ? $user->id : $user;
 
-        foreach (self::ROLES as $role) {
-            $matrix[$role] = $this->permissionsForRole($role);
+        if (! Schema::hasTable('user_permissions')) {
+            return [];
         }
 
-        return $matrix;
+        return DB::table('user_permissions')
+            ->where('user_id', $userId)
+            ->orderBy('permission_key')
+            ->pluck('permission_key')
+            ->all();
     }
 
     /**
-     * Replace the permission set for the given roles.
+     * Replace the permission set of one user.
      *
-     * @param  array<string, array<int, string>>  $selections
+     * @param  array<int, string>  $keys
      */
-    public function sync(array $selections): void
+    public function syncUser(int $userId, array $keys): void
     {
         $validKeys = self::keys();
 
-        DB::transaction(function () use ($selections, $validKeys) {
-            foreach (self::ROLES as $role) {
-                if (! array_key_exists($role, $selections)) {
-                    continue;
-                }
+        $keys = array_values(array_unique(array_intersect(
+            array_map('strval', $keys),
+            $validKeys
+        )));
 
-                $keys = array_values(array_unique(array_intersect(
-                    array_map('strval', (array) $selections[$role]),
-                    $validKeys
-                )));
+        $user = User::find($userId);
 
-                if ($role === 'manager') {
-                    $keys = array_values(array_unique(array_merge(
-                        $keys,
-                        self::PROTECTED_MANAGER_PERMISSIONS
-                    )));
-                }
+        // A manager must keep access control, otherwise nobody can undo a mistake.
+        if ($user && $user->role === 'manager') {
+            $keys = array_values(array_unique(array_merge(
+                $keys,
+                self::PROTECTED_MANAGER_PERMISSIONS
+            )));
+        }
 
-                DB::table('role_permissions')->where('role', $role)->delete();
+        DB::transaction(function () use ($userId, $keys) {
+            DB::table('user_permissions')->where('user_id', $userId)->delete();
 
-                $rows = array_map(fn (string $key) => [
-                    'role' => $role,
-                    'permission_key' => $key,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ], $keys);
+            $rows = array_map(fn (string $key) => [
+                'user_id' => $userId,
+                'permission_key' => $key,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ], $keys);
 
-                if ($rows !== []) {
-                    DB::table('role_permissions')->insert($rows);
-                }
+            if ($rows !== []) {
+                DB::table('user_permissions')->insert($rows);
             }
         });
+    }
+
+    /**
+     * Give a brand new user the default permissions of their role.
+     */
+    public function seedDefaultsFor(User $user): void
+    {
+        if (! Schema::hasTable('user_permissions') || ! Schema::hasTable('role_permissions')) {
+            return;
+        }
+
+        if (DB::table('user_permissions')->where('user_id', $user->id)->exists()) {
+            return;
+        }
+
+        $keys = $this->permissionsForRole((string) $user->role);
+
+        if ($keys === []) {
+            $keys = self::defaults()[$user->role] ?? [];
+        }
+
+        $now = now();
+
+        $rows = array_map(fn (string $key) => [
+            'user_id' => $user->id,
+            'permission_key' => $key,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $keys);
+
+        if ($rows !== []) {
+            DB::table('user_permissions')->insert($rows);
+        }
     }
 }
