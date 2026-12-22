@@ -20,7 +20,7 @@ class UserManagementController extends Controller
             'sub' => 'Index',
         ];
         $auth = Auth::user();
-        $managers = in_array($auth->role, ['admin', 'manager'], true)
+        $managers = $auth->hasPermission('view_users')
             ? User::where('role', 'manager')->get()
             : collect();
 
@@ -34,10 +34,21 @@ class UserManagementController extends Controller
                 'searchPlaceholder' => 'Cari role...',
                 'value' => $request->input('role', ''),
                 'options' => [
-                    ['value' => 'admin', 'label' => 'Admin'],
                     ['value' => 'manager', 'label' => 'Manager'],
                     ['value' => 'staff', 'label' => 'Staff'],
                     ['value' => 'manager_staff', 'label' => 'Manager & Staff', 'i18n' => 'users.role_manager_staff'],
+                ],
+            ],
+            [
+                'type' => 'select',
+                'id' => 'filterUserCategory',
+                'name' => 'category',
+                'placeholder' => 'Semua Kategori',
+                'value' => $request->input('category', ''),
+                'options' => [
+                    ['value' => 'frontend', 'label' => 'Frontend'],
+                    ['value' => 'backend', 'label' => 'Backend'],
+                    ['value' => 'fullstack', 'label' => 'Fullstack'],
                 ],
             ],
             [
@@ -81,9 +92,13 @@ class UserManagementController extends Controller
             $roleFilter = $request->input('role');
             if ($roleFilter === 'manager_staff') {
                 $query->whereIn('role', ['manager', 'staff']);
-            } else {
+            } elseif (in_array($roleFilter, ['manager', 'staff'], true)) {
                 $query->where('role', $roleFilter);
             }
+        }
+
+        if ($request->filled('category') && in_array($request->input('category'), User::STAFF_CATEGORIES, true)) {
+            $query->where('category', $request->input('category'));
         }
 
         $this->applyDateRangeFilter($query, 'created_at', $request->input('date_range'));
@@ -98,12 +113,18 @@ class UserManagementController extends Controller
             ->addIndexColumn()
             ->addColumn('role', function ($row) {
                 $class = [
-                    'admin' => 'badge-light-warning',
                     'manager' => 'badge-light-success',
                     'staff' => 'badge-light-primary',
                 ][$row->role] ?? 'badge-light-dark';
 
-                return '<span class="badge ' . $class . '">' . strtoupper($row->role) . '</span>';
+                return '<span class="badge ' . $class . '">' . strtoupper((string) $row->role) . '</span>';
+            })
+            ->addColumn('category', function ($row) {
+                if (! $row->category) {
+                    return '<span class="text-muted">-</span>';
+                }
+
+                return '<span class="badge ' . e($row->category_badge_class) . '">' . e(strtoupper($row->category)) . '</span>';
             })
             ->addColumn('photo', function ($row) {
                 $photoUrl = $row->photoUrl();
@@ -140,7 +161,7 @@ class UserManagementController extends Controller
 
                 return $this->renderActionButtons($buttons);
             })
-            ->rawColumns(['action', 'photo', 'role'])
+            ->rawColumns(['action', 'photo', 'role', 'category'])
             ->make(true);
     }
 

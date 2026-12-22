@@ -97,7 +97,7 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                 render: (data) => {
                     if (!data) return '-';
                     const date = new Date(data);
-                    const locale = document.documentElement.lang === 'ja' ? 'ja-JP' : 'id-ID';
+                    const locale = ({ id: 'id-ID', en: 'en-US', su: 'su-ID' })[document.documentElement.lang] || 'id-ID';
                     return date.toLocaleDateString(locale, {
                         day: '2-digit',
                         month: 'short',
@@ -136,7 +136,7 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                 render: (data) => {
                     if (!data) return '-';
                     const d = new Date(data);
-                    const locale = document.documentElement.lang === 'ja' ? 'ja-JP' : 'id-ID';
+                    const locale = ({ id: 'id-ID', en: 'en-US', su: 'su-ID' })[document.documentElement.lang] || 'id-ID';
                     return Number.isNaN(d.getTime()) ? data : d.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
                 },
             },
@@ -301,7 +301,7 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
         });
     });
 
-    const sendReportForm = document.getElementById('formSendReportToAdmin');
+    const sendReportForm = document.getElementById('formSendReportToManager');
     sendReportForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const submitBtn = sendReportForm.querySelector('button[type="submit"]');
@@ -315,17 +315,17 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                     'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''),
                 },
                 body: JSON.stringify({
-                    admin_id: document.getElementById('reportTargetAdmin')?.value || 'all',
+                    manager_id: document.getElementById('reportTargetManager')?.value || 'all',
                     note: document.getElementById('reportSendNote')?.value || '',
                 }),
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.status) {
                 sendReportForm.reset();
-                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSendReportToAdmin')).hide();
-                window.mandalaToast(data.message || 'Report berhasil dikirim ke Admin.', 'success');
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSendReportToManager')).hide();
+                window.mandalaToast(data.message || 'Report berhasil dikirim ke Manager.', 'success');
             } else {
-                window.mandalaToast(data.message || 'Gagal mengirim report ke Admin.', 'error');
+                window.mandalaToast(data.message || 'Gagal mengirim report ke Manager.', 'error');
             }
         } catch (_) {
             window.mandalaToast('Gagal mengirim report ke Admin.', 'error');

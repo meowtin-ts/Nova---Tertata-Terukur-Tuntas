@@ -262,7 +262,7 @@ class MinutesOfMeetingController extends Controller
             ->addColumn('action', function ($row) {
                 $user = Auth::user();
                 $canManage = $user && (
-                    in_array($user->role, ['admin', 'manager'], true)
+                    $user->hasPermission('manage_mom')
                     || ($row->created_by && (int) $row->created_by === (int) $user->id)
                 );
 
@@ -334,7 +334,7 @@ class MinutesOfMeetingController extends Controller
             $catInfo = self::CATEGORY_LABELS[$mom->category ?? 'notulensi'] ?? self::CATEGORY_LABELS['notulensi'];
             $isExpired = $mom->isExpired();
             $canManage = $viewer && (
-                in_array($viewer->role, ['admin', 'manager'], true)
+                $viewer->hasPermission('manage_mom')
                 || ($mom->created_by && (int) $mom->created_by === (int) $viewer->id)
             );
 

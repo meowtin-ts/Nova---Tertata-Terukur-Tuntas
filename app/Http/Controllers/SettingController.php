@@ -101,7 +101,7 @@ class SettingController extends Controller
         }
 
         $user = Auth::user();
-        $canManage = $user && in_array($user->role, ['admin', 'manager'], true);
+        $canManage = $user && $user->hasPermission('manage_settings');
 
         return DataTables::of($query)
             ->addIndexColumn()

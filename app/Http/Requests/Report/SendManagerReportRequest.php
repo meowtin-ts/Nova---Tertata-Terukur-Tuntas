@@ -15,7 +15,7 @@ class SendManagerReportRequest extends LocalizedFormRequest
     public function rules(): array
     {
         return [
-            'admin_id' => ['required', 'string'],
+            'manager_id' => ['required', 'string'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }

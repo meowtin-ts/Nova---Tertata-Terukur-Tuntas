@@ -53,48 +53,42 @@ class CharacterizationFlowsTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_register_creates_staff_account_without_photo(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $response = $this->post('/register', [
+        $this->get('/register')->assertNotFound();
+
+        $this->post('/register', [
             'name' => 'New Member',
             'email' => 'New.Member@Example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'terms' => '1',
-        ]);
+        ])->assertNotFound();
 
-        $response->assertRedirect('/login');
-
-        $user = User::where('email', 'new.member@example.com')->first();
-        $this->assertNotNull($user);
-        $this->assertSame('staff', $user->role);
-        $this->assertNull($user->photo);
+        $this->assertDatabaseMissing('users', ['email' => 'new.member@example.com']);
     }
 
-    public function test_registered_user_can_login_and_open_dashboard(): void
+    public function test_existing_member_can_login_and_open_dashboard(): void
     {
-        $this->get('/register')->assertOk()->assertDontSee('Foto Profil (Opsional)');
-
-        $this->post('/register', [
+        $member = User::factory()->create([
             'name' => 'Fresh Staff',
             'email' => 'fresh.staff@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'terms' => '1',
-        ])->assertRedirect('/login');
+            'password' => Hash::make('password123'),
+            'role' => 'staff',
+        ]);
 
         $this->post('/login', [
             'email' => 'fresh.staff@example.com',
             'password' => 'password123',
         ])->assertRedirect('/');
 
-        $this->assertAuthenticated();
+        $this->assertAuthenticatedAs($member);
         $this->followingRedirects()->get('/')->assertOk();
     }
 
     public function test_project_task_status_progress_and_document_lifecycle(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create();
         $project = Project::factory()->create([
             'client_id' => $client->id,
@@ -206,7 +200,7 @@ class CharacterizationFlowsTest extends TestCase
 
     public function test_notifications_mark_all_as_read_and_manager_report_send(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $manager = User::factory()->create(['role' => 'manager']);
 
         Notification::create(['user_id' => $admin->id, 'type' => 'info', 'title' => 'One']);
@@ -222,7 +216,7 @@ class CharacterizationFlowsTest extends TestCase
 
         $this->actingAs($manager)
             ->postJson(route('manager-report.send'), [
-                'admin_id' => (string) $admin->id,
+                'manager_id' => (string) $admin->id,
                 'note' => 'Weekly summary',
             ])
             ->assertOk()
@@ -239,7 +233,7 @@ class CharacterizationFlowsTest extends TestCase
         ]);
         UserSetting::create([
             'user_id' => $user->id,
-            'language' => 'ja',
+            'language' => 'su',
             'theme' => 'dark',
             'dnd_enabled' => true,
         ]);
@@ -264,7 +258,7 @@ class CharacterizationFlowsTest extends TestCase
 
     public function test_mom_file_serving_and_pdf_generation(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create();
         $project = Project::factory()->create(['client_id' => $client->id, 'created_by' => $admin->id]);
         Storage::disk('public')->put('minutes-of-meeting/notes.pdf', '%PDF-1.4 test');

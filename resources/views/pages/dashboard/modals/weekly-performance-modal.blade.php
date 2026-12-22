@@ -16,10 +16,8 @@
                     <div class="fw-semibold fs-7 text-gray-900" data-i18n="dashboard.role_filter_label">Filter Kategori Role:</div>
                     <div class="d-flex flex-wrap gap-2" id="novaRoleFilterGroup" role="group" aria-label="Filter kategori role" data-i18n-aria="dashboard.role_filter_aria">
                         <button type="button" class="nova-role-pill-btn is-active" data-role-filter="all" data-i18n="dashboard.role_filter_all">Semua</button>
-                        <button type="button" class="nova-role-pill-btn" data-role-filter="admin">Admin</button>
                         <button type="button" class="nova-role-pill-btn" data-role-filter="manager">Manager</button>
                         <button type="button" class="nova-role-pill-btn" data-role-filter="staff">Staff</button>
-                        <button type="button" class="nova-role-pill-btn" data-role-filter="except_admin" data-i18n="dashboard.role_filter_except_admin">Semua Role Kecuali Admin</button>
                     </div>
                 </div>
 

@@ -12,7 +12,7 @@ class UserProfilePageTest extends TestCase
 
     public function test_user_detail_redirects_to_readonly_profile_page(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create(['role' => 'staff']);
 
         $this->actingAs($admin)
@@ -29,7 +29,7 @@ class UserProfilePageTest extends TestCase
 
     public function test_sidebar_keeps_user_management_active_on_another_users_profile(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create(['role' => 'staff']);
 
         $html = $this->actingAs($admin)->get(route('profile.show', $staff->id))->getContent();

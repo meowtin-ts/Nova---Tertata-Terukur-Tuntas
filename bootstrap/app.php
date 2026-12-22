@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnsureApiPermission;
 use App\Http\Middleware\EnsureApiRole;
+use App\Http\Middleware\EnsurePermission;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
             'api.role' => EnsureApiRole::class,
+            'permission' => EnsurePermission::class,
+            'api.permission' => EnsureApiPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

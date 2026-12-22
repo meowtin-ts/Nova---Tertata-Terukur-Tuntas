@@ -12,10 +12,6 @@ class ProjectTaskPolicy
 {
     public function toggleTarget(User $actor, ProjectTask $task): bool
     {
-        if ($actor->role === 'admin') {
-            return true;
-        }
-
         if ($actor->role === 'manager') {
             $teamIds = $actor->teamMemberIdsWithSelf();
 

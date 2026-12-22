@@ -18,7 +18,7 @@
             <input type="text" name="pic_user" value="{{ $user->pic_user }}" class="form-control form-control-solid" required>
         </div>
 
-        {{-- BAGIAN DINAMIS: HANYA ADMIN YANG BOLEH UBAH ROLE & MANAGER --}}
+        {{-- BAGIAN DINAMIS: HANYA ROLE DENGAN IZIN MANAGE USERS YANG BOLEH UBAH ROLE, KATEGORI & MANAGER --}}
         @can('manage-users')
             <div class="col-md-6 mb-3">
                 <label class="required form-label">Role</label>
@@ -26,7 +26,17 @@
                     data-nova-select data-placeholder="Pilih role..." data-search-placeholder="Cari role..." data-allow-clear="false" required>
                     <option value="staff" {{ $user->role == 'staff' ? 'selected' : '' }}>Staff</option>
                     <option value="manager" {{ $user->role == 'manager' ? 'selected' : '' }}>Manager</option>
-                    <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3" id="categoryWrapperEdit">
+                <label class="form-label">Kategori Staff</label>
+                <select name="category" id="categorySelectEdit" class="form-select form-select-solid"
+                    data-nova-select data-placeholder="-- Pilih Kategori --" data-search-placeholder="Cari kategori..." data-allow-clear="true">
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="frontend" {{ $user->category == 'frontend' ? 'selected' : '' }}>Frontend</option>
+                    <option value="backend" {{ $user->category == 'backend' ? 'selected' : '' }}>Backend</option>
+                    <option value="fullstack" {{ $user->category == 'fullstack' ? 'selected' : '' }}>Fullstack</option>
                 </select>
             </div>
 

@@ -46,7 +46,7 @@ class StorageCleanupTest extends TestCase
     public function test_replace_file_deletes_old_files_across_models_after_commit(): void
     {
         $admin = User::factory()->create([
-            'role' => 'admin',
+            'role' => 'manager',
             'photo' => 'users/old-avatar.png',
             'banner' => 'banners/old-banner.gif',
         ]);
@@ -135,7 +135,7 @@ class StorageCleanupTest extends TestCase
     public function test_update_without_new_file_keeps_existing_files(): void
     {
         $admin = User::factory()->create([
-            'role' => 'admin',
+            'role' => 'manager',
             'photo' => 'users/avatar.png',
             'banner' => 'banners/banner.png',
         ]);
@@ -208,7 +208,7 @@ class StorageCleanupTest extends TestCase
 
     public function test_delete_record_removes_associated_storage_files(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create([
             'role' => 'staff',
             'photo' => 'staff-photo.png',
@@ -261,7 +261,7 @@ class StorageCleanupTest extends TestCase
 
     public function test_bulk_delete_and_cascade_force_delete_clean_up_files_while_soft_delete_preserves_them(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create();
         $project = Project::factory()->create([
             'client_id' => $client->id,
@@ -321,7 +321,7 @@ class StorageCleanupTest extends TestCase
     public function test_storage_delete_failure_does_not_fail_main_operation_and_logs_without_leaking_credentials(): void
     {
         $admin = User::factory()->create([
-            'role' => 'admin',
+            'role' => 'manager',
             'photo' => 'users/will-fail-delete.png',
         ]);
 

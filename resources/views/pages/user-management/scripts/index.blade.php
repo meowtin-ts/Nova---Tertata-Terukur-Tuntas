@@ -22,12 +22,14 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
     const state = {
         search: window.NovaUI.queryParams.get('search', $('#userSearch').val() || ''),
         role: window.NovaUI.queryParams.get('role', $('#filterUserRole').val() || ''),
+        category: window.NovaUI.queryParams.get('category', $('#filterUserCategory').val() || ''),
         date_range: window.NovaUI.queryParams.get('date_range', $('#filterUserDateRange').val() || ''),
         sort: window.NovaUI.queryParams.get('sort', 'asc') === 'desc' ? 'desc' : 'asc',
     };
 
     $('#userSearch').val(state.search);
     $('#filterUserRole').val(state.role).trigger('change');
+    $('#filterUserCategory').val(state.category).trigger('change');
     if (state.date_range) {
         $('#filterUserDateRange').val(state.date_range);
         window.NovaUI.initDatePicker(document.getElementById('filterUserDateRange'));
@@ -45,6 +47,7 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
             data: (d) => {
                 d.search_query = state.search;
                 d.role = state.role;
+                d.category = state.category;
                 d.date_range = state.date_range;
                 d.sort_dir = state.sort;
             },
@@ -55,6 +58,7 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
             { data: 'name' },
             { data: 'email' },
             { data: 'role' },
+            { data: 'category' },
             { data: 'action', orderable: false, searchable: false, className: 'text-end' },
         ],
         drawCallback: () => {
@@ -67,6 +71,7 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
         window.NovaUI.queryParams.set({
             search: state.search,
             role: state.role,
+            category: state.category,
             date_range: state.date_range,
             sort: state.sort === 'asc' ? '' : state.sort,
         });
@@ -89,6 +94,11 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
         syncAndReload();
     });
 
+    $('#filterUserCategory').on('change', function () {
+        state.category = $(this).val();
+        syncAndReload();
+    });
+
     $('#filterUserDateRange').on('change', function () {
         state.date_range = $(this).val();
         syncAndReload();
@@ -97,12 +107,14 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
     $('#userResetBtn').on('click', () => {
         state.search = '';
         state.role = '';
+        state.category = '';
         state.date_range = '';
         state.sort = 'asc';
 
         $('#userSearch').val('');
         document.querySelector('.nova-search-box__clear')?.classList.add('d-none');
         $('#filterUserRole').val('').trigger('change');
+        $('#filterUserCategory').val('').trigger('change');
 
         const dateEl = document.getElementById('filterUserDateRange');
         if (dateEl) {
@@ -112,7 +124,7 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
 
         sortCtrl?.setDir('asc');
         userTable.order([]);
-        window.NovaUI.queryParams.clear(['search', 'role', 'date_range', 'sort']);
+        window.NovaUI.queryParams.clear(['search', 'role', 'category', 'date_range', 'sort']);
         userTable.ajax.reload();
     });
 
@@ -121,9 +133,12 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
         if (!roleEl) return;
         if (roleEl.value === 'staff') {
             $('#managerWrapper').slideDown();
+            $('#categoryWrapper').slideDown();
         } else {
             $('#managerWrapper').slideUp();
+            $('#categoryWrapper').slideUp();
             $('[name="manager_id"]', '#userForm').val('').trigger('change');
+            $('[name="category"]', '#userForm').val('').trigger('change');
         }
     }
     $('#userForm').on('change', '#roleSelect', toggleCreateManagerInput);
@@ -225,9 +240,12 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
                     if (!roleEdit) return;
                     if (roleEdit.value === 'staff') {
                         $('#managerWrapperEdit').show();
+                        $('#categoryWrapperEdit').show();
                     } else {
                         $('#managerWrapperEdit').hide();
+                        $('#categoryWrapperEdit').hide();
                         $('[name="manager_id"]', '#editUserForm').val('').trigger('change');
+                        $('[name="category"]', '#editUserForm').val('').trigger('change');
                     }
                 };
                 $('#roleSelectEdit').on('change', toggleEditManager);
@@ -250,15 +268,14 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
         if (editUserGuard?.isSubmitting() || isEditConfirming) return;
         if (!window.NovaUI.validateFormVisibly(form)) return;
 
-        const role = $(form).find('[name="role"]').val();
         isEditConfirming = true;
         try {
             await window.NovaUI.confirm({
-                title: role === 'admin' ? t('users.admin_role_title') : t('users.update_title'),
-                description: role === 'admin' ? t('users.admin_role_desc') : t('users.update_desc'),
-                confirmText: role === 'admin' ? t('users.admin_role_confirm') : t('common.confirm_update'),
+                title: t('users.update_title'),
+                description: t('users.update_desc'),
+                confirmText: t('common.confirm_update'),
                 cancelText: t('common.cancel'),
-                variant: role === 'admin' ? 'warning' : 'primary',
+                variant: 'primary',
                 onConfirm: () => submitUserEditForm(form),
             });
         } finally {

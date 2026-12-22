@@ -72,7 +72,7 @@ class NotificationService
             $url = route('project.show', $project->id);
 
             $rows = [];
-            foreach (self::getRecipientsByRole(['admin', 'manager']) as $user) {
+            foreach (self::getRecipientsByRole(['manager']) as $user) {
                 if ((int) $user->id === (int) $creatorId) {
                     continue;
                 }
@@ -131,17 +131,17 @@ class NotificationService
     }
 
     /**
-     * Admin + manager ids plus everyone holding a task on the project, resolved
+     * Manager ids plus everyone holding a task on the project, resolved
      * in two aggregate queries instead of one per relation.
      *
      * @return array<int, int>
      */
     private static function projectUpdateRecipientIds($project): array
     {
-        // Admin + manager + task owners + task assignees resolved in a single
+        // Manager + task owners + task assignees resolved in a single
         // round-trip: on a remote database every query costs a full network hop.
         $query = DB::table('users')
-            ->whereIn('users.role', ['admin', 'manager'])
+            ->whereIn('users.role', ['manager'])
             ->select('users.id as user_id');
 
         if (method_exists($project, 'project_task')) {
@@ -209,8 +209,8 @@ class NotificationService
             $changer = User::find($changerId);
             $changerName = $changer?->name ?? 'User';
 
-            // Notify manager, admin, and all assigned staff (if changed by someone else)
-            $recipients = self::getRecipientsByRole(['admin', 'manager']);
+            // Notify managers and all assigned staff (if changed by someone else)
+            $recipients = self::getRecipientsByRole(['manager']);
             $assigneeIds = method_exists($task, 'assigneeIds')
                 ? $task->assigneeIds()
                 : ($task->user_id ? [(int) $task->user_id] : []);
@@ -253,9 +253,9 @@ class NotificationService
             $taggedSet = array_flip(array_map('intval', $taggedUserIds));
             $url = route('minutes-of-meeting.show', $mom->id);
 
-            // Notify all roles (admin, manager, staff), with personalized tag message for tagged participants
+            // Notify all roles (manager, staff), with personalized tag message for tagged participants
             $rows = [];
-            foreach (self::getRecipientsByRole(['admin', 'manager', 'staff']) as $user) {
+            foreach (self::getRecipientsByRole(['manager', 'staff']) as $user) {
                 if ((int) $user->id === (int) $creatorId) {
                     continue;
                 }
@@ -316,11 +316,11 @@ class NotificationService
         });
     }
 
-    public static function notifyManagerReportSent(User $sender, array $adminIds, array $stats, ?string $note = null): int
+    public static function notifyManagerReportSent(User $sender, array $managerIds, array $stats, ?string $note = null): int
     {
-        return (int) self::guard('report.submitted', function () use ($sender, $adminIds, $stats, $note) {
-            $admins = User::where('role', 'admin')
-                ->whereIn('id', array_values(array_unique(array_map('intval', $adminIds))))
+        return (int) self::guard('report.submitted', function () use ($sender, $managerIds, $stats, $note) {
+            $managers = User::where('role', 'manager')
+                ->whereIn('id', array_values(array_unique(array_map('intval', $managerIds))))
                 ->get();
 
             $summary = sprintf(
@@ -338,13 +338,13 @@ class NotificationService
             $url = route('manager-report');
             $rows = [];
 
-            foreach ($admins as $admin) {
-                if ((int) $admin->id === (int) $sender->id) {
+            foreach ($managers as $manager) {
+                if ((int) $manager->id === (int) $sender->id) {
                     continue;
                 }
 
                 $rows[] = [
-                    'user_id' => $admin->id,
+                    'user_id' => $manager->id,
                     'actor_id' => $sender->id,
                     'type' => 'report.submitted',
                     'title' => 'Laporan Manager Baru',

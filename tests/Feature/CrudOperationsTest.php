@@ -19,7 +19,7 @@ class CrudOperationsTest extends TestCase
     {
         parent::setUp();
         
-        $this->admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@test.com']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'email' => 'admin@test.com']);
         $this->manager = User::factory()->create(['role' => 'manager', 'email' => 'manager@test.com']);
         $this->staff = User::factory()->create(['role' => 'staff', 'email' => 'staff@test.com', 'manager_id' => $this->manager->id]);
         
@@ -336,7 +336,7 @@ class CrudOperationsTest extends TestCase
     {
         $this->actingAs($this->admin)->putJson(route('settings.preferences.update'), [
             'theme' => 'dark',
-            'language' => 'ja',
+            'language' => 'su',
             'items_per_page' => 25,
             'notifications_enabled' => true,
             'email_notifications' => false,
@@ -345,7 +345,7 @@ class CrudOperationsTest extends TestCase
         $this->assertDatabaseHas('user_settings', [
             'user_id' => $this->admin->id,
             'theme' => 'dark',
-            'language' => 'ja',
+            'language' => 'su',
             'items_per_page' => 25,
         ]);
 

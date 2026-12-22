@@ -100,7 +100,7 @@ class ClientController extends Controller
             })
             ->addColumn('action', function ($row) {
                 $user = Auth::user();
-                $canManage = $user && in_array($user->role, ['admin', 'manager'], true);
+                $canManage = $user && $user->hasPermission('manage_clients');
 
                 $buttons = [
                     [

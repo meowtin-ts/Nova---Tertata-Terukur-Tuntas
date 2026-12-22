@@ -91,6 +91,17 @@
                     <span data-i18n="nav.user_management">User Management</span>
                 </a>
             @endcan
+
+            @can('manage-permissions')
+                <a href="{{ $sidebarNav['access_control']['url'] }}"
+                    class="nova-nav-link {{ $sidebarNav['access_control']['active'] ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.access_control"
+                    aria-label="Hak Akses"
+                    @if ($sidebarNav['access_control']['active']) aria-current="page" @endif>
+                    <i class="ki-outline ki-shield-tick" aria-hidden="true"></i>
+                    <span data-i18n="nav.access_control">Hak Akses</span>
+                </a>
+            @endcan
         </nav>
 
         <div class="nova-sidebar-section mt-2" data-i18n="common.support">Support</div>

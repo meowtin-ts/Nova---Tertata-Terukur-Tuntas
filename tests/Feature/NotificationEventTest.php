@@ -26,7 +26,7 @@ class NotificationEventTest extends TestCase
     {
         parent::setUp();
         
-        $this->admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@test.com']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'email' => 'admin@test.com']);
         $this->manager = User::factory()->create(['role' => 'manager', 'email' => 'manager@test.com']);
         $this->staff = User::factory()->create(['role' => 'staff', 'email' => 'staff@test.com', 'manager_id' => $this->manager->id]);
         $this->client = Client::factory()->create();

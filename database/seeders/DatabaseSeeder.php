@@ -14,33 +14,11 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database with example accounts, settings, and sample relational workspace data.
+     * Seed the internal clan roster (1 manager + 7 staff) and default settings.
      */
     public function run(): void
     {
         $defaultPassword = Hash::make('12341234');
-
-        $admin = User::updateOrCreate(
-            ['email' => 'savioradmin@gmail.com'],
-            [
-                'name' => 'SAVIOR ADMIN',
-                'password' => $defaultPassword,
-                'role' => 'admin',
-                'pic_user' => 'SAVIOR ADMIN',
-                'manager_id' => null,
-            ]
-        );
-
-        $meowtin = User::updateOrCreate(
-            ['email' => 'meowtin@gmail.com'],
-            [
-                'name' => 'MEOWTIN -TS',
-                'password' => $defaultPassword,
-                'role' => 'admin',
-                'pic_user' => 'MEOWTIN -TS',
-                'manager_id' => null,
-            ]
-        );
 
         $fikri = User::updateOrCreate(
             ['email' => 'fiqri@gmail.com'],
@@ -48,112 +26,37 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Fiqri Firdaus',
                 'password' => $defaultPassword,
                 'role' => 'manager',
+                'category' => null,
                 'pic_user' => 'Fiqri Firdaus',
                 'manager_id' => null,
             ]
         );
 
-        $saviorManager = User::updateOrCreate(
-            ['email' => 'saviormanager@gmail.com'],
-            [
-                'name' => 'Savior Manager',
-                'password' => $defaultPassword,
-                'role' => 'manager',
-                'pic_user' => 'Savior Manager',
-                'manager_id' => null,
-            ]
-        );
-
-        $dava = User::updateOrCreate(
-            ['email' => 'dava@gmail.com'],
-            [
-                'name' => 'Dava Ardiansyah',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Dava Ardiansyah',
-                'manager_id' => $fikri->id,
-            ]
-        );
-
-        $radit = User::updateOrCreate(
-            ['email' => 'radit@gmail.com'],
-            [
-                'name' => 'Radit Putra Rahmadam',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Radit Putra Rahmadam',
-                'manager_id' => $saviorManager->id,
-            ]
-        );
-
-        $waqqir = User::updateOrCreate(
-            ['email' => 'waqqir@gmail.com'],
-            [
-                'name' => 'Waqqir Humaid Al Qais',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Waqqir Humaid Al Qais',
-                'manager_id' => $fikri->id,
-            ]
-        );
-
-        $arka = User::updateOrCreate(
-            ['email' => 'arka@gmail.com'],
-            [
-                'name' => 'Arka alrino arrafi',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Arka alrino arrafi',
-                'manager_id' => $saviorManager->id,
-            ]
-        );
-
-        $rafly = User::updateOrCreate(
-            ['email' => 'rafly@gmail.com'],
-            [
-                'name' => 'Rafly Sodri',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Rafly Sodri',
-                'manager_id' => $fikri->id,
-            ]
-        );
-
-        $matinu = User::updateOrCreate(
-            ['email' => 'matiinu@gmail.com'],
-            [
-                'name' => 'Ahmad Matiinu Solihin',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Ahmad Matiinu Solihin',
-                'manager_id' => $saviorManager->id,
-            ]
-        );
-
-        $arfa = User::updateOrCreate(
-            ['email' => 'arfa@gmail.com'],
-            [
-                'name' => 'Muhammad Arfa Nurhalim',
-                'password' => $defaultPassword,
-                'role' => 'staff',
-                'pic_user' => 'Muhammad Arfa Nurhalim',
-                'manager_id' => $fikri->id,
-            ]
-        );
-
-        $users = [
-            $fikri,
-            $saviorManager,
-            $dava,
-            $radit,
-            $waqqir,
-            $arka,
-            $rafly,
-            $matinu,
-            $arfa,
-            $admin,
-            $meowtin,
+        $members = [
+            ['email' => 'dava@gmail.com', 'name' => 'Dava Ardiansyah', 'category' => 'backend'],
+            ['email' => 'radit@gmail.com', 'name' => 'Radit Putra Rahmadam', 'category' => 'backend'],
+            ['email' => 'arfa@gmail.com', 'name' => 'Muhammad Arfa Nurhalim', 'category' => 'backend'],
+            ['email' => 'waqqir@gmail.com', 'name' => 'Waqqir Humaid Al Qais', 'category' => 'frontend'],
+            ['email' => 'arka@gmail.com', 'name' => 'Arka alrino arrafi', 'category' => 'frontend'],
+            ['email' => 'matiinu@gmail.com', 'name' => 'Ahmad Matiinu Solihin', 'category' => 'frontend'],
+            ['email' => 'rafly@gmail.com', 'name' => 'Rafly Sodri', 'category' => 'fullstack'],
         ];
+
+        $users = [$fikri];
+
+        foreach ($members as $member) {
+            $users[] = User::updateOrCreate(
+                ['email' => $member['email']],
+                [
+                    'name' => $member['name'],
+                    'password' => $defaultPassword,
+                    'role' => 'staff',
+                    'category' => $member['category'],
+                    'pic_user' => $member['name'],
+                    'manager_id' => $fikri->id,
+                ]
+            );
+        }
 
         foreach ($users as $u) {
             UserSetting::firstOrCreate(['user_id' => $u->id], UserSetting::defaults());
@@ -205,7 +108,7 @@ class DatabaseSeeder extends Seeder
         foreach ($defaultSettings as $item) {
             AppSetting::firstOrCreate(
                 ['setting_key' => $item['setting_key']],
-                array_merge($item, ['updated_by' => $admin->id])
+                array_merge($item, ['updated_by' => $fikri->id])
             );
         }
     }

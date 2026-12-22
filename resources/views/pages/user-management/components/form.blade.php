@@ -49,7 +49,6 @@
                             data-nova-select data-placeholder="Pilih role..." data-search-placeholder="Cari role..." data-allow-clear="false" required>
                             <option value="staff" {{ old('role', 'staff') == 'staff' ? 'selected' : '' }}>Staff</option>
                             <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>Manager</option>
-                            <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
                         </select>
                     </div>
 
@@ -65,6 +64,18 @@
                             @endforeach
                         </select>
                         <div class="text-muted fs-7 mt-2">Pilih manager jika role yang dibuat adalah Staff.</div>
+                    </div>
+
+                    <div class="col-md-6" id="categoryWrapper">
+                        <label class="form-label">Kategori Staff</label>
+                        <select name="category" id="categorySelectCreate" class="form-select form-select-solid"
+                            data-nova-select data-placeholder="-- Pilih Kategori --" data-search-placeholder="Cari kategori..." data-allow-clear="true">
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="frontend" {{ old('category') == 'frontend' ? 'selected' : '' }}>Frontend</option>
+                            <option value="backend" {{ old('category') == 'backend' ? 'selected' : '' }}>Backend</option>
+                            <option value="fullstack" {{ old('category') == 'fullstack' ? 'selected' : '' }}>Fullstack</option>
+                        </select>
+                        <div class="text-muted fs-7 mt-2">Kategori pekerjaan untuk role Staff.</div>
                     </div>
                 @endcan
 

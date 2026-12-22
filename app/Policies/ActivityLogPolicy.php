@@ -9,16 +9,12 @@ class ActivityLogPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['admin', 'manager'], true);
+        return $user->hasPermission('view_activity_logs');
     }
 
     public function view(User $user, ActivityLog $activityLog): bool
     {
-        if ($user->role === 'admin') {
-            return true;
-        }
-
-        if ($user->role !== 'manager') {
+        if (! $user->hasPermission('view_activity_logs')) {
             return false;
         }
 

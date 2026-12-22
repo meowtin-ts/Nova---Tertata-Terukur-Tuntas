@@ -1,11 +1,11 @@
 @can('send-manager-report')
-    <div class="modal fade" id="modalSendReportToAdmin" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="modalSendReportToManager" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <form id="formSendReportToAdmin" action="{{ route('manager-report.send') }}" method="POST">
+                <form id="formSendReportToManager" action="{{ route('manager-report.send') }}" method="POST">
                     @csrf
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-bold" data-i18n="report.send_to_admin">Kirim Laporan ke Admin</h5>
+                        <h5 class="modal-title fw-bold" data-i18n="report.send_to_admin">Kirim Laporan ke Manager</h5>
                         <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
                     </div>
                     <div class="modal-body d-flex flex-column gap-4">
@@ -15,18 +15,18 @@
                         </div>
 
                         <div>
-                            <label class="form-label fw-semibold required" for="reportTargetAdmin" data-i18n="report.target_admin">Pilih Admin Tujuan</label>
-                            <select id="reportTargetAdmin" name="admin_id" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
-                                <option value="all" data-i18n="report.all_admin">Semua Admin</option>
-                                @foreach ($admins as $adm)
-                                    <option value="{{ $adm->id }}">{{ $adm->name }} ({{ $adm->email }})</option>
+                            <label class="form-label fw-semibold required" for="reportTargetManager" data-i18n="report.target_admin">Pilih Manager Tujuan</label>
+                            <select id="reportTargetManager" name="manager_id" data-nova-select data-allow-clear="false" class="form-select form-select-solid" required>
+                                <option value="all" data-i18n="report.all_admin">Semua Manager</option>
+                                @foreach ($managers as $manager)
+                                    <option value="{{ $manager->id }}">{{ $manager->name }} ({{ $manager->email }})</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div>
                             <label class="form-label fw-semibold" for="reportSendNote" data-i18n="report.send_note">Catatan Tambahan</label>
-                            <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tulis catatan atau progres penting untuk Admin..." data-i18n-placeholder="report.send_note_placeholder"></textarea>
+                            <textarea id="reportSendNote" name="note" rows="3" maxlength="500" class="form-control form-control-solid" placeholder="Tulis catatan atau progres penting untuk Manager..." data-i18n-placeholder="report.send_note_placeholder"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-0">

@@ -42,7 +42,8 @@ class StoreUserRequest extends LocalizedFormRequest
             'password' => $this->has('password_confirmation') ? ['required', 'min:8', 'confirmed'] : ['required', 'min:8'],
             'photo' => ['nullable', 'image', 'mimes:' . MediaStorage::IMAGE_EXTENSIONS, 'max:5120'],
             'pic_user' => ['nullable', 'string', 'max:255'],
-            'role' => ['required', 'in:admin,manager,staff'],
+            'role' => ['required', 'in:manager,staff'],
+            'category' => ['nullable', 'in:frontend,backend,fullstack'],
             'manager_id' => ['nullable', 'exists:users,id'],
         ];
     }

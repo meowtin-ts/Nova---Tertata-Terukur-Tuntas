@@ -4,11 +4,11 @@
     <div class="d-flex flex-wrap align-items-center gap-2">
         @can('send-manager-report')
             <button type="button" class="btn btn-light-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
-                data-bs-toggle="modal" data-bs-target="#modalSendReportToAdmin">
+                data-bs-toggle="modal" data-bs-target="#modalSendReportToManager">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 </svg>
-                <span data-i18n="report.send_to_admin">Kirim Laporan ke Admin</span>
+                <span data-i18n="report.send_to_admin">Kirim Laporan ke Manager</span>
             </button>
         @endcan
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-nova-print>

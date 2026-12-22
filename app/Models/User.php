@@ -33,6 +33,7 @@ class User extends Authenticatable
         'google_id',
         'password',
         'role',
+        'category',
         'manager_id',
         'photo',
         'photo_pos_x',
@@ -159,9 +160,46 @@ class User extends Authenticatable
         return $this->bannerUrl();
     }
 
+    public const STAFF_CATEGORIES = ['frontend', 'backend', 'fullstack'];
+
+    /**
+     * Discord-style RBAC check: does the user's role own this permission?
+     */
+    public function hasPermission(string $permission): bool
+    {
+        if (! in_array($this->role, ['manager', 'staff'], true)) {
+            return false;
+        }
+
+        return \Illuminate\Support\Facades\DB::table('role_permissions')
+            ->where('role', $this->role)
+            ->where('permission_key', $permission)
+            ->exists();
+    }
+
     public function getRoleLabelAttribute(): string
     {
         return ucfirst((string) ($this->role ?? 'staff'));
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return match ($this->category) {
+            'frontend' => 'Frontend',
+            'backend' => 'Backend',
+            'fullstack' => 'Fullstack',
+            default => '-',
+        };
+    }
+
+    public function getCategoryBadgeClassAttribute(): string
+    {
+        return match ($this->category) {
+            'frontend' => 'badge-light-info',
+            'backend' => 'badge-light-warning',
+            'fullstack' => 'badge-light-success',
+            default => 'badge-light-dark',
+        };
     }
 
     public function getCreatedAtLabelAttribute(): string
@@ -182,7 +220,6 @@ class User extends Authenticatable
     public function getRoleBadgeClassAttribute(): string
     {
         return match ($this->role ?? 'staff') {
-            'admin' => 'badge-light-warning',
             'manager' => 'badge-light-success',
             'staff' => 'badge-light-primary',
             default => 'badge-light-dark',

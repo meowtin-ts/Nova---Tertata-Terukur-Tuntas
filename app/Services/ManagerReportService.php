@@ -8,7 +8,7 @@ use App\Models\Project;
 use App\Models\User;
 
 /**
- * Builds Manager Report statistics and dispatches report notifications to Admins.
+ * Builds Manager Report statistics and dispatches report notifications to other Managers.
  */
 class ManagerReportService
 {
@@ -18,7 +18,7 @@ class ManagerReportService
 
         $clients = Client::orderBy('client_name')->get(['id', 'client_name']);
         $projects = (clone $projectQuery)->orderBy('project_name')->get(['id', 'project_name']);
-        $admins = User::where('role', 'admin')->orderBy('name')->get(['id', 'name', 'email']);
+        $managers = User::where('role', 'manager')->orderBy('name')->get(['id', 'name', 'email']);
 
         $totalProjects = max((int) ($stats['total'] ?? 0), 1);
         $statusSegments = [
@@ -34,22 +34,22 @@ class ManagerReportService
             'statusSegments' => $statusSegments,
             'clients' => $clients,
             'projects' => $projects,
-            'admins' => $admins,
+            'managers' => $managers,
         ];
     }
 
-    public function sendToAdmin(User $sender, string $adminId, ?string $note): int
+    public function sendToManager(User $sender, string $managerId, ?string $note): int
     {
-        if ($adminId === 'all') {
-            $adminIds = User::where('role', 'admin')->pluck('id')->all();
+        if ($managerId === 'all') {
+            $managerIds = User::where('role', 'manager')->pluck('id')->all();
         } else {
-            $targetAdmin = User::where('role', 'admin')->findOrFail((int) $adminId);
-            $adminIds = [$targetAdmin->id];
+            $targetManager = User::where('role', 'manager')->findOrFail((int) $managerId);
+            $managerIds = [$targetManager->id];
         }
 
         ['stats' => $stats] = $this->buildReportSummary($sender);
 
-        return NotificationService::notifyManagerReportSent($sender, $adminIds, $stats, $note);
+        return NotificationService::notifyManagerReportSent($sender, $managerIds, $stats, $note);
     }
 
     public function buildReportSummary(?User $user): array

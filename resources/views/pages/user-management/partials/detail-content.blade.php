@@ -26,6 +26,9 @@
                 <span class="badge {{ $user->role_badge_class }} fs-7 fw-bold">
                     <span data-i18n="user.role_{{ $user->role }}">{{ $user->role_label }}</span>
                 </span>
+                @if ($user->role === 'staff' && $user->category)
+                    <span class="badge {{ $user->category_badge_class }} fs-7 fw-bold">{{ $user->category_label }}</span>
+                @endif
                 <span class="badge badge-light-success fs-7 fw-bold">
                     <span data-i18n="user.status_active">Aktif</span>
                 </span>
@@ -50,6 +53,12 @@
                 </div>
                 <div class="col-md-4">
                     <div class="nova-detail-field">
+                        <span class="nova-detail-field__label" data-i18n="user.field_category">Kategori Staff</span>
+                        <span class="nova-detail-field__value">{{ $user->category_label }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="nova-detail-field">
                         <span class="nova-detail-field__label" data-i18n="user.field_created">Tanggal Dibuat</span>
                         <span class="nova-detail-field__value">{{ $user->created_at_label }}</span>
                     </div>
@@ -58,7 +67,7 @@
         </section>
 
         {{-- PROJECTS --}}
-        @if($user->role === 'manager' || $user->role === 'admin')
+        @if($user->role === 'manager')
         <section class="nova-detail-section mb-5">
             <h6 class="nova-detail-section__title" data-i18n="user.projects_section">Project Terkait</h6>
             @if($hasProjects)

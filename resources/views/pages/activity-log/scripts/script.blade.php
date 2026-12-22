@@ -27,23 +27,11 @@ window.__novaPageHandlers['activity-log-index'] = function (pageEl) {
         const date = new Date(isoString);
         if (Number.isNaN(date.getTime())) return fallback;
 
+        const localeMap = { id: 'id-ID', en: 'en-US', su: 'su-ID' };
         const lang = window.NovaI18n ? window.NovaI18n.getLang() : 'id';
-        if (lang === 'ja') {
-            const parts = new Intl.DateTimeFormat('ja-JP', {
-                timeZone: 'Asia/Jakarta',
-                year: 'numeric',
-                month: 'numeric',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-            }).formatToParts(date);
-            const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-            return `${map.year}年${map.month}月${map.day}日 ${map.hour}:${map.minute}:${map.second} WIB`;
-        }
+        const locale = localeMap[lang] || 'id-ID';
 
-        const formatted = new Intl.DateTimeFormat('id-ID', {
+        const formatted = new Intl.DateTimeFormat(locale, {
             timeZone: 'Asia/Jakarta',
             day: '2-digit',
             month: 'short',
@@ -221,7 +209,6 @@ window.__novaPageHandlers['activity-log-index'] = function (pageEl) {
     }
 
     function roleBadgeClass(role) {
-        if (role === 'admin') return 'badge-light-danger';
         if (role === 'manager') return 'badge-light-info';
         if (role === 'staff') return 'badge-light-primary';
         return 'badge-light';

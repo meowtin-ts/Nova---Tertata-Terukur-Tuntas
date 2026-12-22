@@ -29,7 +29,7 @@ class NotificationResilienceTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'manager']);
         User::factory()->create(['role' => 'manager']);
         $this->client = Client::factory()->create();
         $this->project = Project::factory()->create([
@@ -116,9 +116,9 @@ class NotificationResilienceTest extends TestCase
 
         $this->assertSame('Nama Normal', $this->project->fresh()->project_name);
 
-        $manager = User::where('role', 'manager')->first();
+        $otherManager = User::where('role', 'manager')->where('id', '!=', $this->admin->id)->firstOrFail();
         $this->assertDatabaseHas('notifications', [
-            'user_id' => $manager->id,
+            'user_id' => $otherManager->id,
             'type' => 'project.updated',
             'notifiable_id' => $this->project->id,
         ]);
@@ -137,13 +137,13 @@ class NotificationResilienceTest extends TestCase
             'user_id' => $staff->id,
         ]);
         $task->assignees()->sync([$staff->id]);
-        $manager = User::where('role', 'manager')->first();
+        $otherManager = User::where('role', 'manager')->where('id', '!=', $this->admin->id)->firstOrFail();
 
         \App\Services\NotificationService::notifyProjectUpdated($this->project, $this->admin->id);
 
-        // Penerima: manager + staff yang punya task. Aktor (admin) dilewati.
+        // Penerima: manager lain + staff yang punya task. Aktor (manager pembuat perubahan) dilewati.
         $this->assertSame(2, Notification::where('type', 'project.updated')->count());
-        $this->assertSame(1, Notification::where('type', 'project.updated')->where('user_id', $manager->id)->count());
+        $this->assertSame(1, Notification::where('type', 'project.updated')->where('user_id', $otherManager->id)->count());
         $this->assertSame(1, Notification::where('type', 'project.updated')->where('user_id', $staff->id)->count());
         // created_at terisi walau memakai insert() massal.
         $this->assertNotNull(Notification::where('type', 'project.updated')->first()->created_at);

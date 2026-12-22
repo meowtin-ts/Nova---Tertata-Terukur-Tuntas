@@ -44,6 +44,7 @@
                             <th data-i18n="users.col_name">Nama</th>
                             <th data-i18n="users.col_email">Email</th>
                             <th data-i18n="users.col_role">Role</th>
+                            <th data-i18n="users.col_category">Kategori</th>
                             <th class="min-w-120px text-end" data-i18n="users.col_action">Aksi</th>
                         </tr>
                     </thead>

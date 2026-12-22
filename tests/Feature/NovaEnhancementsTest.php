@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Laravel\Socialite\Contracts\User as SocialiteUser;
-use Laravel\Socialite\Facades\Socialite;
-use Mockery;
 use Tests\TestCase;
 
 class NovaEnhancementsTest extends TestCase
@@ -51,34 +48,6 @@ class NovaEnhancementsTest extends TestCase
 
         $upgraded2 = DB::table('users')->where('id', $md5User->id)->value('password');
         $this->assertSame('bcrypt', password_get_info($upgraded2)['algoName']);
-    }
-
-    public function test_google_oauth_configuration_and_callback_flow(): void
-    {
-        $this->assertNotEmpty(config('services.google.client_id'));
-        $this->assertNotEmpty(config('services.google.client_secret'));
-
-        $redirectRes = $this->get(route('auth.google'));
-        $redirectRes->assertRedirect();
-        $this->assertStringContainsString('accounts.google.com', (string) $redirectRes->headers->get('Location'));
-
-        $socialiteUser = Mockery::mock(SocialiteUser::class);
-        $socialiteUser->shouldReceive('getId')->andReturn('google-uid-123');
-        $socialiteUser->shouldReceive('getEmail')->andReturn('oauth-user@nova.test');
-        $socialiteUser->shouldReceive('getName')->andReturn('OAuth User');
-        $socialiteUser->shouldReceive('getNickname')->andReturn('oauth');
-
-        Socialite::shouldReceive('driver')->with('google')->andReturnSelf();
-        Socialite::shouldReceive('user')->andReturn($socialiteUser);
-
-        $cbRes = $this->get(route('auth.google.callback'));
-        $cbRes->assertRedirect('/');
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'oauth-user@nova.test',
-            'role' => 'staff',
-        ]);
-        $this->assertAuthenticated();
     }
 
     public function test_chatbot_accessible_and_rotates_fallback_api_keys(): void
@@ -123,62 +92,34 @@ class NovaEnhancementsTest extends TestCase
         $this->assertStringContainsString('Proyek Terkait', $fallbackResult['reply']);
     }
 
-    public function test_user_management_rbac_for_admin_and_manager(): void
+    public function test_user_management_rbac_manager_can_manage_and_staff_cannot(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin1@nova.test']);
-        $otherAdmin = User::factory()->create(['role' => 'admin', 'email' => 'admin2@nova.test']);
-        $manager = User::factory()->create(['role' => 'manager', 'email' => 'mgr@nova.test']);
-        $staff = User::factory()->create(['role' => 'staff', 'email' => 'stf@nova.test', 'manager_id' => $manager->id]);
+        $managerA = User::factory()->create(['role' => 'manager', 'email' => 'admin1@nova.test']);
+        $managerB = User::factory()->create(['role' => 'manager', 'email' => 'admin2@nova.test']);
+        $staff = User::factory()->create(['role' => 'staff', 'email' => 'stf@nova.test', 'manager_id' => $managerA->id]);
 
-        // Admin sees all accounts including fellow Admin, but has no Edit/Delete for fellow Admin
-        $adminDt = $this->actingAs($admin)->getJson(route('user-management.datatable'));
-        $adminDt->assertStatus(200);
-        $rows = collect($adminDt->json('data'))->keyBy('id');
+        // Manager melihat semua akun dan mendapat aksi edit/hapus (termasuk sesama Manager).
+        $dt = $this->actingAs($managerA)->getJson(route('user-management.datatable'));
+        $dt->assertStatus(200);
+        $rows = collect($dt->json('data'))->keyBy('id');
 
-        $this->assertTrue($rows->has($otherAdmin->id));
-        $this->assertStringNotContainsString('btn-edit', $rows[$otherAdmin->id]['action']);
-        $this->assertStringNotContainsString('btn-delete', $rows[$otherAdmin->id]['action']);
-        $this->assertStringContainsString('btn-edit', $rows[$manager->id]['action']);
+        $this->assertTrue($rows->has($managerB->id));
+        $this->assertStringContainsString('btn-edit', $rows[$managerB->id]['action']);
+        $this->assertStringContainsString('btn-edit', $rows[$staff->id]['action']);
         $this->assertStringContainsString('btn-delete', $rows[$staff->id]['action']);
 
-        // Admin cannot edit/update/delete fellow Admin via endpoints
-        $this->actingAs($admin)->get(route('user-management.edit', $otherAdmin->id))->assertForbidden();
-        $this->actingAs($admin)->putJson(route('user-management.update', $otherAdmin->id), [
-            'name' => 'Hacked',
-            'email' => $otherAdmin->email,
-            'role' => 'staff',
-        ])->assertForbidden();
-        $this->actingAs($admin)->deleteJson(route('user-management.destroy', $otherAdmin->id))->assertForbidden();
+        // Manager bisa membuka form edit Manager lain.
+        $this->actingAs($managerA)->get(route('user-management.edit', $managerB->id))->assertStatus(200);
 
-        // Manager sees all accounts across all roles in read-only mode
-        $mgrDt = $this->actingAs($manager)->getJson(route('user-management.datatable'));
-        $mgrDt->assertStatus(200);
-        $mgrRows = collect($mgrDt->json('data'))->keyBy('id');
-
-        $this->assertTrue($mgrRows->has($admin->id));
-        $this->assertTrue($mgrRows->has($staff->id));
-        foreach ($mgrRows as $row) {
-            $this->assertStringNotContainsString('btn-edit', $row['action']);
-            $this->assertStringNotContainsString('btn-delete', $row['action']);
-        }
-
-        // Manager cannot create, edit, update, or delete any account
-        $this->actingAs($manager)->get(route('user-management.create'))->assertForbidden();
-        $this->actingAs($manager)->postJson(route('user-management.store'), [
-            'name' => 'New',
-            'email' => 'x@nova.test',
-            'password' => 'password123',
-        ])->assertForbidden();
-        $this->actingAs($manager)->putJson(route('user-management.update', $staff->id), [
-            'name' => 'Nope',
-            'email' => $staff->email,
-        ])->assertForbidden();
-        $this->actingAs($manager)->deleteJson(route('user-management.destroy', $staff->id))->assertForbidden();
+        // Staff tidak bisa mengakses User Management.
+        $this->actingAs($staff)->get(route('user-management'))->assertForbidden();
+        $this->actingAs($staff)->getJson(route('user-management.datatable'))->assertForbidden();
+        $this->actingAs($staff)->get(route('user-management.create'))->assertForbidden();
     }
 
     public function test_role_dashboards_and_target_proyek_kanban_sync(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $manager = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create(['role' => 'staff', 'manager_id' => $manager->id]);
         $client = Client::factory()->create(['client_name' => 'PT Klien Uji']);
@@ -197,12 +138,13 @@ class NovaEnhancementsTest extends TestCase
         // Distinct role dashboards & modal markers
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertStatus(200)
-            ->assertSee('data-role-dashboard="admin"', false)
+            ->assertSee('data-role-dashboard="manager"', false)
+            ->assertDontSee('data-role-dashboard="admin"', false)
             ->assertSee('modalWeeklyPerformance')
             ->assertSee('novaRolePerformanceChart')
             ->assertSee('nova-weekly-chart-shell')
             ->assertDontSee('novaRoleStatsBody')
-            ->assertSee('Semua Role Kecuali Admin')
+            ->assertDontSee('Semua Role Kecuali Admin')
             ->assertSee('js-preview-toggle-task')
             ->assertDontSee('modalProjectTargets');
 
@@ -262,22 +204,37 @@ class NovaEnhancementsTest extends TestCase
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
         $expectedAccounts = [
-            'savioradmin@gmail.com' => 'admin',
-            'saviormanager@gmail.com' => 'manager',
-            // Seeder tidak lagi punya akun "saviorstaff"; staff-nya memakai akun tim asli.
-            'radit@gmail.com' => 'staff',
+            'fiqri@gmail.com' => ['manager', null],
+            'dava@gmail.com' => ['staff', 'backend'],
+            'radit@gmail.com' => ['staff', 'backend'],
+            'arfa@gmail.com' => ['staff', 'backend'],
+            'waqqir@gmail.com' => ['staff', 'frontend'],
+            'arka@gmail.com' => ['staff', 'frontend'],
+            'matiinu@gmail.com' => ['staff', 'frontend'],
+            'rafly@gmail.com' => ['staff', 'fullstack'],
         ];
 
-        foreach ($expectedAccounts as $email => $role) {
+        foreach ($expectedAccounts as $email => [$role, $category]) {
             $user = User::where('email', $email)->first();
             $this->assertNotNull($user, "Expected seeded user {$email}");
             $this->assertSame($role, $user->role);
+            $this->assertSame($category, $user->category);
             $this->assertTrue(Hash::check('12341234', $user->getRawOriginal('password')));
         }
 
+        $manager = User::where('email', 'fiqri@gmail.com')->firstOrFail();
+        foreach (['dava@gmail.com', 'radit@gmail.com', 'arfa@gmail.com', 'waqqir@gmail.com', 'arka@gmail.com', 'matiinu@gmail.com', 'rafly@gmail.com'] as $staffEmail) {
+            $this->assertSame($manager->id, User::where('email', $staffEmail)->value('manager_id'));
+        }
+
+        $this->assertSame(8, User::count());
+        $this->assertDatabaseMissing('users', ['email' => 'savioradmin@gmail.com']);
+        $this->assertDatabaseMissing('users', ['email' => 'saviormanager@gmail.com']);
+        $this->assertDatabaseMissing('users', ['email' => 'meowtin@gmail.com']);
+
         // Wrong password triggers Glassmorphism error modal with is-open and preserves remember input
         $badLogin = $this->from(route('login'))->followingRedirects()->post(route('login'), [
-            'email' => 'savioradmin@gmail.com',
+            'email' => 'fiqri@gmail.com',
             'password' => 'wrong-password',
             'remember' => '1',
         ]);
@@ -288,12 +245,12 @@ class NovaEnhancementsTest extends TestCase
 
         // Login with Remember Me sets recaller cookie and remember_token
         $okLogin = $this->post(route('login'), [
-            'email' => 'savioradmin@gmail.com',
+            'email' => 'fiqri@gmail.com',
             'password' => '12341234',
             'remember' => '1',
         ]);
         $okLogin->assertRedirect('/');
-        $admin = User::where('email', 'savioradmin@gmail.com')->firstOrFail();
+        $admin = User::where('email', 'fiqri@gmail.com')->firstOrFail();
         $this->assertNotEmpty($admin->remember_token);
         $okLogin->assertCookie(\Illuminate\Support\Facades\Auth::guard('web')->getRecallerName());
 
@@ -303,7 +260,7 @@ class NovaEnhancementsTest extends TestCase
 
     public function test_detail_modals_and_project_show_use_unified_detail_sections(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create(['role' => 'staff']);
         $client = Client::factory()->create(['client_name' => 'PT Uji Detail']);
         $project = Project::factory()->create([
@@ -352,7 +309,7 @@ class NovaEnhancementsTest extends TestCase
 
     public function test_user_management_filter_replaces_manager_filter_with_manager_staff_option(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Filter']);
+        $admin = User::factory()->create(['role' => 'manager', 'name' => 'Admin Filter']);
         $manager = User::factory()->create(['role' => 'manager', 'name' => 'Manager Filter']);
         $staff = User::factory()->create(['role' => 'staff', 'name' => 'Staff Filter', 'manager_id' => $manager->id]);
 
@@ -374,7 +331,7 @@ class NovaEnhancementsTest extends TestCase
 
         $this->assertContains($manager->id, $ids);
         $this->assertContains($staff->id, $ids);
-        $this->assertNotContains($admin->id, $ids);
+        $this->assertContains($admin->id, $ids);
     }
 
     public function test_chatbot_ui_non_dashboard_prompts_and_db_per_account_history(): void
@@ -512,7 +469,7 @@ class NovaEnhancementsTest extends TestCase
 
     public function test_admin_can_delete_manager_or_staff_referenced_by_minutes_of_meetings_and_other_tables(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $manager = User::factory()->create(['role' => 'manager']);
         $staff = User::factory()->create(['role' => 'staff', 'manager_id' => $manager->id]);
         $client = Client::factory()->create();
@@ -650,7 +607,7 @@ class NovaEnhancementsTest extends TestCase
 
     public function test_delete_confirm_modal_and_json_endpoints_for_client_mom_and_manager_report(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'manager']);
         $clientA = Client::factory()->create(['client_name' => 'PT Hapus Uji']);
         $clientB = Client::factory()->create(['client_name' => 'PT MoM Uji']);
         $project = Project::factory()->create(['client_id' => $clientB->id, 'created_by' => $admin->id]);

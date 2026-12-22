@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Discord-style role based access control: every role (manager, staff) owns a
+ * set of granular permission keys. Features check permissions instead of the
+ * role name, so a manager can grant or revoke a feature for a role.
+ */
+class PermissionService
+{
+    public const ROLES = ['manager', 'staff'];
+
+    public const PROTECTED_MANAGER_PERMISSIONS = ['manage_permissions'];
+
+    /**
+     * Permission catalog grouped by feature area.
+     *
+     * @return array<string, array{label: string, permissions: array<string, string>}>
+     */
+    public static function catalog(): array
+    {
+        return [
+            'dashboard' => [
+                'label' => 'Dashboard',
+                'permissions' => [
+                    'view_dashboard' => 'Lihat dashboard',
+                ],
+            ],
+            'projects' => [
+                'label' => 'Project',
+                'permissions' => [
+                    'view_projects' => 'Lihat project',
+                    'manage_projects' => 'Tambah, ubah, hapus project',
+                ],
+            ],
+            'clients' => [
+                'label' => 'Client',
+                'permissions' => [
+                    'view_clients' => 'Lihat client',
+                    'manage_clients' => 'Tambah, ubah, hapus client',
+                ],
+            ],
+            'mom' => [
+                'label' => 'Minutes of Meeting',
+                'permissions' => [
+                    'view_mom' => 'Lihat Minutes of Meeting',
+                    'manage_mom' => 'Buat, ubah, hapus Minutes of Meeting',
+                ],
+            ],
+            'tasks' => [
+                'label' => 'Tugas',
+                'permissions' => [
+                    'manage_tasks' => 'Ubah status dan progres tugas',
+                ],
+            ],
+            'reports' => [
+                'label' => 'Manager Report',
+                'permissions' => [
+                    'view_manager_report' => 'Lihat Manager Report',
+                    'send_manager_report' => 'Kirim Manager Report',
+                ],
+            ],
+            'activity_logs' => [
+                'label' => 'Activity Log',
+                'permissions' => [
+                    'view_activity_logs' => 'Lihat Activity Log',
+                ],
+            ],
+            'users' => [
+                'label' => 'User Management',
+                'permissions' => [
+                    'view_users' => 'Lihat daftar user',
+                    'manage_users' => 'Tambah, ubah, hapus user',
+                ],
+            ],
+            'settings' => [
+                'label' => 'Pengaturan',
+                'permissions' => [
+                    'manage_settings' => 'Kelola pengaturan aplikasi',
+                ],
+            ],
+            'access_control' => [
+                'label' => 'Hak Akses',
+                'permissions' => [
+                    'manage_permissions' => 'Kelola hak akses role',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Flat list of every permission key.
+     *
+     * @return array<int, string>
+     */
+    public static function keys(): array
+    {
+        $keys = [];
+
+        foreach (self::catalog() as $group) {
+            foreach (array_keys($group['permissions']) as $key) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Default permissions per role.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function defaults(): array
+    {
+        return [
+            'manager' => self::keys(),
+            'staff' => [
+                'view_dashboard',
+                'view_projects',
+                'view_clients',
+                'view_mom',
+                'manage_mom',
+                'manage_tasks',
+            ],
+        ];
+    }
+
+    /**
+     * Permission keys currently assigned to a role.
+     *
+     * @return array<int, string>
+     */
+    public function permissionsForRole(string $role): array
+    {
+        if (! in_array($role, self::ROLES, true)) {
+            return [];
+        }
+
+        return DB::table('role_permissions')
+            ->where('role', $role)
+            ->orderBy('permission_key')
+            ->pluck('permission_key')
+            ->all();
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function matrix(): array
+    {
+        $matrix = [];
+
+        foreach (self::ROLES as $role) {
+            $matrix[$role] = $this->permissionsForRole($role);
+        }
+
+        return $matrix;
+    }
+
+    /**
+     * Replace the permission set for the given roles.
+     *
+     * @param  array<string, array<int, string>>  $selections
+     */
+    public function sync(array $selections): void
+    {
+        $validKeys = self::keys();
+
+        DB::transaction(function () use ($selections, $validKeys) {
+            foreach (self::ROLES as $role) {
+                if (! array_key_exists($role, $selections)) {
+                    continue;
+                }
+
+                $keys = array_values(array_unique(array_intersect(
+                    array_map('strval', (array) $selections[$role]),
+                    $validKeys
+                )));
+
+                if ($role === 'manager') {
+                    $keys = array_values(array_unique(array_merge(
+                        $keys,
+                        self::PROTECTED_MANAGER_PERMISSIONS
+                    )));
+                }
+
+                DB::table('role_permissions')->where('role', $role)->delete();
+
+                $rows = array_map(fn (string $key) => [
+                    'role' => $role,
+                    'permission_key' => $key,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ], $keys);
+
+                if ($rows !== []) {
+                    DB::table('role_permissions')->insert($rows);
+                }
+            }
+        });
+    }
+}

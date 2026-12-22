@@ -103,7 +103,7 @@ class DashboardService
         $totalUsers = count($rolePerformanceStats);
         $roleCounts = $this->countByRole($rolePerformanceStats);
 
-        $roleKey = in_array($user->role ?? 'staff', ['admin', 'manager', 'staff'], true) ? $user->role : 'staff';
+        $roleKey = in_array($user->role ?? 'staff', ['manager', 'staff'], true) ? $user->role : 'staff';
         $activeCount = $projectStatuses->where('status', 'running')->count();
         $finishedCount = $projectStatuses->where('status', 'completed')->count();
         $planningCount = $projectStatuses->where('status', 'planning')->count();
@@ -116,7 +116,7 @@ class DashboardService
 
         $targetTaskView = $this->presentTargetProjects($targetProjects);
         $staffSummary = $this->presentStaffSummary($targetTasks);
-        $locale = in_array($user->setting?->language, ['id', 'ja'], true) ? $user->setting->language : 'id';
+        $locale = in_array($user->setting?->language, ['id', 'en', 'su'], true) ? $user->setting->language : 'id';
         $monthCards = $this->presentMonthCards($roleKey, $monthlyMomCount, $activeCount, $finishedCount, $planningCount, $activePct, $staffSummary, $locale);
         $recentSectionTitle = match ($roleKey) {
             'staff' => 'Proyek Terkait Saya',
@@ -521,7 +521,7 @@ class DashboardService
         string $locale = 'id'
     ): array {
         $circumference = 2 * 3.14159 * 38;
-        $monthLabel = now()->locale($locale === 'ja' ? 'ja' : 'id')->translatedFormat('F Y');
+        $monthLabel = now()->locale($locale === 'en' ? 'en' : 'id')->translatedFormat('F Y');
 
         if ($roleKey === 'staff') {
             $pct = $staffSummary['pct'];
@@ -571,9 +571,9 @@ class DashboardService
         return [
             'title' => 'Progres Bulan Ini',
             'titleI18n' => 'dashboard.month_progress',
-            'badgeLabel' => $roleKey === 'admin' ? 'Seluruh Sistem' : 'Tim & Proyek',
-            'badgeI18n' => $roleKey === 'admin' ? 'dashboard.all_system' : 'dashboard.team_projects',
-            'badgeClass' => $roleKey === 'admin' ? 'badge-light-warning' : 'badge-light-success',
+            'badgeLabel' => 'Tim & Proyek',
+            'badgeI18n' => 'dashboard.team_projects',
+            'badgeClass' => 'badge-light-success',
             'subtitleStrong' => $monthlyMomCount . ' MoM',
             'subtitleRest' => 'pada ' . $monthLabel,
             'subtitleRestI18n' => null,
@@ -590,7 +590,7 @@ class DashboardService
             'strokeDasharray' => number_format($strokeDash, 2, '.', '') . ' ' . number_format($circumference, 2, '.', ''),
             'year' => now()->year,
             'month' => now()->month,
-            'actions' => $roleKey === 'admin'
+            'actions' => $roleKey === 'manager'
                 ? [
                     [
                         'href' => route('user-management'),
@@ -635,7 +635,7 @@ class DashboardService
                 'assignedTasks as completed_tasks' => fn ($q) => $q->where('status', 'completed'),
                 'assignedTasks as weekly_completed_tasks' => fn ($q) => $q->where('status', 'completed')->whereBetween('updated_at', [$weekStart, $weekEnd]),
             ])
-            ->orderByRaw("CASE WHEN role = 'admin' THEN 1 WHEN role = 'manager' THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE WHEN role = 'manager' THEN 1 ELSE 2 END")
             ->orderBy('name')
             ->get();
 
@@ -665,7 +665,7 @@ class DashboardService
 
     private function countByRole(array $rolePerformanceStats): array
     {
-        $counts = ['admin' => 0, 'manager' => 0, 'staff' => 0];
+        $counts = ['manager' => 0, 'staff' => 0];
         foreach ($rolePerformanceStats as $stat) {
             if (isset($counts[$stat['role']])) {
                 $counts[$stat['role']]++;

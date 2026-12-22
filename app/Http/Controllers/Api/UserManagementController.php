@@ -26,6 +26,7 @@ class UserManagementController extends Controller
         $users = $this->userService->paginateUsers([
             'search' => $request->input('search', ''),
             'role' => $request->input('role'),
+            'category' => $request->input('category'),
             'date_range' => $request->input('date_range'),
             'sort_by' => $request->input('sort_by', 'created_at'),
             'sort_dir' => $request->input('sort_dir', 'desc'),
@@ -46,11 +47,12 @@ class UserManagementController extends Controller
     public function options(): JsonResponse
     {
         $users = User::orderBy('name')
-            ->get(['id', 'name', 'role'])
+            ->get(['id', 'name', 'role', 'category'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'role' => $user->role,
+                'category' => $user->category,
             ])
             ->values();
 

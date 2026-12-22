@@ -42,6 +42,7 @@ class ShellComposer
             'mom' => ['url' => route('minutes-of-meeting.index'), 'active' => SidebarState::is(route('minutes-of-meeting.index'))],
             'manager_report' => ['url' => route('manager-report'), 'active' => SidebarState::is(route('manager-report'))],
             'user_management' => ['url' => route('user-management'), 'active' => SidebarState::is(route('user-management'))],
+            'access_control' => ['url' => route('access-control.index'), 'active' => SidebarState::is(route('access-control.index'))],
             'chatbot' => ['url' => $chatbotUrl, 'active' => SidebarState::is(route('chatbot.index'))],
             'activity_log' => ['url' => route('activity-logs.index'), 'active' => SidebarState::is(route('activity-logs.index'))],
             'profile' => ['url' => route('profile.index'), 'active' => SidebarState::is(route('profile.index'))],

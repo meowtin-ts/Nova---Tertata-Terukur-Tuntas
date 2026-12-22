@@ -46,7 +46,7 @@ class SettingService
                 'appStoreUrl' => route('settings.app.store'),
                 'appBaseUrl' => url('/settings/app'),
                 'csrf' => csrf_token(),
-                'canManageAppSettings' => in_array($user->role, ['admin', 'manager'], true),
+                'canManageAppSettings' => $user->hasPermission('manage_settings'),
             ],
         ];
     }

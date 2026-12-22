@@ -323,7 +323,7 @@ class ProjectController extends Controller
         ])->findOrFail($id);
 
         $tasksQuery = ProjectTask::with(['user', 'assignees:id,name,role', 'updater'])->where('project_id', $id);
-        if (!in_array($currentUser->role, ['manager', 'admin'], true)) {
+        if (! $currentUser->hasPermission('view_users')) {
             $tasksQuery->where(function ($q) use ($currentUser) {
                 $q->where('user_id', $currentUser->id)
                     ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $currentUser->id));

@@ -46,7 +46,7 @@ class WorkflowAndUiFixesTest extends TestCase
             'filesystems.disks.supabase.url' => 'http://localhost.invalid/storage/v1/object/public/nova-media-test',
         ]);
 
-        $this->admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Nova']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'name' => 'Admin Nova']);
         $this->manager = User::factory()->create(['role' => 'manager', 'name' => 'Ahmad Matiinu Solihin']);
         $this->staffOne = User::factory()->create(['role' => 'staff', 'name' => 'Staff Satu', 'manager_id' => $this->manager->id]);
         $this->staffTwo = User::factory()->create(['role' => 'staff', 'name' => 'Staff Dua', 'manager_id' => $this->manager->id]);
@@ -309,7 +309,7 @@ class WorkflowAndUiFixesTest extends TestCase
         // 3. Changing personal preferences in Settings must NOT be logged
         $this->actingAs($this->staffOne)->putJson(route('settings.preferences.update'), [
             'theme' => 'dark',
-            'language' => 'ja',
+            'language' => 'en',
             'timezone' => 'Asia/Jakarta',
             'items_per_page' => 25,
             'notifications_enabled' => true,

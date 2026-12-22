@@ -6,30 +6,26 @@ use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 /**
- * Authorization rules for User Management actions.
+ * Authorization rules for User Management actions (driven by RBAC permissions).
  */
 class UserPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return in_array($actor->role, ['admin', 'manager'], true);
+        return $actor->hasPermission('view_users');
     }
 
     public function create(User $actor): Response
     {
-        return $actor->role === 'admin'
+        return $actor->hasPermission('manage_users')
             ? Response::allow()
             : Response::deny('Role Anda hanya memiliki akses baca pada User Management.');
     }
 
     public function update(User $actor, User $target): Response
     {
-        if ($actor->role !== 'admin') {
+        if (! $actor->hasPermission('manage_users')) {
             return Response::deny('Role Anda hanya memiliki akses baca pada User Management.');
-        }
-
-        if ($target->role === 'admin') {
-            return Response::deny('Sesama akun Admin tidak dapat diedit.');
         }
 
         return Response::allow();
@@ -37,15 +33,11 @@ class UserPolicy
 
     public function delete(User $actor, User $target): Response
     {
-        if ($actor->role !== 'admin') {
+        if (! $actor->hasPermission('manage_users')) {
             return Response::deny('Role Anda hanya memiliki akses baca pada User Management.');
         }
 
-        if ($target->role === 'admin') {
-            return Response::deny('Sesama akun Admin tidak dapat dihapus.');
-        }
-
-        if ($actor->id === $target->id) {
+        if ((int) $actor->id === (int) $target->id) {
             return Response::deny('Anda tidak bisa menghapus akun Anda sendiri.');
         }
 
@@ -54,12 +46,12 @@ class UserPolicy
 
     public function releaseStaff(User $actor): bool
     {
-        return $actor->role === 'admin';
+        return $actor->hasPermission('manage_users');
     }
 
     public function viewProfile(User $viewer, User $target): bool
     {
         return (int) $viewer->id === (int) $target->id
-            || in_array($viewer->role, ['admin', 'manager'], true);
+            || $viewer->hasPermission('view_users');
     }
 }

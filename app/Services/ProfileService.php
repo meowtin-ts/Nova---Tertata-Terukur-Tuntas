@@ -102,6 +102,8 @@ class ProfileService
                 'email' => $user->email,
                 'role' => $user->role,
                 'role_label' => $user->role_label,
+                'category' => $user->category,
+                'category_label' => $user->category_label,
                 'pic_user' => $user->pic_user,
                 'photo_url' => $user->photoUrl(),
                 'banner_url' => $user->banner ? url('/user-banner/'.basename($user->banner)) : null,
@@ -131,7 +133,7 @@ class ProfileService
         if ($isOwnProfile) {
             if ($user->role === 'manager') {
                 $projectQuery->where('created_by', $user->id);
-            } elseif ($user->role !== 'admin') {
+            } else {
                 $projectQuery->where(function ($q) use ($user) {
                     $q->whereHas('project_task', function ($tq) use ($user) {
                         $tq->where('user_id', $user->id)

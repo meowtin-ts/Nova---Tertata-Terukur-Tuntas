@@ -29,25 +29,25 @@ class ManagerReportController extends Controller
                 'statusSegments' => $data['statusSegments'],
                 'clients' => $data['clients'],
                 'projects' => $data['projects'],
-                'admins' => $data['admins'],
+                'managers' => $data['managers'],
             ],
         ]);
     }
 
-    public function sendToAdmin(SendManagerReportRequest $request): JsonResponse
+    public function sendToManager(SendManagerReportRequest $request): JsonResponse
     {
         Gate::authorize('send-manager-report');
 
         $validated = $request->validated();
-        $sentCount = $this->reportService->sendToAdmin(
+        $sentCount = $this->reportService->sendToManager(
             $request->user(),
-            (string) $validated['admin_id'],
+            (string) $validated['manager_id'],
             $validated['note'] ?? null
         );
 
         return response()->json([
             'status' => true,
-            'message' => "Laporan berhasil dikirim ke {$sentCount} Admin.",
+            'message' => "Laporan berhasil dikirim ke {$sentCount} Manager.",
             'data' => [
                 'sent_count' => $sentCount,
             ],

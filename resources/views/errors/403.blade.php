@@ -15,7 +15,7 @@
 
         <p>
             Maaf, kamu tidak memiliki izin untuk mengakses halaman ini.
-            Jika menurutmu ini kesalahan, silakan hubungi administrator.
+            Jika menurutmu ini kesalahan, silakan hubungi Manager.
         </p>
 
         <img src="{{ asset('media/illustrations/sigma-1/21.png') }}" alt="403 Illustration">

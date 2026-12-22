@@ -45,6 +45,11 @@ class UserManagementService
             }
         }
 
+        $category = $filters['category'] ?? null;
+        if ($category !== null && $category !== '' && $category !== 'all') {
+            $query->where('category', $category);
+        }
+
         $this->applyDateRangeFilter($query, 'created_at', $filters['date_range'] ?? null);
 
         $sortDir = strtolower((string) ($filters['sort_dir'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
@@ -120,6 +125,7 @@ class UserManagementService
         }
 
         $validated['manager_id'] = $validated['role'] === 'staff' ? ($validated['manager_id'] ?? null) : null;
+        $validated['category'] = $validated['role'] === 'staff' ? ($validated['category'] ?? null) : null;
         $validated['password'] = Hash::make($validated['password']);
         $validated['pic_user'] = $validated['pic_user'] ?? strtoupper(substr(preg_replace('/\s+/', '', $validated['name']), 0, 6));
 
@@ -150,6 +156,9 @@ class UserManagementService
 
         if ($validated['role'] !== 'staff') {
             $validated['manager_id'] = null;
+            $validated['category'] = null;
+        } else {
+            $validated['category'] = $validated['category'] ?? null;
         }
 
         $target->update($validated);

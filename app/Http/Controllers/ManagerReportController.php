@@ -75,12 +75,12 @@ class ManagerReportController extends Controller
         return view('pages.manager-report.index', $data);
     }
 
-    public function sendToAdmin(SendManagerReportRequest $request, ManagerReportService $reportService)
+    public function sendToManager(SendManagerReportRequest $request, ManagerReportService $reportService)
     {
         $validated = $request->validated();
-        $sentCount = $reportService->sendToAdmin(
+        $sentCount = $reportService->sendToManager(
             Auth::user(),
-            $validated['admin_id'],
+            $validated['manager_id'],
             $validated['note'] ?? null
         );
 
@@ -88,8 +88,8 @@ class ManagerReportController extends Controller
             'status' => true,
             'sent_count' => $sentCount,
             'message' => $sentCount > 0
-                ? "Report berhasil dikirim ke {$sentCount} Admin."
-                : 'Tidak ada Admin tujuan lain yang menerima notifikasi.',
+                ? "Report berhasil dikirim ke {$sentCount} Manager."
+                : 'Tidak ada Manager tujuan lain yang menerima notifikasi.',
         ]);
     }
 }

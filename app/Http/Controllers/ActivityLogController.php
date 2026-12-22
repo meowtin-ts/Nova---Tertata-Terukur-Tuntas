@@ -42,13 +42,8 @@ class ActivityLogController extends Controller
         }
         $users = $usersQuery->get(['id', 'name', 'role']);
 
-        $modules = $user->role === 'admin'
-            ? ['project', 'client', 'mom', 'task', 'document', 'user', 'setting', 'auth']
-            : ['project', 'mom', 'task', 'document', 'user', 'auth'];
-
-        $actions = $user->role === 'admin'
-            ? ActivityLog::ACTIONS
-            : array_values(array_filter(ActivityLog::ACTIONS, fn ($a) => $a !== 'setting_change'));
+        $modules = ['project', 'client', 'mom', 'task', 'document', 'user', 'setting', 'auth'];
+        $actions = ActivityLog::ACTIONS;
 
         $activityFilters = $this->buildIndexFilters($request, $users, $modules, $actions);
         $searchValue = (string) $request->input('search', '');
@@ -142,7 +137,6 @@ class ActivityLogController extends Controller
                 $photoStyle = $row->user ? $row->user->photoStyle() : '';
                 $role = strtolower((string) ($row->actor_role ?: 'system'));
                 $roleClass = match ($role) {
-                    'admin' => 'badge-light-danger',
                     'manager' => 'badge-light-info',
                     'staff' => 'badge-light-primary',
                     default => 'badge-light',
@@ -277,7 +271,7 @@ class ActivityLogController extends Controller
     {
         $lang = $user?->setting?->language ?: app()->getLocale();
 
-        return in_array($lang, ['id', 'ja'], true) ? $lang : 'id';
+        return in_array($lang, ['id', 'en', 'su'], true) ? $lang : 'id';
     }
 
     private function actionBadgeClass(string $action): string

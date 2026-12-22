@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AudioTrackController;
 use App\Http\Controllers\AuthController;
@@ -33,7 +34,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/dashboard/targets/{id}/toggle', 'toggleTargetTask')->name('dashboard.targets.toggle');
     });
 
-    // Profile Routes 
+    // Profile Routes
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
         Route::get('/', 'index')->name('profile.index');
         Route::get('/edit', 'edit')->name('profile.edit');
@@ -41,7 +42,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/photo', 'deletePhoto')->name('profile.photo.delete');
         Route::delete('/banner', 'deleteBanner')->name('profile.banner.delete');
 
-        // Profil user lain, mode baca-saja (admin & manager).
+        // Profil user lain, mode baca-saja (manager dengan izin view_users).
         Route::get('/{id}', 'index')->whereNumber('id')->name('profile.show');
     });
 
@@ -55,7 +56,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/conversations/{id}', 'destroyConversation')->name('chatbot.conversations.destroy');
         Route::delete('/history', 'clearHistory')->name('chatbot.history.clear');
     });
-    
+
     // Audio Tracks (Playlist)
     Route::controller(AudioTrackController::class)->prefix('audio-tracks')->group(function () {
         Route::get('/', 'index')->name('audio-tracks.index');
@@ -77,7 +78,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/preferences', 'resetPreferences')->name('settings.preferences.reset');
         Route::get('/supabase-status', 'testSupabaseConnection')->name('settings.supabase.status');
 
-        Route::middleware('role:admin,manager')->group(function () {
+        Route::middleware('permission:manage_settings')->group(function () {
             Route::get('/datatable', 'datatable')->name('settings.datatable');
             Route::post('/app', 'storeAppSetting')->name('settings.app.store');
             Route::get('/app/{id}', 'showAppSetting')->name('settings.app.show');
@@ -90,8 +91,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/user-photo/{filename}', [MediaController::class, 'userPhoto']);
     Route::get('/user-banner/{filename}', [MediaController::class, 'userBanner']);
 
-    Route::middleware('role:admin,manager')->group(function () {
-        // Project Write Routes (admin, manager only)
+    Route::middleware('permission:manage_projects')->group(function () {
+        // Project Write Routes
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
             Route::get('/create', 'create')->name('project.create');
             Route::post('/', 'store')->name('project.store');
@@ -103,8 +104,8 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::middleware('role:admin,manager,staff')->group(function () {
-        // Project Read Routes (all roles)
+    Route::middleware('permission:view_projects')->group(function () {
+        // Project Read Routes
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
             Route::get('/document/download/{id}', 'downloadDocument')->name('project.document.download');
             Route::get('/', 'index')->name('project.index');
@@ -113,8 +114,8 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::middleware('role:admin,manager')->group(function () {
-        // Client Write Routes (admin, manager only)
+    Route::middleware('permission:manage_clients')->group(function () {
+        // Client Write Routes
         Route::controller(ClientController::class)->prefix('client')->group(function () {
             Route::post('/store', 'store')->name('client.store');
             Route::get('/{id}/edit', 'edit')->name('client.edit');
@@ -123,46 +124,52 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::middleware('role:admin,manager,staff')->group(function () {
-        // Client Routes (read-only for staff)
+    Route::middleware('permission:view_clients')->group(function () {
+        // Client Read Routes
         Route::controller(ClientController::class)->prefix('client')->group(function () {
             Route::get('/', 'index')->name('client');
             Route::get('/datatable', 'datatable')->name('client.datatable');
             Route::get('/{id}', 'show')->name('client.show');
         });
+    });
 
-        // Minutes of Meeting Routes
+    Route::middleware('permission:manage_mom')->group(function () {
+        // Minutes of Meeting Write Routes (must be registered before /{id})
+        Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
+            Route::get('/create', 'create')->name('minutes-of-meeting.create');
+            Route::post('/', 'store')->name('minutes-of-meeting.store');
+            Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
+            Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
+            Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
+        });
+    });
+
+    Route::middleware('permission:view_mom')->group(function () {
+        // Minutes of Meeting Read Routes
         Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
             Route::get('/', 'index')->name('minutes-of-meeting.index');
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
-            Route::get('/create', 'create')->name('minutes-of-meeting.create');
-            Route::post('/', 'store')->name('minutes-of-meeting.store');
             Route::get('/file/{filename}', 'file')->name('minutes-of-meeting.file');
-            Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
-            Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
             Route::get('/{id}', 'show')->name('minutes-of-meeting.show');
-            Route::delete('/{id}', 'destroy')->name('minutes-of-meeting.destroy');
             Route::get('/{id}/pdf', 'generatePdf')->name('mom.pdf');
         });
     });
 
-    Route::middleware('role:admin,manager')->group(function () {
-        // Manager Report Routes
-        Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
-            Route::get('/', 'index')->name('manager-report');
-            Route::post('/send', 'sendToAdmin')->name('manager-report.send');
-        });
-
-        // Activity Log Routes (append-only, read-only for admin & scoped manager)
-        Route::controller(ActivityLogController::class)->prefix('activity-logs')->group(function () {
-            Route::get('/', 'index')->name('activity-logs.index');
-            Route::get('/datatable', 'datatable')->name('activity-logs.datatable');
-            Route::get('/{id}', 'show')->name('activity-logs.show');
-        });
+    // Manager Report Routes
+    Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
+        Route::get('/', 'index')->middleware('permission:view_manager_report')->name('manager-report');
+        Route::post('/send', 'sendToManager')->middleware('permission:send_manager_report')->name('manager-report.send');
     });
 
-    // Project Task Routes (dengan role middleware)
-    Route::middleware('role:admin,manager,staff')->group(function () {
+    // Activity Log Routes (append-only, permission based)
+    Route::controller(ActivityLogController::class)->prefix('activity-logs')->middleware('permission:view_activity_logs')->group(function () {
+        Route::get('/', 'index')->name('activity-logs.index');
+        Route::get('/datatable', 'datatable')->name('activity-logs.datatable');
+        Route::get('/{id}', 'show')->name('activity-logs.show');
+    });
+
+    // Project Task Routes
+    Route::middleware('permission:manage_tasks')->group(function () {
         Route::put('/project-task/{id}', [ProjectTaskController::class, 'updateStatus']);
         Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
     });
@@ -175,8 +182,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', 'destroy')->name('notifications.destroy');
     });
 
-    // User Management Routes (dengan role middleware)
-    Route::middleware('role:admin,manager')->group(function () {
+    // User Management Routes
+    Route::middleware('permission:view_users')->group(function () {
         Route::controller(UserManagementController::class)->prefix('user-management')->group(function () {
             Route::get('/', 'index')->name('user-management');
             Route::get('/datatable', 'datatable')->name('user-management.datatable');
@@ -187,5 +194,11 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', 'update')->name('user-management.update');
             Route::delete('/{id}', 'destroy')->name('user-management.destroy');
         });
+    });
+
+    // Access Control (RBAC) Routes
+    Route::middleware('permission:manage_permissions')->group(function () {
+        Route::get('/access-control', [AccessControlController::class, 'index'])->name('access-control.index');
+        Route::put('/access-control', [AccessControlController::class, 'update'])->name('access-control.update');
     });
 });

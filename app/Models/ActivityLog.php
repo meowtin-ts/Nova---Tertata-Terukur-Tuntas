@@ -90,11 +90,11 @@ class ActivityLog extends Model
             return '-';
         }
 
-        $activeLocale = in_array($locale, ['id', 'ja'], true) ? $locale : app()->getLocale();
+        $activeLocale = in_array($locale, ['id', 'en', 'su'], true) ? $locale : app()->getLocale();
         $wib = Carbon::parse($this->created_at)->setTimezone('Asia/Jakarta');
 
-        if ($activeLocale === 'ja') {
-            return $wib->locale('ja')->isoFormat('YYYY年M月D日 HH:mm:ss') . ' WIB';
+        if ($activeLocale === 'en') {
+            return $wib->locale('en')->translatedFormat('d M Y, H:i:s') . ' WIB';
         }
 
         return $wib->locale('id')->translatedFormat('d M Y, H:i:s') . ' WIB';
@@ -102,13 +102,12 @@ class ActivityLog extends Model
 
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        if ($user->role === 'admin') {
-            return $query;
-        }
-
-        if ($user->role !== 'manager') {
+        // RBAC: view_activity_logs grants full audit log visibility (like Discord's View Audit Log).
+        if (! $user->hasPermission('view_activity_logs')) {
             return $query->whereRaw('1 = 0');
         }
+
+        return $query;
 
         $teamIds = User::where('manager_id', $user->id)
             ->pluck('id')

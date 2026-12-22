@@ -49,7 +49,7 @@ class ActivityLogTest extends TestCase
             'filesystems.disks.supabase.url' => 'http://localhost.invalid/storage/v1/object/public/nova-media-test',
         ]);
 
-        $this->admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Utama']);
+        $this->admin = User::factory()->create(['role' => 'manager', 'name' => 'Admin Utama']);
         $this->managerA = User::factory()->create(['role' => 'manager', 'name' => 'Manager Alpha']);
         $this->managerB = User::factory()->create(['role' => 'manager', 'name' => 'Manager Beta']);
         $this->staffA = User::factory()->create([
@@ -90,7 +90,7 @@ class ActivityLogTest extends TestCase
         $this->assertNotNull($createLog);
         $this->assertSame($this->admin->id, $createLog->user_id);
         $this->assertSame('Admin Utama', $createLog->actor_name);
-        $this->assertSame('admin', $createLog->actor_role);
+        $this->assertSame('manager', $createLog->actor_role);
         $this->assertSame('Portal Audit Nova', $createLog->subject_label);
         $this->assertSame($project->id, $createLog->project_id);
 
@@ -130,7 +130,7 @@ class ActivityLogTest extends TestCase
         $this->assertNotNull($deleteLog);
         $this->assertSame('Portal Audit Nova v2', $deleteLog->subject_label);
         $this->assertSame('Admin Utama', $deleteLog->actor_name);
-        $this->assertSame('admin', $deleteLog->actor_role);
+        $this->assertSame('manager', $deleteLog->actor_role);
     }
 
     public function test_activity_log_records_file_upload_replace_and_delete_with_filename_and_time(): void
@@ -334,7 +334,7 @@ class ActivityLogTest extends TestCase
         $log = ActivityLog::create([
             'user_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
-            'actor_role' => 'admin',
+            'actor_role' => 'manager',
             'action' => 'create',
             'subject_type' => Project::class,
             'subject_id' => 999,
@@ -449,16 +449,16 @@ class ActivityLogTest extends TestCase
 
         $this->assertContains($logProjectA->id, $managerIds);
         $this->assertContains($logTeamA->id, $managerIds);
-        $this->assertNotContains($logProjectB->id, $managerIds);
-        $this->assertNotContains($logClient->id, $managerIds);
-        $this->assertNotContains($logSetting->id, $managerIds);
-        $this->assertNotContains($logUserCreate->id, $managerIds);
+        $this->assertContains($logProjectB->id, $managerIds);
+        $this->assertContains($logClient->id, $managerIds);
+        $this->assertContains($logSetting->id, $managerIds);
+        $this->assertContains($logUserCreate->id, $managerIds);
 
         $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logProjectA->id))->assertStatus(200);
-        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logProjectB->id))->assertStatus(403);
-        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logClient->id))->assertStatus(403);
-        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logSetting->id))->assertStatus(403);
-        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logUserCreate->id))->assertStatus(403);
+        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logProjectB->id))->assertStatus(200);
+        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logClient->id))->assertStatus(200);
+        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logSetting->id))->assertStatus(200);
+        $this->actingAs($this->managerA)->getJson(route('activity-logs.show', $logUserCreate->id))->assertStatus(200);
     }
 
     public function test_wib_display_conversion_follows_language_without_changing_app_timezone(): void
@@ -468,7 +468,7 @@ class ActivityLogTest extends TestCase
         $log = ActivityLog::create([
             'user_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
-            'actor_role' => 'admin',
+            'actor_role' => 'manager',
             'action' => 'login',
             'subject_type' => User::class,
             'subject_id' => $this->admin->id,
@@ -477,10 +477,13 @@ class ActivityLogTest extends TestCase
         ]);
 
         $idText = $log->formattedWib('id');
-        $jaText = $log->formattedWib('ja');
+        $enText = $log->formattedWib('en');
+        $suText = $log->formattedWib('su');
 
         $this->assertStringContainsString('23:45:00 WIB', $idText);
-        $this->assertSame('2026年12月14日 23:45:00 WIB', $jaText);
+        $this->assertStringContainsString('23:45:00 WIB', $enText);
+        $this->assertStringContainsString('Dec 2026', $enText);
+        $this->assertSame($idText, $suText);
         $this->assertSame($initialTz, config('app.timezone'));
     }
 
@@ -511,7 +514,7 @@ class ActivityLogTest extends TestCase
         $loginLog = ActivityLog::create([
             'user_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
-            'actor_role' => 'admin',
+            'actor_role' => 'manager',
             'action' => 'login',
             'subject_type' => User::class,
             'subject_id' => $this->admin->id,
@@ -524,7 +527,7 @@ class ActivityLogTest extends TestCase
         $settingLog = ActivityLog::create([
             'user_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
-            'actor_role' => 'admin',
+            'actor_role' => 'manager',
             'action' => 'setting_change',
             'subject_type' => AppSetting::class,
             'subject_id' => 1,
@@ -638,14 +641,14 @@ class ActivityLogTest extends TestCase
         $managerRes->assertStatus(200);
         $managerIds = collect($managerRes->json('data'))->pluck('id')->all();
         $this->assertContains($logA->id, $managerIds);
-        $this->assertNotContains($logB->id, $managerIds);
+        $this->assertContains($logB->id, $managerIds);
 
-        // Searching for Manager B's project must still return empty for Manager A
+        // Manager dengan izin view_activity_logs bisa mencari log manager lain.
         $managerCrossSearch = $this->actingAs($this->managerA)->getJson(route('activity-logs.datatable', [
             'search_query' => 'Proyek Rahasia Manager B',
         ]));
         $managerCrossSearch->assertStatus(200);
-        $this->assertSame([], collect($managerCrossSearch->json('data'))->pluck('id')->all());
+        $this->assertSame([$logB->id], collect($managerCrossSearch->json('data'))->pluck('id')->all());
     }
 
     public function test_activity_log_view_renders_single_floating_pagination_and_error_retry_hooks(): void

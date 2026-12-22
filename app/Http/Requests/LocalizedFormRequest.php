@@ -82,7 +82,7 @@ abstract class LocalizedFormRequest extends FormRequest
             'meeting_date' => 'tanggal rapat',
             'meeting_time' => 'waktu rapat',
             'attachment' => 'lampiran',
-            'admin_id' => 'administrator',
+            'manager_id' => 'manager',
             'note' => 'catatan',
             'message' => 'pesan',
             'conversation_id' => 'ID percakapan',

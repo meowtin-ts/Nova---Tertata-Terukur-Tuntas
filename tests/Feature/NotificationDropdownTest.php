@@ -27,7 +27,7 @@ class NotificationDropdownTest extends TestCase
 
     public function test_header_dropdown_omits_view_all_notifications_button(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'manager']);
 
         $response = $this->actingAs($user)->get(route('dashboard'));
 
@@ -38,7 +38,7 @@ class NotificationDropdownTest extends TestCase
 
     public function test_notifications_resolve_server_side_routes_and_handle_deleted_targets(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'manager']);
         $actor = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create();
         $project = Project::factory()->create(['client_id' => $client->id, 'created_by' => $actor->id]);
@@ -136,7 +136,7 @@ class NotificationDropdownTest extends TestCase
     public function test_user_can_delete_own_notification_only_and_badge_count_updates(): void
     {
         $owner = User::factory()->create(['role' => 'staff']);
-        $other = User::factory()->create(['role' => 'admin']);
+        $other = User::factory()->create(['role' => 'manager']);
 
         $n1 = Notification::create([
             'user_id' => $owner->id,

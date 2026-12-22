@@ -16,8 +16,9 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
     const toggleUrlBase = config.toggleUrlBase || '/dashboard/targets';
     const t = (key, params = {}) => (window.NovaI18n ? window.NovaI18n.t(key, params) : key);
     const getLang = () => (window.NovaI18n ? window.NovaI18n.getLang() : 'id');
+    const localeMap = { id: 'id-ID', en: 'en-US', su: 'su-ID' };
     const formatCurrentLanguageDate = (year, month, options = { day: 'numeric', month: 'long', year: 'numeric' }) => {
-        const locale = getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+        const locale = localeMap[getLang()] || 'id-ID';
         return new Intl.DateTimeFormat(locale, options).format(new Date(year, month - 1, 1));
     };
     const formatDayLabel = (circle) => {
@@ -25,7 +26,7 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         if (!rawDate) return circle.dataset.dayLabel || '';
         const parts = rawDate.split('-').map(Number);
         if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return circle.dataset.dayLabel || '';
-        const locale = getLang() === 'ja' ? 'ja-JP' : 'id-ID';
+        const locale = localeMap[getLang()] || 'id-ID';
         return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(parts[0], parts[1] - 1, parts[2]));
     };
     const syncMonthSubtitle = () => {
@@ -34,7 +35,7 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
             const month = parseInt(el.dataset.month || '0', 10);
             if (!year || !month) return;
             const formatted = formatCurrentLanguageDate(year, month, { month: 'long', year: 'numeric' });
-            el.textContent = getLang() === 'ja' ? formatted : `pada ${formatted}`;
+            el.textContent = getLang() === 'en' ? formatted : `pada ${formatted}`;
         });
     };
     syncMonthSubtitle();
@@ -106,7 +107,6 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         activeRoleFilter = filterKey || 'all';
         const filtered = roleStats.filter((item) => {
             if (activeRoleFilter === 'all') return true;
-            if (activeRoleFilter === 'except_admin') return item.role !== 'admin';
             return item.role === activeRoleFilter;
         });
 

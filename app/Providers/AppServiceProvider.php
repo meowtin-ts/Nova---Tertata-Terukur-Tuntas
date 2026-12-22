@@ -45,15 +45,22 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(ProjectTask::class, ProjectTaskPolicy::class);
 
-        Gate::define('manage-clients', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('manage-projects', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('manage-settings', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('manage-users', fn (User $user): bool => $user->role === 'admin');
-        Gate::define('view-users', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('view-manager-report', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('view-activity-logs', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
-        Gate::define('send-manager-report', fn (User $user): bool => $user->role === 'manager');
-        Gate::define('submit-manager-report', fn (User $user): bool => in_array($user->role, ['admin', 'manager'], true));
+        $permissionGates = [
+            'manage-clients' => 'manage_clients',
+            'manage-projects' => 'manage_projects',
+            'manage-settings' => 'manage_settings',
+            'manage-users' => 'manage_users',
+            'manage-permissions' => 'manage_permissions',
+            'view-users' => 'view_users',
+            'view-manager-report' => 'view_manager_report',
+            'view-activity-logs' => 'view_activity_logs',
+            'send-manager-report' => 'send_manager_report',
+            'submit-manager-report' => 'send_manager_report',
+        ];
+
+        foreach ($permissionGates as $ability => $permission) {
+            Gate::define($ability, fn (User $user): bool => $user->hasPermission($permission));
+        }
 
         foreach ([
             Project::class,
