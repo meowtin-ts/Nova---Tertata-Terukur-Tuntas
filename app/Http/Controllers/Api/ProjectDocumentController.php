@@ -27,6 +27,38 @@ class ProjectDocumentController extends Controller
     ) {}
 
     /**
+     * GET /api/v1/projects/documents
+     * Daftar dokumen project yang dapat diakses user (untuk lampiran chatbot).
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $projects = Project::query()
+            ->visibleTo($user)
+            ->with('documents')
+            ->get();
+
+        $documents = [];
+        foreach ($projects as $project) {
+            foreach ($project->documents as $doc) {
+                $documents[] = [
+                    'id' => $doc->id,
+                    'name' => $doc->name,
+                    'project_id' => $project->id,
+                    'project_name' => $project->project_name,
+                    'file_path' => $doc->file_path,
+                    'download_url' => route('api.project-documents.file', ['document' => $doc->id]),
+                ];
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $documents,
+        ]);
+    }
+
+    /**
      * GET /api/v1/projects/{project}/documents/{document}/download
      * Kirim file langsung; cocok untuk Flutter yang bisa mengirim header Bearer.
      */

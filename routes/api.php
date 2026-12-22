@@ -122,6 +122,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->whereNumber('id');
 
     Route::middleware('api.permission:view_projects')->group(function () {
+        Route::get('/projects/documents', [ProjectDocumentController::class, 'index']);
+
         Route::apiResource('/projects', ProjectController::class)->only(['index', 'show']);
 
         Route::get('/projects/{project}/documents/{document}/download', [ProjectDocumentController::class, 'download'])

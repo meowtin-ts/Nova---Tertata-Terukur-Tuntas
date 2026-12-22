@@ -22,6 +22,7 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
     const historyToggleBtn = document.getElementById('novaChatHistoryToggle');
     const HISTORY_COLLAPSED_STORAGE_KEY = 'nova_chat_history_collapsed';
     const attachmentInput = document.getElementById('novaChatAttachment');
+    const dbFileBtn = document.getElementById('novaChatDbFileBtn');
     const attachmentInfo = document.getElementById('novaChatAttachmentInfo');
     const attachmentList = document.getElementById('novaChatAttachmentList');
     const pageContextEl = document.getElementById('novaChatPageContext');
@@ -115,6 +116,111 @@ window.__novaPageHandlers['chatbot-index'] = function (pageEl) {
         if (attachmentInput) attachmentInput.value = '';
         refreshAttachmentInfo();
     }
+
+    // --- Database File Picker ---
+    let dbFilePickerOpen = false;
+    let dbFilePickerEl = null;
+
+    function closeDbFilePicker() {
+        if (dbFilePickerEl) {
+            dbFilePickerEl.remove();
+            dbFilePickerEl = null;
+        }
+        dbFilePickerOpen = false;
+    }
+
+    async function openDbFilePicker() {
+        if (dbFilePickerOpen) {
+            closeDbFilePicker();
+            return;
+        }
+        dbFilePickerOpen = true;
+
+        // Create picker element
+        const picker = document.createElement('div');
+        picker.className = 'nova-chat-db-file-picker card p-2 position-absolute shadow-lg';
+        picker.style.cssText = 'z-index: 1050; max-height: 300px; overflow-y: auto; min-width: 280px;';
+        picker.innerHTML = '<div class="text-muted small text-center py-3">Memuat berkas...</div>';
+        dbFilePickerEl = picker;
+
+        // Position picker near the button
+        if (dbFileBtn) {
+            dbFileBtn.parentNode.style.position = 'relative';
+            dbFileBtn.parentNode.appendChild(picker);
+            picker.style.bottom = '45px';
+            picker.style.left = '0';
+        }
+
+        // Fetch available files
+        try {
+            const res = await fetch('/api/v1/projects/documents', {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+            const data = await res.json();
+            if (!res.ok || !data.status || !Array.isArray(data.data)) {
+                picker.innerHTML = '<div class="text-muted small text-center py-3">Gagal memuat berkas.</div>';
+                return;
+            }
+            if (data.data.length === 0) {
+                picker.innerHTML = '<div class="text-muted small text-center py-3">Belum ada berkas tersedia.</div>';
+                return;
+            }
+            picker.innerHTML = data.data.map((doc) => `
+                <button type="button" class="btn btn-light btn-sm d-flex align-items-center gap-2 w-100 text-start mb-1 nova-chat-db-file-item" data-doc-id="${doc.id}" data-doc-name="${escapeHtml(doc.name)}" data-doc-url="${doc.download_url}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <span class="text-truncate">${escapeHtml(doc.name)}</span>
+                    <span class="text-muted small ms-auto">${escapeHtml(doc.project_name || '')}</span>
+                </button>
+            `).join('');
+
+            picker.querySelectorAll('.nova-chat-db-file-item').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const docId = btn.dataset.docId;
+                    const docName = btn.dataset.docName;
+                    const docUrl = btn.dataset.docUrl;
+                    closeDbFilePicker();
+
+                    try {
+                        const res = await fetch(docUrl, { credentials: 'same-origin' });
+                        if (!res.ok) throw new Error('Gagal mengunduh berkas');
+                        const blob = await res.blob();
+                        const file = new File([blob], docName, { type: blob.type || 'application/octet-stream' });
+
+                        if (attachmentFiles.length >= MAX_ATTACHMENTS) {
+                            showAttachmentError(`Maksimal ${MAX_ATTACHMENTS} berkas dalam satu pesan.`);
+                            return;
+                        }
+                        attachmentFiles.push(file);
+                        try {
+                            const transfer = new DataTransfer();
+                            attachmentFiles.forEach((f) => transfer.items.add(f));
+                            if (attachmentInput) attachmentInput.files = transfer.files;
+                        } catch (_) {}
+                        refreshAttachmentInfo();
+                    } catch (err) {
+                        showAttachmentError('Gagal memuat berkas dari database.');
+                    }
+                });
+            });
+        } catch (_) {
+            picker.innerHTML = '<div class="text-muted small text-center py-3">Gagal memuat berkas.</div>';
+        }
+    }
+
+    dbFileBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openDbFilePicker();
+    });
+
+    document.addEventListener('click', (e) => {
+        if (dbFilePickerOpen && !e.target.closest('.nova-chat-db-file-picker') && !e.target.closest('#novaChatDbFileBtn')) {
+            closeDbFilePicker();
+        }
+    });
 
     attachmentList?.addEventListener('click', (e) => {
         const delBtn = e.target.closest('[data-attachment-index]');
