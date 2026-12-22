@@ -19,35 +19,52 @@ body.nova-app-body {
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) fixed !important;
 }
 
-/* Full-bleed app layout: sidebar docked to the left edge, content fills the rest */
+/* App shell: one glass frame with an outer margin, hairline border and rounded
+   corners. The sidebar sits as a card inside the frame; the main content fills
+   the rest of the shell. */
 /* Layout min-height (not height) so it grows with the page and `position: sticky`
    has room to travel; <body> is a Metronic flex column, so this box must not be
    squeezed to the viewport height. */
 .nova-app-layout {
     display: flex;
     align-items: stretch;
-    width: 100%;
-    min-height: 100vh;
+    gap: 1.5rem;
+    width: auto;
+    min-height: calc(100vh - 2.5rem);
     height: auto;
     flex: 0 0 auto;
-    margin: 0;
-    padding: 0;
-    background: transparent;
+    margin: 1.25rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid var(--nova-glass-edge);
+    border-radius: 2rem;
+    box-shadow:
+        0 24px 60px rgba(15, 40, 84, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+[data-theme="dark"] .nova-app-layout {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Sidebar is flush against the viewport edge â€” no border, radius or outer margin */
+/* Sidebar card inside the shell frame */
 .nova-app-layout .app-sidebar {
     position: sticky !important;
-    top: 0;
-    height: 100vh;
+    top: 2.5rem;
+    height: calc(100vh - 5rem);
     width: 248px !important;
     min-width: 248px;
     margin: 0 !important;
     padding: 1.35rem 1rem !important;
     background: var(--nova-surface-white) !important;
-    border: 0 !important;
-    border-right: 1px solid var(--nova-border-subtle) !important;
-    border-radius: 0 !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    border-radius: 1.5rem !important;
     box-shadow: none !important;
     display: flex;
     flex-direction: column;
@@ -200,13 +217,13 @@ body.nova-app-body {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh - 5rem);
     height: auto;
 }
 
 .nova-app-content {
     flex: 1 0 auto;
-    padding: 1.5rem 2rem 1.75rem;
+    padding: 0 0.25rem 1.5rem;
 }
 
 /* =========================================================
@@ -392,19 +409,17 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
    3. TOP HEADER BAR
    ========================================================= */
 .nova-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 1040;
+    position: static;
+    z-index: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
     margin: 0;
-    padding: 1rem 2rem;
-    background: var(--nova-surface-white);
+    padding: 0.25rem 0.5rem 1.5rem;
+    background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--nova-border-subtle);
     border-radius: 0;
     box-shadow: none;
     backdrop-filter: none;

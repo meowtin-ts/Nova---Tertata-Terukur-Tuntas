@@ -323,29 +323,26 @@
     background: var(--nova-surface-white) !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border: 0 !important;
-    border-right: 1px solid var(--nova-border-subtle) !important;
-    border-radius: 0 !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    border-radius: 1.5rem !important;
     box-shadow: none !important;
 }
 
-/* Full-bleed sticky page header (no floating card) */
+/* Page header sits inside the shell frame (no floating card) */
 .nova-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 1040;
+    position: static;
+    z-index: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
-    background: var(--nova-surface-white);
+    background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border: 0;
-    border-bottom: 1px solid var(--nova-border-subtle);
     border-radius: 0;
-    padding: 1rem 2rem;
+    padding: 0.25rem 0.5rem 1.5rem;
     margin: 0;
     box-shadow: none;
 }
@@ -647,7 +644,7 @@ body.nova-app-body .form-select.form-select-solid,
 .nova-chat-shell {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 230px);
+    height: calc(100vh - 280px);
     min-height: 520px;
 }
 
@@ -848,13 +845,13 @@ body.nova-app-body .nova-chat-input-box .form-control.nova-chat-input-field:focu
 }
 
 .nova-chat-history-card {
-    max-height: calc(100vh - 230px);
+    max-height: calc(100vh - 280px);
     min-height: 520px;
 }
 
 .nova-chat-history-list {
     overflow-y: auto;
-    max-height: calc(100vh - 310px);
+    max-height: calc(100vh - 360px);
 }
 
 .nova-chat-history-item {
