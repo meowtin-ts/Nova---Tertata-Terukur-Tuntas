@@ -6,6 +6,7 @@ use App\Http\Requests\Client\StoreClientRequest;
 use App\Http\Requests\Client\UpdateClientRequest;
 use App\Models\Client;
 use App\Services\ClientService;
+use App\Support\Csv;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -133,6 +134,115 @@ class ClientController extends Controller
             })
             ->rawColumns(['status', 'action'])
             ->make(true);
+    }
+
+    /**
+     * Export the client list (with active filters) as CSV.
+     */
+    public function export(Request $request)
+    {
+        $query = $this->clientService->filteredQuery([
+            'search' => $this->resolveSearchQuery($request),
+            'client_type' => $request->input('client_type'),
+            'status' => $request->input('status'),
+            'date_range' => $request->input('date_range'),
+        ]);
+        $sortDir = $this->resolveSortDir($request);
+        $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
+
+        $headers = ['No', 'Kode', 'Nama Client', 'Tipe', 'PIC', 'Email', 'Telepon', 'Alamat', 'Status'];
+        $rows = [];
+        if (! $request->boolean('template')) {
+            $index = 0;
+            foreach ($query->cursor() as $client) {
+                $rows[] = [
+                    ++$index,
+                    $client->client_code,
+                    $client->client_name,
+                    $client->client_type ?? '',
+                    $client->pic_name ?? '',
+                    $client->email ?? '',
+                    $client->phone ?? '',
+                    $client->address ?? '',
+                    $client->status ?? 'active',
+                ];
+            }
+        }
+
+        $filename = $request->boolean('template')
+            ? 'template-import-client.csv'
+            : 'client-' . now()->format('Ymd-His') . '.csv';
+
+        return Csv::download($filename, $headers, $rows);
+    }
+
+    /**
+     * Import clients from an uploaded CSV.
+     */
+    public function import(Request $request)
+    {
+        $error = Csv::validateUpload($request->file('file'));
+        if ($error) {
+            return response()->json($error, 422);
+        }
+
+        $rows = Csv::read($request->file('file'));
+        if ($rows === []) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File CSV kosong atau header tidak terbaca.',
+            ], 422);
+        }
+
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($rows as $index => $row) {
+            $line = $index + 2;
+            $name = trim((string) ($row['client_name'] ?? $row['nama_client'] ?? ''));
+            if ($name === '') {
+                $skipped++;
+                continue;
+            }
+
+            $code = trim((string) ($row['client_code'] ?? $row['kode'] ?? ''));
+            if ($code !== '' && Client::where('client_code', $code)->exists()) {
+                $errors[] = "Baris {$line}: kode client '{$code}' sudah dipakai.";
+                $skipped++;
+                continue;
+            }
+
+            $status = strtolower(trim((string) ($row['status'] ?? 'active')));
+            if (! in_array($status, ['active', 'inactive'], true)) {
+                $status = 'active';
+            }
+
+            try {
+                $this->clientService->createClient([
+                    'client_code' => $code !== '' ? $code : null,
+                    'client_name' => $name,
+                    'client_type' => $row['client_type'] ?? $row['tipe'] ?? null,
+                    'pic_name' => $row['pic_name'] ?? $row['pic'] ?? null,
+                    'email' => $row['email'] ?? null,
+                    'phone' => $row['phone'] ?? $row['telepon'] ?? null,
+                    'address' => $row['address'] ?? $row['alamat'] ?? null,
+                    'status' => $status,
+                ]);
+                $created++;
+            } catch (\Throwable $e) {
+                $errors[] = "Baris {$line}: " . $e->getMessage();
+                $skipped++;
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => "Import client selesai: {$created} ditambahkan, {$skipped} dilewati.",
+            'created' => $created,
+            'skipped' => $skipped,
+            'errors' => $errors,
+        ]);
     }
 
     public function store(StoreClientRequest $request)

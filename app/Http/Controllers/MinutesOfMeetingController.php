@@ -8,6 +8,7 @@ use App\Models\MinutesOfMeeting;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\MinutesOfMeetingService;
+use App\Support\Csv;
 use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -109,6 +110,154 @@ class MinutesOfMeetingController extends Controller
                 'baseUrl' => url('minutes-of-meeting'),
                 'defaultSort' => $sortDir,
             ]),
+        ]);
+    }
+
+    /**
+     * Export the MoM list (with active filters) as CSV.
+     */
+    public function export(Request $request)
+    {
+        $query = MinutesOfMeeting::with('project');
+
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhere('participants', $like, "%{$search}%")
+                    ->orWhere('discussion_result', $like, "%{$search}%")
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('project_id')) {
+            $query->where('project_id', $request->input('project_id'));
+        }
+        if ($request->filled('client_id')) {
+            $query->whereHas('project', fn ($pq) => $pq->where('client_id', $request->input('client_id')));
+        }
+        if ($request->filled('category') && $request->input('category') !== 'all') {
+            $query->where('category', $request->input('category'));
+        }
+        $this->applyDateRangeFilter($query, 'meeting_date', $request->input('date_range'), false);
+
+        $sortDir = $this->resolveSortDir($request);
+        $query->orderBy('meeting_date', $sortDir)
+            ->orderBy('meeting_time', $sortDir)
+            ->orderBy('id', $sortDir);
+
+        $headers = ['No', 'Project', 'Kategori', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Status'];
+        $rows = [];
+        if (! $request->boolean('template')) {
+            $index = 0;
+            foreach ($query->cursor() as $mom) {
+                $category = self::CATEGORY_LABELS[$mom->category ?? 'notulensi'][0] ?? 'Notulensi Rapat';
+                $rows[] = [
+                    ++$index,
+                    $mom->project->project_name ?? '-',
+                    $mom->category ?? 'notulensi',
+                    $mom->topic,
+                    $mom->meeting_date ? $mom->meeting_date->format('Y-m-d') : '',
+                    $mom->meeting_time ? Carbon::parse($mom->meeting_time)->format('H:i') : '',
+                    $mom->location ?? '',
+                    'Active',
+                ];
+            }
+        }
+
+        $filename = $request->boolean('template')
+            ? 'template-import-mom.csv'
+            : 'minutes-of-meeting-' . now()->format('Ymd-His') . '.csv';
+
+        return Csv::download($filename, $headers, $rows);
+    }
+
+    /**
+     * Import Minutes of Meeting from an uploaded CSV.
+     */
+    public function import(Request $request)
+    {
+        $error = Csv::validateUpload($request->file('file'));
+        if ($error) {
+            return response()->json($error, 422);
+        }
+
+        $rows = Csv::read($request->file('file'));
+        if ($rows === []) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File CSV kosong atau header tidak terbaca.',
+            ], 422);
+        }
+
+        $projectIds = Project::query()->get(['id', 'project_name'])
+            ->mapWithKeys(fn ($p) => [mb_strtolower(trim((string) $p->project_name)) => $p->id]);
+
+        $validCategories = array_keys(self::CATEGORY_LABELS);
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($rows as $index => $row) {
+            $line = $index + 2;
+            $topic = trim((string) ($row['topic'] ?? $row['topik'] ?? ''));
+            $projectKey = mb_strtolower(trim((string) ($row['project_name'] ?? $row['project'] ?? '')));
+            $dateRaw = trim((string) ($row['meeting_date'] ?? $row['tanggal'] ?? ''));
+
+            if ($topic === '' || $projectKey === '') {
+                $errors[] = "Baris {$line}: project_name dan topic wajib diisi.";
+                $skipped++;
+                continue;
+            }
+            if (! isset($projectIds[$projectKey])) {
+                $errors[] = "Baris {$line}: project '{$projectKey}' tidak ditemukan.";
+                $skipped++;
+                continue;
+            }
+            if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateRaw)) {
+                $errors[] = "Baris {$line}: meeting_date harus format YYYY-MM-DD.";
+                $skipped++;
+                continue;
+            }
+
+            $category = strtolower(trim((string) ($row['category'] ?? $row['kategori'] ?? 'notulensi')));
+            if (! in_array($category, $validCategories, true)) {
+                $category = 'notulensi';
+            }
+
+            $timeRaw = trim((string) ($row['meeting_time'] ?? $row['waktu'] ?? ''));
+            if ($timeRaw !== '' && ! preg_match('/^\d{1,2}:\d{2}$/', $timeRaw)) {
+                $timeRaw = '';
+            }
+
+            try {
+                MinutesOfMeeting::create([
+                    'project_id' => $projectIds[$projectKey],
+                    'topic' => $topic,
+                    'category' => $category,
+                    'meeting_date' => $dateRaw,
+                    'meeting_time' => $timeRaw !== '' ? $timeRaw : null,
+                    'location' => $row['location'] ?? $row['lokasi'] ?? null,
+                    'discussion_result' => $row['discussion_result'] ?? $row['hasil_pembahasan'] ?? null,
+                    'note' => $row['note'] ?? $row['catatan'] ?? null,
+                    'participants' => [],
+                    'created_by' => Auth::id(),
+                ]);
+                $created++;
+            } catch (\Throwable $e) {
+                $errors[] = "Baris {$line}: " . $e->getMessage();
+                $skipped++;
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => "Import MoM selesai: {$created} ditambahkan, {$skipped} dilewati.",
+            'created' => $created,
+            'skipped' => $skipped,
+            'errors' => $errors,
         ]);
     }
 

@@ -95,6 +95,7 @@ Route::middleware('auth')->group(function () {
         // Project Write Routes
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
             Route::get('/create', 'create')->name('project.create');
+            Route::post('/import', 'import')->name('project.import');
             Route::post('/', 'store')->name('project.store');
             Route::get('/{id}/edit', 'edit')->name('project.edit');
             Route::put('/{id}', 'update')->name('project.update');
@@ -108,6 +109,7 @@ Route::middleware('auth')->group(function () {
         // Project Read Routes
         Route::controller(ProjectController::class)->prefix('project')->group(function () {
             Route::get('/document/download/{id}', 'downloadDocument')->name('project.document.download');
+            Route::get('/export', 'export')->name('project.export');
             Route::get('/', 'index')->name('project.index');
             Route::get('/datatable', 'datatable')->name('project.datatable');
             Route::get('/{id}', 'show')->name('project.show');
@@ -117,6 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage_clients')->group(function () {
         // Client Write Routes
         Route::controller(ClientController::class)->prefix('client')->group(function () {
+            Route::post('/import', 'import')->name('client.import');
             Route::post('/store', 'store')->name('client.store');
             Route::get('/{id}/edit', 'edit')->name('client.edit');
             Route::put('/{id}', 'update')->name('client.update');
@@ -127,6 +130,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:view_clients')->group(function () {
         // Client Read Routes
         Route::controller(ClientController::class)->prefix('client')->group(function () {
+            Route::get('/export', 'export')->name('client.export');
             Route::get('/', 'index')->name('client');
             Route::get('/datatable', 'datatable')->name('client.datatable');
             Route::get('/{id}', 'show')->name('client.show');
@@ -137,6 +141,7 @@ Route::middleware('auth')->group(function () {
         // Minutes of Meeting Write Routes (must be registered before /{id})
         Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
             Route::get('/create', 'create')->name('minutes-of-meeting.create');
+            Route::post('/import', 'import')->name('minutes-of-meeting.import');
             Route::post('/', 'store')->name('minutes-of-meeting.store');
             Route::get('/{id}/edit', 'edit')->name('minutes-of-meeting.edit');
             Route::put('/{id}', 'update')->name('minutes-of-meeting.update');
@@ -147,6 +152,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:view_mom')->group(function () {
         // Minutes of Meeting Read Routes
         Route::controller(MinutesOfMeetingController::class)->prefix('minutes-of-meeting')->group(function () {
+            Route::get('/export', 'export')->name('minutes-of-meeting.export');
             Route::get('/', 'index')->name('minutes-of-meeting.index');
             Route::get('/datatable', 'datatable')->name('minutes-of-meeting.datatable');
             Route::get('/file/{filename}', 'file')->name('minutes-of-meeting.file');
@@ -158,12 +164,14 @@ Route::middleware('auth')->group(function () {
     // Manager Report Routes
     Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
         Route::get('/', 'index')->middleware('permission:view_manager_report')->name('manager-report');
+        Route::get('/export-pdf', 'exportPdf')->middleware('permission:view_manager_report')->name('manager-report.export-pdf');
         Route::post('/send', 'sendToManager')->middleware('permission:send_manager_report')->name('manager-report.send');
     });
 
     // Activity Log Routes (append-only, permission based)
     Route::controller(ActivityLogController::class)->prefix('activity-logs')->middleware('permission:view_activity_logs')->group(function () {
         Route::get('/', 'index')->name('activity-logs.index');
+        Route::get('/export', 'export')->name('activity-logs.export');
         Route::get('/datatable', 'datatable')->name('activity-logs.datatable');
         Route::get('/{id}', 'show')->name('activity-logs.show');
     });
@@ -186,6 +194,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:view_users')->group(function () {
         Route::controller(UserManagementController::class)->prefix('user-management')->group(function () {
             Route::get('/', 'index')->name('user-management');
+            Route::get('/export', 'export')->name('user-management.export');
+            Route::post('/import', 'import')->name('user-management.import');
             Route::get('/datatable', 'datatable')->name('user-management.datatable');
             Route::get('/create', 'create')->name('user-management.create');
             Route::post('/', 'store')->name('user-management.store');

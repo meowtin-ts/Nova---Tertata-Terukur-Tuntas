@@ -1,7 +1,14 @@
 @extends('layouts.app')
 
 @section('action')
+    <a href="{{ route('project.export') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+        data-nova-export-link="{{ route('project.export') }}" data-turbo="false">
+        <span data-i18n="common.export">Export</span>
+    </a>
     @can('manage-projects')
+        <button type="button" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalImportProject">
+            <span data-i18n="common.import">Import</span>
+        </button>
         <a href="{{ route('project.create') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14"/><path d="M5 12h14"/>
@@ -55,6 +62,15 @@
 
 @push('modals')
     @include('pages.project.modals.show-project-modal')
+    @can('manage-projects')
+        <x-ui.import-modal
+            id="modalImportProject"
+            :action="route('project.import')"
+            title="Import Project dari CSV"
+            :columns="['project_name', 'client_name', 'status', 'phase', 'priority', 'progress', 'start_date', 'end_date', 'pic_internal']"
+            :template-url="route('project.export', ['template' => 1])"
+        />
+    @endcan
 @endpush
 
 @push('scripts')

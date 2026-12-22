@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Report\SendManagerReportRequest;
 use App\Services\ManagerReportService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -73,6 +74,69 @@ class ManagerReportController extends Controller
         ]);
 
         return view('pages.manager-report.index', $data);
+    }
+
+    /**
+     * Download the Manager Report as a real PDF file, using the same filters
+     * as the on-screen tables.
+     */
+    public function exportPdf(Request $request, ManagerReportService $reportService)
+    {
+        $user = Auth::user();
+        ['stats' => $stats, 'projectQuery' => $projectQuery, 'momQuery' => $momQuery] = $reportService->buildReportSummary($user);
+
+        $search = trim((string) $request->input('search', ''));
+        $like = $this->likeOperator();
+
+        $projectQuery = clone $projectQuery;
+        if ($search !== '') {
+            $projectQuery->search($search, $like);
+        }
+        if ($request->filled('status')) {
+            $projectQuery->where('status', $request->input('status'));
+        }
+        if ($request->filled('project_id')) {
+            $projectQuery->where('projects.id', $request->input('project_id'));
+        }
+        if ($request->filled('client_id')) {
+            $projectQuery->where('client_id', $request->input('client_id'));
+        }
+        $this->applyDateRangeFilter($projectQuery, 'projects.created_at', $request->input('date_range'));
+        $projects = $projectQuery->with('client')->orderBy('project_name')->get();
+
+        $momQuery = clone $momQuery;
+        if ($search !== '') {
+            $momQuery->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
+            });
+        }
+        if ($request->filled('project_id')) {
+            $momQuery->where('project_id', $request->input('project_id'));
+        }
+        if ($request->filled('client_id')) {
+            $momQuery->whereHas('project', fn ($pq) => $pq->where('client_id', $request->input('client_id')));
+        }
+        $this->applyDateRangeFilter($momQuery, 'meeting_date', $request->input('date_range'), false);
+        $moms = $momQuery->with('project')->orderByDesc('meeting_date')->limit(100)->get();
+
+        $pdf = Pdf::loadView('pages.manager-report.pdf.manager-report', [
+            'stats' => $stats,
+            'projects' => $projects,
+            'moms' => $moms,
+            'generatedBy' => $user->name ?? 'Manager',
+            'generatedAt' => now(),
+            'filters' => [
+                'search' => $search,
+                'status' => (string) $request->input('status', ''),
+                'project_id' => (string) $request->input('project_id', ''),
+                'client_id' => (string) $request->input('client_id', ''),
+                'date_range' => (string) $request->input('date_range', ''),
+            ],
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download('Laporan_Manager_' . now()->format('Ymd_His') . '.pdf');
     }
 
     public function sendToManager(SendManagerReportRequest $request, ManagerReportService $reportService)

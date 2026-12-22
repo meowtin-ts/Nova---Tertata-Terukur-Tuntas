@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('action')
+    <a href="{{ route('activity-logs.export') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+        data-nova-export-link="{{ route('activity-logs.export') }}" data-turbo="false">
+        <span data-i18n="common.export">Export</span>
+    </a>
     <span class="badge badge-light-primary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2">
         <i class="ki-outline ki-lock fs-5" aria-hidden="true"></i>
         <span data-i18n="activity_log.append_only_badge">Append-only</span>

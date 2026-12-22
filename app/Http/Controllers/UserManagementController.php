@@ -7,6 +7,7 @@ use App\Http\Requests\UserManagement\UpdateUserRequest;
 use App\Models\Client;
 use App\Models\User;
 use App\Services\UserManagementService;
+use App\Support\Csv;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -163,6 +164,163 @@ class UserManagementController extends Controller
             })
             ->rawColumns(['action', 'photo', 'role', 'category'])
             ->make(true);
+    }
+
+    /**
+     * Export the user list (with active filters) as CSV. Password is never exported.
+     */
+    public function export(Request $request)
+    {
+        $query = User::query();
+
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $query->where(function ($q) use ($search, $like) {
+                $q->where('name', $like, "%{$search}%")
+                    ->orWhere('email', $like, "%{$search}%")
+                    ->orWhere('pic_user', $like, "%{$search}%")
+                    ->orWhere('role', $like, "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $roleFilter = $request->input('role');
+            if ($roleFilter === 'manager_staff') {
+                $query->whereIn('role', ['manager', 'staff']);
+            } elseif (in_array($roleFilter, ['manager', 'staff'], true)) {
+                $query->where('role', $roleFilter);
+            }
+        }
+
+        if ($request->filled('category') && in_array($request->input('category'), User::STAFF_CATEGORIES, true)) {
+            $query->where('category', $request->input('category'));
+        }
+
+        $this->applyDateRangeFilter($query, 'created_at', $request->input('date_range'));
+        $sortDir = $this->resolveSortDir($request);
+        $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
+
+        $headers = ['No', 'Nama', 'Email', 'Role', 'Kategori', 'PIC', 'Dibuat'];
+        $rows = [];
+        if (! $request->boolean('template')) {
+            $index = 0;
+            foreach ($query->cursor() as $userRow) {
+                $rows[] = [
+                    ++$index,
+                    $userRow->name,
+                    $userRow->email,
+                    $userRow->role,
+                    $userRow->category ?? '',
+                    $userRow->pic_user ?? '',
+                    $userRow->created_at ? $userRow->created_at->format('Y-m-d') : '',
+                ];
+            }
+        }
+
+        $filename = $request->boolean('template')
+            ? 'template-import-user.csv'
+            : 'user-' . now()->format('Ymd-His') . '.csv';
+
+        return Csv::download($filename, $headers, $rows);
+    }
+
+    /**
+     * Import users from an uploaded CSV.
+     */
+    public function import(Request $request)
+    {
+        $response = Gate::inspect('create', User::class);
+        if ($response->denied()) {
+            return response()->json(['status' => false, 'message' => $response->message()], 403);
+        }
+
+        $error = Csv::validateUpload($request->file('file'));
+        if ($error) {
+            return response()->json($error, 422);
+        }
+
+        $rows = Csv::read($request->file('file'));
+        if ($rows === []) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File CSV kosong atau header tidak terbaca.',
+            ], 422);
+        }
+
+        $managers = User::query()->where('role', 'manager')->get(['id', 'email'])
+            ->mapWithKeys(fn ($m) => [mb_strtolower(trim((string) $m->email)) => $m->id]);
+
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($rows as $index => $row) {
+            $line = $index + 2;
+            $name = trim((string) ($row['name'] ?? $row['nama'] ?? ''));
+            $email = mb_strtolower(trim((string) ($row['email'] ?? '')));
+
+            if ($name === '' || $email === '') {
+                $errors[] = "Baris {$line}: name dan email wajib diisi.";
+                $skipped++;
+                continue;
+            }
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = "Baris {$line}: format email '{$email}' tidak valid.";
+                $skipped++;
+                continue;
+            }
+            if (User::where('email', $email)->exists()) {
+                $errors[] = "Baris {$line}: email '{$email}' sudah terdaftar.";
+                $skipped++;
+                continue;
+            }
+
+            $role = strtolower(trim((string) ($row['role'] ?? 'staff')));
+            if (! in_array($role, ['manager', 'staff'], true)) {
+                $role = 'staff';
+            }
+
+            $category = strtolower(trim((string) ($row['category'] ?? $row['kategori'] ?? '')));
+            if (! in_array($category, User::STAFF_CATEGORIES, true)) {
+                $category = null;
+            }
+
+            $managerId = null;
+            $managerEmail = mb_strtolower(trim((string) ($row['manager_email'] ?? '')));
+            if ($role === 'staff' && $managerEmail !== '') {
+                $managerId = $managers[$managerEmail] ?? null;
+            }
+
+            $password = trim((string) ($row['password'] ?? ''));
+            if ($password === '') {
+                $password = '12341234';
+            }
+
+            try {
+                User::create([
+                    'name' => $name,
+                    'email' => $email,
+                    'password' => $password,
+                    'role' => $role,
+                    'category' => $role === 'staff' ? $category : null,
+                    'manager_id' => $managerId,
+                    'pic_user' => $row['pic_user'] ?? $row['pic'] ?? null,
+                ]);
+                $created++;
+            } catch (\Throwable $e) {
+                $errors[] = "Baris {$line}: " . $e->getMessage();
+                $skipped++;
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => "Import user selesai: {$created} ditambahkan, {$skipped} dilewati.",
+            'created' => $created,
+            'skipped' => $skipped,
+            'errors' => $errors,
+        ]);
     }
 
     public function create()

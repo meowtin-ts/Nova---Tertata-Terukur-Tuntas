@@ -1,7 +1,14 @@
 @extends('layouts.app')
 
 @section('action')
+    <a href="{{ route('client.export') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+        data-nova-export-link="{{ route('client.export') }}" data-turbo="false">
+        <span data-i18n="common.export">Export</span>
+    </a>
     @can('manage-clients')
+        <button type="button" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalImportClient">
+            <span data-i18n="common.import">Import</span>
+        </button>
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
             data-bs-target="#modalAddClient">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -67,6 +74,16 @@
 
     {{-- MODAL SHOW CLIENT (READ-ONLY) --}}
     @include('pages.client.modals.show-client-modal')
+
+    @can('manage-clients')
+        <x-ui.import-modal
+            id="modalImportClient"
+            :action="route('client.import')"
+            title="Import Client dari CSV"
+            :columns="['client_code', 'client_name', 'client_type', 'pic_name', 'email', 'phone', 'address', 'status']"
+            :template-url="route('client.export', ['template' => 1])"
+        />
+    @endcan
 
 @endpush
 

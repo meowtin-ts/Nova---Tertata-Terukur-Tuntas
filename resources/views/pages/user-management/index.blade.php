@@ -1,7 +1,14 @@
 @extends('layouts.app')
 
 @section('action')
+    <a href="{{ route('user-management.export') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+        data-nova-export-link="{{ route('user-management.export') }}" data-turbo="false">
+        <span data-i18n="common.export">Export</span>
+    </a>
     @can('manage-users')
+        <button type="button" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalImportUser">
+            <span data-i18n="common.import">Import</span>
+        </button>
         <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal"
             data-bs-target="#kt_modal_create_user">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -60,6 +67,15 @@
 @push('modals')
     @include('pages.user-management.modals.create-user-modal')
     @include('pages.user-management.modals.edit-user-modal')
+    @can('manage-users')
+        <x-ui.import-modal
+            id="modalImportUser"
+            :action="route('user-management.import')"
+            title="Import User dari CSV"
+            :columns="['name', 'email', 'role', 'category', 'pic_user', 'manager_email', 'password']"
+            :template-url="route('user-management.export', ['template' => 1])"
+        />
+    @endcan
 @endpush
 
 @push('scripts')

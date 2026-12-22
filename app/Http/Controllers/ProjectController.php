@@ -10,6 +10,7 @@ use App\Models\ProjectDocument;
 use App\Models\ProjectTask;
 use App\Models\User;
 use App\Services\ProjectService;
+use App\Support\Csv;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -200,6 +201,191 @@ class ProjectController extends Controller
             })
             ->rawColumns(['status', 'action'])
             ->make(true);
+    }
+
+    /**
+     * Export the project list (with active filters) as CSV.
+     */
+    public function export(Request $request)
+    {
+        $query = $this->projectFilterQuery($request, true);
+
+        $headers = [
+            'No', 'Kode Project', 'Nama Project', 'Client', 'Phase', 'Status',
+            'Prioritas', 'Progres (%)', 'Tanggal Mulai', 'Tenggat', 'PIC Internal', 'Dibuat Oleh',
+        ];
+
+        $rows = [];
+        if (! $request->boolean('template')) {
+            $index = 0;
+            foreach ($query->cursor() as $project) {
+                $rows[] = [
+                    ++$index,
+                    $project->project_code,
+                    $project->project_name,
+                    $project->client->client_name ?? '-',
+                    $project->phase ?? 'pra',
+                    $project->status ?? 'planning',
+                    $project->priority ?? 'medium',
+                    (int) ($project->progress ?? 0),
+                    $project->start_date ? $project->start_date->format('Y-m-d') : '',
+                    $project->end_date ? $project->end_date->format('Y-m-d') : '',
+                    $project->pic_internal ?? '',
+                    $project->creator->name ?? '',
+                ];
+            }
+        }
+
+        $filename = $request->boolean('template')
+            ? 'template-import-project.csv'
+            : 'project-' . now()->format('Ymd-His') . '.csv';
+
+        return Csv::download($filename, $headers, $rows);
+    }
+
+    /**
+     * Import projects from an uploaded CSV.
+     */
+    public function import(Request $request)
+    {
+        $error = Csv::validateUpload($request->file('file'));
+        if ($error) {
+            return response()->json($error, 422);
+        }
+
+        $rows = Csv::read($request->file('file'));
+        if ($rows === []) {
+            return response()->json([
+                'status' => false,
+                'message' => 'File CSV kosong atau header tidak terbaca.',
+            ], 422);
+        }
+
+        $clientIds = Client::query()->get(['id', 'client_name'])
+            ->mapWithKeys(fn ($c) => [mb_strtolower(trim((string) $c->client_name)) => $c->id]);
+
+        $created = 0;
+        $skipped = 0;
+        $errors = [];
+        $year = date('Y');
+        $last = Project::withTrashed()->whereYear('created_at', $year)->orderByDesc('id')->first();
+        $lastNum = $last && preg_match('/(\d+)$/', (string) $last->project_code, $m) ? (int) $m[1] : 0;
+
+        foreach ($rows as $index => $row) {
+            $line = $index + 2;
+            $name = trim((string) ($row['project_name'] ?? $row['nama_project'] ?? ''));
+            if ($name === '') {
+                $skipped++;
+                continue;
+            }
+
+            $clientKey = mb_strtolower(trim((string) ($row['client_name'] ?? $row['client'] ?? '')));
+            $clientId = $clientIds[$clientKey] ?? null;
+            if (! $clientId) {
+                $errors[] = "Baris {$line}: client_name '{$clientKey}' tidak ditemukan.";
+                $skipped++;
+                continue;
+            }
+
+            $status = strtolower(trim((string) ($row['status'] ?? 'planning')));
+            if (! in_array($status, ['planning', 'running', 'completed', 'cancelled'], true)) {
+                $status = 'planning';
+            }
+
+            $phase = strtolower(trim((string) ($row['phase'] ?? 'pra')));
+            if (! in_array($phase, ['pra', 'pelaksanaan', 'pasca'], true)) {
+                $phase = 'pra';
+            }
+
+            $priority = strtolower(trim((string) ($row['priority'] ?? 'medium')));
+            if (! in_array($priority, ['low', 'medium', 'high'], true)) {
+                $priority = 'medium';
+            }
+
+            $code = trim((string) ($row['project_code'] ?? $row['kode_project'] ?? ''));
+            if ($code !== '') {
+                if (Project::withTrashed()->where('project_code', $code)->exists()) {
+                    $errors[] = "Baris {$line}: kode project '{$code}' sudah dipakai.";
+                    $skipped++;
+                    continue;
+                }
+            } else {
+                $lastNum++;
+                $code = 'PRJ-' . $year . '-' . str_pad((string) $lastNum, 3, '0', STR_PAD_LEFT);
+            }
+
+            try {
+                Project::create([
+                    'project_code' => $code,
+                    'project_name' => $name,
+                    'client_id' => $clientId,
+                    'description' => $row['description'] ?? null,
+                    'start_date' => $this->parseCsvDate($row['start_date'] ?? null),
+                    'end_date' => $this->parseCsvDate($row['end_date'] ?? $row['tenggat'] ?? null),
+                    'status' => $status,
+                    'phase' => $phase,
+                    'priority' => $priority,
+                    'progress' => max(0, min(100, (int) ($row['progress'] ?? $row['progres'] ?? 0))),
+                    'pic_internal' => $row['pic_internal'] ?? null,
+                    'created_by' => Auth::id(),
+                    'updated_by' => Auth::id(),
+                ]);
+                $created++;
+            } catch (\Throwable $e) {
+                $errors[] = "Baris {$line}: " . $e->getMessage();
+                $skipped++;
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => "Import project selesai: {$created} ditambahkan, {$skipped} dilewati.",
+            'created' => $created,
+            'skipped' => $skipped,
+            'errors' => $errors,
+        ]);
+    }
+
+    private function projectFilterQuery(Request $request, bool $withRelations = false)
+    {
+        $query = Project::query()->visibleTo(Auth::user());
+        if ($withRelations) {
+            $query->with(['client', 'creator']);
+        }
+
+        $search = $this->resolveSearchQuery($request);
+        $query->search($search, $this->likeOperator());
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('phase')) {
+            $query->where('phase', $request->input('phase'));
+        }
+        if ($request->filled('client_id')) {
+            $query->where('client_id', $request->input('client_id'));
+        }
+        if ($request->filled('project_id')) {
+            $query->where('projects.id', $request->input('project_id'));
+        }
+        $this->applyDateRangeFilter($query, 'projects.created_at', $request->input('date_range'));
+        $sortDir = $this->resolveSortDir($request);
+        $query->orderBy('projects.created_at', $sortDir)->orderBy('projects.id', $sortDir);
+
+        return $query;
+    }
+
+    private function parseCsvDate(?string $value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     public function create()

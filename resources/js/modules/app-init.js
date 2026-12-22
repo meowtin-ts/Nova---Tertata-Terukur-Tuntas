@@ -492,8 +492,85 @@ if (!document.documentElement.dataset.novaActionHooksBound) {
             window.print();
             return;
         }
+        const exportLink = e.target.closest('[data-nova-export-link]');
+        if (exportLink) {
+            e.preventDefault();
+            const base = exportLink.getAttribute('data-nova-export-link');
+            const qs = window.location.search || '';
+            window.location.href = base + qs;
+            return;
+        }
         if (e.target.closest('[data-nova-stop-propagation]')) {
             e.stopPropagation();
+        }
+    });
+
+    // CSV import form: upload, show a clear result summary, then refresh datatables.
+    document.addEventListener('submit', async (e) => {
+        const form = e.target.closest('form[data-nova-import-form]');
+        if (!form) return;
+        e.preventDefault();
+
+        const resultEl = form.querySelector('[data-import-result]');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const fileInput = form.querySelector('input[type="file"]');
+        const toast = (msg, type) => {
+            if (typeof window.mandalaToast === 'function') window.mandalaToast(msg, type);
+        };
+
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            toast(NovaI18n.t('common.import_no_file') || 'Pilih file CSV terlebih dahulu.', 'error');
+            return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (resultEl) {
+            resultEl.hidden = false;
+            resultEl.textContent = NovaI18n.t('common.importing') || 'Mengimpor data...';
+        }
+
+        try {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+                credentials: 'same-origin',
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.status) {
+                const msg = data.message || NovaI18n.t('common.import_failed') || 'Import gagal diproses.';
+                if (resultEl) resultEl.textContent = msg;
+                toast(msg, 'error');
+                return;
+            }
+
+            const message = data.message || NovaI18n.t('common.import_success') || 'Import berhasil.';
+            if (resultEl) {
+                let html = `<div class="fw-semibold text-success">${escapeHtml(message)}</div>`;
+                const errs = Array.isArray(data.errors) ? data.errors : [];
+                if (errs.length > 0) {
+                    html += `<ul class="mt-2 ps-4 text-danger">${errs.slice(0, 10).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>`;
+                }
+                resultEl.innerHTML = html;
+            }
+            toast(message, 'success');
+            form.reset();
+
+            if (window.jQuery && window.jQuery.fn && window.jQuery.fn.dataTable) {
+                window.jQuery.fn.dataTable.tables().forEach((table) => {
+                    try {
+                        window.jQuery(table).DataTable().ajax.reload(null, false);
+                    } catch (_) {}
+                });
+            }
+        } catch (_) {
+            const msg = NovaI18n.t('common.import_failed') || 'Import gagal diproses.';
+            if (resultEl) resultEl.textContent = msg;
+            toast(msg, 'error');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
         }
     });
 }

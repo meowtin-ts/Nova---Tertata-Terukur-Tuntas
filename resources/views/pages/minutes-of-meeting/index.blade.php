@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
 @section('action')
+    <a href="{{ route('minutes-of-meeting.export') }}" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+        data-nova-export-link="{{ route('minutes-of-meeting.export') }}" data-turbo="false">
+        <span data-i18n="common.export">Export</span>
+    </a>
+    @can('manage-mom')
+        <button type="button" class="btn btn-light h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalImportMom">
+            <span data-i18n="common.import">Import</span>
+        </button>
+    @endcan
     <a href="{{ route('minutes-of-meeting.create') }}"
         class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -56,6 +65,15 @@
 
 @push('modals')
     @include('pages.minutes-of-meeting.modals.show-mom-modal')
+    @can('manage-mom')
+        <x-ui.import-modal
+            id="modalImportMom"
+            :action="route('minutes-of-meeting.import')"
+            title="Import MoM dari CSV"
+            :columns="['project_name', 'topic', 'category', 'meeting_date', 'meeting_time', 'location', 'discussion_result', 'note']"
+            :template-url="route('minutes-of-meeting.export', ['template' => 1])"
+        />
+    @endcan
 @endpush
 
 @push('scripts')

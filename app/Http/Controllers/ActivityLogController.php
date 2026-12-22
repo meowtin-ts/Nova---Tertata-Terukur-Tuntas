@@ -12,6 +12,7 @@ use App\Models\ProjectDocument;
 use App\Models\ProjectTask;
 use App\Models\User;
 use App\Models\UserSetting;
+use App\Support\Csv;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -187,6 +188,74 @@ class ActivityLogController extends Controller
             })
             ->rawColumns(['waktu', 'pengguna', 'aksi', 'objek', 'keterangan', 'action'])
             ->make(true);
+    }
+
+    /**
+     * Export the activity log (with active filters) as CSV.
+     */
+    public function export(Request $request)
+    {
+        Gate::authorize('viewAny', ActivityLog::class);
+
+        $user = Auth::user();
+        $query = ActivityLog::query()
+            ->with('user:id,name')
+            ->visibleTo($user);
+
+        $search = $this->resolveSearchQuery($request);
+        if ($search !== '') {
+            $isPgsql = $query->getConnection()->getDriverName() === 'pgsql';
+            $like = $isPgsql ? 'ilike' : 'like';
+            $pattern = "%{$search}%";
+
+            $query->where(function (Builder $q) use ($pattern, $like) {
+                $q->where('activity_logs.actor_name', $like, $pattern)
+                    ->orWhere('activity_logs.actor_role', $like, $pattern)
+                    ->orWhere('activity_logs.action', $like, $pattern)
+                    ->orWhere('activity_logs.subject_label', $like, $pattern)
+                    ->orWhere('activity_logs.description', $like, $pattern)
+                    ->orWhere('activity_logs.ip', $like, $pattern);
+            });
+        }
+
+        if ($request->filled('user_id')) {
+            $query->where('activity_logs.user_id', (int) $request->input('user_id'));
+        }
+        if ($request->filled('module')) {
+            $this->applyModuleFilter($query, (string) $request->input('module'));
+        }
+        if ($request->filled('action')) {
+            $query->where('activity_logs.action', (string) $request->input('action'));
+        }
+        $this->applyWibDateRangeFilter($query, $request->input('date_range'));
+
+        $sortDir = $this->resolveSortDir($request, 'sort_dir', 'desc');
+        $query->orderBy('activity_logs.created_at', $sortDir)->orderBy('activity_logs.id', $sortDir);
+
+        $headers = ['No', 'Waktu (WIB)', 'Pengguna', 'Role', 'Aksi', 'Modul', 'Objek', 'Keterangan', 'IP'];
+        $rows = [];
+        if (! $request->boolean('template')) {
+            $index = 0;
+            foreach ($query->cursor() as $log) {
+                $rows[] = [
+                    ++$index,
+                    $log->formattedWib('id'),
+                    $log->actor_name,
+                    $log->actor_role ?: 'system',
+                    $log->action,
+                    $log->moduleKey(),
+                    $log->subject_label ?: '-',
+                    $log->description ?: '-',
+                    $log->ip ?: '-',
+                ];
+            }
+        }
+
+        $filename = $request->boolean('template')
+            ? 'template-activity-log.csv'
+            : 'activity-log-' . now()->format('Ymd-His') . '.csv';
+
+        return Csv::download($filename, $headers, $rows);
     }
 
     public function show($id)
