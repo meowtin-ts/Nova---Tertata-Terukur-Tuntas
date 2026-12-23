@@ -125,6 +125,14 @@ class Project extends Model
     }
 
     /**
+     * Project members (anggota project beserta role-nya).
+     */
+    public function members()
+    {
+        return $this->hasMany(ProjectMember::class);
+    }
+
+    /**
      * Project documents (KAK, Kontrak, BAST, Laporan)
      */
     public function documents()
@@ -171,6 +179,7 @@ class Project extends Model
                     $tq->where('user_id', $user->id)
                         ->orWhereHas('assignees', fn ($aq) => $aq->where('users.id', $user->id));
                 });
+                $q->orWhereHas('members', fn ($mq) => $mq->where('user_id', $user->id));
                 if ($user->manager_id) {
                     $q->orWhere('created_by', $user->manager_id);
                 }
@@ -185,7 +194,8 @@ class Project extends Model
                     ->orWhereHas('project_task', function ($tq) use ($teamIds) {
                         $tq->whereIn('user_id', $teamIds)
                             ->orWhereHas('assignees', fn ($aq) => $aq->whereIn('users.id', $teamIds));
-                    });
+                    })
+                    ->orWhereHas('members', fn ($mq) => $mq->whereIn('user_id', $teamIds));
             });
         }
 

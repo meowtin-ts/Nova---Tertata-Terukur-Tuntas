@@ -7,6 +7,7 @@ use App\Http\Requests\Project\UpdateProjectRequest;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Models\ProjectMember;
 use App\Models\ProjectTask;
 use App\Models\User;
 use App\Services\ProjectService;
@@ -515,6 +516,16 @@ class ProjectController extends Controller
             'documents',
         ])->findOrFail($id);
 
+        $project->load('members.user:id,name,role,category,photo,photo_pos_x,photo_pos_y,photo_zoom');
+        $members = $project->members->sortBy(fn ($m) => $m->user->name ?? '')->values();
+        $memberIds = $members->pluck('user_id')->all();
+        $memberUserOptions = User::query()
+            ->whereNotIn('id', $memberIds !== [] ? $memberIds : [0])
+            ->orderBy('name')
+            ->get(['id', 'name', 'role', 'category']);
+        $memberRoleOptions = ProjectMember::PROJECT_ROLES;
+        $canManageMembers = $currentUser->hasPermission('manage_project_members');
+
         $tasksQuery = ProjectTask::with(['user', 'assignees:id,name,role', 'updater'])->where('project_id', $id);
         if (! $currentUser->hasPermission('view_users')) {
             $tasksQuery->where(function ($q) use ($currentUser) {
@@ -568,6 +579,8 @@ class ProjectController extends Controller
         $projectShowConfigJson = json_encode([
             'taskBaseUrl' => url('project-task'),
             'progressBaseUrl' => url('project-progress'),
+            'membersBaseUrl' => url('project/members'),
+            'projectMembersStoreUrl' => route('project.members.store', $project->id),
         ]);
 
         return view('pages.project.show', compact(
@@ -580,7 +593,11 @@ class ProjectController extends Controller
             'documentsCount',
             'hasTasks',
             'hasDocuments',
-            'projectShowConfigJson'
+            'projectShowConfigJson',
+            'members',
+            'memberRoleOptions',
+            'memberUserOptions',
+            'canManageMembers'
         ));
     }
 

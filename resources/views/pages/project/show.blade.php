@@ -190,10 +190,19 @@
                     </div>
                 @endif
             </section>
+
+            @include('pages.project.partials.members')
         </div>
     </div>
 </div>
 @endsection
+
+@push('modals')
+    @if ($canManageMembers)
+        @include('pages.project.modals.add-member-modal')
+        @include('pages.project.modals.edit-member-modal')
+    @endif
+@endpush
 
 @push('scripts')
     @include('pages.project.scripts.show')
