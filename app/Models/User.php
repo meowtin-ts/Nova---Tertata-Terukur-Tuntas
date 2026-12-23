@@ -82,6 +82,21 @@ class User extends Authenticatable
         return $this->hasMany(ChatbotMessage::class, 'user_id');
     }
     
+    public function momLeaves()
+    {
+        return $this->hasMany(MomLeave::class, 'user_id');
+    }
+
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class, 'created_by');
+    }
+
+    public function projectMemberships()
+    {
+        return $this->hasMany(ProjectMember::class, 'user_id');
+    }
+
     // Relasi untuk mendapatkan siapa Manager-nya si Staff
     public function manager()
     {

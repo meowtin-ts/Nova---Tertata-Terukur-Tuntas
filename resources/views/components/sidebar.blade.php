@@ -74,6 +74,28 @@
             </a>
             @endcan
 
+            @can('view-mom-leave')
+                <a href="{{ $sidebarNav['mom_leave']['url'] }}"
+                    class="nova-nav-link {{ $sidebarNav['mom_leave']['active'] ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.mom_leave"
+                    aria-label="Izin MoM"
+                    @if ($sidebarNav['mom_leave']['active']) aria-current="page" @endif
+                    <i class="ki-outline ki-calendar-remove" aria-hidden="true"></i>
+                    <span data-i18n="nav.mom_leave">Izin MoM</span>
+                </a>
+            @endcan
+
+            @can('view-tickets')
+                <a href="{{ $sidebarNav['ticket']['url'] }}"
+                    class="nova-nav-link {{ $sidebarNav['ticket']['active'] ? 'is-active' : '' }}"
+                    data-nova-sidebar-i18n="nav.ticket"
+                    aria-label="Ticketing"
+                    @if ($sidebarNav['ticket']['active']) aria-current="page" @endif
+                    <i class="ki-outline ki-message-question" aria-hidden="true"></i>
+                    <span data-i18n="nav.ticket">Ticketing</span>
+                </a>
+            @endcan
+
             @can('view-manager-report')
                 <a href="{{ $sidebarNav['manager_report']['url'] }}"
                     class="nova-nav-link {{ $sidebarNav['manager_report']['active'] ? 'is-active' : '' }}"

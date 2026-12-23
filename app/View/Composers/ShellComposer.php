@@ -40,6 +40,8 @@ class ShellComposer
             'client' => ['url' => route('client'), 'active' => SidebarState::is(route('client'))],
             'project' => ['url' => route('project.index'), 'active' => SidebarState::is(route('project.index'))],
             'mom' => ['url' => route('minutes-of-meeting.index'), 'active' => SidebarState::is(route('minutes-of-meeting.index'))],
+            'mom_leave' => ['url' => route('mom-leave.index'), 'active' => SidebarState::is(route('mom-leave.index'))],
+            'ticket' => ['url' => route('ticket.index'), 'active' => SidebarState::is(route('ticket.index'))],
             'manager_report' => ['url' => route('manager-report'), 'active' => SidebarState::is(route('manager-report'))],
             'user_management' => ['url' => route('user-management'), 'active' => SidebarState::is(route('user-management'))],
             'access_control' => ['url' => route('access-control.index'), 'active' => SidebarState::is(route('access-control.index'))],

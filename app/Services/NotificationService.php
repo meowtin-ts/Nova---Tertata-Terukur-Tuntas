@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\MomLeave;
 use App\Models\Notification;
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -352,6 +354,94 @@ class NotificationService
                     'url' => $url,
                     'notifiable_type' => User::class,
                     'notifiable_id' => $sender->id,
+                ];
+            }
+
+            return self::insertMany($rows);
+        });
+    }
+
+    public static function notifyMomLeaveSubmitted(MomLeave $leave, int $requesterId): int
+    {
+        return (int) self::guard('mom_leave.submitted', function () use ($leave, $requesterId) {
+            $requester = User::find($requesterId);
+            $requesterName = $requester?->name ?? 'User';
+            $dateLabel = $leave->meeting_date
+                ? \Carbon\Carbon::parse($leave->meeting_date)->format('d-m-Y')
+                : '-';
+
+            $rows = [];
+            foreach (self::getRecipientsByRole(['manager']) as $manager) {
+                if ((int) $manager->id === (int) $requesterId) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'user_id' => $manager->id,
+                    'actor_id' => $requesterId,
+                    'type' => 'mom_leave.submitted',
+                    'title' => 'Pengajuan Izin MoM Baru',
+                    'body' => "{$requesterName} mengajukan izin tidak mengikuti MoM tanggal {$dateLabel}",
+                    'url' => route('mom-leave.index'),
+                    'notifiable_type' => MomLeave::class,
+                    'notifiable_id' => $leave->id,
+                ];
+            }
+
+            return self::insertMany($rows);
+        });
+    }
+
+    public static function notifyMomLeaveReviewed(MomLeave $leave): int
+    {
+        return (int) self::guard('mom_leave.reviewed', function () use ($leave) {
+            $label = $leave->status === 'approved' ? 'disetujui' : 'ditolak';
+            $reviewerName = User::find($leave->reviewed_by)?->name ?? 'Manager';
+
+            return self::insertMany([[
+                'user_id' => $leave->user_id,
+                'actor_id' => $leave->reviewed_by,
+                'type' => 'mom_leave.reviewed',
+                'title' => 'Izin Tidak Mengikuti MoM '.ucfirst($label),
+                'body' => "Pengajuan izin MoM Anda {$label} oleh {$reviewerName}".($leave->review_note ? ". Catatan: {$leave->review_note}" : ''),
+                'url' => route('mom-leave.index'),
+                'notifiable_type' => MomLeave::class,
+                'notifiable_id' => $leave->id,
+            ]]);
+        });
+    }
+
+    public static function notifyTicketUpdated(Ticket $ticket, int $actorId): int
+    {
+        return (int) self::guard('ticket.updated', function () use ($ticket, $actorId) {
+            if ((int) $ticket->created_by === (int) $actorId) {
+                return 0;
+            }
+
+            $actorName = User::find($actorId)?->name ?? 'User';
+            $statusLabel = $ticket->status_label;
+
+            $rows = [[
+                'user_id' => $ticket->created_by,
+                'actor_id' => $actorId,
+                'type' => 'ticket.updated',
+                'title' => 'Tiket Diperbarui',
+                'body' => "{$actorName} memperbarui tiket {$ticket->ticket_code} menjadi {$statusLabel}",
+                'url' => route('ticket.index'),
+                'notifiable_type' => Ticket::class,
+                'notifiable_id' => $ticket->id,
+            ]];
+
+            if ($ticket->assigned_to && (int) $ticket->assigned_to !== (int) $actorId && (int) $ticket->assigned_to !== (int) $ticket->created_by) {
+                $rows[] = [
+                    'user_id' => $ticket->assigned_to,
+                    'actor_id' => $actorId,
+                    'type' => 'ticket.assigned',
+                    'title' => 'Tiket Ditugaskan ke Anda',
+                    'body' => "{$actorName} menugaskan tiket {$ticket->ticket_code} kepada Anda",
+                    'url' => route('ticket.index'),
+                    'notifiable_type' => Ticket::class,
+                    'notifiable_id' => $ticket->id,
                 ];
             }
 

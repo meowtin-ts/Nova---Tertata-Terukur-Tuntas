@@ -85,6 +85,8 @@
     "project": "Project",
     "client": "Client",
     "mom": "Minutes of Meeting",
+    "mom_leave": "MoM Leave",
+    "ticket": "Ticketing",
     "manager_report": "Manager Report",
     "user_management": "User Management",
     "chatbot": "Chatbot",

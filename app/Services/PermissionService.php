@@ -58,6 +58,26 @@ class PermissionService
                     'manage_tasks' => 'Ubah status dan progres tugas',
                 ],
             ],
+            'mom_leaves' => [
+                'label' => 'Izin Tidak Mengikuti MoM',
+                'permissions' => [
+                    'view_mom_leave' => 'Ajukan & lihat izin tidak mengikuti MoM',
+                    'manage_mom_leave' => 'Setujui / tolak izin tidak mengikuti MoM',
+                ],
+            ],
+            'tickets' => [
+                'label' => 'Ticketing',
+                'permissions' => [
+                    'view_tickets' => 'Lihat & buat tiket',
+                    'manage_tickets' => 'Tangani dan ubah status tiket',
+                ],
+            ],
+            'project_members' => [
+                'label' => 'Anggota Project',
+                'permissions' => [
+                    'manage_project_members' => 'Tambah, ubah, hapus anggota project',
+                ],
+            ],
             'reports' => [
                 'label' => 'Manager Report',
                 'permissions' => [
@@ -127,6 +147,8 @@ class PermissionService
                 'view_mom',
                 'manage_mom',
                 'manage_tasks',
+                'view_mom_leave',
+                'view_tickets',
             ],
         ];
     }

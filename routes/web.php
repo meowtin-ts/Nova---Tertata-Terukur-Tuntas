@@ -10,6 +10,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ManagerReportController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MinutesOfMeetingController;
+use App\Http\Controllers\MomLeaveController;
+use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\TicketController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -180,6 +183,37 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage_tasks')->group(function () {
         Route::put('/project-task/{id}', [ProjectTaskController::class, 'updateStatus']);
         Route::put('/project-progress/{id}', [ProjectTaskController::class, 'updateProgres']);
+    });
+
+    // Izin Tidak Mengikuti MoM
+    Route::middleware('permission:view_mom_leave')->prefix('mom-leave')->group(function () {
+        Route::get('/', [MomLeaveController::class, 'index'])->name('mom-leave.index');
+        Route::get('/datatable', [MomLeaveController::class, 'datatable'])->name('mom-leave.datatable');
+        Route::post('/', [MomLeaveController::class, 'store'])->name('mom-leave.store');
+        Route::get('/{id}', [MomLeaveController::class, 'show'])->name('mom-leave.show');
+        Route::delete('/{id}', [MomLeaveController::class, 'destroy'])->name('mom-leave.destroy');
+    });
+    Route::put('/mom-leave/{id}/review', [MomLeaveController::class, 'review'])
+        ->middleware('permission:manage_mom_leave')
+        ->name('mom-leave.review');
+
+    // Ticketing
+    Route::middleware('permission:view_tickets')->prefix('ticket')->group(function () {
+        Route::get('/', [TicketController::class, 'index'])->name('ticket.index');
+        Route::get('/datatable', [TicketController::class, 'datatable'])->name('ticket.datatable');
+        Route::post('/', [TicketController::class, 'store'])->name('ticket.store');
+        Route::get('/{id}', [TicketController::class, 'show'])->name('ticket.show');
+        Route::delete('/{id}', [TicketController::class, 'destroy'])->name('ticket.destroy');
+    });
+    Route::put('/ticket/{id}', [TicketController::class, 'update'])
+        ->middleware('permission:manage_tickets')
+        ->name('ticket.update');
+
+    // Project Member Management
+    Route::middleware('permission:manage_project_members')->group(function () {
+        Route::post('/project/{project}/members', [ProjectMemberController::class, 'store'])->name('project.members.store');
+        Route::put('/project/members/{member}', [ProjectMemberController::class, 'update'])->name('project.members.update');
+        Route::delete('/project/members/{member}', [ProjectMemberController::class, 'destroy'])->name('project.members.destroy');
     });
 
     // Notification Routes (Modal & Bell Dropdown for all roles)
