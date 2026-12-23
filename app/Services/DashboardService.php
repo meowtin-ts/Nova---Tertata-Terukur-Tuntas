@@ -117,7 +117,7 @@ class DashboardService
         $targetTaskView = $this->presentTargetProjects($targetProjects);
         $staffSummary = $this->presentStaffSummary($targetTasks);
         $locale = in_array($user->setting?->language, ['id', 'en', 'su'], true) ? $user->setting->language : 'id';
-        $monthCards = $this->presentMonthCards($roleKey, $monthlyMomCount, $activeCount, $finishedCount, $planningCount, $activePct, $staffSummary, $locale);
+        $monthCards = $this->presentMonthCards($user, $roleKey, $monthlyMomCount, $activeCount, $finishedCount, $planningCount, $activePct, $staffSummary, $locale);
         $recentSectionTitle = match ($roleKey) {
             'staff' => 'Proyek Terkait Saya',
             'manager' => 'Proyek Tim Terakhir',
@@ -511,6 +511,7 @@ class DashboardService
     }
 
     private function presentMonthCards(
+        User $user,
         string $roleKey,
         int $monthlyMomCount,
         int $activeCount,
@@ -549,20 +550,20 @@ class DashboardService
                 'strokeDasharray' => number_format($strokeDash, 2, '.', '') . ' ' . number_format($circumference, 2, '.', ''),
                 'year' => now()->year,
                 'month' => now()->month,
-                'actions' => [
-                    [
+                'actions' => array_values(array_filter([
+                    $user->hasPermission('view_projects') ? [
                         'href' => route('project.index'),
                         'class' => 'btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
                         'label' => 'Lihat Semua Project',
                         'labelI18n' => 'dashboard.view_all_projects',
-                    ],
+                    ] : null,
                     [
                         'href' => route('chatbot.index'),
                         'class' => 'btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center px-3 h-40px',
                         'label' => 'AI Support',
                         'labelI18n' => 'dashboard.ai_support',
                     ],
-                ],
+                ])),
             ];
         }
 
@@ -590,23 +591,23 @@ class DashboardService
             'strokeDasharray' => number_format($strokeDash, 2, '.', '') . ' ' . number_format($circumference, 2, '.', ''),
             'year' => now()->year,
             'month' => now()->month,
-            'actions' => $roleKey === 'manager'
+            'actions' => array_values(array_filter($roleKey === 'manager'
                 ? [
-                    [
+                    $user->hasPermission('view_users') ? [
                         'href' => route('user-management'),
                         'class' => 'btn btn-light btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
                         'label' => 'User Management',
                         'labelI18n' => 'nav.user_management',
-                    ],
-                    [
+                    ] : null,
+                    $user->hasPermission('view_manager_report') ? [
                         'href' => route('manager-report'),
                         'class' => 'btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
                         'label' => 'Manager Report',
                         'labelI18n' => 'nav.manager_report',
-                    ],
+                    ] : null,
                 ]
                 : [
-                    [
+                    $user->hasPermission('view_mom') ? [
                         'href' => route('minutes-of-meeting.index'),
                         'class' => 'nova-icon-circle nova-icon-circle--dark text-decoration-none',
                         'iconClass' => 'ki-outline ki-message-edit fs-4 text-white',
@@ -614,14 +615,14 @@ class DashboardService
                         'titleI18n' => 'dashboard.view_all_moms',
                         'ariaLabel' => 'Lihat Semua MoM',
                         'ariaI18n' => 'dashboard.view_all_moms',
-                    ],
-                    [
+                    ] : null,
+                    $user->hasPermission('view_manager_report') ? [
                         'href' => route('manager-report'),
                         'class' => 'btn btn-primary btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 h-40px',
                         'label' => 'Manager Report',
                         'labelI18n' => 'nav.manager_report',
-                    ],
-                ],
+                    ] : null,
+                ])),
         ];
     }
 

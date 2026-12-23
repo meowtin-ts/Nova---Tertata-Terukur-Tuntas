@@ -150,9 +150,13 @@ class ClientController extends Controller
         $sortDir = $this->resolveSortDir($request);
         $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
 
-        $headers = ['No', 'Kode', 'Nama Client', 'Tipe', 'PIC', 'Email', 'Telepon', 'Alamat', 'Status'];
+        $isTemplate = $request->boolean('template');
         $rows = [];
-        if (! $request->boolean('template')) {
+        if ($isTemplate) {
+            // Template uses the same column keys that import() reads.
+            $headers = ['client_code', 'client_name', 'client_type', 'pic_name', 'email', 'phone', 'address', 'status'];
+        } else {
+            $headers = ['No', 'Kode', 'Nama Client', 'Tipe', 'PIC', 'Email', 'Telepon', 'Alamat', 'Status'];
             $index = 0;
             foreach ($query->cursor() as $client) {
                 $rows[] = [
@@ -169,7 +173,7 @@ class ClientController extends Controller
             }
         }
 
-        $filename = $request->boolean('template')
+        $filename = $isTemplate
             ? 'template-import-client.csv'
             : 'client-' . now()->format('Ymd-His') . '.csv';
 
@@ -200,8 +204,9 @@ class ClientController extends Controller
 
         foreach ($rows as $index => $row) {
             $line = $index + 2;
-            $name = trim((string) ($row['client_name'] ?? $row['nama_client'] ?? ''));
+            $name = trim((string) ($row['client_name'] ?? $row['nama_client'] ?? $row['nama'] ?? ''));
             if ($name === '') {
+                $errors[] = "Baris {$line}: client_name wajib diisi.";
                 $skipped++;
                 continue;
             }

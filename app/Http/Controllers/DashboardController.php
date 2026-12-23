@@ -20,6 +20,13 @@ class DashboardController extends Controller
     {
         $currentUser = Auth::user();
 
+        if (! $currentUser->hasPermission('manage_tasks')) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Anda tidak memiliki izin mengubah target.',
+            ], 403);
+        }
+
         if ($request->input('target_type') === 'project') {
             $project = Project::findOrFail($id);
             $isVisible = Project::query()

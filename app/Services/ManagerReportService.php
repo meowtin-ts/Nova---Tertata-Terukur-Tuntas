@@ -57,8 +57,8 @@ class ManagerReportService
         $projectQuery = Project::query();
         $momQuery = MinutesOfMeeting::query();
 
-        if ($user && $user->role === 'manager') {
-            $teamIds = $user->teamMemberIdsWithSelf();
+        if ($user) {
+            $teamIds = $user->role === 'manager' ? $user->teamMemberIdsWithSelf() : null;
             $projectQuery->visibleTo($user, $teamIds);
             $momQuery->visibleTo($user, $teamIds);
         }

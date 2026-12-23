@@ -28,6 +28,7 @@
                                 aria-pressed="{{ $task['is_done'] ? 'true' : 'false' }}"
                                 aria-label="Tandai {{ $task['nama'] }} selesai"
                                 data-i18n-aria="dashboard.target_toggle_aria"
+                                @disabled(!auth()->user()?->hasPermission('manage_tasks'))
                             >
                                 <span class="nova-goal-check {{ $task['is_done'] ? 'is-done' : '' }}" aria-hidden="true">
                                     @if ($task['is_done'])

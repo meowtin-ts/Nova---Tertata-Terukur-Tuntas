@@ -325,6 +325,14 @@ function handleNovaPageLoad() {
         // Global 419 CSRF handler: refresh token and retry
         if (window.jQuery) {
             window.jQuery(document).ajaxError(function(event, xhr, settings, thrownError) {
+                // Session expired: send the user back to login instead of leaving
+                // DataTables showing a raw "Ajax error" warning.
+                if (xhr.status === 401 && !settings._authRedirected) {
+                    settings._authRedirected = true;
+                    const intended = window.location.href;
+                    window.location.href = '/login?intended=' + encodeURIComponent(intended);
+                    return;
+                }
                 if (xhr.status === 419 && !settings._csrfRetried) {
                     fetch('/refresh-csrf')
                         .then(res => res.json())

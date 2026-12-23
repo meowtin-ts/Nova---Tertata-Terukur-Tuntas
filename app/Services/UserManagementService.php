@@ -161,7 +161,14 @@ class UserManagementService
             $validated['category'] = $validated['category'] ?? null;
         }
 
+        $roleChanged = ($validated['role'] ?? $target->role) !== $target->role;
+
         $target->update($validated);
+
+        if ($roleChanged) {
+            // A role change resets access to the defaults of the new role.
+            app(PermissionService::class)->resetForRole($target, (string) $validated['role']);
+        }
 
         return [
             'ok' => true,

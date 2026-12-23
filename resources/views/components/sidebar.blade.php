@@ -41,7 +41,7 @@
                 <span data-i18n="nav.dashboard">Dashboard</span>
             </a>
 
-            @can('manage-clients')
+            @can('view-clients')
                 <a href="{{ $sidebarNav['client']['url'] }}"
                     class="nova-nav-link {{ $sidebarNav['client']['active'] ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.client"
@@ -52,6 +52,7 @@
                 </a>
             @endcan
 
+            @can('view-projects')
             <a href="{{ $sidebarNav['project']['url'] }}"
                 class="nova-nav-link {{ $sidebarNav['project']['active'] ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.project"
@@ -60,7 +61,9 @@
                 <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
                 <span data-i18n="nav.project">Project</span>
             </a>
+            @endcan
 
+            @can('view-mom')
             <a href="{{ $sidebarNav['mom']['url'] }}"
                 class="nova-nav-link {{ $sidebarNav['mom']['active'] ? 'is-active' : '' }}"
                 data-nova-sidebar-i18n="nav.mom"
@@ -69,6 +72,7 @@
                 <i class="ki-outline ki-message-edit" aria-hidden="true"></i>
                 <span data-i18n="nav.mom">Minutes of Meeting</span>
             </a>
+            @endcan
 
             @can('view-manager-report')
                 <a href="{{ $sidebarNav['manager_report']['url'] }}"

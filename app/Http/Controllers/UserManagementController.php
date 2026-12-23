@@ -201,9 +201,13 @@ class UserManagementController extends Controller
         $sortDir = $this->resolveSortDir($request);
         $query->orderBy('created_at', $sortDir)->orderBy('id', $sortDir);
 
-        $headers = ['No', 'Nama', 'Email', 'Role', 'Kategori', 'PIC', 'Dibuat'];
+        $isTemplate = $request->boolean('template');
         $rows = [];
-        if (! $request->boolean('template')) {
+        if ($isTemplate) {
+            // Template uses the same column keys that import() reads.
+            $headers = ['name', 'email', 'role', 'category', 'pic_user', 'manager_email', 'password'];
+        } else {
+            $headers = ['No', 'Nama', 'Email', 'Role', 'Kategori', 'PIC', 'Dibuat'];
             $index = 0;
             foreach ($query->cursor() as $userRow) {
                 $rows[] = [
@@ -218,7 +222,7 @@ class UserManagementController extends Controller
             }
         }
 
-        $filename = $request->boolean('template')
+        $filename = $isTemplate
             ? 'template-import-user.csv'
             : 'user-' . now()->format('Ymd-His') . '.csv';
 

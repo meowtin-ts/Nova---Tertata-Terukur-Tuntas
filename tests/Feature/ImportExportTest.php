@@ -142,6 +142,47 @@ class ImportExportTest extends TestCase
         ]);
     }
 
+    public function test_import_templates_match_import_columns(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        $templates = [
+            'user-management.export' => 'name,email,role,category,pic_user,manager_email,password',
+            'client.export' => 'client_code,client_name,client_type,pic_name,email,phone,address,status',
+            'project.export' => 'project_name,client_name,status,phase,priority,progress,start_date,end_date,pic_internal',
+            'minutes-of-meeting.export' => 'project_name,topic,category,meeting_date,meeting_time,location,discussion_result,note',
+        ];
+
+        foreach ($templates as $route => $expectedHeader) {
+            $res = $this->actingAs($manager)->get(route($route, ['template' => 1]));
+            $res->assertOk();
+            $firstLine = trim(preg_replace('/^\xEF\xBB\xBF/', '', $res->streamedContent()));
+            $this->assertSame($expectedHeader, $firstLine, $route);
+        }
+    }
+
+    public function test_project_import_accepts_exported_indonesian_headers(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        Client::factory()->create(['client_name' => 'PT Header Ekspor']);
+
+        $csv = "No,Kode Project,Nama Project,Client,Phase,Status,Prioritas,Progres (%),Tanggal Mulai,Tenggat,PIC Internal,Dibuat Oleh\n"
+            . "1,PRJ-2026-777,Proyek Header,PT Header Ekspor,pelaksanaan,running,high,55,2026-03-01,2026-09-30,Budi,Manager\n";
+
+        $res = $this->actingAs($manager)->post(route('project.import'), [
+            'file' => $this->csv('projects.csv', $csv),
+        ], ['Accept' => 'application/json']);
+
+        $res->assertOk()->assertJsonPath('status', true)->assertJsonPath('created', 1);
+
+        $project = Project::where('project_code', 'PRJ-2026-777')->firstOrFail();
+        $this->assertSame('high', $project->priority);
+        $this->assertSame(55, $project->progress);
+        $this->assertSame('2026-03-01', $project->start_date->format('Y-m-d'));
+        $this->assertSame('2026-09-30', $project->end_date->format('Y-m-d'));
+        $this->assertSame('Budi', $project->pic_internal);
+    }
+
     public function test_manager_report_export_pdf_returns_pdf_file(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);

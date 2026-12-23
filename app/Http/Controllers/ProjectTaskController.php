@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Services\NotificationService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ProjectTaskController extends Controller
 {
@@ -14,6 +15,14 @@ class ProjectTaskController extends Controller
     {
         $currentUser = Auth::user();
         $task = ProjectTask::findOrFail($id);
+
+        if (Gate::forUser($currentUser)->denies('update', $task)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Anda tidak memiliki akses untuk mengubah tugas ini.'
+            ], 403);
+        }
+
         $nextStatus = (string) $request->validated('status');
 
         $previousStatus = null;
@@ -41,6 +50,14 @@ class ProjectTaskController extends Controller
     {
         $currentUser = Auth::user();
         $task = ProjectTask::findOrFail($id);
+
+        if (Gate::forUser($currentUser)->denies('update', $task)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Anda tidak memiliki akses untuk mengubah tugas ini.'
+            ], 403);
+        }
+
         $projectId = $task->project_id;
 
         $totalTasks = ProjectTask::where('project_id', $projectId)->count();

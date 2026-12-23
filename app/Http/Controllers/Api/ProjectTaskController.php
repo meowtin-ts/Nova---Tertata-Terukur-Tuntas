@@ -7,12 +7,21 @@ use App\Http\Requests\Project\UpdateProjectTaskStatusRequest;
 use App\Models\ProjectTask;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ProjectTaskController extends Controller
 {
     public function updateStatus(UpdateProjectTaskStatusRequest $request, int $id): JsonResponse
     {
         $task = ProjectTask::findOrFail($id);
+
+        if (Gate::forUser($request->user())->denies('update', $task)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Anda tidak memiliki akses untuk mengubah tugas ini.',
+            ], 403);
+        }
+
         $task->update([
             'status' => $request->validated('status'),
         ]);
@@ -45,6 +54,14 @@ class ProjectTaskController extends Controller
         ]);
 
         $task = ProjectTask::findOrFail($id);
+
+        if (Gate::forUser($request->user())->denies('update', $task)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Anda tidak memiliki akses untuk mengubah tugas ini.',
+            ], 403);
+        }
+
         $task->update([
             'progress' => $validated['progress'],
         ]);

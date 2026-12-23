@@ -128,12 +128,16 @@
                                     <td>{{ $task->assignee_names_label }}</td>
                                     <td>{{ $task->deadline_label }}</td>
                                     <td>
-                                        <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
-                                            <option value="planning" {{ $task->status === 'planning' ? 'selected' : '' }}>Planning</option>
-                                            <option value="running" {{ $task->status === 'running' ? 'selected' : '' }}>Running</option>
-                                            <option value="completed" {{ $task->status === 'completed' ? 'selected' : '' }}>Selesai (Done)</option>
-                                            <option value="cancelled" {{ $task->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                        </select>
+                                        @can('manage-tasks')
+                                            <select class="form-select form-select-sm form-select-solid js-show-task-status nova-min-w-140" data-task-id="{{ $task->id }}">
+                                                <option value="planning" {{ $task->status === 'planning' ? 'selected' : '' }}>Planning</option>
+                                                <option value="running" {{ $task->status === 'running' ? 'selected' : '' }}>Running</option>
+                                                <option value="completed" {{ $task->status === 'completed' ? 'selected' : '' }}>Selesai (Done)</option>
+                                                <option value="cancelled" {{ $task->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                            </select>
+                                        @else
+                                            <span class="badge {{ $task->status_badge_class }}">{{ $task->status_label }}</span>
+                                        @endcan
                                     </td>
                                 </tr>
                                 @endforeach

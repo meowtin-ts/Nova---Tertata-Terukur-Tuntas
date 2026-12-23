@@ -180,7 +180,7 @@ class ProjectController extends Controller
                     'i18n' => 'common.view',
                 ];
 
-                if ($user->role !== 'staff') {
+                if ($user->hasPermission('manage_projects')) {
                     $buttons[] = [
                         'type' => 'edit',
                         'class' => 'btn-edit',
@@ -210,13 +210,19 @@ class ProjectController extends Controller
     {
         $query = $this->projectFilterQuery($request, true);
 
-        $headers = [
-            'No', 'Kode Project', 'Nama Project', 'Client', 'Phase', 'Status',
-            'Prioritas', 'Progres (%)', 'Tanggal Mulai', 'Tenggat', 'PIC Internal', 'Dibuat Oleh',
-        ];
-
+        $isTemplate = $request->boolean('template');
         $rows = [];
-        if (! $request->boolean('template')) {
+        if ($isTemplate) {
+            // Template uses the same column keys that import() reads.
+            $headers = [
+                'project_name', 'client_name', 'status', 'phase', 'priority',
+                'progress', 'start_date', 'end_date', 'pic_internal',
+            ];
+        } else {
+            $headers = [
+                'No', 'Kode Project', 'Nama Project', 'Client', 'Phase', 'Status',
+                'Prioritas', 'Progres (%)', 'Tanggal Mulai', 'Tenggat', 'PIC Internal', 'Dibuat Oleh',
+            ];
             $index = 0;
             foreach ($query->cursor() as $project) {
                 $rows[] = [
@@ -236,7 +242,7 @@ class ProjectController extends Controller
             }
         }
 
-        $filename = $request->boolean('template')
+        $filename = $isTemplate
             ? 'template-import-project.csv'
             : 'project-' . now()->format('Ymd-His') . '.csv';
 
@@ -273,8 +279,9 @@ class ProjectController extends Controller
 
         foreach ($rows as $index => $row) {
             $line = $index + 2;
-            $name = trim((string) ($row['project_name'] ?? $row['nama_project'] ?? ''));
+            $name = trim((string) ($row['project_name'] ?? $row['nama_project'] ?? $row['nama'] ?? ''));
             if ($name === '') {
+                $errors[] = "Baris {$line}: project_name wajib diisi.";
                 $skipped++;
                 continue;
             }
@@ -297,7 +304,7 @@ class ProjectController extends Controller
                 $phase = 'pra';
             }
 
-            $priority = strtolower(trim((string) ($row['priority'] ?? 'medium')));
+            $priority = strtolower(trim((string) ($row['priority'] ?? $row['prioritas'] ?? 'medium')));
             if (! in_array($priority, ['low', 'medium', 'high'], true)) {
                 $priority = 'medium';
             }
@@ -319,14 +326,14 @@ class ProjectController extends Controller
                     'project_code' => $code,
                     'project_name' => $name,
                     'client_id' => $clientId,
-                    'description' => $row['description'] ?? null,
-                    'start_date' => $this->parseCsvDate($row['start_date'] ?? null),
+                    'description' => $row['description'] ?? $row['deskripsi'] ?? null,
+                    'start_date' => $this->parseCsvDate($row['start_date'] ?? $row['tanggal_mulai'] ?? null),
                     'end_date' => $this->parseCsvDate($row['end_date'] ?? $row['tenggat'] ?? null),
                     'status' => $status,
                     'phase' => $phase,
                     'priority' => $priority,
                     'progress' => max(0, min(100, (int) ($row['progress'] ?? $row['progres'] ?? 0))),
-                    'pic_internal' => $row['pic_internal'] ?? null,
+                    'pic_internal' => $row['pic_internal'] ?? $row['pic'] ?? null,
                     'created_by' => Auth::id(),
                     'updated_by' => Auth::id(),
                 ]);

@@ -49,7 +49,7 @@
             </div>
         @endforelse
 
-        @can('manage-projects')
+        @can('manage-mom')
             <a href="{{ route('minutes-of-meeting.create') }}" class="nova-task-add">
                 <span class="fs-4 lh-1">+</span>
                 <span data-i18n="dashboard.add_mom">Tambah MoM</span>

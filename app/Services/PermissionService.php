@@ -210,6 +210,20 @@ class PermissionService
     }
 
     /**
+     * Replace a user's permissions with the defaults of the given role.
+     */
+    public function resetForRole(User $user, string $role): void
+    {
+        $keys = $this->permissionsForRole($role);
+
+        if ($keys === []) {
+            $keys = self::defaults()[$role] ?? [];
+        }
+
+        $this->syncUser((int) $user->id, $keys);
+    }
+
+    /**
      * Give a brand new user the default permissions of their role.
      */
     public function seedDefaultsFor(User $user): void

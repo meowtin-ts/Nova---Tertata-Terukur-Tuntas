@@ -17,10 +17,13 @@
                 </div>
                 <div class="modal-body">
                     <p class="text-muted fs-8 mb-3">
-                        Unggah file CSV (baris pertama berisi nama kolom).
+                        Unggah file CSV. Baris pertama berisi nama kolom, data dimulai dari baris kedua.
+                        Pemisah koma (,) atau titik koma (;) didukung. Tanggal memakai format YYYY-MM-DD.
                         @if (!empty($columns))
                             Kolom yang dikenali: <code>{{ implode(', ', $columns) }}</code>.
                         @endif
+                        Kolom <code>category</code> untuk user hanya dipakai jika <code>role</code> = <code>staff</code>.
+                        Role yang dipakai di kode: <code>manager</code> atau <code>staff</code>.
                     </p>
                     <input type="file" name="file" accept=".csv,text/csv" class="form-control form-control-solid" required>
                     @if ($templateUrl)

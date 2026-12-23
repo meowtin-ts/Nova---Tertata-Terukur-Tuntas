@@ -148,12 +148,18 @@ class MinutesOfMeetingController extends Controller
             ->orderBy('meeting_time', $sortDir)
             ->orderBy('id', $sortDir);
 
-        $headers = ['No', 'Project', 'Kategori', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Status'];
+        $isTemplate = $request->boolean('template');
         $rows = [];
-        if (! $request->boolean('template')) {
+        if ($isTemplate) {
+            // Template uses the same column keys that import() reads.
+            $headers = [
+                'project_name', 'topic', 'category', 'meeting_date', 'meeting_time',
+                'location', 'discussion_result', 'note',
+            ];
+        } else {
+            $headers = ['No', 'Project', 'Kategori', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Status'];
             $index = 0;
             foreach ($query->cursor() as $mom) {
-                $category = self::CATEGORY_LABELS[$mom->category ?? 'notulensi'][0] ?? 'Notulensi Rapat';
                 $rows[] = [
                     ++$index,
                     $mom->project->project_name ?? '-',
@@ -167,7 +173,7 @@ class MinutesOfMeetingController extends Controller
             }
         }
 
-        $filename = $request->boolean('template')
+        $filename = $isTemplate
             ? 'template-import-mom.csv'
             : 'minutes-of-meeting-' . now()->format('Ymd-His') . '.csv';
 

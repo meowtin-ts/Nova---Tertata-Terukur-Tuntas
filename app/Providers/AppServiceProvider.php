@@ -46,8 +46,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ProjectTask::class, ProjectTaskPolicy::class);
 
         $permissionGates = [
+            'view-clients' => 'view_clients',
             'manage-clients' => 'manage_clients',
+            'view-projects' => 'view_projects',
             'manage-projects' => 'manage_projects',
+            'view-mom' => 'view_mom',
+            'manage-mom' => 'manage_mom',
+            'manage-tasks' => 'manage_tasks',
             'manage-settings' => 'manage_settings',
             'manage-users' => 'manage_users',
             'manage-permissions' => 'manage_permissions',

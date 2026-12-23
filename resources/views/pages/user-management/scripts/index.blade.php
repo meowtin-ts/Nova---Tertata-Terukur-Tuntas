@@ -1,6 +1,10 @@
 <script>
 window.__novaPageHandlers = window.__novaPageHandlers || {};
 window.__novaPageHandlers['user-index'] = function (pageEl) {
+    if (!window.NovaUI || !window.NovaI18n || !window.jQuery) {
+        console.warn('NovaUI dependencies not ready');
+        return;
+    }
     const tableEl = document.getElementById('tableUsers');
     if (!tableEl || tableEl.dataset.novaPageInit === 'true') return;
     tableEl.dataset.novaPageInit = 'true';
@@ -44,12 +48,25 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
         language: window.NovaUI.datatableLanguage('User tidak ditemukan', 'Coba ubah kata kunci pencarian atau filter Anda.'),
         ajax: {
             url: datatableUrl,
+            type: 'GET',
             data: (d) => {
                 d.search_query = state.search;
                 d.role = state.role;
                 d.category = state.category;
                 d.date_range = state.date_range;
                 d.sort_dir = state.sort;
+            },
+            error: (xhr) => {
+                if (xhr && xhr.status === 401) return;
+                const toastMsg = window.NovaUI.extractErrorMessage(xhr, t('common.load_failed'));
+                const detailMsg = window.NovaUI.extractErrorMessage(xhr, t('common.load_failed_desc'));
+                window.NovaUI.renderDataTableError(tableEl, {
+                    message: detailMsg,
+                    onRetry: () => {
+                        $('#tableUsers').DataTable().ajax.reload();
+                    },
+                });
+                window.mandalaToast(toastMsg, 'error');
             },
         },
         columns: [
@@ -65,6 +82,10 @@ window.__novaPageHandlers['user-index'] = function (pageEl) {
             if (window.NovaI18n) window.NovaI18n.apply(document.getElementById('tableUsers'));
             $('[data-bs-toggle="tooltip"]').tooltip();
         },
+    });
+
+    $(tableEl).off('preXhr.userTableError').on('preXhr.userTableError', () => {
+        tableEl.querySelectorAll('tbody .nova-dt-error-row').forEach((row) => row.remove());
     });
 
     function syncAndReload() {

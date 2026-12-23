@@ -41,6 +41,7 @@
         @hasSection('action')
             @yield('action')
         @else
+            @canany(['manage-projects', 'manage-mom', 'manage-users'])
             <div class="dropdown">
                 <button
                     type="button"
@@ -64,12 +65,14 @@
                             </a>
                         </li>
                     @endcan
-                    <li>
-                        <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('minutes-of-meeting.create') }}">
-                            <i class="ki-outline ki-message-edit me-2" aria-hidden="true"></i>
-                            <span data-i18n="header.new_mom">Minutes of Meeting</span>
-                        </a>
-                    </li>
+                    @can('manage-mom')
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('minutes-of-meeting.create') }}">
+                                <i class="ki-outline ki-message-edit me-2" aria-hidden="true"></i>
+                                <span data-i18n="header.new_mom">Minutes of Meeting</span>
+                            </a>
+                        </li>
+                    @endcan
                     @can('manage-users')
                         <li>
                             <a class="dropdown-item rounded-3 py-2 px-3 fw-medium" href="{{ route('user-management.create') }}">
@@ -80,6 +83,7 @@
                     @endcan
                 </ul>
             </div>
+            @endcanany
         @endif
 
         <button
