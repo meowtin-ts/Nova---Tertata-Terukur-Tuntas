@@ -25,6 +25,7 @@ class MomLeaveController extends Controller
             ->get()
             ->map(fn (MinutesOfMeeting $mom) => [
                 'id' => $mom->id,
+                'project_id' => $mom->project_id,
                 'topic' => $mom->topic ?: 'MoM #' . $mom->id,
                 'project_name' => $mom->project->project_name ?? '-',
                 'meeting_date' => $mom->meeting_date ? $mom->meeting_date->format('Y-m-d') : '',

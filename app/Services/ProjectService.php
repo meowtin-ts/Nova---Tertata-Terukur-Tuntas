@@ -309,7 +309,15 @@ class ProjectService
                 continue;
             }
 
-            $existingTask = !empty($taskItem['id']) ? ProjectTask::with('assignees:id')->find($taskItem['id']) : null;
+            $existingTask = !empty($taskItem['id'])
+                ? ProjectTask::with('assignees:id')->where('project_id', $project->id)->find($taskItem['id'])
+                : null;
+
+            // Jangan mengubah task milik project lain lewat id yang dikirim dari form.
+            if (!empty($taskItem['id']) && !$existingTask) {
+                continue;
+            }
+
             $nextTaskStatus = $taskItem['status'] ?? ($existingTask->status ?? 'planning');
             $prevTaskStatus = null;
 
@@ -332,9 +340,10 @@ class ProjectService
                 'user_id' => $assigneeIds[0],
             ];
 
-            if (!empty($taskItem['id'])) {
-                $oldIds = $existingTask ? $existingTask->assigneeIds() : [];
-                $task = ProjectTask::updateOrCreate(['id' => $taskItem['id']], $taskPayload);
+            if ($existingTask) {
+                $oldIds = $existingTask->assigneeIds();
+                $existingTask->update($taskPayload);
+                $task = $existingTask;
                 $task->assignees()->sync($assigneeIds);
 
                 $addedIds = array_values(array_diff($assigneeIds, $oldIds));

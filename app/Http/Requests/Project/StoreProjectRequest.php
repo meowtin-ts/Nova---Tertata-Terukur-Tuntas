@@ -16,7 +16,7 @@ class StoreProjectRequest extends LocalizedFormRequest
     {
         return [
             'project_name' => ['required'],
-            'client_id' => ['required'],
+            'client_id' => ['required', 'exists:clients,id'],
             'progress' => ['nullable', 'integer', 'min:0', 'max:100'],
             'client_documents.*.project_file' => ['nullable', 'file', 'mimes:' . MediaStorage::DOCUMENT_EXTENSIONS, 'max:10240'],
             'client_documents.*.document_name' => ['nullable', 'string', 'max:255'],

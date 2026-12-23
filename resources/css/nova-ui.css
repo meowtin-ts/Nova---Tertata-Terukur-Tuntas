@@ -7,7 +7,6 @@
 @import "./components/ui-core.css";
 @import "./pages/dashboard/dashboard.css";
 @import "./components/form-controls.css";
-@import "./layout/responsive.css";
 @import "./pages/auth/login.css";
 @import "./layout/footer.css";
 @import "./pages/profile/profile.css";
@@ -20,3 +19,4 @@
 @import "./pages/errors/error-403.css";
 @import "./components/utilities.css";
 @import "./components/bali-batik.css";
+@import "./layout/responsive.css";

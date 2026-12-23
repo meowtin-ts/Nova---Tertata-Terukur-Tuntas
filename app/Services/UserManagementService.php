@@ -188,6 +188,8 @@ class UserManagementService
                 ['projects', 'updated_by'],
                 ['project_tasks', 'updated_by'],
                 ['project_tasks', 'user_id'],
+                ['tickets', 'assigned_to'],
+                ['mom_leaves', 'reviewed_by'],
                 ['notifications', 'actor_id'],
                 ['audio_tracks', 'uploaded_by'],
                 ['app_settings', 'updated_by'],
@@ -204,6 +206,9 @@ class UserManagementService
                 ['user_settings', 'user_id'],
                 ['chatbot_messages', 'user_id'],
                 ['chatbot_conversations', 'user_id'],
+                ['tickets', 'created_by'],
+                ['mom_leaves', 'user_id'],
+                ['project_members', 'user_id'],
                 ['sessions', 'user_id'],
             ];
 
