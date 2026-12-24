@@ -157,8 +157,7 @@
                 <div class="card h-100">
                     <div class="card-body d-flex flex-column justify-content-between gap-4">
                         <div>
-                            <h3 class="nova-card-title mb-1" data-i18n="profile.preferences">Preferensi Tampilan &amp; Bahasa</h3>
-                            <p class="text-muted fs-8 mb-0" data-i18n="profile.preferences_sub">Pengaturan disimpan secara otomatis di browser Anda</p>
+                            <h3 class="nova-card-title mb-0" data-i18n="profile.preferences">Preferensi Tampilan &amp; Bahasa</h3>
                         </div>
 
                         <div class="d-flex flex-column gap-4">
@@ -249,8 +248,6 @@
                     prefix="profile"
                     title-i18n="profile.playlist_title"
                     title-text="Playlist Musik"
-                    sub-i18n="settings.playlist_dnd_sub"
-                    sub-text="Seret &amp; lepas file musik atau seret urutan lagu untuk mengatur playlist musik latar akun Anda (maksimal 10 MB per file)"
                 />
             </div>
         </div>

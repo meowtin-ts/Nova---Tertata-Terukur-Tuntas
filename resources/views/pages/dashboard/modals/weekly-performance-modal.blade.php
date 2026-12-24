@@ -5,8 +5,7 @@
             <div class="modal-header">
                 <div>
                     <h2 class="fw-bold mb-1 fs-4" id="modalWeeklyPerformanceLabel" data-i18n="dashboard.weekly_modal_title">Statistik Kinerja Mingguan Seluruh Role</h2>
-                    <div class="text-muted fs-8" data-i18n="dashboard.weekly_modal_desc">Pantau produktivitas proyek, MoM, dan penyelesaian tugas berdasarkan kategori role</div>
-                </div>
+                    </div>
                 <button type="button" class="btn btn-icon btn-sm btn-light" data-bs-dismiss="modal" aria-label="Tutup" data-i18n-aria="common.close">✕</button>
             </div>
 

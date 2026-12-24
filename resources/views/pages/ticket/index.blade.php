@@ -14,9 +14,7 @@
 <div class="d-flex flex-column gap-4">
     <x-ui.batik-hero
         title="Pusat Bantuan Tim"
-        subtitle="Laporkan masalah atau ajukan permintaan. Tim akan menindaklanjuti tiket Anda sampai selesai."
         title-i18n="ticket.hero_title"
-        subtitle-i18n="ticket.hero_subtitle"
     />
 
     <div class="row g-4">
@@ -62,9 +60,6 @@
         <div class="card-header border-0 pt-6">
             <div class="card-title flex-column align-items-start gap-1">
                 <h3 class="fw-bold" data-i18n="ticket.title">Daftar Tiket</h3>
-                <p class="text-muted fs-8 mb-0" data-i18n="ticket.subtitle">
-                    Pantau status laporan masalah dan permintaan Anda di satu tempat.
-                </p>
             </div>
         </div>
 

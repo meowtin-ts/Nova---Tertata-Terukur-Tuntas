@@ -5,8 +5,7 @@
         <div class="card-header border-0 pt-6">
             <div class="card-title">
                 <div>
-                    <h3 class="fw-bold mb-1">Hak Akses User</h3>
-                    <div class="text-muted fs-7">Pilih user dulu, lalu centang fitur yang boleh dipakai user tersebut.</div>
+                    <h3 class="fw-bold mb-0">Hak Akses User</h3>
                 </div>
             </div>
         </div>

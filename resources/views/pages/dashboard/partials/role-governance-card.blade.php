@@ -4,7 +4,6 @@
             <div class="nova-card-head">
                 <div>
                     <h2 class="nova-card-title" data-i18n="dashboard.role_governance_title">Distribusi Akun & Tata Kelola Role</h2>
-                    <div class="text-muted fs-8" data-i18n="dashboard.role_governance_desc">Klik untuk melihat statistik kinerja per role secara detail</div>
                 </div>
                 <a href="{{ route('user-management') }}" class="btn btn-light btn-sm" data-nova-stop-propagation data-i18n="dashboard.manage_accounts">Kelola Akun</a>
             </div>

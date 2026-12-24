@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <g id="half" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82">
+      <path d="M90 10 L100 26 H90 L106 40 H90"/>
+      <path d="M90 40 L78 40 L86 30" fill="#ffffff" fill-opacity="0.18"/>
+      <path d="M88 56 C66 52 46 62 42 82 C40 94 46 104 54 110 C56 124 66 140 88 148" fill="#ffffff" fill-opacity="0.14"/>
+      <path d="M44 84 C32 80 24 90 30 102 C34 110 44 108 48 100" fill="#ffffff" fill-opacity="0.12"/>
+      <circle cx="36" cy="94" r="3" fill="#ffffff" stroke="none" fill-opacity="0.6"/>
+      <path d="M52 72 C60 62 76 62 84 70" stroke-width="2.6"/>
+      <circle cx="68" cy="84" r="10" fill="#ffffff" fill-opacity="0.3"/>
+      <circle cx="68" cy="84" r="4.2" fill="#ffffff" stroke="none"/>
+      <path d="M56 96 C62 100 72 100 78 96" stroke-width="1.6"/>
+      <path d="M84 92 C80 102 80 110 88 114" stroke-width="1.8"/>
+      <path d="M56 112 C62 118 72 122 80 122" stroke-width="1.8"/>
+      <path d="M70 130 C78 138 84 140 90 138" stroke-width="2.4"/>
+      <path d="M76 132 L72 146 L82 140" fill="#ffffff" fill-opacity="0.55"/>
+      <path d="M82 154 C86 158 88 160 90 160" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <use href="#half"/>
+  <use href="#half" transform="translate(180 0) scale(-1 1)"/>
+  <path d="M90 4 L96 14 H84 Z" fill="#f2c230" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.8" stroke-linejoin="round"/>
+  <circle cx="90" cy="166" r="5" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.8"/>
+</svg>

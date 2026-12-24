@@ -71,7 +71,6 @@
                     <div class="nova-card-head">
                         <div>
                             <h2 class="nova-card-title" data-i18n="dashboard.upcoming_deadlines">Tenggat Waktu Mendatang</h2>
-                            <div class="text-muted fs-8" data-i18n="dashboard.upcoming_deadlines_desc">Daftar prioritas tugas Anda berdasarkan batas waktu terdekat</div>
                         </div>
                         <a href="{{ route('project.index') }}" class="btn btn-light btn-sm">
                             <span data-i18n="dashboard.view_projects">Lihat Project</span> &rsaquo;

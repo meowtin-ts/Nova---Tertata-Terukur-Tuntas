@@ -117,7 +117,7 @@
                             id="novaChatInput"
                             rows="2"
                             class="form-control form-control-solid nova-resize-none nova-chat-input-field"
-                            placeholder="Ketik pertanyaan Anda di sini... (Enter untuk kirim, Shift+Enter baris baru)"
+                            placeholder="Ketik pertanyaan Anda di sini..."
                             data-i18n-placeholder="chatbot.input_placeholder"
                             required
                         ></textarea>

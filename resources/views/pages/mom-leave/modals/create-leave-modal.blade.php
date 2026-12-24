@@ -22,7 +22,6 @@
                                     >{{ $mom['label'] }}</option>
                                 @endforeach
                             </select>
-                            <div class="form-text" data-i18n="mom_leave.field_mom_hint">Jika MoM belum ada, cukup isi project dan tanggal meeting di bawah.</div>
                             <div class="invalid-feedback" data-error-for="minutes_of_meeting_id"></div>
                         </div>
 

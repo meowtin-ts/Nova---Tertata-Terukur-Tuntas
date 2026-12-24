@@ -14,48 +14,13 @@
 <div class="d-flex flex-column gap-4">
     <x-ui.batik-hero
         title="Izin Tidak Mengikuti MoM"
-        subtitle="Berhalangan hadir di meeting? Ajukan izin di sini agar manager tahu dan bisa menyetujuinya."
         title-i18n="mom_leave.hero_title"
-        subtitle-i18n="mom_leave.hero_subtitle"
     />
-
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="nova-stat-card h-100">
-                <span class="nova-stat-card__icon"><i class="ki-outline ki-calendar-remove" aria-hidden="true"></i></span>
-                <div class="d-flex flex-column">
-                    <span class="fw-bold fs-6" data-i18n="mom_leave.step_1_title">Pilih Meeting</span>
-                    <span class="nova-stat-card__label" data-i18n="mom_leave.step_1_desc">Pilih MoM atau isi tanggal meeting.</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="nova-stat-card h-100">
-                <span class="nova-stat-card__icon"><i class="ki-outline ki-notepad" aria-hidden="true"></i></span>
-                <div class="d-flex flex-column">
-                    <span class="fw-bold fs-6" data-i18n="mom_leave.step_2_title">Tulis Alasan</span>
-                    <span class="nova-stat-card__label" data-i18n="mom_leave.step_2_desc">Jelaskan kenapa Anda tidak bisa hadir.</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="nova-stat-card h-100">
-                <span class="nova-stat-card__icon"><i class="ki-outline ki-check-square" aria-hidden="true"></i></span>
-                <div class="d-flex flex-column">
-                    <span class="fw-bold fs-6" data-i18n="mom_leave.step_3_title">Tunggu Persetujuan</span>
-                    <span class="nova-stat-card__label" data-i18n="mom_leave.step_3_desc">Manager akan menyetujui atau menolak.</span>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div class="card nova-datatable-card">
         <div class="card-header border-0 pt-6">
             <div class="card-title flex-column align-items-start gap-1">
                 <h3 class="fw-bold" data-i18n="mom_leave.title">Daftar Izin Tidak Mengikuti MoM</h3>
-                <p class="text-muted fs-8 mb-0" data-i18n="mom_leave.subtitle">
-                    Riwayat pengajuan izin Anda beserta status persetujuan manager.
-                </p>
             </div>
         </div>
 

@@ -20,8 +20,7 @@
             <div class="card h-100">
                 <div class="card-header border-0 pt-6 d-flex align-items-center justify-content-between">
                     <div>
-                        <h3 class="nova-card-title mb-1" data-i18n="settings.preferences_title">Preferensi Tampilan &amp; Bahasa</h3>
-                        <p class="text-muted fs-8 mb-0" data-i18n="settings.preferences_sub">Sesuaikan tema tampilan, bahasa antarmuka, zona waktu, preferensi notifikasi, dan daftar putar musik latar akun Anda dalam satu menu terpadu.</p>
+                        <h3 class="nova-card-title mb-0" data-i18n="settings.preferences_title">Preferensi Tampilan &amp; Bahasa</h3>
                     </div>
                     <button type="button" id="btnResetPreferences" class="btn btn-light btn-sm" data-i18n="settings.reset_defaults">
                         Reset Default
@@ -167,7 +166,7 @@
         </div>
     </div>
 
-    {{-- ROW 2: WORKSPACE / APP SETTINGS CRUD TABLE (ADMIN & MANAGER) --}}
+    {{-- ROW 2: WORKSPACE / APP SETTINGS CRUD TABLE (MANAGER) --}}
     @can('manage-settings')
         <div class="card nova-datatable-card">
             <div class="card-header border-0 pt-6">

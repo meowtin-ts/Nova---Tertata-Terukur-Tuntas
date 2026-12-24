@@ -51,7 +51,6 @@
                     <div class="text-muted fs-8">
                         <span data-i18n="profile.allowed_formats">Format yang didukung: JPG, PNG, WEBP, GIF.</span>
                         <span class="ms-1" data-i18n="profile.max_size_banner">Ukuran maksimal banner: 8 MB.</span>
-                        <div class="mt-1" data-i18n="profile.banner_hint">Geser gambar untuk mengatur posisi</div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <label class="btn btn-primary btn-sm mb-0 cursor-pointer" for="bannerInput">
@@ -77,8 +76,7 @@
         <div class="card">
             <div class="card-header border-0 pt-6">
                 <div>
-                    <h3 class="nova-card-title mb-1" data-i18n="profile.photo_title">Foto / GIF Profil</h3>
-                    <p class="text-muted fs-8 mb-0" data-i18n="profile.photo_sub">Mendukung gambar statis maupun GIF animasi</p>
+                    <h3 class="nova-card-title mb-0" data-i18n="profile.photo_title">Foto / GIF Profil</h3>
                 </div>
             </div>
             <div class="card-body pt-2">
@@ -100,7 +98,6 @@
                         <div class="text-muted fs-8 mb-3">
                             <div data-i18n="profile.allowed_formats">Format yang didukung: JPG, PNG, WEBP, GIF.</div>
                             <div data-i18n="profile.max_size_photo">Ukuran maksimal foto: 5 MB.</div>
-                            <div class="mt-1" data-i18n="profile.circular_hint">Gunakan tombol Atur Posisi untuk zoom dan reposisi</div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
@@ -129,7 +126,6 @@
             <div class="card-header border-0 pt-6">
                 <div>
                     <h3 class="nova-card-title mb-1" data-i18n="profile.personal_info">Informasi Pribadi</h3>
-                    <p class="text-muted fs-8 mb-0" data-i18n="profile.personal_info_sub">Perbarui detail profil Anda</p>
                 </div>
             </div>
             <div class="card-body">
@@ -168,7 +164,6 @@
                         <label class="form-label fw-semibold" for="profileRole" data-i18n="profile.role">Role</label>
                         <input type="text" id="profileRole" class="form-control form-control-solid view-field"
                             value="{{ $user->role_label }}" readonly>
-                        <div class="form-text" data-i18n="profile.role_hint">Role tidak dapat diubah dari pengaturan profil</div>
                     </div>
                 </div>
             </div>
@@ -178,8 +173,7 @@
         <div class="card">
             <div class="card-header border-0 pt-6">
                 <div>
-                    <h3 class="nova-card-title mb-1" data-i18n="profile.change_password">Ubah Password</h3>
-                    <p class="text-muted fs-8 mb-0" data-i18n="profile.change_password_sub">Kosongkan jika tidak ingin mengubah password</p>
+                    <h3 class="nova-card-title mb-0" data-i18n="profile.change_password">Ubah Password</h3>
                 </div>
             </div>
             <div class="card-body">

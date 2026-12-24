@@ -328,7 +328,7 @@ window.__novaPageHandlers['manager-report-index'] = function (pageEl) {
                 window.mandalaToast(data.message || 'Gagal mengirim report ke Manager.', 'error');
             }
         } catch (_) {
-            window.mandalaToast('Gagal mengirim report ke Admin.', 'error');
+            window.mandalaToast('Gagal mengirim laporan.', 'error');
         } finally {
             if (submitBtn) submitBtn.disabled = false;
         }

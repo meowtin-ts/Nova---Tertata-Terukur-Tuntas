@@ -20,10 +20,6 @@
                     </div>
                 </div>
 
-                <div class="text-muted fs-8" data-i18n="profile.cropper_hint">
-                    Seret atau scroll untuk menggeser • Shift+scroll geser horizontal • Ctrl+scroll / cubit untuk zoom • Panah &amp; +/-
-                </div>
-
                 <div class="nova-cropper-live-row">
                     <div class="nova-cropper-live-preview">
                         <div id="novaCropperLiveThumb" class="nova-cropper-live-thumb nova-cropper-live-thumb--circle">
