@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
   <defs>
-    <g id="gate-half" stroke="#1c4d8d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#dbe9f7" fill-opacity="0.65">
+    <g id="gate-half" stroke="#1b4f9c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#dce9f8" fill-opacity="0.65">
       <path d="M100 8 L80 24 H90 L70 42 H84 L62 62 H100 Z"/>
       <path d="M100 62 H66 V148 H100 Z"/>
-      <path d="M100 148 H58 V162 H100 Z" fill="#4988c4" fill-opacity="0.35"/>
+      <path d="M100 148 H58 V162 H100 Z" fill="#3f7fd4" fill-opacity="0.35"/>
       <path d="M100 162 H48 V176 H100 Z"/>
       <path d="M86 80 H94 V132 H86 Z" fill="none" stroke-width="1.6"/>
       <path d="M76 92 C80 98 80 108 76 114" fill="none" stroke-width="1.6"/>
-      <circle cx="90" cy="98" r="3" fill="#1c4d8d" stroke="none" fill-opacity="0.5"/>
+      <circle cx="90" cy="98" r="3" fill="#1b4f9c" stroke="none" fill-opacity="0.5"/>
       <path d="M78 30 H86 M74 48 H84" fill="none" stroke-width="1.4" opacity="0.6"/>
     </g>
   </defs>
   <use href="#gate-half" transform="translate(-4 0)"/>
   <use href="#gate-half" transform="translate(204 0) scale(-1 1)"/>
-  <g fill="none" stroke="#e6b450" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
-    <path d="M100 92 L106 98 L100 104 L94 98 Z" fill="#e6b450" fill-opacity="0.3"/>
+  <g fill="none" stroke="#4bc5e9" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+    <path d="M100 92 L106 98 L100 104 L94 98 Z" fill="#4bc5e9" fill-opacity="0.3"/>
     <path d="M100 62 V84 M100 112 V148"/>
   </g>
-  <path d="M74 176 H126" stroke="#1c4d8d" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M74 176 H126" stroke="#1b4f9c" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
 </svg>

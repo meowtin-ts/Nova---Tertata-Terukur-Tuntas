@@ -17,7 +17,7 @@
         url('/media/batik/mega-mendung.svg'),
         url('/media/batik/kawung.svg'),
         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 48%),
-        radial-gradient(circle at 80% 80%, rgba(166, 200, 235, 0.45) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(180, 210, 240, 0.45) 0%, transparent 50%),
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%);
     background-size: 280px 182px, 132px 132px, auto, auto, cover;
     background-position: center;
@@ -121,7 +121,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: radial-gradient(circle, #ffe6a3 0%, var(--nova-batik-gold, #e6b450) 45%, transparent 72%);
+    background: radial-gradient(circle, #ffe6a3 0%, var(--nova-batik-gold, #4bc5e9) 45%, transparent 72%);
     opacity: 0;
     animation: novaSplashSpark 4.2s ease-in-out infinite;
 }
@@ -143,7 +143,7 @@
     inset: -22px -34px;
     border-radius: 999px;
     background:
-        radial-gradient(circle, rgba(230, 180, 80, 0.35) 0%, rgba(73, 136, 196, 0.16) 45%, transparent 70%);
+        radial-gradient(circle, rgba(75, 197, 233, 0.35) 0%, rgba(63, 127, 212, 0.16) 45%, transparent 70%);
     filter: blur(2px);
     z-index: -1;
     animation: novaSplashHalo 2.8s ease-in-out infinite;
@@ -191,8 +191,8 @@
 
 [data-theme="dark"] .nova-splash {
     background:
-        radial-gradient(circle at 20% 20%, rgba(73, 136, 196, 0.14) 0%, transparent 48%),
-        radial-gradient(circle at 80% 80%, rgba(28, 77, 141, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 20% 20%, rgba(63, 127, 212, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 80% 80%, rgba(27, 79, 156, 0.1) 0%, transparent 50%),
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%);
 }
 

@@ -146,8 +146,8 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         const foreColor = isDark ? '#c2d7f0' : '#2b4a70';
         const gridColor = isDark ? 'rgba(73, 136, 196, 0.22)' : 'rgba(28, 77, 141, 0.14)';
         const seriesColors = isDark
-            ? ['#4988C4', '#79afe3', '#a6c8eb', '#3ec97d']
-            : ['#0f2854', '#1C4D8D', '#4988C4', '#1f8b4c'];
+            ? ['#3f7fd4', '#5b97de', '#b4d2f0', '#3ec97d']
+            : ['#172a5c', '#1b4f9c', '#3f7fd4', '#1f8b4c'];
 
         const categories = filtered.map((u) => `${u.name} (${String(u.role || '').toUpperCase()})`);
         const options = {

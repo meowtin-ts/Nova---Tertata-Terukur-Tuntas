@@ -6,8 +6,8 @@
     --nova-glass-surface-strong: rgba(255, 255, 255, 0.84);
     --nova-glass-surface-soft: rgba(241, 246, 252, 0.68);
     --nova-glass-edge: rgba(255, 255, 255, 0.72);
-    --nova-glass-border: rgba(28, 77, 141, 0.16);
-    --nova-glass-dark: rgba(15, 40, 84, 0.88);
+    --nova-glass-border: rgba(27, 79, 156, 0.16);
+    --nova-glass-dark: rgba(23, 42, 92, 0.88);
 }
 
 [data-theme="dark"] {
@@ -15,7 +15,7 @@
     --nova-glass-surface-strong: rgba(14, 29, 54, 0.88);
     --nova-glass-surface-soft: rgba(21, 40, 71, 0.68);
     --nova-glass-edge: rgba(143, 174, 210, 0.16);
-    --nova-glass-border: rgba(73, 136, 196, 0.24);
+    --nova-glass-border: rgba(63, 127, 212, 0.24);
     --nova-glass-dark: rgba(11, 24, 48, 0.88);
 }
 
@@ -55,7 +55,7 @@
     height: 480px;
     top: -120px;
     left: -90px;
-    background: radial-gradient(circle, rgba(73, 136, 196, 0.55) 0%, rgba(28, 77, 141, 0.12) 70%);
+    background: radial-gradient(circle, rgba(63, 127, 212, 0.55) 0%, rgba(27, 79, 156, 0.12) 70%);
 }
 
 .nova-wallpaper-orb--2 {
@@ -63,7 +63,7 @@
     height: 420px;
     bottom: -110px;
     right: -70px;
-    background: radial-gradient(circle, rgba(28, 77, 141, 0.45) 0%, rgba(15, 40, 84, 0.08) 72%);
+    background: radial-gradient(circle, rgba(27, 79, 156, 0.45) 0%, rgba(23, 42, 92, 0.08) 72%);
     animation-delay: -6s;
 }
 
@@ -72,7 +72,7 @@
     height: 320px;
     top: 38%;
     left: 55%;
-    background: radial-gradient(circle, rgba(166, 200, 235, 0.52) 0%, rgba(73, 136, 196, 0.06) 72%);
+    background: radial-gradient(circle, rgba(180, 210, 240, 0.52) 0%, rgba(63, 127, 212, 0.06) 72%);
     animation-delay: -11s;
 }
 
@@ -90,7 +90,7 @@
     -webkit-backdrop-filter: blur(24px) saturate(165%);
     border: 1.5px solid var(--nova-glass-edge);
     box-shadow:
-        0 28px 72px rgba(15, 40, 84, 0.16),
+        0 28px 72px rgba(23, 42, 92, 0.16),
         inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
@@ -112,7 +112,7 @@
 .nova-login-input:focus {
     background: var(--nova-glass-surface-strong) !important;
     border-color: var(--nova-primary) !important;
-    box-shadow: 0 0 0 3px rgba(28, 77, 141, 0.14);
+    box-shadow: 0 0 0 3px rgba(27, 79, 156, 0.14);
 }
 
 .nova-login-eye {
@@ -124,7 +124,7 @@
     background: var(--nova-glass-surface-strong) !important;
     border: 1px solid var(--nova-glass-border) !important;
     backdrop-filter: blur(12px);
-    box-shadow: 0 4px 16px rgba(15, 40, 84, 0.06);
+    box-shadow: 0 4px 16px rgba(23, 42, 92, 0.06);
 }
 
 .nova-login-btn--google:hover {
@@ -195,7 +195,7 @@
 .nova-auth-modal__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(11, 31, 58, 0.44);
+    background: rgba(13, 33, 72, 0.44);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -212,7 +212,7 @@
     -webkit-backdrop-filter: blur(26px) saturate(175%);
     border: 1.5px solid var(--nova-glass-edge);
     box-shadow:
-        0 28px 64px rgba(15, 40, 84, 0.28),
+        0 28px 64px rgba(23, 42, 92, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.82);
     transform: translateY(12px) scale(0.96);
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -296,7 +296,7 @@
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 10px 24px rgba(28, 77, 141, 0.24);
+    box-shadow: 0 10px 24px rgba(27, 79, 156, 0.24);
     transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
@@ -378,17 +378,17 @@
 
 .nova-shell-main .card.nova-card-dark {
     background: var(--nova-glass-dark) !important;
-    border: 1px solid rgba(166, 200, 235, 0.22) !important;
+    border: 1px solid rgba(180, 210, 240, 0.22) !important;
     box-shadow:
-        0 14px 36px rgba(15, 40, 84, 0.22),
+        0 14px 36px rgba(23, 42, 92, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .nova-project-tile {
     background: var(--nova-glass-dark) !important;
-    border: 1px solid rgba(166, 200, 235, 0.2);
+    border: 1px solid rgba(180, 210, 240, 0.2);
     box-shadow:
-        0 10px 28px rgba(15, 40, 84, 0.18),
+        0 10px 28px rgba(23, 42, 92, 0.18),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -413,12 +413,12 @@
 
 [data-theme="dark"] .nova-stat-chip {
     background: rgba(21, 40, 71, 0.82);
-    border-color: rgba(73, 136, 196, 0.26);
+    border-color: rgba(63, 127, 212, 0.26);
 }
 
 /* Modals Glassmorphism */
 .modal-backdrop.show {
-    background-color: rgba(11, 31, 58, 0.48);
+    background-color: rgba(13, 33, 72, 0.48);
     backdrop-filter: blur(5px);
 }
 
@@ -428,7 +428,7 @@
     -webkit-backdrop-filter: blur(24px) saturate(165%);
     border: 1.5px solid var(--nova-glass-edge) !important;
     box-shadow:
-        0 24px 60px rgba(15, 40, 84, 0.22),
+        0 24px 60px rgba(23, 42, 92, 0.22),
         inset 0 1px 0 var(--nova-glass-edge) !important;
 }
 
@@ -495,7 +495,7 @@ body.nova-app-body .form-select.form-select-solid,
 }
 
 .nova-shell-main .table tbody tr:hover {
-    background-color: rgba(73, 136, 196, 0.1) !important;
+    background-color: rgba(63, 127, 212, 0.1) !important;
 }
 
 .nova-floating-pagination {
@@ -523,7 +523,7 @@ body.nova-app-body .form-select.form-select-solid,
 }
 
 .nova-goal-item:hover {
-    background: rgba(73, 136, 196, 0.1);
+    background: rgba(63, 127, 212, 0.1);
 }
 
 .nova-goal-item.is-completed {
@@ -637,7 +637,7 @@ body.nova-app-body .form-select.form-select-solid,
     border-radius: 14px;
     padding: 0.75rem 0.85rem;
     margin-bottom: 0.6rem;
-    box-shadow: 0 4px 12px rgba(15, 40, 84, 0.05);
+    box-shadow: 0 4px 12px rgba(23, 42, 92, 0.05);
 }
 
 /* Chatbot Workspace */
@@ -671,7 +671,7 @@ body.nova-app-body .form-select.form-select-solid,
     background: var(--nova-primary);
     color: #ffffff;
     border-bottom-right-radius: 6px;
-    box-shadow: 0 8px 20px rgba(28, 77, 141, 0.24);
+    box-shadow: 0 8px 20px rgba(27, 79, 156, 0.24);
 }
 
 .nova-chat-bubble--assistant {
@@ -680,7 +680,7 @@ body.nova-app-body .form-select.form-select-solid,
     border: 1px solid var(--nova-glass-edge);
     color: var(--nova-text-primary);
     border-bottom-left-radius: 6px;
-    box-shadow: 0 6px 20px rgba(15, 40, 84, 0.07);
+    box-shadow: 0 6px 20px rgba(23, 42, 92, 0.07);
 }
 
 .nova-chat-composer {

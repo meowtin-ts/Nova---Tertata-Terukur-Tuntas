@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
   <defs>
-    <g id="kawung" stroke="#1c4d8d" stroke-width="1.2" fill="#4988c4" fill-opacity="0.16" stroke-opacity="0.5">
+    <g id="kawung" stroke="#1b4f9c" stroke-width="1.2" fill="#3f7fd4" fill-opacity="0.16" stroke-opacity="0.5">
       <ellipse cx="48" cy="34" rx="8" ry="14"/>
       <ellipse cx="62" cy="48" rx="14" ry="8"/>
       <ellipse cx="48" cy="62" rx="8" ry="14"/>
       <ellipse cx="34" cy="48" rx="14" ry="8"/>
       <circle cx="48" cy="48" r="9" fill="none" stroke-opacity="0.45"/>
-      <circle cx="48" cy="48" r="3" fill="#1c4d8d" fill-opacity="0.35" stroke="none"/>
+      <circle cx="48" cy="48" r="3" fill="#1b4f9c" fill-opacity="0.35" stroke="none"/>
     </g>
   </defs>
   <use href="#kawung" x="0" y="0"/>

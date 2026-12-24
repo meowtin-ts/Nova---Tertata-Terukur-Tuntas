@@ -376,7 +376,7 @@ body.nova-app-body .badge-light-info {
 .nova-shell-main .form-control.form-control-solid:focus {
     background-color: var(--nova-surface-white);
     border-color: var(--nova-primary-hover);
-    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.2);
+    box-shadow: 0 0 0 3px rgba(63, 127, 212, 0.2);
 }
 
 /* Tables */
@@ -493,14 +493,14 @@ body.nova-app-body .badge-light-info {
 }
 
 .nova-page-btn:hover:not(:disabled):not(.is-active) {
-    background: rgba(73, 136, 196, 0.16);
+    background: rgba(63, 127, 212, 0.16);
     color: var(--nova-primary);
 }
 
 .nova-page-btn.is-active {
     background: var(--nova-primary);
     color: var(--nova-text-on-primary);
-    box-shadow: 0 4px 12px rgba(28, 77, 141, 0.28);
+    box-shadow: 0 4px 12px rgba(27, 79, 156, 0.28);
 }
 
 .nova-page-btn.is-active:hover {

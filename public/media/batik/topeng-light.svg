@@ -19,6 +19,6 @@
   </defs>
   <use href="#half"/>
   <use href="#half" transform="translate(180 0) scale(-1 1)"/>
-  <path d="M90 4 L96 14 H84 Z" fill="#f2c230" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.8" stroke-linejoin="round"/>
+  <path d="M90 4 L96 14 H84 Z" fill="#4bc5e9" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.8" stroke-linejoin="round"/>
   <circle cx="90" cy="166" r="5" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.8"/>
 </svg>

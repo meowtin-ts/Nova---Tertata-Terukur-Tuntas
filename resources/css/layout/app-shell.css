@@ -8,7 +8,7 @@ body.nova-app-body {
     background:
         radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
         radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.65) 0%, transparent 42%),
-        radial-gradient(circle at 74% 84%, rgba(166, 200, 235, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 74% 84%, rgba(180, 210, 240, 0.55) 0%, transparent 48%),
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) fixed !important;
 }
 
@@ -39,7 +39,7 @@ body.nova-app-body {
     border: 1px solid var(--nova-glass-edge);
     border-radius: 2rem;
     box-shadow:
-        0 24px 60px rgba(15, 40, 84, 0.1),
+        0 24px 60px rgba(23, 42, 92, 0.1),
         inset 0 1px 0 rgba(255, 255, 255, 0.55);
     backdrop-filter: blur(20px) saturate(150%);
     -webkit-backdrop-filter: blur(20px) saturate(150%);
@@ -334,7 +334,7 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
 }
 
 .nova-nav-link:hover {
-    background-color: rgba(73, 136, 196, 0.14);
+    background-color: rgba(63, 127, 212, 0.14);
     color: var(--nova-primary);
 }
 
@@ -342,7 +342,7 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     background-color: var(--nova-primary);
     color: var(--nova-text-on-primary);
     font-weight: 600;
-    box-shadow: 0 6px 16px rgba(28, 77, 141, 0.28);
+    box-shadow: 0 6px 16px rgba(27, 79, 156, 0.28);
 }
 
 .nova-nav-link.is-active:hover {

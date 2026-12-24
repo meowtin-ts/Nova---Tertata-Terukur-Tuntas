@@ -16,7 +16,7 @@
 
 .ck.ck-editor__main > .ck-editor__editable.ck-focused {
     border-color: var(--nova-primary) !important;
-    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(63, 127, 212, 0.15) !important;
 }
 
 .ck-toolbar {
@@ -62,7 +62,7 @@
 }
 
 .ck-editor__editable a {
-    color: #0066cc !important;
+    color: #1b4f9c !important;
     text-decoration: underline !important;
 }
 
@@ -78,8 +78,8 @@
 }
 
 [data-theme="dark"] .ck.ck-editor__main > .ck-editor__editable.ck-focused {
-    border-color: var(--nova-primary, #4988c4) !important;
-    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.25) !important;
+    border-color: var(--nova-primary, #3f7fd4) !important;
+    box-shadow: 0 0 0 3px rgba(63, 127, 212, 0.25) !important;
 }
 
 [data-theme="dark"] .ck-toolbar {
@@ -103,7 +103,7 @@
 }
 
 [data-theme="dark"] .ck-toolbar button.ck-on {
-    background-color: var(--nova-primary, #4988c4) !important;
+    background-color: var(--nova-primary, #3f7fd4) !important;
     color: var(--nova-text-on-primary, #ffffff) !important;
 }
 
@@ -122,7 +122,7 @@
 }
 
 [data-theme="dark"] .ck-editor__editable a {
-    color: #64b5f6 !important;
+    color: #3f7fd4 !important;
     text-decoration: underline !important;
 }
 

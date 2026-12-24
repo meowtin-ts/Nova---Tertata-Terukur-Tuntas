@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" opacity="0.16">
   <defs>
-    <g id="half" fill="none" stroke="#1c4d8d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M116 36 C96 30 82 38 74 52 C66 42 52 40 44 48 C52 52 56 60 54 70 C70 66 84 74 96 86 C102 78 110 74 118 74" fill="#dbe9f7"/>
+    <g id="half" fill="none" stroke="#1b4f9c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M116 36 C96 30 82 38 74 52 C66 42 52 40 44 48 C52 52 56 60 54 70 C70 66 84 74 96 86 C102 78 110 74 118 74" fill="#dce9f8"/>
       <path d="M106 46 C94 40 82 44 74 54" stroke-width="2.6"/>
       <circle cx="96" cy="58" r="9" fill="#ffffff"/>
-      <circle cx="96" cy="58" r="4" fill="#1c4d8d" stroke="none"/>
-      <circle cx="54" cy="76" r="5" fill="#4988c4"/>
+      <circle cx="96" cy="58" r="4" fill="#1b4f9c" stroke="none"/>
+      <circle cx="54" cy="76" r="5" fill="#3f7fd4"/>
       <path d="M100 100 L106 113 L113 103" fill="#ffffff"/>
       <path d="M54 90 C43 98 41 110 47 121"/>
       <path d="M70 118 C66 128 70 134 78 136"/>
     </g>
   </defs>
-  <g stroke="#1c4d8d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M120 6 L129 20 H111 Z" fill="#4988c4"/>
+  <g stroke="#1b4f9c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M120 6 L129 20 H111 Z" fill="#3f7fd4"/>
     <path d="M98 22 Q120 11 142 22"/>
     <path d="M90 30 Q120 17 150 30"/>
   </g>
   <use href="#half"/>
   <use href="#half" transform="translate(240 0) scale(-1 1)"/>
-  <g fill="none" stroke="#1c4d8d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M120 60 C113 73 111 84 120 91 C129 84 127 73 120 60 Z" fill="#4988c4"/>
-    <path d="M92 98 Q120 86 148 98 Q140 119 120 123 Q100 119 92 98 Z" fill="#1c4d8d"/>
+  <g fill="none" stroke="#1b4f9c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 60 C113 73 111 84 120 91 C129 84 127 73 120 60 Z" fill="#3f7fd4"/>
+    <path d="M92 98 Q120 86 148 98 Q140 119 120 123 Q100 119 92 98 Z" fill="#1b4f9c"/>
     <path d="M140 100 L134 113 L127 103" fill="#ffffff"/>
-    <path d="M120 125 L116 134 L120 138 L124 134 Z" fill="#4988c4"/>
+    <path d="M120 125 L116 134 L120 138 L124 134 Z" fill="#3f7fd4"/>
     <path d="M186 90 C197 98 199 110 193 121"/>
     <path d="M170 118 C174 128 170 134 162 136"/>
     <circle cx="120" cy="76" r="2.6" fill="#ffffff" stroke="none"/>

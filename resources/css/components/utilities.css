@@ -190,7 +190,7 @@
 
 /* User Management Detail Partial */
 .nova-user-detail-banner {
-    background: linear-gradient(135deg, var(--nova-accent-dark, #0f2854) 0%, var(--nova-primary, #1C4D8D) 55%, var(--nova-primary-hover, #4988C4) 100%);
+    background: linear-gradient(135deg, var(--nova-accent-dark, #172a5c) 0%, var(--nova-primary, #1b4f9c) 55%, var(--nova-primary-hover, #3f7fd4) 100%);
     height: 200px;
     position: relative;
     border-radius: 1rem;

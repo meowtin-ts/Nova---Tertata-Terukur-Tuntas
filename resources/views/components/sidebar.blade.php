@@ -9,9 +9,6 @@
     data-kt-drawer-direction="start"
     data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
 
-    <span class="nova-sidebar-ornament nova-sidebar-ornament--top" aria-hidden="true"></span>
-    <span class="nova-sidebar-ornament nova-sidebar-ornament--bottom" aria-hidden="true"></span>
-
     <div class="nova-sidebar-logo">
         <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
             <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-brand-logo-full" />

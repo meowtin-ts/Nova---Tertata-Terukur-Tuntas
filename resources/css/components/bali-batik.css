@@ -5,12 +5,12 @@
    ========================================================= */
 
 :root {
-    --nova-batik-deep: #0f2854;
-    --nova-batik-blue: #1c4d8d;
-    --nova-batik-sky: #4988c4;
-    --nova-batik-pale: #dbe9f7;
-    --nova-batik-gold: #e6b450;
-    --nova-batik-teal: #2a7f9e;
+    --nova-batik-deep: #172a5c;
+    --nova-batik-blue: #1b4f9c;
+    --nova-batik-sky: #3f7fd4;
+    --nova-batik-pale: #dce9f8;
+    --nova-batik-gold: #4bc5e9;
+    --nova-batik-teal: #2279b7;
 }
 
 /* ---------- 1. CANVAS: layered mega mendung + kawung ---------- */
@@ -103,7 +103,7 @@ body.nova-app-body {
 [data-theme="dark"] .nova-app-layout .app-sidebar {
     background-image:
         url('/media/batik/mega-mendung-dark.svg'),
-        linear-gradient(180deg, rgba(28, 77, 141, 0.28) 0%, transparent 55%);
+        linear-gradient(180deg, rgba(27, 79, 156, 0.28) 0%, transparent 55%);
 }
 
 .nova-sidebar-logo {
@@ -140,7 +140,7 @@ body.nova-app-body {
     border-radius: 2px;
     transform: rotate(45deg);
     background: linear-gradient(135deg, var(--nova-batik-gold), var(--nova-batik-sky));
-    box-shadow: 0 0 0 2px rgba(230, 180, 80, 0.18);
+    box-shadow: 0 0 0 2px rgba(75, 197, 233, 0.18);
 }
 
 html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
@@ -164,7 +164,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
 }
 
 .nova-sidebar-profile__avatar-frame {
-    box-shadow: 0 0 0 2px rgba(230, 180, 80, 0.35);
+    box-shadow: 0 0 0 2px rgba(75, 197, 233, 0.35);
 }
 
 /* ---------- 4. TOPBAR: poleng belt with gold centre line ---------- */
@@ -182,14 +182,14 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     border-radius: 999px;
     background: url('/media/batik/poleng-strip.svg') repeat-x;
     background-size: 24px 6px;
-    box-shadow: 0 2px 0 rgba(230, 180, 80, 0.35);
+    box-shadow: 0 2px 0 rgba(75, 197, 233, 0.35);
     opacity: 0.8;
     pointer-events: none;
 }
 
 [data-theme="dark"] .nova-topbar::after {
     background-image: url('/media/batik/poleng-strip-dark.svg');
-    box-shadow: 0 2px 0 rgba(230, 180, 80, 0.25);
+    box-shadow: 0 2px 0 rgba(75, 197, 233, 0.25);
 }
 
 /* ---------- 5. CARDS: rotating corner motifs (not the same one twice) ---------- */
@@ -275,12 +275,12 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     padding: 1.85rem 1.5rem;
     color: #ffffff;
     background:
-        radial-gradient(circle at 12% 20%, rgba(230, 180, 80, 0.28) 0%, transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(42, 127, 158, 0.45) 0%, transparent 42%),
-        linear-gradient(135deg, #0b2147 0%, #1c4d8d 48%, #4988c4 100%);
+        radial-gradient(circle at 12% 20%, rgba(75, 197, 233, 0.28) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(34, 121, 183, 0.45) 0%, transparent 42%),
+        linear-gradient(135deg, #12224c 0%, #1b4f9c 48%, #3f7fd4 100%);
     box-shadow:
-        0 14px 34px rgba(15, 40, 84, 0.24),
-        inset 0 -3px 0 rgba(230, 180, 80, 0.55);
+        0 14px 34px rgba(23, 42, 92, 0.24),
+        inset 0 -3px 0 rgba(75, 197, 233, 0.55);
     isolation: isolate;
 }
 
@@ -351,7 +351,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
 
 .nova-batik-hero__subtitle {
     font-size: 0.9rem;
-    color: #dbe9f7;
+    color: #dce9f8;
     font-weight: 500;
 }
 
@@ -368,7 +368,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     background-color: var(--nova-surface-white);
     background-image:
         url('/media/batik/jepun.svg'),
-        linear-gradient(90deg, var(--nova-stat-accent, #1c4d8d) 0%, transparent 78%);
+        linear-gradient(90deg, var(--nova-stat-accent, #1b4f9c) 0%, transparent 78%);
     background-repeat: no-repeat, no-repeat;
     background-size: 62px auto, 100% 4px;
     background-position: right -10px top -10px, left top;
@@ -379,11 +379,11 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
 [data-theme="dark"] .nova-stat-card {
     background-image:
         url('/media/batik/jepun-light.svg'),
-        linear-gradient(90deg, var(--nova-stat-accent, #4988c4) 0%, transparent 78%);
+        linear-gradient(90deg, var(--nova-stat-accent, #3f7fd4) 0%, transparent 78%);
 }
 
 .nova-shell-main .row > :nth-child(4n + 1) .nova-stat-card {
-    --nova-stat-accent: #1c4d8d;
+    --nova-stat-accent: #1b4f9c;
 }
 
 .nova-shell-main .row > :nth-child(4n + 2) .nova-stat-card {
@@ -409,7 +409,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     background: var(--nova-primary-light);
     color: var(--nova-primary);
     font-size: 1.15rem;
-    box-shadow: inset 0 0 0 1px rgba(230, 180, 80, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(75, 197, 233, 0.25);
 }
 
 [data-theme="dark"] .nova-stat-card__icon {
@@ -474,7 +474,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--nova-primary-light);
-    box-shadow: 0 0 0 2px rgba(230, 180, 80, 0.3);
+    box-shadow: 0 0 0 2px rgba(75, 197, 233, 0.3);
     flex-shrink: 0;
     background: var(--nova-surface-white);
 }
@@ -552,7 +552,7 @@ html[data-sidebar-collapsed="true"] .nova-sidebar-section::before {
     border-radius: 999px;
     background: url('/media/batik/poleng-strip.svg') repeat-x;
     background-size: 20px 5px;
-    box-shadow: 0 1.5px 0 rgba(230, 180, 80, 0.45);
+    box-shadow: 0 1.5px 0 rgba(75, 197, 233, 0.45);
     opacity: 0.7;
     pointer-events: none;
 }
@@ -672,8 +672,8 @@ body.nova-login-body .nova-login-page {
 .nova-auth-card {
     position: relative;
     box-shadow:
-        0 24px 64px rgba(15, 40, 84, 0.18),
-        0 0 0 1px rgba(230, 180, 80, 0.25);
+        0 24px 64px rgba(23, 42, 92, 0.18),
+        0 0 0 1px rgba(75, 197, 233, 0.25);
 }
 
 /* ---------- 12. READABILITY ABOVE WATERMARKS ---------- */

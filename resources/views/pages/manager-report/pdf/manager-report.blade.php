@@ -6,8 +6,8 @@
 </head>
 <body style="font-family: Helvetica, Arial, sans-serif; line-height: 1.5; color: #1f2937; margin: 0; padding: 0; font-size: 11px;">
 
-    <div style="border-bottom: 2px solid #1c4d8d; padding-bottom: 10px; margin-bottom: 18px;">
-        <h1 style="margin: 0; font-size: 18px; color: #1c4d8d;">Laporan Manager</h1>
+    <div style="border-bottom: 2px solid #1b4f9c; padding-bottom: 10px; margin-bottom: 18px;">
+        <h1 style="margin: 0; font-size: 18px; color: #1b4f9c;">Laporan Manager</h1>
         <div style="font-size: 10px; color: #6b7280; margin-top: 4px;">
             Dibuat oleh: <strong>{{ $generatedBy }}</strong> &middot;
             Tanggal: {{ $generatedAt->format('d-m-Y H:i') }}
@@ -15,7 +15,7 @@
     </div>
 
     <div style="margin-bottom: 18px;">
-        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1c4d8d;">Ringkasan</div>
+        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1b4f9c;">Ringkasan</div>
         <table style="width: 100%; border-collapse: collapse;">
             <tr>
                 <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; width: 16%;">
@@ -55,7 +55,7 @@
     </div>
 
     <div style="margin-bottom: 18px;">
-        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1c4d8d;">Progres Project</div>
+        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1b4f9c;">Progres Project</div>
         <table style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="background-color: #f3f4f6;">
@@ -89,7 +89,7 @@
     </div>
 
     <div>
-        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1c4d8d;">Daftar Minutes of Meeting</div>
+        <div style="font-weight: bold; font-size: 12px; margin-bottom: 8px; color: #1b4f9c;">Daftar Minutes of Meeting</div>
         <table style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr style="background-color: #f3f4f6;">
