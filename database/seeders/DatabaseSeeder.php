@@ -111,5 +111,7 @@ class DatabaseSeeder extends Seeder
                 array_merge($item, ['updated_by' => $fikri->id])
             );
         }
+
+        $this->call(DemoDataSeeder::class);
     }
 }

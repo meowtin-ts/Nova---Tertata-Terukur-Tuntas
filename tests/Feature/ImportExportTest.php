@@ -183,27 +183,32 @@ class ImportExportTest extends TestCase
         $this->assertSame('Budi', $project->pic_internal);
     }
 
-    public function test_manager_report_export_pdf_returns_pdf_file(): void
+    public function test_manager_report_export_returns_csv_table(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
-        $client = Client::factory()->create(['client_name' => 'PT PDF Uji']);
+        $client = Client::factory()->create(['client_name' => 'PT Ekspor Tabel']);
         $project = Project::factory()->create([
             'client_id' => $client->id,
-            'project_name' => 'Proyek PDF',
+            'project_name' => 'Proyek Tabel Laporan',
             'created_by' => $manager->id,
+            'progress' => 65,
         ]);
         MinutesOfMeeting::factory()->create([
             'project_id' => $project->id,
-            'topic' => 'Rapat PDF',
+            'topic' => 'Rapat Tabel',
             'created_by' => $manager->id,
         ]);
 
-        $res = $this->actingAs($manager)->get(route('manager-report.export-pdf'));
+        $res = $this->actingAs($manager)->get(route('manager-report.export'));
 
         $res->assertOk();
-        $this->assertStringContainsString('application/pdf', (string) $res->headers->get('content-type'));
+        $this->assertStringContainsString('text/csv', (string) $res->headers->get('content-type'));
         $this->assertStringContainsString('attachment', (string) $res->headers->get('content-disposition'));
-        $this->assertStringStartsWith('%PDF', $res->getContent());
+        $content = $res->streamedContent();
+        $this->assertStringNotContainsString('%PDF', $content);
+        $lines = preg_split('/\r\n|\n/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
+        $this->assertSame(['No', 'Nama Project', 'Client', 'Progres (%)', 'Status', 'Tenggat', 'PIC'], str_getcsv($lines[0]));
+        $this->assertStringContainsString('Proyek Tabel Laporan', $content);
     }
 
     public function test_staff_without_manage_permission_cannot_import(): void

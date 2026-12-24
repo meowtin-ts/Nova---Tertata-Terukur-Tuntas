@@ -26,7 +26,7 @@ window.__novaPageHandlers['mom-index'] = function (pageEl) {
         search: window.NovaUI.queryParams.get('search', $('#momSearch').val() || ''),
         project_id: window.NovaUI.queryParams.get('project_id', $('#momProjectFilter').val() || ''),
         date_range: window.NovaUI.queryParams.get('date_range', $('#momDateRangePicker').val() || ''),
-        category: window.NovaUI.queryParams.get('category', 'all'),
+        category: window.NovaUI.queryParams.get('category', config.activeCategory || 'all'),
         sort: window.NovaUI.queryParams.get('sort', defaultSort) === 'desc' ? 'desc' : 'asc',
     };
 
@@ -39,6 +39,29 @@ window.__novaPageHandlers['mom-index'] = function (pageEl) {
         });
     }
     syncCategoryChips();
+
+    const leavePanel = document.getElementById('momLeavePanel');
+    const timelineCard = document.getElementById('momTimelineCard');
+
+    function applyCategoryView() {
+        if (state.category === 'izin_mom') {
+            timelineCard?.classList.add('d-none');
+            leavePanel?.classList.remove('d-none');
+            if (typeof window.__novaMomLeaveBootstrap === 'function') {
+                window.__novaMomLeaveBootstrap();
+                requestAnimationFrame(() => window.__novaMomLeaveAdjust?.());
+            }
+            if (window.NovaI18n && leavePanel) window.NovaI18n.apply(leavePanel);
+            return;
+        }
+        leavePanel?.classList.add('d-none');
+        timelineCard?.classList.remove('d-none');
+        fetchTimeline();
+    }
+
+    if (state.category === 'izin_mom') {
+        applyCategoryView();
+    }
 
     $('#momSearch').val(state.search);
     $('#momProjectFilter').val(state.project_id).trigger('change');
@@ -103,7 +126,15 @@ window.__novaPageHandlers['mom-index'] = function (pageEl) {
     $('#momCategoryChips').on('click', '[data-mom-category]', function () {
         state.category = this.dataset.momCategory || 'all';
         syncCategoryChips();
-        fetchTimeline();
+        applyCategoryView();
+    });
+
+    $('[data-mom-open-leave]').on('click', function () {
+        state.category = 'izin_mom';
+        syncCategoryChips();
+        window.NovaUI.queryParams.set({ category: 'izin_mom' });
+        applyCategoryView();
+        leavePanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     $('#momResetBtn').on('click', () => {
@@ -126,7 +157,7 @@ window.__novaPageHandlers['mom-index'] = function (pageEl) {
 
         sortCtrl?.setDir('asc');
         window.NovaUI.queryParams.clear(['search', 'project_id', 'date_range', 'category', 'sort']);
-        fetchTimeline();
+        applyCategoryView();
     });
 
     $('#momTimelineContainer').on('click', '.btn-show', function () {

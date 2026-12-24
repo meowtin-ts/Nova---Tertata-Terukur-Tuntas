@@ -96,19 +96,72 @@ class MinutesOfMeetingController extends Controller
             ],
         ];
 
+        $user = Auth::user();
+
+        // Izin Tidak Mengikuti MoM lives on this page as its own category.
+        $momOptions = MinutesOfMeeting::query()
+            ->visibleTo($user)
+            ->with('project:id,project_name')
+            ->orderByDesc('meeting_date')
+            ->limit(150)
+            ->get()
+            ->map(fn (MinutesOfMeeting $mom) => [
+                'id' => $mom->id,
+                'project_id' => $mom->project_id,
+                'topic' => $mom->topic ?: 'MoM #' . $mom->id,
+                'project_name' => $mom->project->project_name ?? '-',
+                'meeting_date' => $mom->meeting_date ? $mom->meeting_date->format('Y-m-d') : '',
+                'label' => trim(($mom->topic ?: 'MoM #' . $mom->id) . ' — ' . ($mom->project->project_name ?? '-') . ' — ' . ($mom->meeting_date ? $mom->meeting_date->format('d-m-Y') : '-')),
+            ])
+            ->values();
+
+        $leaveFilters = [
+            [
+                'type' => 'select',
+                'id' => 'filterLeaveStatus',
+                'name' => 'status',
+                'placeholder' => 'Semua Status',
+                'placeholderI18n' => 'mom_leave.all_status',
+                'searchPlaceholder' => 'Cari status...',
+                'value' => (string) $request->input('leave_status', ''),
+                'options' => [
+                    ['value' => 'pending', 'label' => 'Menunggu', 'i18n' => 'mom_leave.status_pending'],
+                    ['value' => 'approved', 'label' => 'Disetujui', 'i18n' => 'mom_leave.status_approved'],
+                    ['value' => 'rejected', 'label' => 'Ditolak', 'i18n' => 'mom_leave.status_rejected'],
+                ],
+            ],
+            [
+                'type' => 'date-range',
+                'id' => 'filterLeaveDateRange',
+                'name' => 'date_range',
+                'placeholder' => 'Rentang tanggal...',
+                'placeholderI18n' => 'common.date_range_placeholder',
+                'value' => (string) $request->input('leave_date_range', ''),
+            ],
+        ];
+
         return view('pages.minutes-of-meeting.index', [
             'breadcrumb' => $breadcrumb,
             'items' => $items,
             'timelineItems' => $timelineItems,
             'projects' => $projects,
+            'momOptions' => $momOptions,
+            'leaveFilters' => $leaveFilters,
             'searchValue' => (string) $request->input('search', ''),
             'sortDir' => $sortDir,
             'activeCategory' => $activeCategory,
             'momFilters' => $momFilters,
+            'canManageLeave' => $user->hasPermission('manage_mom_leave'),
             'momIndexConfigJson' => json_encode([
                 'indexUrl' => route('minutes-of-meeting.index'),
                 'baseUrl' => url('minutes-of-meeting'),
                 'defaultSort' => $sortDir,
+                'activeCategory' => $activeCategory,
+            ]),
+            'momLeaveConfigJson' => json_encode([
+                'datatableUrl' => route('mom-leave.datatable'),
+                'baseUrl' => url('mom-leave'),
+                'canManage' => $user->hasPermission('manage_mom_leave'),
             ]),
         ]);
     }

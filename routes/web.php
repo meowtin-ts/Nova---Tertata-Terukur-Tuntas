@@ -167,7 +167,7 @@ Route::middleware('auth')->group(function () {
     // Manager Report Routes
     Route::controller(ManagerReportController::class)->prefix('manager-report')->group(function () {
         Route::get('/', 'index')->middleware('permission:view_manager_report')->name('manager-report');
-        Route::get('/export-pdf', 'exportPdf')->middleware('permission:view_manager_report')->name('manager-report.export-pdf');
+        Route::get('/export', 'export')->middleware('permission:view_manager_report')->name('manager-report.export');
         Route::post('/send', 'sendToManager')->middleware('permission:send_manager_report')->name('manager-report.send');
     });
 

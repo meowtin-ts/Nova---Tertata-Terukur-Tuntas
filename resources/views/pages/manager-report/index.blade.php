@@ -11,12 +11,13 @@
                 <span data-i18n="report.send_to_admin">Kirim Laporan ke Manager</span>
             </button>
         @endcan
-        <a href="{{ route('manager-report.export-pdf') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
-            data-nova-export-link="{{ route('manager-report.export-pdf') }}" data-turbo="false">
+        <a href="{{ route('manager-report.export') }}" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
+            data-nova-export-link="{{ route('manager-report.export') }}" data-turbo="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
             </svg>
-            <span data-i18n="report.export_pdf">Export PDF</span>
+            <span data-i18n="common.export">Export</span>
         </a>
     </div>
 @endsection

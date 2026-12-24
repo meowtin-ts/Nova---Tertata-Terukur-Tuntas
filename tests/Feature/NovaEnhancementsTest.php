@@ -250,7 +250,8 @@ class NovaEnhancementsTest extends TestCase
             $this->assertSame($manager->id, User::where('email', $staffEmail)->value('manager_id'));
         }
 
-        $this->assertSame(8, User::count());
+        // 8 core accounts + 10 demo dummy accounts from DemoDataSeeder.
+        $this->assertSame(18, User::count());
         $this->assertDatabaseMissing('users', ['email' => 'savioradmin@gmail.com']);
         $this->assertDatabaseMissing('users', ['email' => 'saviormanager@gmail.com']);
         $this->assertDatabaseMissing('users', ['email' => 'meowtin@gmail.com']);

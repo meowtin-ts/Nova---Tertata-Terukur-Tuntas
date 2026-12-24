@@ -385,6 +385,7 @@
     "cat_ba": "News",
     "cat_letter": "Letter",
     "cat_other": "Other Documents",
+    "cat_leave": "Leave Request (MoM)",
     "cat_all": "All",
     "loading": "Loading Minutes of Meeting...",
     "download_pdf": "Confirmation Letter.pdf",

@@ -9,6 +9,9 @@
     data-kt-drawer-direction="start"
     data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle">
 
+    <span class="nova-sidebar-ornament nova-sidebar-ornament--top" aria-hidden="true"></span>
+    <span class="nova-sidebar-ornament nova-sidebar-ornament--bottom" aria-hidden="true"></span>
+
     <div class="nova-sidebar-logo">
         <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
             <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-brand-logo-full" />
@@ -37,7 +40,9 @@
                 data-nova-sidebar-i18n="nav.dashboard"
                 aria-label="Dashboard"
                 @if ($sidebarNav['dashboard']['active']) aria-current="page" @endif>
-                <i class="ki-outline ki-category" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
                 <span data-i18n="nav.dashboard">Dashboard</span>
             </a>
 
@@ -47,7 +52,9 @@
                     data-nova-sidebar-i18n="nav.client"
                     aria-label="Client"
                     @if ($sidebarNav['client']['active']) aria-current="page" @endif>
-                    <i class="ki-outline ki-address-book" aria-hidden="true"></i>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="9" r="2"/><path d="M8.5 15a4 4 0 0 1 7 0"/></svg>
+                    </span>
                     <span data-i18n="nav.client">Client</span>
                 </a>
             @endcan
@@ -58,7 +65,9 @@
                 data-nova-sidebar-i18n="nav.project"
                 aria-label="Project"
                 @if ($sidebarNav['project']['active']) aria-current="page" @endif>
-                <i class="ki-outline ki-financial-schedule" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/></svg>
+                </span>
                 <span data-i18n="nav.project">Project</span>
             </a>
             @endcan
@@ -69,20 +78,11 @@
                 data-nova-sidebar-i18n="nav.mom"
                 aria-label="Minutes of Meeting"
                 @if ($sidebarNav['mom']['active']) aria-current="page" @endif>
-                <i class="ki-outline ki-message-edit" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                </span>
                 <span data-i18n="nav.mom">Minutes of Meeting</span>
             </a>
-            @endcan
-
-            @can('view-mom-leave')
-                <a href="{{ $sidebarNav['mom_leave']['url'] }}"
-                    class="nova-nav-link {{ $sidebarNav['mom_leave']['active'] ? 'is-active' : '' }}"
-                    data-nova-sidebar-i18n="nav.mom_leave"
-                    aria-label="Izin MoM"
-                    @if ($sidebarNav['mom_leave']['active']) aria-current="page" @endif
-                    <i class="ki-outline ki-calendar-remove" aria-hidden="true"></i>
-                    <span data-i18n="nav.mom_leave">Izin MoM</span>
-                </a>
             @endcan
 
             @can('view-tickets')
@@ -90,8 +90,10 @@
                     class="nova-nav-link {{ $sidebarNav['ticket']['active'] ? 'is-active' : '' }}"
                     data-nova-sidebar-i18n="nav.ticket"
                     aria-label="Ticketing"
-                    @if ($sidebarNav['ticket']['active']) aria-current="page" @endif
-                    <i class="ki-outline ki-message-question" aria-hidden="true"></i>
+                    @if ($sidebarNav['ticket']['active']) aria-current="page" @endif>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><line x1="13" y1="6" x2="13" y2="18" stroke-dasharray="2 2"/></svg>
+                    </span>
                     <span data-i18n="nav.ticket">Ticketing</span>
                 </a>
             @endcan
@@ -102,7 +104,9 @@
                     data-nova-sidebar-i18n="nav.manager_report"
                     aria-label="Manager Report"
                     @if ($sidebarNav['manager_report']['active']) aria-current="page" @endif>
-                    <i class="ki-outline ki-chart-line-up" aria-hidden="true"></i>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><polyline points="7 15 11 10 15 13 20 6"/></svg>
+                    </span>
                     <span data-i18n="nav.manager_report">Manager Report</span>
                 </a>
             @endcan
@@ -113,7 +117,9 @@
                     data-nova-sidebar-i18n="nav.user_management"
                     aria-label="User Management"
                     @if ($sidebarNav['user_management']['active']) aria-current="page" @endif>
-                    <i class="ki-outline ki-user-square" aria-hidden="true"></i>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11h5"/><path d="M19.5 8.5v5"/></svg>
+                    </span>
                     <span data-i18n="nav.user_management">User Management</span>
                 </a>
             @endcan
@@ -124,7 +130,9 @@
                     data-nova-sidebar-i18n="nav.access_control"
                     aria-label="Hak Akses"
                     @if ($sidebarNav['access_control']['active']) aria-current="page" @endif>
-                    <i class="ki-outline ki-shield-tick" aria-hidden="true"></i>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v6c0 5-3.4 8.8-8 10.5-4.6-1.7-8-5.5-8-10.5v-6z"/><polyline points="8.5 12 11 14.5 15.5 9.5"/></svg>
+                    </span>
                     <span data-i18n="nav.access_control">Hak Akses</span>
                 </a>
             @endcan
@@ -137,7 +145,9 @@
                 data-nova-sidebar-i18n="nav.chatbot"
                 aria-label="Chatbot"
                 @if ($sidebarNav['chatbot']['active']) aria-current="page" @endif>
-                <i class="ki-outline ki-message-text-2" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.7A8.5 8.5 0 1 1 21 12z"/><circle cx="8.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/></svg>
+                </span>
                 <span data-i18n="nav.chatbot">Chatbot</span>
             </a>
 
@@ -147,7 +157,9 @@
                     data-nova-sidebar-i18n="nav.activity_log"
                     aria-label="Activity Log"
                     @if ($sidebarNav['activity_log']['active']) aria-current="page" @endif>
-                    <i class="ki-outline ki-time" aria-hidden="true"></i>
+                    <span class="nova-nav-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                    </span>
                     <span data-i18n="nav.activity_log">Activity Log</span>
                 </a>
             @endcan
@@ -157,7 +169,9 @@
                 data-nova-sidebar-i18n="nav.settings_profile"
                 aria-label="Pengaturan & Profil"
                 @if ($sidebarNav['profile']['active']) aria-current="page" @endif>
-                <i class="ki-outline ki-user" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                </span>
                 <span data-i18n="nav.settings_profile">Pengaturan & Profil</span>
             </a>
 
@@ -168,7 +182,9 @@
                 data-nova-logout-form="logout-form"
                 data-turbo="false"
                 aria-label="Keluar">
-                <i class="ki-outline ki-exit-right" aria-hidden="true"></i>
+                <span class="nova-nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </span>
                 <span data-i18n="nav.logout">Keluar</span>
             </a>
         </nav>
