@@ -1,0 +1,149 @@
+/* =========================================================
+   CLEAN UI: strip decorative batik/ornament layers from app chrome
+   Keep a calm, modern surface; content components stay intact.
+   ========================================================= */
+
+/* Clean canvas (no batik pattern tiles) */
+body.nova-app-body,
+[data-theme="dark"] body.nova-app-body {
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.8) 0%, transparent 45%),
+        radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.5) 0%, transparent 42%),
+        linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) !important;
+    background-size: auto !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+}
+
+[data-theme="dark"] body.nova-app-body {
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.04) 0%, transparent 42%),
+        linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) !important;
+}
+
+/* Frame, shell main, sidebar, cards, footer: no watermark ornaments */
+.nova-app-layout::before,
+.nova-shell-main,
+.nova-app-layout .app-sidebar,
+.nova-sidebar-footer,
+.nova-topbar::before,
+.nova-topbar::after,
+.nova-shell-main .card,
+.nova-shell-main .card.nova-card-dark,
+.nova-shell-main .row > :nth-child(even) .card,
+.nova-shell-main .row > :nth-child(3n) .card,
+.nova-shell-main .nova-dash-row > :nth-child(even) .card,
+.nova-shell-main .nova-dash-row > :nth-child(3n) .card,
+.nova-stat-card,
+.nova-member-card,
+.nova-members-empty,
+.nova-footer,
+.nova-footer::before,
+.modal-content,
+.modal-content .modal-header::after {
+    background-image: none !important;
+}
+
+.nova-app-layout::before,
+.nova-topbar::before,
+.nova-topbar::after,
+.nova-footer::before,
+.nova-shell-main .card-header::before,
+.nova-sidebar-logo::after,
+.nova-sidebar-section::before,
+.nova-sidebar-section::after,
+.modal-content .modal-header::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Logo: keep readable on dark surfaces */
+.nova-sidebar-logo {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--nova-border-subtle);
+}
+
+[data-theme="dark"] .nova-brand-lockup .nova-brand-logo-full,
+[data-theme="dark"] .nova-login-brand__logo,
+[data-theme="dark"] .nova-splash__logo {
+    background: #ffffff;
+    padding: 6px 12px;
+    border-radius: 12px;
+    filter: none;
+}
+
+[data-theme="dark"] .nova-brand-lockup .nova-brand-icon-collapsed {
+    background: #ffffff;
+    padding: 4px;
+    border-radius: 10px;
+    filter: none;
+}
+
+/* Sidebar nav: clean and flat */
+.nova-app-layout .app-sidebar {
+    background-color: var(--nova-surface-white) !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    box-shadow: 0 10px 30px rgba(23, 42, 92, 0.06) !important;
+}
+
+[data-theme="dark"] .nova-app-layout .app-sidebar {
+    background-color: var(--nova-surface-white) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+}
+
+.nova-nav-link:hover {
+    transform: none !important;
+}
+
+.nova-nav-link.is-active {
+    background: var(--nova-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(27, 79, 156, 0.22) !important;
+}
+
+.nova-nav-link.is-active:hover {
+    background: var(--nova-primary-hover) !important;
+}
+
+/* Hero header on pages: simple gradient, no ornaments */
+.nova-batik-hero {
+    background: linear-gradient(135deg, #172a5c 0%, #1b4f9c 55%, #3f7fd4 100%) !important;
+    border-radius: var(--nova-radius-card);
+    box-shadow: 0 10px 28px rgba(23, 42, 92, 0.16);
+    overflow: hidden;
+}
+
+.nova-batik-hero::before,
+.nova-batik-hero::after,
+.nova-batik-hero__title::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Login page: clean canvas, keep the abstract shapes only */
+body.nova-login-body .nova-login-page,
+[data-theme="dark"] body.nova-login-body .nova-login-page,
+.nova-login-art,
+[data-theme="dark"] .nova-login-art {
+    background-image: none !important;
+}
+
+.nova-login-art::before,
+.nova-login-art::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Buttons: one consistent blue, no gradient shine */
+.nova-shell-main .btn-primary {
+    background: var(--nova-primary) !important;
+    border-color: var(--nova-primary) !important;
+    box-shadow: 0 4px 12px rgba(27, 79, 156, 0.2) !important;
+}
+
+.nova-shell-main .btn-primary:hover {
+    background: var(--nova-primary-hover) !important;
+    border-color: var(--nova-primary-hover) !important;
+}
