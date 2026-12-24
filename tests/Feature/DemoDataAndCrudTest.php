@@ -265,9 +265,9 @@ class DemoDataAndCrudTest extends TestCase
 
         $expectedHeaders = [
             'client.export' => 'No,Kode,Nama Client,Tipe,PIC,Email,Telepon,Alamat,Status',
-            'project.export' => 'No,Kode Project,Nama Project,Client,Phase,Status,Prioritas,Progres (%),Tanggal Mulai,Tenggat,PIC Internal,Dibuat Oleh',
+            'project.export' => 'No,Kode Project,Nama Project,Client,Phase,Status,Prioritas,Progres (%),Tanggal Mulai,Tenggat,PIC Internal,Dibuat Oleh,Deskripsi,PIC Client,Tingkat Risiko,Nomor Kontrak,Tipe Project',
             'user-management.export' => 'No,Nama,Email,Role,Kategori,PIC,Dibuat',
-            'minutes-of-meeting.export' => 'No,Project,Kategori,Topik,Tanggal,Waktu,Lokasi,Status',
+            'minutes-of-meeting.export' => 'No,Project,Kategori,Topik,Tanggal,Waktu,Lokasi,Status,Peserta,Hasil Pembahasan,Catatan,Tugas Developer,Tugas Client',
             'activity-logs.export' => 'No,Waktu (WIB),Pengguna,Role,Aksi,Modul,Objek,Keterangan,IP',
             'manager-report.export' => 'No,Nama Project,Client,Progres (%),Status,Tenggat,PIC',
         ];
@@ -396,7 +396,7 @@ class DemoDataAndCrudTest extends TestCase
         $this->assertStringContainsString('nav.mom_leave', $html);
     }
 
-    public function test_splash_screen_shows_balinese_ornaments(): void
+    public function test_splash_screen_has_no_balinese_ornaments(): void
     {
         $user = User::factory()->create(['role' => 'manager']);
 
@@ -407,11 +407,10 @@ class DemoDataAndCrudTest extends TestCase
         $html = $res->getContent();
 
         $this->assertStringContainsString('id="novaLoginSplash"', $html);
-        $this->assertStringContainsString('nova-splash__ornaments', $html);
-        $this->assertStringContainsString('nova-splash__orn--penjor-left', $html);
-        $this->assertStringContainsString('nova-splash__orn--topeng', $html);
-        $this->assertStringContainsString('nova-splash__orn--barong', $html);
-        $this->assertStringContainsString('nova-splash__orn--poleng', $html);
-        $this->assertStringContainsString('nova-splash__spark', $html);
+        $this->assertStringContainsString('nova-splash__logo', $html);
+        $this->assertStringNotContainsString('nova-splash__ornaments', $html);
+        $this->assertStringNotContainsString('nova-splash__orn--barong', $html);
+        $this->assertStringNotContainsString('nova-splash__orn--poleng', $html);
+        $this->assertStringNotContainsString('/media/batik/', $html);
     }
 }

@@ -84,7 +84,7 @@ class ManagerReportController extends Controller
     public function export(Request $request, ManagerReportService $reportService)
     {
         $user = Auth::user();
-        ['projectQuery' => $projectQuery] = $reportService->buildReportSummary($user);
+        ['projectQuery' => $projectQuery, 'momQuery' => $momQuery] = $reportService->buildReportSummary($user);
 
         $search = trim((string) $request->input('search', ''));
         $like = $this->likeOperator();
@@ -119,6 +119,40 @@ class ManagerReportController extends Controller
             ];
         }
 
+        // Follow-up MoM list with its content, mirroring the on-screen report.
+        $momQuery = clone $momQuery;
+        if ($search !== '') {
+            $like = $this->likeOperator();
+            $momQuery->where(function ($q) use ($search, $like) {
+                $q->where('topic', $like, "%{$search}%")
+                    ->orWhere('location', $like, "%{$search}%")
+                    ->orWhereHas('project', fn ($pq) => $pq->where('project_name', $like, "%{$search}%"));
+            });
+        }
+        if ($request->filled('project_id')) {
+            $momQuery->where('project_id', $request->input('project_id'));
+        }
+        if ($request->filled('client_id')) {
+            $momQuery->whereHas('project', fn ($pq) => $pq->where('client_id', $request->input('client_id')));
+        }
+        $this->applyDateRangeFilter($momQuery, 'minutes_of_meetings.meeting_date', $request->input('date_range'));
+        $moms = $momQuery->with('project')->orderByDesc('meeting_date')->orderByDesc('id')->get();
+
+        $momHeaders = ['No', 'Project', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Hasil Pembahasan', 'Catatan'];
+        $momRows = [];
+        foreach ($moms as $index => $mom) {
+            $momRows[] = [
+                $index + 1,
+                $mom->project->project_name ?? '-',
+                $mom->topic,
+                $mom->meeting_date ? $mom->meeting_date->format('Y-m-d') : '',
+                $mom->meeting_time ? \Carbon\Carbon::parse($mom->meeting_time)->format('H:i') : '',
+                $mom->location ?? '',
+                Xlsx::plain($mom->discussion_result),
+                Xlsx::plain($mom->note),
+            ];
+        }
+
         if ($request->input('format') === 'csv') {
             return Csv::download(
                 'laporan-manager-' . now()->format('Ymd-His') . '.csv',
@@ -127,11 +161,20 @@ class ManagerReportController extends Controller
             );
         }
 
-        return Xlsx::download(
-            'laporan-manager-' . now()->format('Ymd-His') . '.xlsx',
-            $headers,
-            $rows
-        );
+        return Xlsx::downloadSheets('laporan-manager-' . now()->format('Ymd-His') . '.xlsx', [
+            [
+                'name' => 'Progres Project',
+                'table' => 'NovaData',
+                'headers' => $headers,
+                'rows' => $rows,
+            ],
+            [
+                'name' => 'Tindak Lanjut MoM',
+                'table' => 'TindakLanjutMoM',
+                'headers' => $momHeaders,
+                'rows' => $momRows,
+            ],
+        ]);
     }
 
     public function sendToManager(SendManagerReportRequest $request, ManagerReportService $reportService)

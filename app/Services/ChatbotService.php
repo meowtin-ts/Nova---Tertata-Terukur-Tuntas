@@ -355,7 +355,7 @@ class ChatbotService
 
         $projectsList = (array) ($contextSummary['projects_list'] ?? []);
         if ($projectsList !== []) {
-            $lines[] = 'Contoh proyek terkait:';
+            $lines[] = 'Proyek terkait:';
             foreach ($projectsList as $item) {
                 $lines[] = '- ' . $item;
             }

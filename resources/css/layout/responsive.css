@@ -194,16 +194,16 @@
         border-radius: 1.1rem;
     }
 
-    .nova-batik-hero {
+    .nova-page-hero {
         border-radius: 1.1rem;
         padding: 1.2rem 1rem;
     }
 
-    .nova-batik-hero__title {
+    .nova-page-hero__title {
         font-size: 1.12rem;
     }
 
-    .nova-batik-hero__subtitle {
+    .nova-page-hero__subtitle {
         font-size: 0.82rem;
     }
 

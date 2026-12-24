@@ -20,7 +20,6 @@
                             <option value="general">General</option>
                             <option value="project">Project</option>
                             <option value="notification">Notification</option>
-                            <option value="supabase">Supabase</option>
                         </select>
                     </div>
                     <div class="col-md-6">

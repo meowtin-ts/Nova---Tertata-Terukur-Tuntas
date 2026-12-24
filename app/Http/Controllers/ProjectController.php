@@ -224,6 +224,7 @@ class ProjectController extends Controller
             $headers = [
                 'No', 'Kode Project', 'Nama Project', 'Client', 'Phase', 'Status',
                 'Prioritas', 'Progres (%)', 'Tanggal Mulai', 'Tenggat', 'PIC Internal', 'Dibuat Oleh',
+                'Deskripsi', 'PIC Client', 'Tingkat Risiko', 'Nomor Kontrak', 'Tipe Project',
             ];
             $index = 0;
             foreach ($query->cursor() as $project) {
@@ -240,6 +241,11 @@ class ProjectController extends Controller
                     $project->end_date ? $project->end_date->format('Y-m-d') : '',
                     $project->pic_internal ?? '',
                     $project->creator->name ?? '',
+                    Xlsx::plain($project->description),
+                    $project->pic_client ?? '',
+                    $project->risk_level ?? '',
+                    $project->contract_number ?? '',
+                    $project->project_type ?? '',
                 ];
             }
         }

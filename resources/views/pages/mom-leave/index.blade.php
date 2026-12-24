@@ -12,7 +12,7 @@
 
 @section('content')
 <div class="d-flex flex-column gap-4">
-    <x-ui.batik-hero
+    <x-ui.hero
         title="Izin Tidak Mengikuti MoM"
         title-i18n="mom_leave.hero_title"
     />

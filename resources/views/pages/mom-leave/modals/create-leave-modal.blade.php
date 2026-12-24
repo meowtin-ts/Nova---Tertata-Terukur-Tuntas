@@ -44,7 +44,7 @@
 
                         <div class="col-12">
                             <label class="form-label fw-semibold" for="leaveReason" data-i18n="mom_leave.field_reason">Alasan Tidak Hadir</label>
-                            <textarea id="leaveReason" name="reason" rows="4" class="form-control form-control-solid" maxlength="1000" required placeholder="Contoh: sakit, cuti, atau bentrok dengan jadwal lain..."></textarea>
+                            <textarea id="leaveReason" name="reason" rows="4" class="form-control form-control-solid" maxlength="1000" required placeholder="Tulis alasan izin di sini..."></textarea>
                             <div class="invalid-feedback" data-error-for="reason"></div>
                         </div>
                     </div>

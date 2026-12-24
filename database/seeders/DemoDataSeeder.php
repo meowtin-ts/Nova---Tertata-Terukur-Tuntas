@@ -56,8 +56,9 @@ class DemoDataSeeder extends Seeder
             'Ni Ketut Ratna Sari',
         ];
         foreach ($names as $i => $name) {
+            $email = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '.', $name), '.')) . '@nova.test';
             $demoUsers[] = User::updateOrCreate(
-                ['email' => 'demo' . ($i + 1) . '@nova.test'],
+                ['email' => $email],
                 [
                     'name' => $name,
                     'password' => $password,
@@ -84,7 +85,7 @@ class DemoDataSeeder extends Seeder
         $clients = [];
         foreach ($clientNames as $i => $name) {
             $clients[] = Client::updateOrCreate(
-                ['client_code' => 'CL-DEMO-' . str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT)],
+                ['client_code' => 'CL-2026-' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT)],
                 [
                     'client_name' => $name,
                     'client_type' => $i % 2 === 0 ? 'Swasta' : 'Pemerintah',
@@ -107,11 +108,11 @@ class DemoDataSeeder extends Seeder
         $projects = [];
         foreach ($projectNames as $i => $name) {
             $projects[] = Project::updateOrCreate(
-                ['project_code' => 'PRJ-DEMO-' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT)],
+                ['project_code' => 'PRJ-2026-' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT)],
                 [
                     'project_name' => $name,
                     'client_id' => $clients[$i]->id,
-                    'description' => 'Proyek contoh ' . $name . ' untuk keperluan demo Nova.',
+                    'description' => 'Pengembangan ' . $name . ' sesuai kebutuhan client dan jadwal proyek.',
                     'start_date' => now()->subMonths($i % 4)->startOfMonth(),
                     'end_date' => now()->addMonths(2 + ($i % 5))->endOfMonth(),
                     'status' => self::PROJECT_STATUSES[$i % count(self::PROJECT_STATUSES)],
@@ -152,7 +153,7 @@ class DemoDataSeeder extends Seeder
                     'developer_tasks' => [['task' => 'Implementasi modul ' . ($i + 1), 'assignee' => $names[$i], 'deadline' => now()->addDays(10)->toDateString()]],
                     'client_tasks' => [['task' => 'Konfirmasi kebutuhan ' . ($i + 1), 'assignee' => $names[9 - $i], 'deadline' => now()->addDays(5)->toDateString()]],
                     'attachments' => [],
-                    'note' => 'Catatan demo rapat ' . ($i + 1),
+                    'note' => 'Tindak lanjut rapat ' . ($i + 1) . ' sesuai kesepakatan tim.',
                     'created_by' => $i % 2 === 0 ? $manager->id : $allStaff[$i % $allStaff->count()]->id,
                 ]
             );
@@ -168,10 +169,10 @@ class DemoDataSeeder extends Seeder
         ];
         foreach ($ticketTitles as $i => $title) {
             Ticket::updateOrCreate(
-                ['ticket_code' => 'TKT-DEMO-' . str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT)],
+                ['ticket_code' => 'TKT-2026-' . str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT)],
                 [
                     'title' => $title,
-                    'description' => 'Deskripsi tiket demo: ' . $title . '. Mohon ditindaklanjuti.',
+                    'description' => $title . '. Mohon ditindaklanjuti.',
                     'type' => self::TICKET_TYPES[$i % 2],
                     'priority' => self::TICKET_PRIORITIES[$i % count(self::TICKET_PRIORITIES)],
                     'status' => self::TICKET_STATUSES[$i % count(self::TICKET_STATUSES)],
@@ -239,7 +240,7 @@ class DemoDataSeeder extends Seeder
                     'project_id' => $projects[$i]->id,
                     'description' => 'Membuat project ' . $projects[$i]->project_name,
                     'ip' => '127.0.0.1',
-                    'user_agent' => 'Nova Demo Seeder',
+                    'user_agent' => 'Nova',
                     'created_at' => now()->subHours($i + 1),
                 ]
             );
@@ -250,12 +251,12 @@ class DemoDataSeeder extends Seeder
             Notification::firstOrCreate(
                 [
                     'user_id' => $manager->id,
-                    'type' => 'demo.notification',
-                    'title' => 'Notifikasi demo ' . ($i + 1),
+                    'type' => 'project.notification',
+                    'title' => 'Pembaruan pekerjaan ' . ($i + 1),
                 ],
                 [
                     'actor_id' => $allStaff[$i % $allStaff->count()]->id,
-                    'body' => 'Contoh notifikasi demo nomor ' . ($i + 1) . '.',
+                    'body' => 'Ada pembaruan pada pekerjaan Anda.',
                     'url' => route('dashboard', [], false),
                     'read_at' => $i % 2 === 0 ? null : now()->subDays($i),
                 ]

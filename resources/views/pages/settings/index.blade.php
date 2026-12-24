@@ -1,22 +1,13 @@
 @extends('layouts.app')
 
 @section('action')
-    @can('manage-settings')
-        <button type="button" class="btn btn-primary h-40px fs-7 fw-bold d-inline-flex align-items-center gap-2"
-            data-bs-toggle="modal" data-bs-target="#modalAddSetting">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 5v14"/><path d="M5 12h14"/>
-            </svg>
-            <span data-i18n="settings.add">Tambah Pengaturan</span>
-        </button>
-    @endcan
 @endsection
 
 @section('content')
 <div class="d-flex flex-column gap-4">
     {{-- ROW 1: PREFERENCES + SUPABASE STATUS --}}
     <div class="row g-4">
-        <div class="col-lg-7">
+        <div class="col-12">
             <div class="card h-100">
                 <div class="card-header border-0 pt-6 d-flex align-items-center justify-content-between">
                     <div>
@@ -117,105 +108,11 @@
             </div>
         </div>
 
-        {{-- SUPABASE CONNECTION STATUS CARD --}}
-        <div class="col-lg-5">
-            <div class="card nova-card-dark h-100">
-                <div class="card-body d-flex flex-column justify-content-between gap-4">
-                    <div>
-                        <div class="nova-card-head mb-2">
-                            <h3 class="nova-card-title text-white mb-0" data-i18n="settings.supabase_title">Koneksi Supabase</h3>
-                            <span id="supabaseStatusBadge" class="badge {{ $dbStatus['connected'] ? 'badge-light-success' : 'badge-light-danger' }}">
-                                {{ $dbStatus['connected'] ? 'Connected' : 'Disconnected' }}
-                            </span>
-                        </div>
-                        <p class="fs-8 mb-4 nova-text-on-dark-muted" data-i18n="settings.supabase_sub">
-                            Status database PostgreSQL pooler &amp; endpoint API Supabase
-                        </p>
-
-                        <div class="d-flex flex-column gap-2 fs-8">
-                            <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span class="nova-text-on-dark-muted">Host</span>
-                                <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['host'] ?? '-' }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span class="nova-text-on-dark-muted">Port / Database</span>
-                                <span class="text-white fw-medium">{{ ($dbStatus['port'] ?? '-') . ' / ' . ($dbStatus['database'] ?? '-') }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span class="nova-text-on-dark-muted">Username</span>
-                                <span class="text-white fw-medium text-truncate ms-2">{{ $dbStatus['username'] ?? '-' }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10">
-                                <span class="nova-text-on-dark-muted">REST API</span>
-                                <span id="supabaseRestState" class="text-white fw-medium">{{ $restStatus['configured'] ? 'Configured' : 'Not Configured' }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2">
-                                <span class="nova-text-on-dark-muted">Latency</span>
-                                <span id="supabaseLatency" class="text-white fw-medium">{{ $dbStatus['latency_ms'] ?? '-' }} ms</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end">
-                        <button type="button" id="btnTestSupabase" class="btn btn-light btn-sm px-4 fw-semibold" data-i18n="settings.test_connection">
-                            Uji Koneksi Supabase
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
-    {{-- ROW 2: WORKSPACE / APP SETTINGS CRUD TABLE (MANAGER) --}}
-    @can('manage-settings')
-        <div class="card nova-datatable-card">
-            <div class="card-header border-0 pt-6">
-                <div class="card-title">
-                    <h3 class="fw-bold mb-0" data-i18n="settings.workspace_config">Konfigurasi Workspace</h3>
-                </div>
-            </div>
-
-            <div class="card-body pt-0">
-                <x-ui.filter-bar
-                    search-id="settingSearch"
-                    search-value=""
-                    search-placeholder="Cari key, label, nilai, grup..."
-                    search-placeholder-i18n="settings.search_placeholder"
-                    sort-id="settingSortBtn"
-                    sort-dir="asc"
-                    reset-id="settingResetBtn"
-                    :filters="$settingFilters"
-                />
-
-                <div class="table-responsive">
-                    <table id="settingsTable" class="table align-middle table-row-dashed fs-6 gy-5">
-                        <thead>
-                            <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-                                <th class="w-10px">No</th>
-                                <th data-i18n="settings.col_key">Key</th>
-                                <th data-i18n="settings.col_label">Label</th>
-                                <th data-i18n="settings.col_value">Nilai</th>
-                                <th data-i18n="settings.col_group">Grup</th>
-                                <th data-i18n="settings.col_updated_by">Diperbarui Oleh</th>
-                                <th class="text-end min-w-120px" data-i18n="common.actions">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <x-ui.floating-pagination table-id="settingsTable" />
-            </div>
-        </div>
-    @endcan
 </div>
 @endsection
 
-@push('modals')
-    @include('pages.settings.modals.add-setting-modal')
-    @include('pages.settings.modals.edit-setting-modal')
-    @include('pages.settings.modals.show-setting-modal')
-@endpush
 
 @push('scripts')
 @include('pages.settings.scripts.script')

@@ -7,22 +7,6 @@
         aria-label="Nova Welcome"
         data-user-name="{{ $splashUserName }}"
     >
-        <div class="nova-splash__ornaments" aria-hidden="true">
-            <span class="nova-splash__orn nova-splash__orn--candi"></span>
-            <span class="nova-splash__orn nova-splash__orn--meru"></span>
-            <span class="nova-splash__orn nova-splash__orn--penjor nova-splash__orn--penjor-left"></span>
-            <span class="nova-splash__orn nova-splash__orn--penjor nova-splash__orn--penjor-right"></span>
-            <span class="nova-splash__orn nova-splash__orn--topeng"></span>
-            <span class="nova-splash__orn nova-splash__orn--barong"></span>
-            <span class="nova-splash__orn nova-splash__orn--poleng"></span>
-            <span class="nova-splash__spark nova-splash__spark--1"></span>
-            <span class="nova-splash__spark nova-splash__spark--2"></span>
-            <span class="nova-splash__spark nova-splash__spark--3"></span>
-            <span class="nova-splash__spark nova-splash__spark--4"></span>
-            <span class="nova-splash__spark nova-splash__spark--5"></span>
-            <span class="nova-splash__spark nova-splash__spark--6"></span>
-        </div>
-
         <button
             type="button"
             id="novaSplashSkip"

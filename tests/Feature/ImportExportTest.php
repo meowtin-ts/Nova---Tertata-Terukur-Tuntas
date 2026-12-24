@@ -256,7 +256,12 @@ class ImportExportTest extends TestCase
             $this->xlsxHeaderLabels($entries)
         );
         $this->assertStringContainsString('Proyek Tabel Laporan', $entries['xl/worksheets/sheet1.xml']);
-        $this->assertStringContainsString('NovaData', $entries['xl/tables/table1.xml']);
+        $this->assertArrayHasKey('xl/tables/table1.xml', $entries);
+        $this->assertStringContainsString('autoFilter', $entries['xl/tables/table1.xml']);
+        // The report also includes the MoM follow-up content on its own sheet.
+        $this->assertArrayHasKey('xl/worksheets/sheet2.xml', $entries);
+        $this->assertStringContainsString('Rapat Tabel', $entries['xl/worksheets/sheet2.xml']);
+        $this->assertStringContainsString('Tindak Lanjut MoM', $entries['xl/workbook.xml']);
     }
 
     public function test_staff_without_manage_permission_cannot_import(): void

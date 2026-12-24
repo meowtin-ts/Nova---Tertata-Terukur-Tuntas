@@ -14,124 +14,14 @@
     color: var(--nova-text-primary);
     background-color: var(--nova-bg-canvas-mid);
     background-image:
-        url('/media/batik/mega-mendung.svg'),
-        url('/media/batik/kawung.svg'),
         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 48%),
         radial-gradient(circle at 80% 80%, rgba(180, 210, 240, 0.45) 0%, transparent 50%),
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%);
-    background-size: 280px 182px, 132px 132px, auto, auto, cover;
+    background-size: auto, auto, cover;
     background-position: center;
     opacity: 1;
     transition: opacity 0.4s ease, visibility 0.4s ease;
 }
-
-/* ---------- Balinese ornament stage ---------- */
-.nova-splash__ornaments {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.nova-splash__orn {
-    position: absolute;
-    background-repeat: no-repeat;
-    background-size: contain;
-    opacity: 0.6;
-    will-change: transform;
-}
-
-.nova-splash__orn--candi {
-    left: 1.5rem;
-    bottom: -12px;
-    width: min(38vw, 300px);
-    height: 220px;
-    background-image: url('/media/batik/candi-bentar.svg');
-    background-position: left bottom;
-    animation: novaSplashRise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.nova-splash__orn--meru {
-    right: 2rem;
-    bottom: -10px;
-    width: min(26vw, 200px);
-    height: 240px;
-    background-image: url('/media/batik/meru.svg');
-    background-position: right bottom;
-    opacity: 0.55;
-    animation: novaSplashRise 1.1s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.nova-splash__orn--penjor {
-    top: -12px;
-    width: 96px;
-    height: 240px;
-    background-image: url('/media/batik/penjor.svg');
-    transform-origin: top center;
-    animation: novaSplashSway 4.5s ease-in-out infinite;
-}
-
-.nova-splash__orn--penjor-left {
-    left: 6%;
-    animation-delay: 0.2s;
-}
-
-.nova-splash__orn--penjor-right {
-    right: 6%;
-    transform: scaleX(-1);
-    animation-delay: 0.9s;
-}
-
-.nova-splash__orn--topeng {
-    left: 12%;
-    top: 22%;
-    width: 92px;
-    height: 92px;
-    background-image: url('/media/batik/topeng.svg');
-    opacity: 0.5;
-    animation: novaSplashFloat 5s ease-in-out infinite;
-}
-
-.nova-splash__orn--barong {
-    right: 10%;
-    top: 18%;
-    width: 150px;
-    height: 150px;
-    background-image: url('/media/batik/barong.svg');
-    opacity: 0.38;
-    animation: novaSplashFloat 6s 0.8s ease-in-out infinite;
-}
-
-.nova-splash__orn--poleng {
-    left: 50%;
-    bottom: 2.1rem;
-    width: 240px;
-    height: 8px;
-    margin-left: -120px;
-    border-radius: 999px;
-    background-image: url('/media/batik/poleng-strip.svg');
-    background-size: 28px 8px;
-    background-repeat: repeat-x;
-    opacity: 0.85;
-    animation: novaSplashPoleng 6s linear infinite;
-}
-
-.nova-splash__spark {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffe6a3 0%, var(--nova-batik-gold, #4bc5e9) 45%, transparent 72%);
-    opacity: 0;
-    animation: novaSplashSpark 4.2s ease-in-out infinite;
-}
-
-.nova-splash__spark--1 { left: 22%; top: 38%; animation-delay: 0.1s; }
-.nova-splash__spark--2 { left: 30%; top: 66%; animation-delay: 1.1s; }
-.nova-splash__spark--3 { left: 74%; top: 34%; animation-delay: 0.6s; }
-.nova-splash__spark--4 { left: 80%; top: 62%; animation-delay: 1.7s; }
-.nova-splash__spark--5 { left: 48%; top: 16%; animation-delay: 2.2s; }
-.nova-splash__spark--6 { left: 58%; top: 76%; animation-delay: 2.9s; }
 
 .nova-splash__center {
     position: relative;
@@ -147,41 +37,6 @@
     filter: blur(2px);
     z-index: -1;
     animation: novaSplashHalo 2.8s ease-in-out infinite;
-}
-
-@keyframes novaSplashRise {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 0.6; transform: translateY(0); }
-}
-
-@keyframes novaSplashSway {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(5deg); }
-}
-
-.nova-splash__orn--penjor-right {
-    animation-name: novaSplashSwayFlip;
-}
-
-@keyframes novaSplashSwayFlip {
-    0%, 100% { transform: scaleX(-1) rotate(-4deg); }
-    50% { transform: scaleX(-1) rotate(5deg); }
-}
-
-@keyframes novaSplashFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-}
-
-@keyframes novaSplashPoleng {
-    from { background-position: 0 0; }
-    to { background-position: 28px 0; }
-}
-
-@keyframes novaSplashSpark {
-    0%, 100% { opacity: 0; transform: scale(0.5); }
-    40% { opacity: 0.95; transform: scale(1.2); }
-    70% { opacity: 0.4; transform: scale(0.85); }
 }
 
 @keyframes novaSplashHalo {
@@ -261,7 +116,7 @@
 }
 
 .nova-splash__brand {
-    font-family: 'Outfit', var(--nova-font-sans);
+    font-family: var(--nova-font-display);
     font-size: 2rem;
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -364,13 +219,8 @@
     .nova-splash__bar-fill {
         transition: none;
     }
-    .nova-splash__orn,
-    .nova-splash__spark,
     .nova-splash__halo {
         animation: none !important;
-    }
-    .nova-splash__spark {
-        opacity: 0.55;
     }
 }
 

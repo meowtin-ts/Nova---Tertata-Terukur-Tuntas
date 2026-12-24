@@ -211,9 +211,42 @@ class MinutesOfMeetingController extends Controller
                 'location', 'discussion_result', 'note',
             ];
         } else {
-            $headers = ['No', 'Project', 'Kategori', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Status'];
+            $headers = [
+                'No', 'Project', 'Kategori', 'Topik', 'Tanggal', 'Waktu', 'Lokasi', 'Status',
+                'Peserta', 'Hasil Pembahasan', 'Catatan', 'Tugas Developer', 'Tugas Client',
+            ];
+            $userNames = User::pluck('name', 'id');
             $index = 0;
             foreach ($query->cursor() as $mom) {
+                $participants = $mom->participants;
+                if (is_string($participants)) {
+                    $decoded = json_decode($participants, true);
+                    $participants = is_array($decoded) ? $decoded : array_filter(array_map('trim', explode(',', $participants)));
+                }
+                $participantNames = is_array($participants)
+                    ? array_values(array_map(function ($p) use ($userNames) {
+                        return is_numeric($p) ? ($userNames[(int) $p] ?? '') : (string) $p;
+                    }, $participants))
+                    : [];
+                $participantNames = array_filter($participantNames, fn ($name) => trim((string) $name) !== '');
+
+                $formatTasks = function ($tasks, bool $withCode = false) {
+                    $lines = [];
+                    foreach ((is_array($tasks) ? $tasks : []) as $task) {
+                        if (! is_array($task) || trim((string) ($task['task'] ?? '')) === '') {
+                            continue;
+                        }
+                        $line = ($withCode && ! empty($task['case_code']) ? '[' . $task['case_code'] . '] ' : '')
+                            . trim((string) $task['task']);
+                        if (! empty($task['deadline'])) {
+                            $line .= ' (DL: ' . $task['deadline'] . ')';
+                        }
+                        $lines[] = $line;
+                    }
+
+                    return implode("\n", $lines);
+                };
+
                 $rows[] = [
                     ++$index,
                     $mom->project->project_name ?? '-',
@@ -223,6 +256,11 @@ class MinutesOfMeetingController extends Controller
                     $mom->meeting_time ? Carbon::parse($mom->meeting_time)->format('H:i') : '',
                     $mom->location ?? '',
                     'Active',
+                    implode(', ', $participantNames),
+                    Xlsx::plain($mom->discussion_result),
+                    Xlsx::plain($mom->note),
+                    $formatTasks($mom->developer_tasks, true),
+                    $formatTasks($mom->client_tasks),
                 ];
             }
         }

@@ -1,9 +1,87 @@
 /* =========================================================
-   CLEAN UI: strip decorative batik/ornament layers from app chrome
-   Keep a calm, modern surface; content components stay intact.
+   NOVA CLEAN UI LAYER
+   Single flat, modern theme: blue palette, clear typography,
+   no ornament/pattern layers. Imported last so it wins.
    ========================================================= */
 
-/* Clean canvas (no batik pattern tiles) */
+/* ---------- 1. Typography ---------- */
+body.nova-app-body {
+    font-family: var(--nova-font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0.002em;
+    -webkit-font-smoothing: antialiased;
+}
+
+.nova-page-title,
+.nova-shell-main .card-title,
+.nova-shell-main h1,
+.nova-shell-main h2,
+.nova-shell-main h3,
+.nova-shell-main h4,
+.modal-title,
+.nova-page-hero__title,
+.nova-stat-card__value,
+.nova-splash__brand,
+.nova-sidebar-logo,
+.nova-login-brand__title {
+    font-family: var(--nova-font-display);
+    letter-spacing: -0.01em;
+}
+
+.nova-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nova-shell-main .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nova-shell-main h1 { font-size: 1.6rem; font-weight: 700; }
+.nova-shell-main h2 { font-size: 1.35rem; font-weight: 700; }
+.nova-shell-main h3 { font-size: 1.1rem; font-weight: 600; }
+.nova-shell-main h4 { font-size: 1rem; font-weight: 600; }
+
+.nova-shell-main .table {
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.nova-shell-main .table thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.nova-breadcrumb-sub {
+    font-size: 0.86rem;
+}
+
+body.nova-app-body .form-label,
+body.nova-app-body .form-text {
+    font-size: 0.875rem;
+}
+
+body.nova-app-body .btn {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+body.nova-app-body .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+body.nova-app-body .fs-7 { font-size: 0.84rem !important; }
+body.nova-app-body .fs-8 { font-size: 0.78rem !important; }
+body.nova-app-body .fs-9 { font-size: 0.72rem !important; }
+
+/* ---------- 2. Clean canvas ---------- */
 body.nova-app-body,
 [data-theme="dark"] body.nova-app-body {
     background-image:
@@ -22,7 +100,7 @@ body.nova-app-body,
         linear-gradient(135deg, var(--nova-bg-canvas-start) 0%, var(--nova-bg-canvas-mid) 52%, var(--nova-bg-canvas-end) 100%) !important;
 }
 
-/* Frame, shell main, sidebar, cards, footer: no watermark ornaments */
+/* ---------- 3. Surfaces: flat cards and clean chrome ---------- */
 .nova-app-layout::before,
 .nova-shell-main,
 .nova-app-layout .app-sidebar,
@@ -41,7 +119,10 @@ body.nova-app-body,
 .nova-footer,
 .nova-footer::before,
 .modal-content,
-.modal-content .modal-header::after {
+.modal-content .modal-header::after,
+.nova-login-art,
+.nova-login-art::before,
+.nova-login-art::after {
     background-image: none !important;
 }
 
@@ -58,7 +139,31 @@ body.nova-app-body,
     display: none !important;
 }
 
-/* Logo: keep readable on dark surfaces */
+.nova-shell-main .card {
+    transition: box-shadow 0.2s ease;
+}
+
+.nova-shell-main .card:hover {
+    box-shadow: 0 14px 34px rgba(27, 79, 156, 0.13);
+}
+
+.nova-shell-main .card > * {
+    position: relative;
+}
+
+/* ---------- 4. Sidebar ---------- */
+.nova-app-layout .app-sidebar {
+    background-color: var(--nova-surface-white) !important;
+    border: 1px solid var(--nova-border-subtle) !important;
+    box-shadow: 0 10px 30px rgba(23, 42, 92, 0.06) !important;
+}
+
+[data-theme="dark"] .nova-app-layout .app-sidebar {
+    background-color: var(--nova-surface-white) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+}
+
 .nova-sidebar-logo {
     padding-bottom: 0.9rem;
     border-bottom: 1px solid var(--nova-border-subtle);
@@ -80,49 +185,316 @@ body.nova-app-body,
     filter: none;
 }
 
-/* Sidebar nav: clean and flat */
-.nova-app-layout .app-sidebar {
-    background-color: var(--nova-surface-white) !important;
-    border: 1px solid var(--nova-border-subtle) !important;
-    box-shadow: 0 10px 30px rgba(23, 42, 92, 0.06) !important;
+.nova-sidebar-section {
+    color: var(--nova-text-subtle);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 0.85rem 0.85rem 0.35rem;
 }
 
-[data-theme="dark"] .nova-app-layout .app-sidebar {
-    background-color: var(--nova-surface-white) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+.nova-sidebar-footer {
+    background-image: none;
+}
+
+.nova-nav-list {
+    gap: 0.15rem;
+}
+
+.nova-nav-link {
+    gap: 0.7rem;
+    min-height: 42px;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.7rem;
+    color: var(--nova-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nova-nav-link .nova-nav-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    opacity: 0.85;
+}
+
+.nova-nav-link .nova-nav-icon svg {
+    width: 18px;
+    height: 18px;
 }
 
 .nova-nav-link:hover {
+    background-color: var(--nova-primary-soft);
+    color: var(--nova-primary);
     transform: none !important;
+}
+
+.nova-nav-link:hover .nova-nav-icon {
+    background: none;
+    color: inherit;
 }
 
 .nova-nav-link.is-active {
     background: var(--nova-primary) !important;
     color: #ffffff !important;
+    font-weight: 600;
     box-shadow: 0 4px 12px rgba(27, 79, 156, 0.22) !important;
+}
+
+.nova-nav-link.is-active::after {
+    display: none;
+}
+
+.nova-nav-link.is-active .nova-nav-icon {
+    background: none;
+    color: #fff;
+    box-shadow: none;
+    opacity: 1;
 }
 
 .nova-nav-link.is-active:hover {
     background: var(--nova-primary-hover) !important;
+    color: #ffffff !important;
 }
 
-/* Hero header on pages: simple gradient, no ornaments */
-.nova-batik-hero {
-    background: linear-gradient(135deg, #172a5c 0%, #1b4f9c 55%, #3f7fd4 100%) !important;
+[data-theme="dark"] .nova-nav-link {
+    color: #cfe2f8;
+}
+
+[data-theme="dark"] .nova-nav-link .nova-nav-icon {
+    background: none;
+    color: inherit;
+}
+
+[data-theme="dark"] .nova-nav-link:hover {
+    background-color: rgba(63, 127, 212, 0.16);
+    color: #fff;
+}
+
+html[data-sidebar-collapsed="true"] .nova-nav-link {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* ---------- 5. Page hero band ---------- */
+.nova-page-hero {
+    position: relative;
+    overflow: hidden;
     border-radius: var(--nova-radius-card);
+    padding: 1.7rem 1.5rem;
+    color: #ffffff;
+    background: linear-gradient(135deg, #172a5c 0%, #1b4f9c 55%, #3f7fd4 100%) !important;
     box-shadow: 0 10px 28px rgba(23, 42, 92, 0.16);
+    isolation: isolate;
+}
+
+.nova-page-hero__content {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.nova-page-hero__title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 0;
+    color: #ffffff;
+}
+
+.nova-page-hero__subtitle {
+    font-size: 0.9rem;
+    color: #dce9f8;
+    font-weight: 500;
+}
+
+/* ---------- 6. Stat cards ---------- */
+.nova-stat-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem;
+    border-radius: 1.25rem;
+    border: 1px solid var(--nova-border-subtle);
+    background-color: var(--nova-surface-white);
+    background-image: linear-gradient(90deg, var(--nova-stat-accent, #1b4f9c) 0%, transparent 78%);
+    background-repeat: no-repeat;
+    background-size: 100% 4px;
+    background-position: left top;
+    box-shadow: var(--nova-shadow-card);
     overflow: hidden;
 }
 
-.nova-batik-hero::before,
-.nova-batik-hero::after,
-.nova-batik-hero__title::after {
-    content: none !important;
-    display: none !important;
+[data-theme="dark"] .nova-stat-card {
+    background-image: linear-gradient(90deg, var(--nova-stat-accent, #3f7fd4) 0%, transparent 78%);
 }
 
-/* Login page: clean canvas, keep the abstract shapes only */
+.nova-shell-main .row > :nth-child(4n + 1) .nova-stat-card {
+    --nova-stat-accent: #1b4f9c;
+}
+
+.nova-shell-main .row > :nth-child(4n + 2) .nova-stat-card {
+    --nova-stat-accent: #2279b7;
+}
+
+.nova-shell-main .row > :nth-child(4n + 3) .nova-stat-card {
+    --nova-stat-accent: #4bc5e9;
+}
+
+.nova-shell-main .row > :nth-child(4n + 4) .nova-stat-card {
+    --nova-stat-accent: #3f7fd4;
+}
+
+.nova-stat-card__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--nova-primary-light);
+    color: var(--nova-primary);
+    font-size: 1.15rem;
+    box-shadow: inset 0 0 0 1px rgba(75, 197, 233, 0.25);
+}
+
+[data-theme="dark"] .nova-stat-card__icon {
+    color: #9fc6ef;
+}
+
+.nova-stat-card__value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--nova-text-primary);
+}
+
+.nova-stat-card__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--nova-text-muted);
+}
+
+/* ---------- 7. Project member cards ---------- */
+.nova-member-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 1rem;
+    border-radius: 1.1rem;
+    border: 1px solid var(--nova-border-subtle);
+    background-color: var(--nova-surface-muted);
+    overflow: hidden;
+}
+
+.nova-member-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #1b4f9c, #3f7fd4 55%, #4bc5e9);
+}
+
+.nova-member-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.nova-member-card__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--nova-primary-light);
+    box-shadow: 0 0 0 2px rgba(75, 197, 233, 0.3);
+    flex-shrink: 0;
+    background: var(--nova-surface-white);
+}
+
+.nova-member-card__name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--nova-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nova-member-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.nova-member-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--nova-border-subtle);
+}
+
+.nova-member-card__since {
+    font-size: 0.75rem;
+    color: var(--nova-text-muted);
+}
+
+.nova-members-empty {
+    position: relative;
+    text-align: center;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--nova-border-strong);
+    border-radius: 1.1rem;
+    background-color: var(--nova-surface-muted);
+    overflow: hidden;
+}
+
+.nova-members-empty__icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 0.75rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nova-primary-light);
+    color: var(--nova-primary);
+    font-size: 1.35rem;
+}
+
+/* ---------- 8. Modals ---------- */
+.modal-content .modal-header {
+    position: relative;
+    background-image: none;
+}
+
+/* ---------- 9. Footer ---------- */
+.nova-footer {
+    position: relative;
+    background-image: none;
+}
+
+/* ---------- 10. Login page: clean canvas ---------- */
 body.nova-login-body .nova-login-page,
 [data-theme="dark"] body.nova-login-body .nova-login-page,
 .nova-login-art,
@@ -136,7 +508,7 @@ body.nova-login-body .nova-login-page,
     display: none !important;
 }
 
-/* Buttons: one consistent blue, no gradient shine */
+/* ---------- 11. Buttons ---------- */
 .nova-shell-main .btn-primary {
     background: var(--nova-primary) !important;
     border-color: var(--nova-primary) !important;
@@ -146,4 +518,16 @@ body.nova-login-body .nova-login-page,
 .nova-shell-main .btn-primary:hover {
     background: var(--nova-primary-hover) !important;
     border-color: var(--nova-primary-hover) !important;
+}
+
+.nova-shell-main .card-header .btn-sm.badge[data-mom-category] {
+    font-family: var(--nova-font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-shell-main .card {
+        transition: none;
+    }
 }

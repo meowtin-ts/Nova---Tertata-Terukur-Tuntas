@@ -79,7 +79,8 @@ class SettingService
      */
     public function appSettingsQuery(array $filters = []): Builder
     {
-        $query = AppSetting::with('updater');
+        // Technical Supabase pooler settings are not shown in the app UI.
+        $query = AppSetting::with('updater')->where('setting_group', '!=', 'supabase');
 
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
@@ -201,14 +202,6 @@ class SettingService
                 'setting_group' => 'general',
                 'description' => 'Saran lokasi awal saat membuat Minutes of Meeting baru.',
                 'is_system' => false,
-            ],
-            [
-                'setting_key' => 'supabase_pooler_mode',
-                'setting_label' => 'Mode Pooler Supabase',
-                'setting_value' => 'Session Pooler (Port 5432)',
-                'setting_group' => 'supabase',
-                'description' => 'Konfigurasi pooler PostgreSQL aktif pada server Supabase.',
-                'is_system' => true,
             ],
         ];
 

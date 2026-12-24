@@ -57,6 +57,7 @@ textarea {
 
     /* Typography & Text */
     --nova-font-sans: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --nova-font-display: 'Outfit', 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --nova-text-primary: #0d2148;
     --nova-text-secondary: #1f3f75;
     --nova-text-muted: #36578a;

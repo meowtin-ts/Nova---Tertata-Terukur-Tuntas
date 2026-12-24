@@ -10,7 +10,7 @@
                 <div class="row g-4">
                     <div class="col-md-6">
                         <label class="required fw-semibold" for="add_setting_key" data-i18n="settings.col_key">Key</label>
-                        <input id="add_setting_key" name="setting_key" class="form-control form-control-solid" placeholder="contoh: max_upload_mb" required>
+                        <input id="add_setting_key" name="setting_key" class="form-control form-control-solid" placeholder="Nama pengaturan" required>
                     </div>
                     <div class="col-md-6">
                         <label class="required fw-semibold" for="add_setting_group" data-i18n="settings.col_group">Grup</label>
@@ -18,7 +18,6 @@
                             <option value="general">General</option>
                             <option value="project">Project</option>
                             <option value="notification">Notification</option>
-                            <option value="supabase">Supabase</option>
                         </select>
                     </div>
                     <div class="col-md-6">

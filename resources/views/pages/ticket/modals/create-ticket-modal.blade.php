@@ -12,7 +12,7 @@
                     <div class="row g-4">
                         <div class="col-12">
                             <label class="form-label fw-semibold" for="ticketTitle" data-i18n="ticket.field_title">Judul Tiket</label>
-                            <input type="text" id="ticketTitle" name="title" class="form-control form-control-solid" maxlength="160" required placeholder="Contoh: Halaman laporan error saat dibuka">
+                            <input type="text" id="ticketTitle" name="title" class="form-control form-control-solid" maxlength="160" required placeholder="Tulis judul tiket...">
                             <div class="invalid-feedback" data-error-for="title"></div>
                         </div>
 
