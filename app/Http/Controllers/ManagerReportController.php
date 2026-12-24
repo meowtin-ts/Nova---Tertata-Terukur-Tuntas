@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Report\SendManagerReportRequest;
 use App\Services\ManagerReportService;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -118,8 +119,16 @@ class ManagerReportController extends Controller
             ];
         }
 
-        return Csv::download(
-            'laporan-manager-' . now()->format('Ymd-His') . '.csv',
+        if ($request->input('format') === 'csv') {
+            return Csv::download(
+                'laporan-manager-' . now()->format('Ymd-His') . '.csv',
+                $headers,
+                $rows
+            );
+        }
+
+        return Xlsx::download(
+            'laporan-manager-' . now()->format('Ymd-His') . '.xlsx',
             $headers,
             $rows
         );

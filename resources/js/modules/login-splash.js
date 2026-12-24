@@ -56,9 +56,9 @@ export const NovaLoginSplash = {
         const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
         const greetingsByLang = {
-            id: ['Selamat datang', 'Welcome', 'Wilujeng sumping', '환영합니다', '欢迎'],
-            en: ['Welcome', 'Hello', 'Selamat datang', 'Wilujeng sumping', '환영합니다'],
-            su: ['Wilujeng sumping', 'Sampurasun', 'Welcome', 'Selamat datang', '환영합니다'],
+            id: ['Selamat datang', 'Welcome', '환영합니다', '欢迎'],
+            en: ['Welcome', 'Hello', 'Selamat datang', '환영합니다', '欢迎'],
+            su: ['Selamat datang', 'Welcome', '환영합니다', '欢迎'],
         };
         const baseGreetings = greetingsByLang[lang] || greetingsByLang.id;
 

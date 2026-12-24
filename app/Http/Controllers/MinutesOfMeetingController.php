@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Services\MinutesOfMeetingService;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -226,11 +227,14 @@ class MinutesOfMeetingController extends Controller
             }
         }
 
-        $filename = $isTemplate
-            ? 'template-import-mom.csv'
-            : 'minutes-of-meeting-' . now()->format('Ymd-His') . '.csv';
+        if ($isTemplate) {
+            return Csv::download('template-import-mom.csv', $headers, $rows);
+        }
+        if ($request->input('format') === 'csv') {
+            return Csv::download('minutes-of-meeting-' . now()->format('Ymd-His') . '.csv', $headers, $rows);
+        }
 
-        return Csv::download($filename, $headers, $rows);
+        return Xlsx::download('minutes-of-meeting-' . now()->format('Ymd-His') . '.xlsx', $headers, $rows);
     }
 
     /**

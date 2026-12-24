@@ -12,6 +12,7 @@ use App\Models\ProjectTask;
 use App\Models\User;
 use App\Services\ProjectService;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -243,11 +244,14 @@ class ProjectController extends Controller
             }
         }
 
-        $filename = $isTemplate
-            ? 'template-import-project.csv'
-            : 'project-' . now()->format('Ymd-His') . '.csv';
+        if ($isTemplate) {
+            return Csv::download('template-import-project.csv', $headers, $rows);
+        }
+        if ($request->input('format') === 'csv') {
+            return Csv::download('project-' . now()->format('Ymd-His') . '.csv', $headers, $rows);
+        }
 
-        return Csv::download($filename, $headers, $rows);
+        return Xlsx::download('project-' . now()->format('Ymd-His') . '.xlsx', $headers, $rows);
     }
 
     /**

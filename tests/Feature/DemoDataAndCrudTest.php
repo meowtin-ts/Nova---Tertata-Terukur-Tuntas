@@ -24,6 +24,41 @@ class DemoDataAndCrudTest extends TestCase
         return UploadedFile::fake()->createWithContent($name, $content);
     }
 
+    /**
+     * Read all parts of a streamed XLSX file.
+     *
+     * @return array<string, string>
+     */
+    private function xlsxEntries(string $content): array
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($tmp, $content);
+        $zip = new \ZipArchive();
+        $zip->open($tmp);
+        $entries = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            $entries[$name] = (string) $zip->getFromIndex($i);
+        }
+        $zip->close();
+        @unlink($tmp);
+
+        return $entries;
+    }
+
+    /**
+     * Read header labels from the first row of an XLSX sheet.
+     *
+     * @return array<int, string>
+     */
+    private function xlsxHeaderLabels(array $entries): array
+    {
+        $sheet = $entries['xl/worksheets/sheet1.xml'] ?? '';
+        preg_match_all('/<c r="[A-Z]+1"[^>]*><is><t[^>]*>(.*?)<\/t><\/is><\/c>/s', $sheet, $m);
+
+        return array_map(fn ($v) => html_entity_decode($v, ENT_QUOTES | ENT_XML1, 'UTF-8'), $m[1]);
+    }
+
     public function test_demo_seeder_fills_at_least_ten_rows_per_page(): void
     {
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
@@ -213,7 +248,7 @@ class DemoDataAndCrudTest extends TestCase
         $this->assertSoftDeleted('projects', ['id' => $project->id]);
     }
 
-    public function test_exports_match_table_columns_and_use_csv_not_pdf(): void
+    public function test_exports_match_table_columns_as_excel_table(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create(['client_name' => 'PT Kolom Tabel']);
@@ -238,15 +273,33 @@ class DemoDataAndCrudTest extends TestCase
         ];
 
         foreach ($expectedHeaders as $route => $expectedHeader) {
+            $expectedColumns = explode(',', $expectedHeader);
+
+            // Default export is an Excel file with a styled table.
             $res = $this->actingAs($manager)->get(route($route));
             $res->assertOk();
-            $this->assertStringContainsString('text/csv', (string) $res->headers->get('content-type'), $route);
-            $this->assertStringContainsString('attachment', (string) $res->headers->get('content-disposition'), $route);
+            $this->assertStringContainsString('spreadsheetml.sheet', (string) $res->headers->get('content-type'), $route);
+            $this->assertStringContainsString('.xlsx', (string) $res->headers->get('content-disposition'), $route);
             $content = $res->streamedContent();
-            $this->assertStringNotContainsString('%PDF', $content, $route);
-            $firstLine = trim(preg_replace('/^\xEF\xBB\xBF/', '', strtok($content, "\n")));
+            $this->assertStringStartsWith('PK', $content, $route);
+
+            $entries = $this->xlsxEntries($content);
+            $this->assertArrayHasKey('xl/worksheets/sheet1.xml', $entries, $route);
+            $this->assertArrayHasKey('xl/tables/table1.xml', $entries, $route);
+            $this->assertStringContainsString('<tableParts count="1">', $entries['xl/worksheets/sheet1.xml'], $route);
+            $this->assertStringContainsString('name="NovaData"', $entries['xl/tables/table1.xml'], $route);
+            $this->assertStringContainsString('tableStyleInfo', $entries['xl/tables/table1.xml'], $route);
+            $this->assertStringContainsString('autoFilter', $entries['xl/tables/table1.xml'], $route);
+            $this->assertSame($expectedColumns, $this->xlsxHeaderLabels($entries), $route);
+
+            // CSV download stays available via ?format=csv with the same columns.
+            $csvRes = $this->actingAs($manager)->get(route($route, ['format' => 'csv']));
+            $csvRes->assertOk();
+            $this->assertStringContainsString('text/csv', (string) $csvRes->headers->get('content-type'), $route);
+            $csvContent = $csvRes->streamedContent();
+            $firstLine = trim(preg_replace('/^\xEF\xBB\xBF/', '', strtok($csvContent, "\n")));
             $firstLine = rtrim($firstLine, "\r");
-            $this->assertSame(explode(',', $expectedHeader), str_getcsv($firstLine), $route);
+            $this->assertSame($expectedColumns, str_getcsv($firstLine), $route);
         }
     }
 
@@ -270,7 +323,7 @@ class DemoDataAndCrudTest extends TestCase
             'created_by' => $manager->id,
         ]);
         // Client: delete then import the exported table CSV back.
-        $clientCsv = $this->actingAs($manager)->get(route('client.export'))->streamedContent();
+        $clientCsv = $this->actingAs($manager)->get(route('client.export', ['format' => 'csv']))->streamedContent();
         $client->delete();
         $this->assertDatabaseMissing('clients', ['client_code' => 'CL-ROUND-01']);
 
@@ -293,7 +346,7 @@ class DemoDataAndCrudTest extends TestCase
             'topic' => 'MoM Roundtrip',
             'created_by' => $manager->id,
         ]);
-        $momCsv = $this->actingAs($manager)->get(route('minutes-of-meeting.export'))->streamedContent();
+        $momCsv = $this->actingAs($manager)->get(route('minutes-of-meeting.export', ['format' => 'csv']))->streamedContent();
         MinutesOfMeeting::where('topic', 'MoM Roundtrip')->delete();
 
         $momRes = $this->actingAs($manager)->post(route('minutes-of-meeting.import'), [

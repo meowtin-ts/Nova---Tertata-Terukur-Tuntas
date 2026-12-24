@@ -20,7 +20,42 @@ class ImportExportTest extends TestCase
         return UploadedFile::fake()->createWithContent($name, $content);
     }
 
-    public function test_export_endpoints_return_csv_with_data(): void
+    /**
+     * Read all parts of a streamed XLSX file.
+     *
+     * @return array<string, string>
+     */
+    private function xlsxEntries(string $content): array
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($tmp, $content);
+        $zip = new \ZipArchive();
+        $zip->open($tmp);
+        $entries = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            $entries[$name] = (string) $zip->getFromIndex($i);
+        }
+        $zip->close();
+        @unlink($tmp);
+
+        return $entries;
+    }
+
+    /**
+     * Read header labels from the first row of an XLSX sheet.
+     *
+     * @return array<int, string>
+     */
+    private function xlsxHeaderLabels(array $entries): array
+    {
+        $sheet = $entries['xl/worksheets/sheet1.xml'] ?? '';
+        preg_match_all('/<c r="[A-Z]+1"[^>]*><is><t[^>]*>(.*?)<\/t><\/is><\/c>/s', $sheet, $m);
+
+        return array_map(fn ($v) => html_entity_decode($v, ENT_QUOTES | ENT_XML1, 'UTF-8'), $m[1]);
+    }
+
+    public function test_export_endpoints_return_excel_table_with_data(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create(['client_name' => 'PT Ekspor Uji']);
@@ -37,23 +72,31 @@ class ImportExportTest extends TestCase
 
         $projectExport = $this->actingAs($manager)->get(route('project.export'));
         $projectExport->assertOk();
-        $this->assertStringContainsString('Proyek Ekspor', $projectExport->streamedContent());
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $projectExport->headers->get('content-type'));
+        $entries = $this->xlsxEntries($projectExport->streamedContent());
+        $this->assertStringContainsString('Proyek Ekspor', $entries['xl/worksheets/sheet1.xml']);
+        $this->assertStringContainsString('NovaData', $entries['xl/tables/table1.xml']);
 
         $clientExport = $this->actingAs($manager)->get(route('client.export'));
         $clientExport->assertOk();
-        $this->assertStringContainsString('PT Ekspor Uji', $clientExport->streamedContent());
+        $entries = $this->xlsxEntries($clientExport->streamedContent());
+        $this->assertStringContainsString('PT Ekspor Uji', $entries['xl/worksheets/sheet1.xml']);
 
         $userExport = $this->actingAs($manager)->get(route('user-management.export'));
         $userExport->assertOk();
-        $this->assertStringContainsString($manager->email, $userExport->streamedContent());
-        $this->assertStringNotContainsString('password', strtolower($userExport->streamedContent()));
+        $entries = $this->xlsxEntries($userExport->streamedContent());
+        $this->assertStringContainsString($manager->email, $entries['xl/worksheets/sheet1.xml']);
+        $this->assertStringNotContainsString('password', strtolower($entries['xl/worksheets/sheet1.xml']));
 
         $momExport = $this->actingAs($manager)->get(route('minutes-of-meeting.export'));
         $momExport->assertOk();
-        $this->assertStringContainsString('Rapat Ekspor', $momExport->streamedContent());
+        $entries = $this->xlsxEntries($momExport->streamedContent());
+        $this->assertStringContainsString('Rapat Ekspor', $entries['xl/worksheets/sheet1.xml']);
 
         $logExport = $this->actingAs($manager)->get(route('activity-logs.export'));
         $logExport->assertOk();
+        $entries = $this->xlsxEntries($logExport->streamedContent());
+        $this->assertArrayHasKey('xl/tables/table1.xml', $entries);
     }
 
     public function test_client_import_from_csv_creates_clients_and_skips_duplicates(): void
@@ -183,7 +226,7 @@ class ImportExportTest extends TestCase
         $this->assertSame('Budi', $project->pic_internal);
     }
 
-    public function test_manager_report_export_returns_csv_table(): void
+    public function test_manager_report_export_returns_excel_table(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
         $client = Client::factory()->create(['client_name' => 'PT Ekspor Tabel']);
@@ -202,13 +245,18 @@ class ImportExportTest extends TestCase
         $res = $this->actingAs($manager)->get(route('manager-report.export'));
 
         $res->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $res->headers->get('content-type'));
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $res->headers->get('content-type'));
         $this->assertStringContainsString('attachment', (string) $res->headers->get('content-disposition'));
+        $this->assertStringContainsString('.xlsx', (string) $res->headers->get('content-disposition'));
         $content = $res->streamedContent();
-        $this->assertStringNotContainsString('%PDF', $content);
-        $lines = preg_split('/\r\n|\n/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
-        $this->assertSame(['No', 'Nama Project', 'Client', 'Progres (%)', 'Status', 'Tenggat', 'PIC'], str_getcsv($lines[0]));
-        $this->assertStringContainsString('Proyek Tabel Laporan', $content);
+        $this->assertStringStartsWith('PK', $content);
+        $entries = $this->xlsxEntries($content);
+        $this->assertSame(
+            ['No', 'Nama Project', 'Client', 'Progres (%)', 'Status', 'Tenggat', 'PIC'],
+            $this->xlsxHeaderLabels($entries)
+        );
+        $this->assertStringContainsString('Proyek Tabel Laporan', $entries['xl/worksheets/sheet1.xml']);
+        $this->assertStringContainsString('NovaData', $entries['xl/tables/table1.xml']);
     }
 
     public function test_staff_without_manage_permission_cannot_import(): void

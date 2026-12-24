@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\User;
 use App\Services\UserManagementService;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -222,11 +223,14 @@ class UserManagementController extends Controller
             }
         }
 
-        $filename = $isTemplate
-            ? 'template-import-user.csv'
-            : 'user-' . now()->format('Ymd-His') . '.csv';
+        if ($isTemplate) {
+            return Csv::download('template-import-user.csv', $headers, $rows);
+        }
+        if ($request->input('format') === 'csv') {
+            return Csv::download('user-' . now()->format('Ymd-His') . '.csv', $headers, $rows);
+        }
 
-        return Csv::download($filename, $headers, $rows);
+        return Xlsx::download('user-' . now()->format('Ymd-His') . '.xlsx', $headers, $rows);
     }
 
     /**

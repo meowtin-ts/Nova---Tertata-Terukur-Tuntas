@@ -7,6 +7,7 @@ use App\Http\Requests\Client\UpdateClientRequest;
 use App\Models\Client;
 use App\Services\ClientService;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -173,11 +174,14 @@ class ClientController extends Controller
             }
         }
 
-        $filename = $isTemplate
-            ? 'template-import-client.csv'
-            : 'client-' . now()->format('Ymd-His') . '.csv';
+        if ($isTemplate) {
+            return Csv::download('template-import-client.csv', $headers, $rows);
+        }
+        if ($request->input('format') === 'csv') {
+            return Csv::download('client-' . now()->format('Ymd-His') . '.csv', $headers, $rows);
+        }
 
-        return Csv::download($filename, $headers, $rows);
+        return Xlsx::download('client-' . now()->format('Ymd-His') . '.xlsx', $headers, $rows);
     }
 
     /**

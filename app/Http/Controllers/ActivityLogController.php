@@ -13,6 +13,7 @@ use App\Models\ProjectTask;
 use App\Models\User;
 use App\Models\UserSetting;
 use App\Support\Csv;
+use App\Support\Xlsx;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -251,11 +252,14 @@ class ActivityLogController extends Controller
             }
         }
 
-        $filename = $request->boolean('template')
-            ? 'template-activity-log.csv'
-            : 'activity-log-' . now()->format('Ymd-His') . '.csv';
+        if ($request->boolean('template')) {
+            return Csv::download('template-activity-log.csv', $headers, $rows);
+        }
+        if ($request->input('format') === 'csv') {
+            return Csv::download('activity-log-' . now()->format('Ymd-His') . '.csv', $headers, $rows);
+        }
 
-        return Csv::download($filename, $headers, $rows);
+        return Xlsx::download('activity-log-' . now()->format('Ymd-His') . '.xlsx', $headers, $rows);
     }
 
     public function show($id)
