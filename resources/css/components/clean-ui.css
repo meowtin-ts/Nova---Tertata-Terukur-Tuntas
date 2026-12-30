@@ -185,6 +185,17 @@ body.nova-app-body,
     filter: none;
 }
 
+/* Splash logo sits on the white pill in dark theme: keep the wordmark dark
+   and let the icon use the pill surface so the logo accents stay visible. */
+[data-theme="dark"] .nova-splash__brand {
+    color: #0d2148;
+}
+
+[data-theme="dark"] .nova-splash__mark {
+    background: #ffffff;
+    box-shadow: none;
+}
+
 .nova-sidebar-section {
     color: var(--nova-text-subtle);
     font-size: 0.7rem;

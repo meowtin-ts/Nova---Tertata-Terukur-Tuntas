@@ -327,8 +327,8 @@ class NovaEnhancementsTest extends TestCase
 
         $this->actingAs($admin)->get(route('settings.index'))
             ->assertStatus(200)
-            ->assertSee('id="modalShowSetting"', false)
-            ->assertSee('nova-detail-stack');
+            ->assertSee('id="formUserPreferences"', false)
+            ->assertDontSee('id="modalShowSetting"', false);
     }
 
     public function test_user_management_filter_replaces_manager_filter_with_manager_staff_option(): void
