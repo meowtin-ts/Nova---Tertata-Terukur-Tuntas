@@ -117,7 +117,25 @@ class ProjectController extends Controller
     public function datatable(Request $request)
     {
         $user = Auth::user();
-        $query = Project::with(['client', 'creator', 'documents'])->visibleTo($user);
+        $query = Project::query()
+            ->select([
+                'projects.id',
+                'projects.project_name',
+                'projects.client_id',
+                'projects.status',
+                'projects.phase',
+                'projects.created_by',
+                'projects.pic_internal',
+                'projects.progress',
+                'projects.end_date',
+                'projects.created_at',
+            ])
+            ->with([
+                'client:id,client_name',
+                'creator:id,name',
+                'documents:id,project_id',
+            ])
+            ->visibleTo($user);
 
         $search = $this->resolveSearchQuery($request);
         $query->search($search, $this->likeOperator());
@@ -138,12 +156,39 @@ class ProjectController extends Controller
         $this->applyDateRangeFilter($query, 'projects.created_at', $request->input('date_range'));
 
         $sortDir = $this->resolveSortDir($request);
-        if (empty($request->input('order'))) {
-            $query->orderBy('projects.created_at', $sortDir)->orderBy('projects.id', $sortDir);
+
+        // Explicit whitelist so column sorting works for computed columns (client,
+        // created_by) and cannot fall through to non-existent SQL columns.
+        $orderableColumns = [
+            'project_name' => 'projects.project_name',
+            'client' => '(select client_name from clients where clients.id = projects.client_id)',
+            'phase' => "case projects.phase when 'pra' then 1 when 'pelaksanaan' then 2 when 'pasca' then 3 else 4 end",
+            'status_raw' => 'projects.status',
+            'progress' => 'projects.progress',
+            'end_date' => 'projects.end_date',
+            'pic' => 'projects.pic_internal',
+            'pic_internal' => 'projects.pic_internal',
+            'created_by' => '(select name from users where users.id = projects.created_by)',
+        ];
+
+        $orderColumn = null;
+        $orderDir = $sortDir;
+        $orderInput = $request->input('order');
+        if (is_array($orderInput) && isset($orderInput[0]['column'])) {
+            $columnIndex = $orderInput[0]['column'];
+            $columnKey = $request->input("columns.{$columnIndex}.name") ?: $request->input("columns.{$columnIndex}.data");
+            if (isset($orderableColumns[$columnKey])) {
+                $orderColumn = $orderableColumns[$columnKey];
+                $orderDir = strtolower((string) ($orderInput[0]['dir'] ?? '')) === 'asc' ? 'asc' : 'desc';
+            }
         }
+
+        $query->orderByRaw(($orderColumn ?? 'projects.created_at') . ' ' . $orderDir);
+        $query->orderBy('projects.id', $orderDir);
 
         return datatables()
             ->of($query)
+            ->order(fn () => null)
             ->addIndexColumn()
             ->addColumn('client', fn ($row) => $row->client->client_name ?? '-')
             ->addColumn('pic', fn ($row) => $row->pic_internal ?? '-')
@@ -151,15 +196,6 @@ class ProjectController extends Controller
             ->addColumn('status_raw', fn ($row) => $row->status)
             ->addColumn('created_by', fn ($row) => $row->creator->name ?? '-')
             ->addColumn('phase', fn ($row) => $row->phase ?? 'pra')
-            ->addColumn('period', function ($row) {
-                if (!$row->start_date) {
-                    return '-';
-                }
-                $start = $row->start_date ? $row->start_date->format('d M Y') : '-';
-                $end = $row->end_date ? $row->end_date->format('d M Y') : '-';
-
-                return $start . ' - ' . $end;
-            })
             ->addColumn('action', function ($row) use ($user) {
                 $buttons = [];
                 $firstDoc = $row->documents->first();

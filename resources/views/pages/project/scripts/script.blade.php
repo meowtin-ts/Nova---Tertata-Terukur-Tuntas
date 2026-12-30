@@ -17,6 +17,7 @@ window.__novaPageHandlers['project-index'] = function (pageEl) {
     const taskBaseUrl = config.taskBaseUrl || '/project-task';
     const progressBaseUrl = config.progressBaseUrl || '/project-progress';
     const $ = window.jQuery;
+    const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
 
     const state = {
         search: NovaUI.queryParams.get('search', $('#projectSearch').val() || ''),
@@ -52,6 +53,16 @@ window.__novaPageHandlers['project-index'] = function (pageEl) {
                 d.client_id = state.client_id;
                 d.date_range = state.date_range;
                 d.sort_dir = state.sort;
+            },
+            error: (xhr) => {
+                if (xhr && xhr.status === 401) return;
+                const toastMsg = NovaUI.extractErrorMessage(xhr, t('common.load_failed'));
+                const detailMsg = NovaUI.extractErrorMessage(xhr, t('common.load_failed_desc'));
+                NovaUI.renderDataTableError(tableEl, {
+                    message: detailMsg,
+                    onRetry: () => $('#tableProject').DataTable().ajax.reload(),
+                });
+                window.mandalaToast(toastMsg, 'error');
             },
         },
         columns: [
@@ -137,8 +148,6 @@ window.__novaPageHandlers['project-index'] = function (pageEl) {
         NovaUI.queryParams.clear(['search', 'status', 'phase', 'client_id', 'date_range', 'sort']);
         table.ajax.reload();
     });
-
-    const t = (key) => (window.NovaI18n ? window.NovaI18n.t(key) : key);
 
     $('#tableProject').on('click', '.btn-delete', async function () {
         const id = $(this).data('id');
