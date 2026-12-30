@@ -260,17 +260,42 @@ body.nova-app-body {
     flex-shrink: 0;
 }
 
-html[data-sidebar-collapsed="true"] .nova-brand-logo-full {
-    display: none;
+/* Theme-specific logo art: dark-ink art on light surfaces, light-ink art on dark surfaces */
+.nova-logo-for-dark {
+    display: none !important;
 }
 
-html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
+[data-theme="dark"] .nova-logo-for-light {
+    display: none !important;
+}
+
+[data-theme="dark"] .nova-logo-for-dark {
     display: block !important;
 }
 
-[data-theme="dark"] .nova-brand-logo-full,
-[data-theme="dark"] .nova-brand-icon-collapsed {
-    filter: brightness(1.2) contrast(0.95);
+/* Sidebar brand: full logo when expanded, mark when collapsed */
+html[data-sidebar-collapsed="true"] .nova-brand-logo-full {
+    display: none !important;
+}
+
+html:not([data-sidebar-collapsed="true"]) .nova-brand-icon-collapsed {
+    display: none !important;
+}
+
+html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed.nova-logo-for-light {
+    display: block !important;
+}
+
+html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed.nova-logo-for-dark {
+    display: none !important;
+}
+
+html[data-theme="dark"][data-sidebar-collapsed="true"] .nova-brand-icon-collapsed.nova-logo-for-light {
+    display: none !important;
+}
+
+html[data-theme="dark"][data-sidebar-collapsed="true"] .nova-brand-icon-collapsed.nova-logo-for-dark {
+    display: block !important;
 }
 
 .nova-brand-icon {
@@ -289,19 +314,11 @@ html[data-sidebar-collapsed="true"] .nova-brand-icon-collapsed {
     display: block;
 }
 
-[data-theme="dark"] .nova-login-brand__logo {
-    filter: brightness(1.1);
-}
-
 .nova-splash__logo {
     height: 72px;
     width: auto;
     object-fit: contain;
     margin-bottom: 1.5rem;
-}
-
-[data-theme="dark"] .nova-splash__logo {
-    filter: brightness(1.1);
 }
 
 .nova-sidebar-section {

@@ -17,7 +17,8 @@
         <div class="nova-splash__center">
             <div class="nova-splash__logo" aria-hidden="true">
                 <span class="nova-splash__halo"></span>
-                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-splash__mark" />
+                <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-splash__mark nova-logo-for-light" />
+                <img src="{{ asset('media/icon-on-dark.png') }}" alt="Nova" class="nova-splash__mark nova-logo-for-dark" />
                 <div class="nova-splash__brand">Nova</div>
             </div>
 

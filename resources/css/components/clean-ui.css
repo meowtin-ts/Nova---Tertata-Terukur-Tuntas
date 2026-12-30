@@ -169,30 +169,9 @@ body.nova-app-body,
     border-bottom: 1px solid var(--nova-border-subtle);
 }
 
-[data-theme="dark"] .nova-brand-lockup .nova-brand-logo-full,
-[data-theme="dark"] .nova-login-brand__logo,
-[data-theme="dark"] .nova-splash__logo {
-    background: #ffffff;
-    padding: 6px 12px;
-    border-radius: 12px;
-    filter: none;
-}
-
-[data-theme="dark"] .nova-brand-lockup .nova-brand-icon-collapsed {
-    background: #ffffff;
-    padding: 4px;
-    border-radius: 10px;
-    filter: none;
-}
-
-/* Splash logo sits on the white pill in dark theme: keep the wordmark dark
-   and let the icon use the pill surface so the logo accents stay visible. */
-[data-theme="dark"] .nova-splash__brand {
-    color: #0d2148;
-}
-
+/* Splash mark: light-ink icon on dark theme uses no tile so it sits cleanly on the dark canvas */
 [data-theme="dark"] .nova-splash__mark {
-    background: #ffffff;
+    background: transparent;
     box-shadow: none;
 }
 

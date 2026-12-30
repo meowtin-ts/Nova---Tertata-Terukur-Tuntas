@@ -11,8 +11,10 @@
 
     <div class="nova-sidebar-logo">
         <a href="{{ route('dashboard') }}" class="nova-brand-lockup" aria-label="Nova">
-            <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-brand-logo-full" />
-            <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-brand-icon-collapsed d-none" />
+            <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-brand-logo-full nova-logo-for-light" />
+            <img src="{{ asset('media/logo-name-on-dark.png') }}" alt="Nova" class="nova-brand-logo-full nova-logo-for-dark" />
+            <img src="{{ asset('media/icon.png') }}" alt="Nova" class="nova-brand-icon-collapsed nova-logo-for-light" />
+            <img src="{{ asset('media/icon-on-dark.png') }}" alt="Nova" class="nova-brand-icon-collapsed nova-logo-for-dark" />
         </a>
 
         <button

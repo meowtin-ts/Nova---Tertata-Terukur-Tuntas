@@ -49,7 +49,8 @@
                     <div class="nova-auth-view nova-auth-view--login" @if($mode !== 'login') aria-hidden="true" inert @endif>
                         <div class="nova-login-form-inner">
                             <div class="nova-login-brand">
-                                <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-login-brand__logo" />
+                                <img src="{{ asset('media/logo-name.png') }}" alt="Nova" class="nova-login-brand__logo nova-logo-for-light" />
+                                <img src="{{ asset('media/logo-name-on-dark.png') }}" alt="Nova" class="nova-login-brand__logo nova-logo-for-dark" />
                             </div>
 
                             <h1 class="nova-login-title" data-i18n="auth.login_title">Welcome Back!</h1>
