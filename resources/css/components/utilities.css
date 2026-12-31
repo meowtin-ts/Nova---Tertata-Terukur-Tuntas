@@ -46,7 +46,7 @@
 .nova-status-dot-online {
     width: 7px;
     height: 7px;
-    background: #1f8b4c;
+    background: #16a34a;
 }
 
 .nova-resize-none {
@@ -190,7 +190,7 @@
 
 /* User Management Detail Partial */
 .nova-user-detail-banner {
-    background: linear-gradient(135deg, var(--nova-accent-dark, #172a5c) 0%, var(--nova-primary, #1b4f9c) 55%, var(--nova-primary-hover, #3f7fd4) 100%);
+    background: linear-gradient(135deg, var(--nova-accent-dark, #001529) 0%, var(--nova-primary, #1677ff) 55%, var(--nova-primary-hover, #4096ff) 100%);
     height: 200px;
     position: relative;
     border-radius: 1rem;
@@ -228,7 +228,7 @@
     border-radius: 50%;
     border: 6px solid var(--nova-surface-white, #fff);
     overflow: hidden;
-    background: var(--nova-surface-muted, #eef6fa);
+    background: var(--nova-surface-muted, #fafafa);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     flex-shrink: 0;
 }

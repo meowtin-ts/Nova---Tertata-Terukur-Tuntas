@@ -1,7 +1,8 @@
 ﻿/* =========================================================
-   NOVA UI â€” Design Tokens (iDraft & Kreative Visual System)
+   NOVA UI — Design Tokens (Ant Design System)
+   Enterprise, data-dense, accessible (WCAG 2.2 AA)
    ========================================================= */
-   
+
 /* Timeline MoM fixes */
 .timeline .timeline-content {
     max-width: 100%;
@@ -18,7 +19,7 @@
     white-space: nowrap;
 }
 
-/* Input border thickness fix */
+/* Input border thickness fix — Ant uses a 1px border with focus ring */
 .form-control,
 .form-select,
 input[type="text"],
@@ -28,266 +29,284 @@ input[type="number"],
 input[type="date"],
 input[type="time"],
 textarea {
-    border-width: 2px !important;
+    border-width: 1px !important;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-width: 2.5px !important;
+    border-width: 1px !important;
 }
 
 :root {
-    /* Canvas & Surfaces (Cobalt & Royal Blue Family derived from #1b4f9c / #3f7fd4) */
-    --nova-bg-canvas-start: #dce9f8;
-    --nova-bg-canvas-mid: #edf4fb;
-    --nova-bg-canvas-end: #f6f9fd;
-    --nova-surface-glass: rgba(255, 255, 255, 0.52);
-    --nova-surface-glass-strong: rgba(255, 255, 255, 0.78);
+    /* Canvas & Surfaces */
+    --nova-bg-canvas-start: #f5f5f5;
+    --nova-bg-canvas-mid: #f5f5f5;
+    --nova-bg-canvas-end: #f5f5f5;
+    --nova-surface-glass: #ffffff;
+    --nova-surface-glass-strong: #ffffff;
     --nova-surface-white: #ffffff;
-    --nova-surface-dark: #172a5c;
-    --nova-surface-dark-hover: #1b4f9c;
-    --nova-surface-gray: #cfe0f3;
-    --nova-surface-muted: #f1f6fc;
-    --nova-surface-subtle: #e2edfa;
+    --nova-surface-dark: #001529;
+    --nova-surface-dark-hover: #002c5e;
+    --nova-surface-gray: #f0f0f0;
+    --nova-surface-muted: #fafafa;
+    --nova-surface-subtle: #e6f4ff;
 
-    /* Borders & Glass */
-    --nova-border-glass: rgba(27, 79, 156, 0.24);
-    --nova-border-subtle: #d3e2f4;
-    --nova-border-strong: #b4d2f0;
+    /* Borders & Dividers */
+    --nova-border-glass: #d9d9d9;
+    --nova-border-subtle: #f0f0f0;
+    --nova-border-strong: #d9d9d9;
 
     /* Typography & Text */
-    --nova-font-sans: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --nova-font-display: 'Outfit', 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --nova-text-primary: #0d2148;
-    --nova-text-secondary: #1f3f75;
-    --nova-text-muted: #36578a;
-    --nova-text-subtle: #4a6895;
+    --nova-font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Hiragino Sans', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --nova-font-display: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --nova-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --nova-text-primary: #111827;
+    --nova-text-secondary: #4b5563;
+    --nova-text-muted: #6b7280;
+    --nova-text-subtle: #9ca3af;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #cfe2f8;
+    --nova-text-on-dark-muted: #d9d9d9;
     --nova-text-on-primary: #ffffff;
 
     /* Accents & Semantic */
-    --nova-accent-dark: #172a5c;
-    --nova-primary: #1b4f9c;
-    --nova-primary-hover: #3f7fd4;
-    --nova-primary-active: #163f80;
-    --nova-primary-soft: #eef4fc;
-    --nova-primary-light: #e2edfa;
-    --nova-danger: #e5484d;
-    --nova-warning: #e5a000;
-    --nova-success: #1f8b4c;
+    --nova-accent-dark: #001529;
+    --nova-primary: #1677ff;
+    --nova-primary-hover: #4096ff;
+    --nova-primary-active: #0958d9;
+    --nova-primary-soft: #e6f4ff;
+    --nova-primary-light: #bae0ff;
+    --nova-secondary: #8b5cf6;
+    --nova-danger: #dc2626;
+    --nova-warning: #d97706;
+    --nova-success: #16a34a;
+    --nova-info: #1677ff;
 
-    /* Radius & Spacing */
-    --nova-radius-frame: 38px;
-    --nova-radius-card: 28px;
-    --nova-radius-inner: 16px;
-    --nova-radius-control: 14px;
-    --nova-radius-pill: 0.5rem;
-    --nova-space-grid: 1.25rem;
-    --nova-card-padding: 1.5rem;
+    /* Radius & Spacing (4 / 8 / 12 / 16 / 24 / 32) */
+    --nova-radius-frame: 16px;
+    --nova-radius-card: 12px;
+    --nova-radius-inner: 8px;
+    --nova-radius-control: 6px;
+    --nova-radius-pill: 6px;
+    --nova-space-grid: 1rem;
+    --nova-card-padding: 1.25rem;
 
     /* Shadows & Blur */
-    --nova-blur-glass: blur(20px);
-    --nova-shadow-frame: 0 24px 64px rgba(23, 42, 92, 0.12);
-    --nova-shadow-card: 0 8px 30px rgba(23, 42, 92, 0.07);
-    --nova-shadow-hover: 0 12px 32px rgba(27, 79, 156, 0.14);
-    --nova-shadow-dropdown: 0 16px 40px rgba(23, 42, 92, 0.18);
+    --nova-blur-glass: none;
+    --nova-shadow-frame: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 16px rgba(0, 0, 0, 0.04);
+    --nova-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02);
+    --nova-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --nova-shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
 
-    /* Login Page Tokens */
-    --nova-login-bg: #e3eefa;
+    /* Login / Auth Tokens */
+    --nova-login-bg: #f5f5f5;
     --nova-login-card-bg: #ffffff;
-    --nova-login-art-bg: #cfe0f3;
-    --nova-login-btn-primary: #1b4f9c;
-    --nova-login-btn-primary-hover: #3f7fd4;
-    --nova-login-btn-secondary: #eef4fc;
-    --nova-login-btn-secondary-hover: #d7e5f5;
-    --nova-login-text: #0d2148;
-    --nova-login-muted: #36578a;
-    --nova-login-line: #a9c6e8;
+    --nova-login-art-bg: #f0f5ff;
+    --nova-login-btn-primary: #1677ff;
+    --nova-login-btn-primary-hover: #4096ff;
+    --nova-login-btn-secondary: #f5f5f5;
+    --nova-login-btn-secondary-hover: #e6f4ff;
+    --nova-login-text: #111827;
+    --nova-login-muted: #6b7280;
+    --nova-login-line: #d9d9d9;
 
     /* Semantic Badge Tokens (Light) */
     --nova-badge-success-bg: #dcfce7;
-    --nova-badge-success-fg: #14532d;
+    --nova-badge-success-fg: #15803d;
     --nova-badge-warning-bg: #fef3c7;
-    --nova-badge-warning-fg: #78350f;
+    --nova-badge-warning-fg: #b45309;
     --nova-badge-danger-bg: #fee2e2;
-    --nova-badge-danger-fg: #7f1d1d;
-    --nova-badge-info-bg: #e0f2fe;
-    --nova-badge-info-fg: #0c4a6e;
-    --nova-login-accent-yellow: #4bc5e9;
-    --nova-login-accent-violet: #3f7fd4;
-    --nova-login-accent-blue: #1b4f9c;
-    --nova-login-radius-card: 48px;
-    --nova-login-radius-art: 32px;
+    --nova-badge-danger-fg: #b91c1c;
+    --nova-badge-info-bg: #e6f4ff;
+    --nova-badge-info-fg: #0958d9;
+    --nova-login-accent-yellow: #8b5cf6;
+    --nova-login-accent-violet: #8b5cf6;
+    --nova-login-accent-blue: #1677ff;
+    --nova-login-radius-card: 12px;
+    --nova-login-radius-art: 8px;
 
     /* Toast Tokens (Light) */
     --nova-toast-bg: #ffffff;
-    --nova-toast-text: #0d2148;
-    --nova-toast-border: #c5d6ea;
-    --nova-toast-shadow: 0 14px 34px rgba(23, 42, 92, 0.16);
-    --nova-toast-close-hover-bg: rgba(23, 42, 92, 0.08);
-    --nova-toast-success-bg: #eef9f2;
-    --nova-toast-success-text: #0b2e1a;
-    --nova-toast-success-border: #1f8b4c;
-    --nova-toast-success-icon: #166534;
-    --nova-toast-error-bg: #fef2f2;
+    --nova-toast-text: #111827;
+    --nova-toast-border: #f0f0f0;
+    --nova-toast-shadow: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12);
+    --nova-toast-close-hover-bg: rgba(0, 0, 0, 0.06);
+    --nova-toast-success-bg: #f6ffed;
+    --nova-toast-success-text: #14532d;
+    --nova-toast-success-border: #b7eb8f;
+    --nova-toast-success-icon: #16a34a;
+    --nova-toast-error-bg: #fff2f0;
     --nova-toast-error-text: #450a0a;
-    --nova-toast-error-border: #dc2626;
-    --nova-toast-error-icon: #b91c1c;
-    --nova-toast-info-bg: #eff6ff;
-    --nova-toast-info-text: #0d2148;
-    --nova-toast-info-border: #1b4f9c;
-    --nova-toast-info-icon: #1b4f9c;
-    --nova-toast-warning-bg: #fffbeb;
+    --nova-toast-error-border: #ffccc7;
+    --nova-toast-error-icon: #dc2626;
+    --nova-toast-info-bg: #e6f4ff;
+    --nova-toast-info-text: #111827;
+    --nova-toast-info-border: #91caff;
+    --nova-toast-info-icon: #1677ff;
+    --nova-toast-warning-bg: #fffbe6;
     --nova-toast-warning-text: #451a03;
-    --nova-toast-warning-border: #b45309;
-    --nova-toast-warning-icon: #b45309;
+    --nova-toast-warning-border: #ffe58f;
+    --nova-toast-warning-icon: #d97706;
 
     /* Music Toggle Tokens (Light) */
-    --nova-music-off-bg: rgba(255, 255, 255, 0.92);
-    --nova-music-off-fg: #0d2148;
-    --nova-music-off-border: rgba(27, 79, 156, 0.28);
-    --nova-music-off-hover-bg: #1b4f9c;
+    --nova-music-off-bg: #ffffff;
+    --nova-music-off-fg: #111827;
+    --nova-music-off-border: #d9d9d9;
+    --nova-music-off-hover-bg: #1677ff;
     --nova-music-off-hover-fg: #ffffff;
-    --nova-music-on-bg: #1b4f9c;
+    --nova-music-on-bg: #1677ff;
     --nova-music-on-fg: #ffffff;
-    --nova-music-on-border: #163f80;
-    --nova-music-on-hover-bg: #163f80;
+    --nova-music-on-border: #0958d9;
+    --nova-music-on-hover-bg: #0958d9;
     --nova-music-on-hover-fg: #ffffff;
     --nova-music-eq-bg: #ffffff;
-    --nova-music-eq-bar: #1b4f9c;
-    --nova-music-focus-ring: #1b4f9c;
+    --nova-music-eq-bar: #1677ff;
+    --nova-music-focus-ring: #1677ff;
 
     /* Footer Tokens (Light) */
-    --nova-footer-text: #334e70;
-    --nova-footer-link: #1b4f9c;
-    --nova-footer-link-hover: #0d2148;
-    --nova-footer-focus-ring: #1b4f9c;
+    --nova-footer-text: #6b7280;
+    --nova-footer-link: #1677ff;
+    --nova-footer-link-hover: #0958d9;
+    --nova-footer-focus-ring: #1677ff;
 
     /* Dashboard Legend Tokens (Light) */
-    --nova-legend-active: #1b4f9c;
-    --nova-legend-finished: #167942;
-    --nova-legend-pending: #b45309;
+    --nova-legend-active: #1677ff;
+    --nova-legend-finished: #16a34a;
+    --nova-legend-pending: #d97706;
+
+    /* Glass compatibility tokens (Ant flat surfaces) */
+    --nova-glass-surface: #ffffff;
+    --nova-glass-surface-strong: #ffffff;
+    --nova-glass-surface-soft: #fafafa;
+    --nova-glass-edge: #f0f0f0;
+    --nova-glass-border: #f0f0f0;
+    --nova-glass-dark: #001529;
 }
 
 /* =========================================================
    DARK THEME TOKENS ([data-theme="dark"])
    ========================================================= */
 [data-theme="dark"] {
-    --nova-bg-canvas-start: #0b1a36;
-    --nova-bg-canvas-mid: #0f2142;
-    --nova-bg-canvas-end: #142a52;
-    --nova-surface-glass: rgba(12, 25, 48, 0.78);
-    --nova-surface-glass-strong: rgba(16, 33, 62, 0.88);
-    --nova-surface-white: #13264a;
-    --nova-surface-dark: #0d1d3a;
-    --nova-surface-dark-hover: #17305c;
-    --nova-surface-gray: #1a3560;
-    --nova-surface-muted: #16305a;
-    --nova-surface-subtle: #20406e;
+    --nova-bg-canvas-start: #141414;
+    --nova-bg-canvas-mid: #141414;
+    --nova-bg-canvas-end: #141414;
+    --nova-surface-glass: #1f1f1f;
+    --nova-surface-glass-strong: #1f1f1f;
+    --nova-surface-white: #1f1f1f;
+    --nova-surface-dark: #001529;
+    --nova-surface-dark-hover: #002c5e;
+    --nova-surface-gray: #303030;
+    --nova-surface-muted: #1f1f1f;
+    --nova-surface-subtle: #262626;
 
-    --nova-border-glass: rgba(63, 127, 212, 0.26);
-    --nova-border-subtle: #24446f;
-    --nova-border-strong: #335a94;
+    --nova-border-glass: #424242;
+    --nova-border-subtle: #303030;
+    --nova-border-strong: #424242;
 
-    --nova-text-primary: #edf4fc;
-    --nova-text-secondary: #c2d7f0;
-    --nova-text-muted: #a7c2e2;
-    --nova-text-subtle: #96b4d8;
+    --nova-text-primary: #f5f5f5;
+    --nova-text-secondary: #d9d9d9;
+    --nova-text-muted: #a6a6a6;
+    --nova-text-subtle: #8c8c8c;
     --nova-text-on-dark: #ffffff;
-    --nova-text-on-dark-muted: #c2ddf7;
+    --nova-text-on-dark-muted: #d9d9d9;
     --nova-text-on-primary: #ffffff;
 
-    --nova-accent-dark: #3f7fd4;
-    --nova-primary: #1b4f9c;
-    --nova-primary-hover: #3f7fd4;
-    --nova-primary-active: #163f80;
-    --nova-primary-soft: rgba(63, 127, 212, 0.18);
-    --nova-primary-light: #16305a;
+    --nova-accent-dark: #001529;
+    --nova-primary: #1677ff;
+    --nova-primary-hover: #4096ff;
+    --nova-primary-active: #0958d9;
+    --nova-primary-soft: rgba(22, 119, 255, 0.16);
+    --nova-primary-light: rgba(22, 119, 255, 0.24);
 
-    --nova-shadow-frame: 0 24px 64px rgba(0, 0, 0, 0.5);
-    --nova-shadow-card: 0 8px 30px rgba(0, 0, 0, 0.32);
-    --nova-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.44);
-    --nova-shadow-dropdown: 0 16px 40px rgba(0, 0, 0, 0.58);
+    --nova-shadow-frame: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --nova-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 6px -1px rgba(0, 0, 0, 0.24);
+    --nova-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --nova-shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.48), 0 3px 6px -4px rgba(0, 0, 0, 0.4);
 
-    --nova-login-bg: #0b1a36;
-    --nova-login-card-bg: #13264a;
-    --nova-login-art-bg: #16305a;
-    --nova-login-btn-primary: #1b4f9c;
-    --nova-login-btn-primary-hover: #3f7fd4;
-    --nova-login-btn-secondary: #1a3560;
-    --nova-login-btn-secondary-hover: #213e6b;
-    --nova-login-text: #edf4fc;
-    --nova-login-muted: #a7c2e2;
-    --nova-login-line: #335a94;
+    --nova-login-bg: #141414;
+    --nova-login-card-bg: #1f1f1f;
+    --nova-login-art-bg: #1f1f1f;
+    --nova-login-btn-primary: #1677ff;
+    --nova-login-btn-primary-hover: #4096ff;
+    --nova-login-btn-secondary: #262626;
+    --nova-login-btn-secondary-hover: #303030;
+    --nova-login-text: #f5f5f5;
+    --nova-login-muted: #a6a6a6;
+    --nova-login-line: #424242;
 
     /* Semantic Badge Tokens (Dark) */
-    --nova-badge-success-bg: rgba(34, 197, 94, 0.2);
-    --nova-badge-success-fg: #bbf7d0;
-    --nova-badge-warning-bg: rgba(245, 158, 11, 0.22);
+    --nova-badge-success-bg: rgba(22, 163, 74, 0.2);
+    --nova-badge-success-fg: #86efac;
+    --nova-badge-warning-bg: rgba(217, 119, 6, 0.22);
     --nova-badge-warning-fg: #fde68a;
-    --nova-badge-danger-bg: rgba(248, 113, 113, 0.22);
+    --nova-badge-danger-bg: rgba(220, 38, 38, 0.22);
     --nova-badge-danger-fg: #fecaca;
-    --nova-badge-info-bg: rgba(96, 165, 250, 0.22);
-    --nova-badge-info-fg: #bfdbfe;
+    --nova-badge-info-bg: rgba(22, 119, 255, 0.22);
+    --nova-badge-info-fg: #91caff;
 
     /* Toast Tokens (Dark) */
-    --nova-toast-bg: #13264a;
-    --nova-toast-text: #edf4fc;
-    --nova-toast-border: #335a94;
-    --nova-toast-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
-    --nova-toast-close-hover-bg: rgba(237, 244, 252, 0.14);
-    --nova-toast-success-bg: #0f291e;
-    --nova-toast-success-text: #ecfdf5;
-    --nova-toast-success-border: #34d399;
-    --nova-toast-success-icon: #6ee7b7;
-    --nova-toast-error-bg: #2f1215;
-    --nova-toast-error-text: #fef2f2;
-    --nova-toast-error-border: #f87171;
-    --nova-toast-error-icon: #fca5a5;
-    --nova-toast-info-bg: #102542;
-    --nova-toast-info-text: #eff6ff;
-    --nova-toast-info-border: #60a5fa;
-    --nova-toast-info-icon: #93c5fd;
-    --nova-toast-warning-bg: #2d1f0a;
-    --nova-toast-warning-text: #fffbeb;
-    --nova-toast-warning-border: #fbbf24;
-    --nova-toast-warning-icon: #fcd34d;
+    --nova-toast-bg: #1f1f1f;
+    --nova-toast-text: #f5f5f5;
+    --nova-toast-border: #303030;
+    --nova-toast-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    --nova-toast-close-hover-bg: rgba(255, 255, 255, 0.12);
+    --nova-toast-success-bg: #162312;
+    --nova-toast-success-text: #f6ffed;
+    --nova-toast-success-border: #274916;
+    --nova-toast-success-icon: #52c41a;
+    --nova-toast-error-bg: #2a1215;
+    --nova-toast-error-text: #fff2f0;
+    --nova-toast-error-border: #58181c;
+    --nova-toast-error-icon: #ff7875;
+    --nova-toast-info-bg: #111d2c;
+    --nova-toast-info-text: #e6f4ff;
+    --nova-toast-info-border: #15395b;
+    --nova-toast-info-icon: #69b1ff;
+    --nova-toast-warning-bg: #2b2111;
+    --nova-toast-warning-text: #fffbe6;
+    --nova-toast-warning-border: #594214;
+    --nova-toast-warning-icon: #ffc53d;
 
     /* Music Toggle Tokens (Dark) */
-    --nova-music-off-bg: rgba(21, 40, 71, 0.92);
-    --nova-music-off-fg: #edf4fc;
-    --nova-music-off-border: rgba(147, 197, 253, 0.35);
-    --nova-music-off-hover-bg: #1f529e;
+    --nova-music-off-bg: #1f1f1f;
+    --nova-music-off-fg: #f5f5f5;
+    --nova-music-off-border: #424242;
+    --nova-music-off-hover-bg: #1677ff;
     --nova-music-off-hover-fg: #ffffff;
-    --nova-music-on-bg: #2563c9;
+    --nova-music-on-bg: #1677ff;
     --nova-music-on-fg: #ffffff;
-    --nova-music-on-border: #93c5fd;
-    --nova-music-on-hover-bg: #1c4a9e;
+    --nova-music-on-border: #4096ff;
+    --nova-music-on-hover-bg: #0958d9;
     --nova-music-on-hover-fg: #ffffff;
-    --nova-music-eq-bg: #0b1a36;
-    --nova-music-eq-bar: #93c5fd;
-    --nova-music-focus-ring: #93c5fd;
+    --nova-music-eq-bg: #001529;
+    --nova-music-eq-bar: #91caff;
+    --nova-music-focus-ring: #4096ff;
 
     /* Footer Tokens (Dark) */
-    --nova-footer-text: #b8d0eb;
-    --nova-footer-link: #93c5fd;
+    --nova-footer-text: #a6a6a6;
+    --nova-footer-link: #69b1ff;
     --nova-footer-link-hover: #ffffff;
-    --nova-footer-focus-ring: #93c5fd;
+    --nova-footer-focus-ring: #4096ff;
 
     /* Dashboard Legend Tokens (Dark) */
-    --nova-legend-active: #60a5fa;
-    --nova-legend-finished: #34d399;
+    --nova-legend-active: #4096ff;
+    --nova-legend-finished: #52c41a;
     --nova-legend-pending: #fbbf24;
+
+    /* Glass compatibility tokens (Ant dark flat surfaces) */
+    --nova-glass-surface: #1f1f1f;
+    --nova-glass-surface-strong: #1f1f1f;
+    --nova-glass-surface-soft: #1f1f1f;
+    --nova-glass-edge: #303030;
+    --nova-glass-border: #303030;
+    --nova-glass-dark: #141414;
 }
 
-/* Accessible keyboard focus ring */
+/* Accessible keyboard focus ring (Ant style) */
 body.nova-app-body a:focus-visible,
 body.nova-app-body button:focus-visible,
 body.nova-app-body input:focus-visible,
 body.nova-app-body select:focus-visible,
 body.nova-app-body textarea:focus-visible {
-    outline: 2px solid var(--nova-primary-hover);
+    outline: 2px solid var(--nova-primary);
     outline-offset: 2px;
 }
-

@@ -10,12 +10,12 @@
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
             line-height: 1.6;
-            color: #333;
+            color: #111827;
             margin: 0;
             padding: 0;
         }
         .header {
-            border-bottom: 2px solid #2c3e50;
+            border-bottom: 2px solid #111827;
             padding-bottom: 10px;
             margin-bottom: 25px;
             text-align: center;
@@ -25,10 +25,10 @@
             letter-spacing: 2px;
             margin: 0;
             font-size: 20px;
-            color: #2c3e50;
+            color: #111827;
         }
         .project-info {
-            background-color: #f8f9fa;
+            background-color: #fafafa;
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 25px;
@@ -44,7 +44,7 @@
         }
         .label {
             font-weight: bold;
-            color: #7f8c8d;
+            color: #6b7280;
             width: 120px;
             text-transform: uppercase;
             font-size: 10px;
@@ -53,11 +53,11 @@
             margin-bottom: 20px;
         }
         .section-title {
-            background-color: #ecf0f1;
+            background-color: #f0f0f0;
             padding: 6px 12px;
             font-weight: bold;
-            color: #2c3e50;
-            border-left: 4px solid #3498db;
+            color: #111827;
+            border-left: 4px solid #1677ff;
             margin-bottom: 10px;
             font-size: 13px;
         }
@@ -75,19 +75,19 @@
             display: table-cell;
             width: 50%;
             padding: 10px;
-            border: 1px solid #dee2e6;
+            border: 1px solid #d9d9d9;
             vertical-align: top;
-            background-color: #fff;
+            background-color: #ffffff;
         }
-        .task-box.client { border-top: 3px solid #e74c3c; }
-        .task-box.dev { border-top: 3px solid #2ecc71; }
+        .task-box.client { border-top: 3px solid #dc2626; }
+        .task-box.dev { border-top: 3px solid #16a34a; }
         
         .footer {
             margin-top: 50px;
             font-size: 9px;
             text-align: center;
-            color: #bdc3c7;
-            border-top: 1px solid #eee;
+            color: #9ca3af;
+            border-top: 1px solid #f0f0f0;
             padding-top: 10px;
         }
     </style>
@@ -132,19 +132,19 @@
 
         <div class="task-container">
         <div class="task-box client">
-            <div style="font-weight: bold; color: #e74c3c; margin-bottom: 5px;">CLIENT TASK</div>
+            <div style="font-weight: bold; color: #dc2626; margin-bottom: 5px;">CLIENT TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
                 @if($hasClientTasks)
                     <ul style="padding-left: 15px; margin: 0;">
                         @foreach($clientTaskItems as $task)
                             <li>
                                 {{ $task['task'] }}
-                                <span style="color: #7f8c8d;">(DL: {{ $task['deadline'] }})</span>
+                                <span style="color: #6b7280;">(DL: {{ $task['deadline'] }})</span>
                             </li>
                         @endforeach
                     </ul>
                 @else
-                    <span style="color: #bdc3c7;">Tidak ada tugas khusus.</span>
+                    <span style="color: #9ca3af;">Tidak ada tugas khusus.</span>
                 @endif
             </div>
         </div>
@@ -152,7 +152,7 @@
         <div style="display: table-cell; width: 2%;"></div> 
 
         <div class="task-box dev">
-            <div style="font-weight: bold; color: #2ecc71; margin-bottom: 5px;">DEVELOPER TASK</div>
+            <div style="font-weight: bold; color: #16a34a; margin-bottom: 5px;">DEVELOPER TASK</div>
             <div class="text-content" style="padding: 0; font-size: 10.5px;">
                 @if($hasDevTasks)
                     <ul style="padding-left: 15px; margin: 0;">
@@ -160,12 +160,12 @@
                             <li>
                                 <strong>[{{ $task['case_code'] }}]</strong>
                                 {{ $task['task'] }}
-                                <br><small style="color: #7f8c8d;">Deadline: {{ $task['deadline'] }}</small>
+                                <br><small style="color: #6b7280;">Deadline: {{ $task['deadline'] }}</small>
                             </li>
                         @endforeach
                     </ul>
                 @else
-                    <span style="color: #bdc3c7;">Tidak ada tugas khusus.</span>
+                    <span style="color: #9ca3af;">Tidak ada tugas khusus.</span>
                 @endif
             </div>
         </div>

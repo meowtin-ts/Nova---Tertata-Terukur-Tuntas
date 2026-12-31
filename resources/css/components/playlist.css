@@ -22,7 +22,7 @@
     border-color: var(--nova-primary);
     background: var(--nova-primary-light);
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(27, 79, 156, 0.12);
+    box-shadow: 0 8px 20px rgba(22, 119, 255, 0.12);
 }
 
 .nova-music-dropzone.is-uploading {

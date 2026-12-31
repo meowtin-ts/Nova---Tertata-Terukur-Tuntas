@@ -34,7 +34,7 @@
                 </span>
 
                 <svg viewBox="0 0 320 112" class="w-100 nova-weekly-svg" role="img" aria-label="Grafik ringkas aktivitas mingguan" data-i18n-aria="dashboard.week_chart_aria">
-                    <line x1="8" y1="92" x2="312" y2="92" stroke="rgba(28,77,141,0.10)" stroke-width="1" />
+                    <line x1="8" y1="92" x2="312" y2="92" stroke="var(--nova-border-subtle)" stroke-width="1" />
                     <path d="{{ $weeklyChart['momPath'] }}" fill="none" stroke="var(--nova-primary-hover)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="{{ $weeklyChart['projectPath'] }}" fill="none" stroke="var(--nova-primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                     <circle cx="{{ $weeklyChart['peakPoint']['x'] }}" cy="{{ $weeklyChart['peakPoint']['y'] }}" r="4.5" fill="var(--nova-primary)" stroke="#ffffff" stroke-width="2" />

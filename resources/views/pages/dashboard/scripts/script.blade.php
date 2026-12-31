@@ -143,11 +143,11 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
         if (typeof window.ApexCharts === 'undefined' || !weeklyModalEl?.classList.contains('show')) return;
 
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const foreColor = isDark ? '#c2d7f0' : '#2b4a70';
-        const gridColor = isDark ? 'rgba(73, 136, 196, 0.22)' : 'rgba(28, 77, 141, 0.14)';
+        const foreColor = isDark ? '#d9d9d9' : '#4b5563';
+        const gridColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.06)';
         const seriesColors = isDark
-            ? ['#3f7fd4', '#5b97de', '#b4d2f0', '#3ec97d']
-            : ['#172a5c', '#1b4f9c', '#3f7fd4', '#1f8b4c'];
+            ? ['#4096ff', '#69b1ff', '#bae0ff', '#52c41a']
+            : ['#001529', '#1677ff', '#4096ff', '#16a34a'];
 
         const categories = filtered.map((u) => `${u.name} (${String(u.role || '').toUpperCase()})`);
         const options = {
@@ -159,7 +159,7 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
                 toolbar: { show: false },
                 zoom: { enabled: false },
                 animations: { enabled: true, speed: 350 },
-                fontFamily: 'Inter, system-ui, sans-serif',
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             },
             theme: { mode: isDark ? 'dark' : 'light' },
             colors: seriesColors,
@@ -318,8 +318,8 @@ window.__novaPageHandlers['dashboard-index'] = function (pageEl) {
             const label = tile.querySelector('.js-tile-status-label');
             if (dot) {
                 dot.style.background = projectStatus === 'completed'
-                    ? '#34d399'
-                    : (projectStatus === 'running' ? '#60a5fa' : '#fbbf24');
+                    ? '#16a34a'
+                    : (projectStatus === 'running' ? '#1677ff' : '#d97706');
             }
             if (label) {
                 label.setAttribute('data-i18n', `project.status_${projectStatus}`);

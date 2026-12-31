@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    6. READ-ONLY / VIEW-ONLY UTILITY (.view-field & .view-text)
    ========================================================= */
 .view-field,
@@ -85,7 +85,7 @@ select.view-field:focus {
 
 .nova-search-box__input:focus {
     border-color: var(--nova-primary-hover) !important;
-    box-shadow: 0 0 0 3px rgba(63, 127, 212, 0.2) !important;
+    box-shadow: 0 0 0 3px rgba(64, 150, 255, 0.2) !important;
 }
 
 .nova-search-box__clear {
@@ -314,7 +314,7 @@ select.view-field:focus {
 .nova-select--open .nova-select__trigger {
     background-color: var(--nova-surface-white);
     border-color: var(--nova-primary-hover);
-    box-shadow: 0 0 0 3px rgba(63, 127, 212, 0.2);
+    box-shadow: 0 0 0 3px rgba(64, 150, 255, 0.2);
     outline: none;
 }
 
@@ -549,7 +549,7 @@ select.view-field:focus {
     --vc-color: var(--nova-text-primary);
     --vc-date-selected-bg: var(--nova-primary);
     --vc-date-selected-color: var(--nova-text-on-primary);
-    --vc-date-range-middle-bg: rgba(63, 127, 212, 0.22);
+    --vc-date-range-middle-bg: rgba(64, 150, 255, 0.22);
     --vc-date-range-middle-color: var(--nova-text-primary);
     --vc-date-today-bg: var(--nova-surface-subtle);
     --vc-date-today-color: #ffffff;
@@ -568,7 +568,7 @@ select.view-field:focus {
 .nova-alert-dialog .modal-content {
     border-radius: var(--nova-radius-card) !important;
     border: 1.5px solid var(--nova-glass-edge) !important;
-    box-shadow: 0 24px 64px rgba(23, 42, 92, 0.24) !important;
+    box-shadow: 0 24px 64px rgba(17, 24, 39, 0.24) !important;
 }
 
 [data-theme="dark"] .modal-content {
@@ -600,13 +600,13 @@ select.view-field:focus {
 }
 
 .nova-alert-dialog__icon--danger {
-    background-color: rgba(229, 72, 77, 0.14);
-    color: #e5484d;
+    background-color: rgba(220, 38, 38, 0.14);
+    color: #dc2626;
 }
 
 .nova-alert-dialog__icon--warning {
-    background-color: rgba(229, 160, 0, 0.16);
-    color: #c98600;
+    background-color: rgba(217, 119, 6, 0.16);
+    color: #b45309;
 }
 
 .nova-alert-dialog__icon--primary {
@@ -615,11 +615,11 @@ select.view-field:focus {
 }
 
 [data-theme="dark"] .nova-alert-dialog__icon--danger {
-    color: #ff9ba0;
+    color: #ff7875;
 }
 
 [data-theme="dark"] .nova-alert-dialog__icon--warning {
-    color: #facc15;
+    color: #fbbf24;
 }
 
 [data-theme="dark"] .nova-alert-dialog__icon--primary {

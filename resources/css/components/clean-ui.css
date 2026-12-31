@@ -144,7 +144,7 @@ body.nova-app-body,
 }
 
 .nova-shell-main .card:hover {
-    box-shadow: 0 14px 34px rgba(27, 79, 156, 0.13);
+    box-shadow: 0 14px 34px rgba(22, 119, 255, 0.13);
 }
 
 .nova-shell-main .card > * {
@@ -155,7 +155,7 @@ body.nova-app-body,
 .nova-app-layout .app-sidebar {
     background-color: var(--nova-surface-white) !important;
     border: 1px solid var(--nova-border-subtle) !important;
-    box-shadow: 0 10px 30px rgba(23, 42, 92, 0.06) !important;
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06) !important;
 }
 
 [data-theme="dark"] .nova-app-layout .app-sidebar {
@@ -233,7 +233,7 @@ body.nova-app-body,
     background: var(--nova-primary) !important;
     color: #ffffff !important;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(27, 79, 156, 0.22) !important;
+    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.22) !important;
 }
 
 .nova-nav-link.is-active::after {
@@ -253,7 +253,7 @@ body.nova-app-body,
 }
 
 [data-theme="dark"] .nova-nav-link {
-    color: #cfe2f8;
+    color: #d9d9d9;
 }
 
 [data-theme="dark"] .nova-nav-link .nova-nav-icon {
@@ -262,7 +262,7 @@ body.nova-app-body,
 }
 
 [data-theme="dark"] .nova-nav-link:hover {
-    background-color: rgba(63, 127, 212, 0.16);
+    background-color: rgba(64, 150, 255, 0.16);
     color: #fff;
 }
 
@@ -279,8 +279,8 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
     border-radius: var(--nova-radius-card);
     padding: 1.7rem 1.5rem;
     color: #ffffff;
-    background: linear-gradient(135deg, #172a5c 0%, #1b4f9c 55%, #3f7fd4 100%) !important;
-    box-shadow: 0 10px 28px rgba(23, 42, 92, 0.16);
+    background: linear-gradient(135deg, #001529 0%, #1677ff 55%, #4096ff 100%) !important;
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.16);
     isolation: isolate;
 }
 
@@ -302,7 +302,7 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
 
 .nova-page-hero__subtitle {
     font-size: 0.9rem;
-    color: #dce9f8;
+    color: #e6f4ff;
     font-weight: 500;
 }
 
@@ -317,7 +317,7 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
     border-radius: 1.25rem;
     border: 1px solid var(--nova-border-subtle);
     background-color: var(--nova-surface-white);
-    background-image: linear-gradient(90deg, var(--nova-stat-accent, #1b4f9c) 0%, transparent 78%);
+    background-image: linear-gradient(90deg, var(--nova-stat-accent, #1677ff) 0%, transparent 78%);
     background-repeat: no-repeat;
     background-size: 100% 4px;
     background-position: left top;
@@ -326,23 +326,23 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
 }
 
 [data-theme="dark"] .nova-stat-card {
-    background-image: linear-gradient(90deg, var(--nova-stat-accent, #3f7fd4) 0%, transparent 78%);
+    background-image: linear-gradient(90deg, var(--nova-stat-accent, #4096ff) 0%, transparent 78%);
 }
 
 .nova-shell-main .row > :nth-child(4n + 1) .nova-stat-card {
-    --nova-stat-accent: #1b4f9c;
+    --nova-stat-accent: #1677ff;
 }
 
 .nova-shell-main .row > :nth-child(4n + 2) .nova-stat-card {
-    --nova-stat-accent: #2279b7;
+    --nova-stat-accent: #7c3aed;
 }
 
 .nova-shell-main .row > :nth-child(4n + 3) .nova-stat-card {
-    --nova-stat-accent: #4bc5e9;
+    --nova-stat-accent: #8b5cf6;
 }
 
 .nova-shell-main .row > :nth-child(4n + 4) .nova-stat-card {
-    --nova-stat-accent: #3f7fd4;
+    --nova-stat-accent: #4096ff;
 }
 
 .nova-stat-card__icon {
@@ -356,11 +356,11 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
     background: var(--nova-primary-light);
     color: var(--nova-primary);
     font-size: 1.15rem;
-    box-shadow: inset 0 0 0 1px rgba(75, 197, 233, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.25);
 }
 
 [data-theme="dark"] .nova-stat-card__icon {
-    color: #9fc6ef;
+    color: #69b1ff;
 }
 
 .nova-stat-card__value {
@@ -397,7 +397,7 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
     top: 0;
     width: 100%;
     height: 3px;
-    background: linear-gradient(90deg, #1b4f9c, #3f7fd4 55%, #4bc5e9);
+    background: linear-gradient(90deg, #1677ff, #4096ff 55%, #8b5cf6);
 }
 
 .nova-member-card__top {
@@ -413,7 +413,7 @@ html[data-sidebar-collapsed="true"] .nova-nav-link {
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--nova-primary-light);
-    box-shadow: 0 0 0 2px rgba(75, 197, 233, 0.3);
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3);
     flex-shrink: 0;
     background: var(--nova-surface-white);
 }
@@ -502,7 +502,7 @@ body.nova-login-body .nova-login-page,
 .nova-shell-main .btn-primary {
     background: var(--nova-primary) !important;
     border-color: var(--nova-primary) !important;
-    box-shadow: 0 4px 12px rgba(27, 79, 156, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.2) !important;
 }
 
 .nova-shell-main .btn-primary:hover {
