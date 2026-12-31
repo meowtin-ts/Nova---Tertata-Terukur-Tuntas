@@ -122,21 +122,21 @@ body.nova-app-body .btn-light-warning:hover {
 
 body.nova-app-body .btn-light-danger {
     border-radius: var(--nova-radius-pill);
-    background-color: #fef2f2 !important;
-    color: #dc2626 !important;
-    border: 1px solid #fecaca !important;
+    background-color: #fdeef0 !important;
+    color: #c2363b !important;
+    border: 1px solid #f8c9cc !important;
 }
 
 [data-theme="dark"] body.nova-app-body .btn-light-danger {
-    background-color: rgba(220, 38, 38, 0.16) !important;
-    color: #ff7875 !important;
-    border-color: rgba(220, 38, 38, 0.35) !important;
+    background-color: rgba(229, 72, 77, 0.16) !important;
+    color: #f08a8d !important;
+    border-color: rgba(229, 72, 77, 0.35) !important;
 }
 
 body.nova-app-body .btn-light-danger:hover {
-    background-color: #dc2626 !important;
+    background-color: #c2363b !important;
     color: #ffffff !important;
-    border-color: #dc2626 !important;
+    border-color: #c2363b !important;
 }
 
 body.nova-app-body .btn-danger {
@@ -200,22 +200,22 @@ body.nova-app-body .btn-icon {
 }
 
 .nova-kebab-item--danger {
-    color: #dc2626;
+    color: #c2363b;
 }
 
 [data-theme="dark"] .nova-kebab-item--danger {
-    color: #ff7875;
+    color: #f08a8d;
 }
 
 .nova-kebab-item--danger:hover,
 .nova-kebab-item--danger:focus-visible {
-    background: rgba(220, 38, 38, 0.12);
-    color: #dc2626;
+    background: rgba(229, 72, 77, 0.12);
+    color: #c2363b;
 }
 
 [data-theme="dark"] .nova-kebab-item--danger:hover,
 [data-theme="dark"] .nova-kebab-item--danger:focus-visible {
-    color: #ff7875;
+    color: #f08a8d;
 }
 
 /* Uniform Table Action Buttons (Read File, View, Edit, Delete) */
@@ -271,19 +271,19 @@ body.nova-app-body .btn-icon {
 }
 
 .nova-action-btn--delete {
-    background: rgba(220, 38, 38, 0.1);
-    border-color: rgba(220, 38, 38, 0.28);
-    color: #dc2626;
+    background: rgba(229, 72, 77, 0.1);
+    border-color: rgba(229, 72, 77, 0.28);
+    color: #c2363b;
 }
 
 [data-theme="dark"] .nova-action-btn--delete {
-    color: #ff7875;
+    color: #f08a8d;
 }
 
 .nova-action-btn--delete:hover,
 .nova-action-btn--delete:focus-visible {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: #b83237;
+    border-color: #c2363b;
     color: #ffffff;
 }
 
@@ -376,7 +376,7 @@ body.nova-app-body .badge-light-info {
 .nova-shell-main .form-control.form-control-solid:focus {
     background-color: var(--nova-surface-white);
     border-color: var(--nova-primary-hover);
-    box-shadow: 0 0 0 3px rgba(64, 150, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(73, 136, 196, 0.2);
 }
 
 /* Tables */
@@ -493,14 +493,14 @@ body.nova-app-body .badge-light-info {
 }
 
 .nova-page-btn:hover:not(:disabled):not(.is-active) {
-    background: rgba(64, 150, 255, 0.16);
+    background: rgba(73, 136, 196, 0.16);
     color: var(--nova-primary);
 }
 
 .nova-page-btn.is-active {
     background: var(--nova-primary);
     color: var(--nova-text-on-primary);
-    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.28);
+    box-shadow: 0 4px 12px rgba(28, 77, 141, 0.28);
 }
 
 .nova-page-btn.is-active:hover {

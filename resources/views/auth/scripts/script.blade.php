@@ -68,8 +68,8 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
                 ctx.lineTo(0, height);
                 ctx.closePath();
                 ctx.fillStyle = isDark
-                    ? (w === 0 ? 'rgba(22, 119, 255, 0.10)' : 'rgba(139, 92, 246, 0.08)')
-                    : (w === 0 ? 'rgba(22, 119, 255, 0.08)' : 'rgba(139, 92, 246, 0.06)');
+                    ? (w === 0 ? 'rgba(73, 136, 196, 0.14)' : 'rgba(28, 77, 141, 0.12)')
+                    : (w === 0 ? 'rgba(73, 136, 196, 0.12)' : 'rgba(28, 77, 141, 0.08)');
                 ctx.fill();
             }
 
@@ -86,8 +86,8 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
                 ctx.beginPath();
                 ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
                 ctx.fillStyle = isDark
-                    ? `rgba(64, 150, 255, ${n.alpha})`
-                    : `rgba(22, 119, 255, ${n.alpha * 0.65})`;
+                    ? `rgba(143, 174, 210, ${n.alpha})`
+                    : `rgba(28, 77, 141, ${n.alpha * 0.65})`;
                 ctx.fill();
 
                 for (let j = i + 1; j < nodes.length; j++) {
@@ -99,8 +99,8 @@ window.__novaPageHandlers['auth'] = function (pageEl) {
                         ctx.moveTo(n.x, n.y);
                         ctx.lineTo(m.x, m.y);
                         ctx.strokeStyle = isDark
-                            ? `rgba(64, 150, 255, ${lineAlpha})`
-                            : `rgba(22, 119, 255, ${lineAlpha})`;
+                            ? `rgba(73, 136, 196, ${lineAlpha})`
+                            : `rgba(28, 77, 141, ${lineAlpha})`;
                         ctx.lineWidth = 1;
                         ctx.stroke();
                     }
